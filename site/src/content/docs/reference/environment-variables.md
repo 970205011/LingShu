@@ -14,7 +14,7 @@ All `LINGSHU_*` variables are applied via `apply_env_overrides()` in `config.rs`
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
 | `LINGSHU_HOME` | path | `~/.edgecrab` | Override the EdgeCrab home directory |
-| `LINGSHU_MODEL` | string | `anthropic/claude-sonnet-4-20250514` | Default LLM model |
+| `LINGSHU_MODEL` | string | `ollama/gemma4:latest` | Default LLM model |
 | `LINGSHU_MAX_ITERATIONS` | integer | `90` | Max tool call iterations per session |
 | `LINGSHU_TIMEZONE` | string | (system) | IANA timezone (e.g. `America/New_York`) |
 | `LINGSHU_REASONING_EFFORT` | string | `""` | Reasoning budget: `low`, `medium`, `high`, `xhigh` |
