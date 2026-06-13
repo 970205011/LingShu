@@ -139,7 +139,7 @@ All crates in the workspace share the same version number (set in the workspace 
 
 ## License
 
-Apache-2.0. By contributing, you agree to license your contribution under the Apache 2.0 license.
+AGPL-3.0-or-later. By contributing, you agree to license your contribution under the GNU Affero General Public License v3.0 or later.
 
 ---
 
