@@ -2707,6 +2707,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "edgecrab-embedding"
+version = "0.10.0"
+dependencies = [
+ "async-trait",
+ "edgecrab-types",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "edgecrab-gateway"
 version = "0.10.0"
 dependencies = [
