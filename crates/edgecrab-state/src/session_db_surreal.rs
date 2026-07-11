@@ -11,16 +11,16 @@ use std::path::Path;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use surrealdb::engine::local::Mem;
+use surrealdb::engine::any::{connect, Any};
 use surrealdb::Surreal;
-use tokio::sync::Mutex;
 
 use edgecrab_types::{AgentError, Message, Role};
 
 // ── Public types (same as SQLite version) ──────────────────────────────
 
 /// Full session record for persistence.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct SessionRecord {
     pub id: String,
     pub source: String,
@@ -46,7 +46,8 @@ pub struct SessionRecord {
 }
 
 /// Lightweight session summary for list views.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct SessionSummary {
     pub id: String,
     pub source: String,
@@ -57,7 +58,8 @@ pub struct SessionSummary {
 }
 
 /// Full-text search result.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct SearchResult {
     pub session_id: String,
     pub role: String,
@@ -66,7 +68,8 @@ pub struct SearchResult {
 }
 
 /// Complete insights report.
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct InsightsReport {
     pub days: u32,
     pub overview: InsightsOverview,
@@ -76,7 +79,8 @@ pub struct InsightsReport {
     pub daily_activity: Vec<DailyActivity>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct InsightsOverview {
     pub total_sessions: u64,
     pub total_messages: u64,
@@ -89,7 +93,8 @@ pub struct InsightsOverview {
     pub estimated_total_cost_usd: f64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct ModelBreakdown {
     pub model: String,
     pub sessions: u64,
@@ -98,26 +103,30 @@ pub struct ModelBreakdown {
     pub estimated_cost_usd: f64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct PlatformBreakdown {
     pub source: String,
     pub sessions: u64,
     pub tool_calls: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct ToolUsage {
     pub name: String,
     pub count: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct DailyActivity {
     pub day: String,
     pub sessions: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct SessionRichSummary {
     pub id: String,
     pub source: String,
@@ -129,7 +138,8 @@ pub struct SessionRichSummary {
     pub last_active: f64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct SessionSearchHit {
     pub session: SessionRichSummary,
     pub role: String,
@@ -137,13 +147,15 @@ pub struct SessionSearchHit {
     pub score: f64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct SessionExport {
     pub session: SessionRecord,
     pub messages: Vec<Message>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct SessionStats {
     pub total_sessions: i64,
     pub total_messages: i64,
@@ -151,14 +163,16 @@ pub struct SessionStats {
     pub db_size_bytes: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct StoredSubGoal {
     pub id: u64,
     pub text: String,
     pub done: bool,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct StoredGoalState {
     pub goal_text: Option<String>,
     pub subgoals: Vec<StoredSubGoal>,
@@ -171,7 +185,8 @@ pub struct StoredGoalState {
     pub consecutive_parse_failures: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 pub struct ModelTransferRecord {
     pub session_id: String,
     pub from_model: String,
@@ -200,22 +215,30 @@ pub struct PendingSessionHandoff {
 
 /// Session database backed by SurrealDB.
 pub struct SessionDb {
-    db: Arc<Surreal<Mem>>,
+    db: Arc<Surreal<Any>>,
 }
 
 impl SessionDb {
     /// Open (or create) the database.
     ///
-    /// For now, uses in-memory storage. In production, this should use
-    /// file-based storage (RocksDB or SurrealDB's native file engine).
-    pub fn open(_path: &Path) -> Result<Self, AgentError> {
-        let db = Surreal::init();
+    /// - For memory database: pass `Path::new("memory://")` or any path containing "memory"
+    /// - For file database: pass a file path (will use RocksDB storage)
+    pub fn open(path: &Path) -> Result<Self, AgentError> {
+        let path_str = path.to_string_lossy();
 
-        // Use namespace and database
-        block_on(async {
+        // Detect in-memory mode
+        let connection_str = if path_str == "memory://" || path_str == ":memory:" {
+            "memory".to_string()
+        } else {
+            // Use RocksDB for file-based storage
+            format!("rocksdb:{}", path_str)
+        };
+
+        let db = block_on(async {
+            let db = connect(&connection_str).await?;
             db.use_ns("ec").await?;
             db.use_db("sessions").await?;
-            Ok::<_, surrealdb::Error>(())
+            Ok::<_, surrealdb::Error>(db)
         })
         .map_err(|e: surrealdb::Error| AgentError::Database(e.to_string()))?;
 
@@ -233,9 +256,30 @@ impl SessionDb {
     // ── Session CRUD ──────────────────────────────────────────────────
 
     pub fn save_session(&self, session: &SessionRecord) -> Result<(), AgentError> {
+        // Clone values for binding (SurrealDB 3.x requires owned values)
+        let id = session.id.clone();
+        let source = session.source.clone();
+        let user_id = session.user_id.clone();
+        let model = session.model.clone();
+        let system_prompt = session.system_prompt.clone();
+        let parent_session_id = session.parent_session_id.clone();
+        let started_at = session.started_at;
+        let ended_at = session.ended_at;
+        let end_reason = session.end_reason.clone();
+        let message_count = session.message_count;
+        let tool_call_count = session.tool_call_count;
+        let input_tokens = session.input_tokens;
+        let output_tokens = session.output_tokens;
+        let cache_read_tokens = session.cache_read_tokens;
+        let cache_write_tokens = session.cache_write_tokens;
+        let reasoning_tokens = session.reasoning_tokens;
+        let estimated_cost_usd = session.estimated_cost_usd;
+        let title = session.title.clone();
+        let handoff_state = session.handoff_state.clone();
+        let handoff_platform = session.handoff_platform.clone();
+        let handoff_error = session.handoff_error.clone();
+
         block_on(async {
-            let id = &session.id;
-            // Create or update session
             let query = "CREATE type::thing('session', $id) SET
                 source = $source,
                 user_id = $user_id,
@@ -261,26 +305,26 @@ impl SessionDb {
             self.db
                 .query(query)
                 .bind(("id", id))
-                .bind(("source", &session.source))
-                .bind(("user_id", &session.user_id))
-                .bind(("model", &session.model))
-                .bind(("system_prompt", &session.system_prompt))
-                .bind(("parent_session_id", &session.parent_session_id))
-                .bind(("started_at", session.started_at))
-                .bind(("ended_at", session.ended_at))
-                .bind(("end_reason", &session.end_reason))
-                .bind(("message_count", session.message_count))
-                .bind(("tool_call_count", session.tool_call_count))
-                .bind(("input_tokens", session.input_tokens))
-                .bind(("output_tokens", session.output_tokens))
-                .bind(("cache_read_tokens", session.cache_read_tokens))
-                .bind(("cache_write_tokens", session.cache_write_tokens))
-                .bind(("reasoning_tokens", session.reasoning_tokens))
-                .bind(("estimated_cost_usd", session.estimated_cost_usd))
-                .bind(("title", &session.title))
-                .bind(("handoff_state", &session.handoff_state))
-                .bind(("handoff_platform", &session.handoff_platform))
-                .bind(("handoff_error", &session.handoff_error))
+                .bind(("source", source))
+                .bind(("user_id", user_id))
+                .bind(("model", model))
+                .bind(("system_prompt", system_prompt))
+                .bind(("parent_session_id", parent_session_id))
+                .bind(("started_at", started_at))
+                .bind(("ended_at", ended_at))
+                .bind(("end_reason", end_reason))
+                .bind(("message_count", message_count))
+                .bind(("tool_call_count", tool_call_count))
+                .bind(("input_tokens", input_tokens))
+                .bind(("output_tokens", output_tokens))
+                .bind(("cache_read_tokens", cache_read_tokens))
+                .bind(("cache_write_tokens", cache_write_tokens))
+                .bind(("reasoning_tokens", reasoning_tokens))
+                .bind(("estimated_cost_usd", estimated_cost_usd))
+                .bind(("title", title))
+                .bind(("handoff_state", handoff_state))
+                .bind(("handoff_platform", handoff_platform))
+                .bind(("handoff_error", handoff_error))
                 .await?;
 
             Ok::<_, surrealdb::Error>(())
@@ -301,6 +345,7 @@ impl SessionDb {
     }
 
     pub fn get_session(&self, id: &str) -> Result<Option<SessionRecord>, AgentError> {
+        let id = id.to_string();
         block_on(async {
             let result: Option<SessionRecord> = self.db
                 .query("SELECT * FROM session WHERE id = type::thing('session', $id)")
@@ -334,10 +379,11 @@ impl SessionDb {
     }
 
     pub fn delete_session(&self, id: &str) -> Result<(), AgentError> {
+        let id = id.to_string();
         block_on(async {
             self.db
                 .query("DELETE message WHERE session_id = $id")
-                .bind(("id", id))
+                .bind(("id", id.clone()))
                 .await?;
 
             self.db
@@ -352,6 +398,7 @@ impl SessionDb {
 
     pub fn update_session_title(&self, id: &str, title: &str) -> Result<(), AgentError> {
         let cleaned = Self::sanitize_title(title)?;
+        let id = id.to_string();
         block_on(async {
             self.db
                 .query("UPDATE session SET title = $title WHERE id = type::thing('session', $id)")
@@ -364,6 +411,8 @@ impl SessionDb {
     }
 
     pub fn update_session_model(&self, id: &str, model: &str) -> Result<(), AgentError> {
+        let id = id.to_string();
+        let model = model.to_string();
         block_on(async {
             self.db
                 .query("UPDATE session SET model = $model WHERE id = type::thing('session', $id)")
@@ -377,6 +426,8 @@ impl SessionDb {
 
     pub fn end_session(&self, id: &str, reason: &str) -> Result<(), AgentError> {
         let now = chrono::Utc::now().timestamp_millis() as f64 / 1000.0;
+        let id = id.to_string();
+        let reason = reason.to_string();
         block_on(async {
             self.db
                 .query("UPDATE session SET ended_at = $ts, end_reason = $reason WHERE id = type::thing('session', $id)")
@@ -390,6 +441,7 @@ impl SessionDb {
     }
 
     pub fn reopen_session(&self, id: &str) -> Result<(), AgentError> {
+        let id = id.to_string();
         block_on(async {
             self.db
                 .query("UPDATE session SET ended_at = NONE, end_reason = NONE WHERE id = type::thing('session', $id)")
@@ -415,6 +467,7 @@ impl SessionDb {
     }
 
     pub fn get_session_by_title(&self, title: &str) -> Result<Option<SessionRecord>, AgentError> {
+        let title = title.to_string();
         block_on(async {
             let result: Vec<SessionRecord> = self.db
                 .query("SELECT * FROM session WHERE title = $title LIMIT 1")
@@ -438,10 +491,11 @@ impl SessionDb {
     }
 
     pub fn next_title_in_lineage(&self, base_title: &str) -> Result<String, AgentError> {
+        let pattern = format!("{}%", base_title);
         block_on(async {
             let result: Vec<SessionRecord> = self.db
                 .query("SELECT title FROM session WHERE title LIKE $pattern ORDER BY started_at DESC LIMIT 100")
-                .bind(("pattern", format!("{}%", base_title)))
+                .bind(("pattern", pattern))
                 .await?
                 .take(0)?;
 
@@ -467,13 +521,14 @@ impl SessionDb {
     // ── Message CRUD ───────────────────────────────────────────────────
 
     pub fn save_message(&self, session_id: &str, message: &Message) -> Result<(), AgentError> {
-        block_on(async {
-            let content = &message.content;
-            let role = message.role.to_string();
-            let created_at = message.created_at.unwrap_or_else(|| {
-                chrono::Utc::now().timestamp_millis() as f64 / 1000.0
-            });
+        let session_id = session_id.to_string();
+        let content = message.content.clone();
+        let role = message.role.to_string();
+        let created_at = message.created_at.unwrap_or_else(|| {
+            chrono::Utc::now().timestamp_millis() as f64 / 1000.0
+        });
 
+        block_on(async {
             self.db
                 .query("CREATE message SET
                     session_id = $session_id,
@@ -492,6 +547,7 @@ impl SessionDb {
     }
 
     pub fn get_messages(&self, session_id: &str) -> Result<Vec<Message>, AgentError> {
+        let session_id = session_id.to_string();
         block_on(async {
             let result: Vec<MessageRow> = self.db
                 .query("SELECT * FROM message WHERE session_id = $session_id ORDER BY created_at ASC")
@@ -513,23 +569,25 @@ impl SessionDb {
     }
 
     pub fn replace_messages(&self, session_id: &str, messages: &[Message]) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
+        let message_count = messages.len() as i64;
         block_on(async {
             // Delete existing messages
             self.db
                 .query("DELETE message WHERE session_id = $session_id")
-                .bind(("session_id", session_id))
+                .bind(("session_id", session_id.clone()))
                 .await?;
 
             // Insert new messages
             for msg in messages {
-                self.save_message(session_id, msg)?;
+                self.save_message(&session_id, msg)?;
             }
 
             // Update message count
             self.db
                 .query("UPDATE session SET message_count = $count WHERE id = type::thing('session', $session_id)")
                 .bind(("session_id", session_id))
-                .bind(("count", messages.len() as i64))
+                .bind(("count", message_count))
                 .await?;
 
             Ok(())
@@ -570,6 +628,10 @@ impl SessionDb {
         brief: &str,
     ) -> Result<(), AgentError> {
         let ts = chrono::Utc::now().timestamp_millis() as f64 / 1000.0;
+        let session_id = session_id.to_string();
+        let from_model = from_model.to_string();
+        let to_model = to_model.to_string();
+        let brief = brief.to_string();
         block_on(async {
             self.db
                 .query("CREATE model_transfer SET
@@ -600,6 +662,7 @@ impl SessionDb {
     }
 
     pub fn list_model_transfers(&self, session_id: &str) -> Result<Vec<ModelTransferRecord>, AgentError> {
+        let session_id = session_id.to_string();
         block_on(async {
             let result: Vec<ModelTransferRecord> = self.db
                 .query("SELECT * FROM model_transfer WHERE session_id = $session_id ORDER BY ts DESC")
@@ -618,6 +681,8 @@ impl SessionDb {
     // ── Session Handoff (platform) ─────────────────────────────────────
 
     pub fn request_session_handoff(&self, session_id: &str, platform: &str) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
+        let platform = platform.to_string();
         block_on(async {
             self.db
                 .query("UPDATE session SET handoff_state = 'pending', handoff_platform = $platform WHERE id = type::thing('session', $id)")
@@ -657,6 +722,7 @@ impl SessionDb {
     }
 
     pub fn claim_session_handoff(&self, session_id: &str) -> Result<bool, AgentError> {
+        let session_id = session_id.to_string();
         block_on(async {
             let result: Vec<SessionRecord> = self.db
                 .query("UPDATE session SET handoff_state = 'running' WHERE id = type::thing('session', $id) AND handoff_state = 'pending' RETURN BEFORE")
@@ -669,6 +735,7 @@ impl SessionDb {
     }
 
     pub fn complete_session_handoff(&self, session_id: &str) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
         block_on(async {
             self.db
                 .query("UPDATE session SET handoff_state = 'completed', handoff_error = NONE WHERE id = type::thing('session', $id)")
@@ -685,6 +752,7 @@ impl SessionDb {
         } else {
             error.to_string()
         };
+        let session_id = session_id.to_string();
         block_on(async {
             self.db
                 .query("UPDATE session SET handoff_state = 'failed', handoff_error = $error WHERE id = type::thing('session', $id)")
@@ -702,6 +770,9 @@ impl SessionDb {
         source: &str,
         user_id: Option<&str>,
     ) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
+        let source = source.to_string();
+        let user_id = user_id.map(|s| s.to_string());
         block_on(async {
             self.db
                 .query("UPDATE session SET source = $source, user_id = $user_id WHERE id = type::thing('session', $id)")
@@ -722,6 +793,7 @@ impl SessionDb {
         limit: usize,
         include_ended: bool,
     ) -> Result<Vec<SessionSummary>, AgentError> {
+        let source = source.to_string();
         block_on(async {
             let query = if include_ended {
                 "SELECT * FROM session WHERE source = $source ORDER BY started_at DESC LIMIT $limit"
@@ -752,9 +824,10 @@ impl SessionDb {
         limit: usize,
         source_filter: Option<&str>,
     ) -> Result<Vec<SessionRichSummary>, AgentError> {
+        let source_filter = source_filter.map(|s| s.to_string());
         block_on(async {
             let query = match source_filter {
-                Some(src) => "SELECT * FROM session WHERE source = $source ORDER BY started_at DESC LIMIT $limit",
+                Some(_) => "SELECT * FROM session WHERE source = $source ORDER BY started_at DESC LIMIT $limit",
                 None => "SELECT * FROM session ORDER BY started_at DESC LIMIT $limit",
             };
             let result: Vec<SessionRecord> = self.db
@@ -821,9 +894,10 @@ impl SessionDb {
     }
 
     pub fn export_all_jsonl(&self, source: Option<&str>) -> Result<Vec<SessionExport>, AgentError> {
+        let source = source.map(|s| s.to_string());
         block_on(async {
             let query = match source {
-                Some(src) => "SELECT * FROM session WHERE source = $source",
+                Some(_) => "SELECT * FROM session WHERE source = $source",
                 None => "SELECT * FROM session",
             };
             let sessions: Vec<SessionRecord> = self.db
@@ -969,6 +1043,7 @@ impl SessionDb {
     // ── Goals (Persistent Goals) ────────────────────────────────────────
 
     pub fn goals_active(&self, session_id: &str) -> Result<StoredGoalState, AgentError> {
+        let session_id = session_id.to_string();
         block_on(async {
             let result: Option<GoalRow> = self.db
                 .query("SELECT * FROM goal WHERE session_id = $session_id")
@@ -999,11 +1074,13 @@ impl SessionDb {
     }
 
     pub fn goals_set(&self, session_id: &str, goal_text: &str, max_turns: u32) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
+        let goal_text = goal_text.to_string();
         block_on(async {
             // Clear existing goal
             self.db
                 .query("DELETE goal WHERE session_id = $session_id")
-                .bind(("session_id", session_id))
+                .bind(("session_id", session_id.clone()))
                 .await?;
 
             // Create new goal
@@ -1026,6 +1103,7 @@ impl SessionDb {
     }
 
     pub fn goals_clear(&self, session_id: &str) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
         block_on(async {
             self.db
                 .query("DELETE goal WHERE session_id = $session_id")
@@ -1040,6 +1118,8 @@ impl SessionDb {
         let goal = self.goals_active(session_id)?;
         let new_id = goal.subgoals.iter().map(|sg| sg.id).max().unwrap_or(0) + 1;
 
+        let session_id = session_id.to_string();
+        let text = text.to_string();
         block_on(async {
             self.db
                 .query("UPDATE goal SET subgoals += [{ id: $id, text: $text, done: false }] WHERE session_id = $session_id")
@@ -1061,6 +1141,7 @@ impl SessionDb {
         let goal = self.goals_active(session_id)?;
         let count = goal.subgoals.len() as u32;
 
+        let session_id = session_id.to_string();
         block_on(async {
             self.db
                 .query("UPDATE goal SET subgoals = [] WHERE session_id = $session_id")
@@ -1077,6 +1158,8 @@ impl SessionDb {
     }
 
     pub fn goals_pause(&self, session_id: &str, reason: &str) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
+        let reason = reason.to_string();
         block_on(async {
             self.db
                 .query("UPDATE goal SET status = 'paused', paused_reason = $reason WHERE session_id = $session_id")
@@ -1089,6 +1172,7 @@ impl SessionDb {
     }
 
     pub fn goals_resume(&self, session_id: &str, reset_budget: bool) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
         block_on(async {
             if reset_budget {
                 self.db
@@ -1113,6 +1197,9 @@ impl SessionDb {
         verdict: Option<&str>,
         reason: Option<&str>,
     ) -> Result<(), AgentError> {
+        let session_id = session_id.to_string();
+        let verdict = verdict.map(|s| s.to_string());
+        let reason = reason.map(|s| s.to_string());
         block_on(async {
             self.db
                 .query("UPDATE goal SET turns_used = $turns, last_verdict = $verdict, last_reason = $reason WHERE session_id = $session_id")
@@ -1135,7 +1222,8 @@ impl SessionDb {
 
 // ── Helper types ──────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 struct MessageRow {
     session_id: String,
     role: String,
@@ -1143,7 +1231,8 @@ struct MessageRow {
     created_at: f64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 struct GoalRow {
     session_id: String,
     goal_text: String,
@@ -1157,7 +1246,8 @@ struct GoalRow {
     consecutive_parse_failures: u32,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, surrealdb::types::SurrealValue)]
+#[surreal(crate = "surrealdb::types")]
 struct SubGoalRow {
     id: u64,
     text: String,
