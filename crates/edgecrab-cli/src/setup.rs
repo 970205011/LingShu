@@ -278,6 +278,11 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         vision_model: None,
         vision_base_url: None,
         vision_api_key_env: None,
+        embedding_enabled: false,
+        embedding_endpoint: None,
+        embedding_model: None,
+        embedding_api_key: None,
+        embedding_dimension: None,
         raw: serde_yml::Value::Mapping(Default::default()),
     };
 
@@ -286,6 +291,14 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         !current_model_supports_vision(&model),
     )? {
         configure_vision_backend(&mut config)?;
+    }
+
+    // Configure embedding service (optional)
+    if prompt_yes_no(
+        "Configure embedding service for vector search? (improves semantic search)",
+        false,
+    )? {
+        configure_embedding(&mut config)?;
     }
 
     save_current_config(home, config_path, &config)?;
@@ -846,6 +859,12 @@ struct CurrentConfig {
     vision_model: Option<String>,
     vision_base_url: Option<String>,
     vision_api_key_env: Option<String>,
+    /// Embedding configuration (optional)
+    embedding_enabled: bool,
+    embedding_endpoint: Option<String>,
+    embedding_model: Option<String>,
+    embedding_api_key: Option<String>,
+    embedding_dimension: Option<usize>,
     /// Raw YAML for round-tripping fields we don't edit.
     raw: serde_yml::Value,
 }
@@ -978,6 +997,41 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
         .and_then(|v| v.as_str())
         .map(String::from);
 
+    // Load embedding config
+    let embedding_enabled = raw
+        .get("embedding")
+        .and_then(|e| e.get("enabled"))
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+
+    let embedding_endpoint = raw
+        .get("embedding")
+        .and_then(|e| e.get("primary"))
+        .and_then(|p| p.get("endpoint"))
+        .and_then(|v| v.as_str())
+        .map(String::from);
+
+    let embedding_model = raw
+        .get("embedding")
+        .and_then(|e| e.get("primary"))
+        .and_then(|p| p.get("model"))
+        .and_then(|v| v.as_str())
+        .map(String::from);
+
+    let embedding_api_key = raw
+        .get("embedding")
+        .and_then(|e| e.get("primary"))
+        .and_then(|p| p.get("api_key"))
+        .and_then(|v| v.as_str())
+        .map(String::from);
+
+    let embedding_dimension = raw
+        .get("embedding")
+        .and_then(|e| e.get("primary"))
+        .and_then(|p| p.get("dimension"))
+        .and_then(|v| v.as_u64())
+        .map(|d| d as usize);
+
     CurrentConfig {
         model,
         provider,
@@ -996,8 +1050,60 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
         vision_model,
         vision_base_url,
         vision_api_key_env,
+        embedding_enabled,
+        embedding_endpoint,
+        embedding_model,
+        embedding_api_key,
+        embedding_dimension,
         raw,
     }
+}
+
+/// Configure embedding service for vector search
+fn configure_embedding(config: &mut CurrentConfig) -> anyhow::Result<()> {
+    println!("\n📝 Embedding Service Configuration");
+    println!("   This enables semantic search using vector embeddings.\n");
+
+    // Endpoint
+    println!("Common endpoints:");
+    println!("  • SiliconFlow: https://api.siliconflow.cn/v1/embeddings");
+    println!("  • OpenAI:      https://api.openai.com/v1/embeddings");
+    println!("  • Ollama:      http://localhost:11434/api/embeddings\n");
+
+    let endpoint = prompt_input(
+        "Embedding endpoint URL",
+        Some("https://api.siliconflow.cn/v1/embeddings"),
+    )?;
+    config.embedding_endpoint = Some(endpoint);
+
+    // Model
+    println!("\nCommon models:");
+    println!("  • BAAI/bge-reranker-v2-m3 (1024 dims, recommended for Chinese/English)");
+    println!("  • text-embedding-3-small  (1536 dims, OpenAI)");
+    println!("  • nomic-embed-text        (768 dims, Ollama)\n");
+
+    let model = prompt_input(
+        "Model name",
+        Some("BAAI/bge-reranker-v2-m3"),
+    )?;
+    config.embedding_model = Some(model);
+
+    // Dimension
+    let dimension_str = prompt_input(
+        "Vector dimension",
+        Some("1024"),
+    )?;
+    config.embedding_dimension = dimension_str.parse().ok();
+
+    // API Key
+    println!("\n💡 Tip: Use env reference format: ${SILICONFLOW_API_KEY}");
+    let api_key = prompt_input_optional("API key (or env reference, optional for local)")?;
+    config.embedding_api_key = api_key;
+
+    config.embedding_enabled = true;
+
+    println!("\n✓ Embedding service configured");
+    Ok(())
 }
 
 fn save_current_config(
@@ -1189,6 +1295,52 @@ fn save_current_config(
     } else {
         let auxiliary_key = serde_yml::Value::String("auxiliary".into());
         root.remove(&auxiliary_key);
+    }
+
+    // Embedding section
+    if config.embedding_enabled {
+        let mut embedding_map = serde_yml::Mapping::new();
+        embedding_map.insert(
+            serde_yml::Value::String("enabled".into()),
+            serde_yml::Value::Bool(true),
+        );
+
+        let mut primary_map = serde_yml::Mapping::new();
+        if let Some(ref endpoint) = config.embedding_endpoint {
+            primary_map.insert(
+                serde_yml::Value::String("endpoint".into()),
+                serde_yml::Value::String(endpoint.clone()),
+            );
+        }
+        if let Some(ref model) = config.embedding_model {
+            primary_map.insert(
+                serde_yml::Value::String("model".into()),
+                serde_yml::Value::String(model.clone()),
+            );
+        }
+        if let Some(ref api_key) = config.embedding_api_key {
+            primary_map.insert(
+                serde_yml::Value::String("api_key".into()),
+                serde_yml::Value::String(api_key.clone()),
+            );
+        }
+        if let Some(dimension) = config.embedding_dimension {
+            primary_map.insert(
+                serde_yml::Value::String("dimension".into()),
+                serde_yml::Value::Number(dimension.into()),
+            );
+        }
+        embedding_map.insert(
+            serde_yml::Value::String("primary".into()),
+            serde_yml::Value::Mapping(primary_map),
+        );
+        root.insert(
+            serde_yml::Value::String("embedding".into()),
+            serde_yml::Value::Mapping(embedding_map),
+        );
+    } else {
+        let embedding_key = serde_yml::Value::String("embedding".into());
+        root.remove(&embedding_key);
     }
 
     let yaml = serde_yml::to_string(&serde_yml::Value::Mapping(root))
@@ -1491,6 +1643,11 @@ mod tests {
             vision_model: Some("gpt-4o".into()),
             vision_base_url: None,
             vision_api_key_env: None,
+            embedding_enabled: false,
+            embedding_endpoint: None,
+            embedding_model: None,
+            embedding_api_key: None,
+            embedding_dimension: None,
             raw: serde_yml::Value::Mapping(Default::default()),
         };
 
