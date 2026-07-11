@@ -77,7 +77,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 
 # Database
 rusqlite = { version = "0.32", features = ["bundled", "functions"] }
-surrealdb = { version = "3.2", default-features = false, features = ["kv-mem", "kv-rocksdb"] }
+surrealdb = { version = "3.2", default-features = false, features = ["protocol-ws"] }
 
 # CLI / TUI
 clap = { version = "4", features = ["derive"] }
