@@ -2979,7 +2979,6 @@ dependencies = [
  "dirs 5.0.1",
  "edgecrab-types",
  "rand 0.9.4",
- "rusqlite",
  "serde",
  "serde_json",
  "serde_norway",

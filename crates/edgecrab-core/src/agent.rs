@@ -1781,7 +1781,7 @@ impl Agent {
     ) -> Result<usize, AgentError> {
         match &self.state_db {
             Some(db) => db.prune_sessions(older_than_days, source),
-            None => Err(AgentError::Config("No state database configured".into())),
+            None => Ok(0),
         }
     }
 
@@ -1791,11 +1791,6 @@ impl Agent {
     }
 
     /// Return a clone of the state DB handle, if configured.
-    pub async fn state_db(&self) -> Option<Arc<SessionDb>> {
-        self.state_db.clone()
-    }
-
-    /// Return a clone of the state DB handle without requiring an async hop.
     pub fn state_db_handle(&self) -> Option<Arc<SessionDb>> {
         self.state_db.clone()
     }

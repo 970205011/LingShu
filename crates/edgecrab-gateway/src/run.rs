@@ -1583,7 +1583,7 @@ impl Gateway {
         else {
             return "No agent configured.".into();
         };
-        let Some(db) = agent.state_db().await else {
+        let Some(db) = agent.state_db_handle() else {
             return "Session database is not configured.".into();
         };
 
@@ -1686,14 +1686,14 @@ impl Gateway {
             .filter(|days| *days > 0)
             .unwrap_or(30);
         let snapshot = agent.session_snapshot().await;
-        let handoffs = match agent.state_db().await {
+        let handoffs = match agent.state_db_handle() {
             Some(db) => snapshot
                 .session_id
                 .as_deref()
                 .and_then(|sid| db.list_model_transfers(sid).ok()),
             None => None,
         };
-        let historical = match agent.state_db().await {
+        let historical = match agent.state_db_handle() {
             Some(db) => db.query_insights(days).ok(),
             None => None,
         };
@@ -1731,7 +1731,7 @@ impl Gateway {
             router.register(adapter.clone());
         }
         let state_db = match self.agent.as_ref() {
-            Some(agent) => agent.state_db().await,
+            Some(agent) => agent.state_db_handle(),
             None => None,
         };
         Arc::new(crate::sender::GatewaySenderBridge::new(
@@ -1806,7 +1806,7 @@ impl Gateway {
         }
 
         if let Some(agent) = self.agent.clone()
-            && let Some(db) = agent.state_db().await
+            && let Some(db) = agent.state_db_handle()
         {
             let watcher = crate::platform_handoff::SessionHandoffWatcher::new(
                 db,
@@ -1955,7 +1955,7 @@ impl Gateway {
         }
 
         if let Some(agent) = self.agent.as_ref()
-            && let Some(db) = agent.state_db().await
+            && let Some(db) = agent.state_db_handle()
         {
             let _ = crate::channel_directory::build_from_sessions(&db);
         }

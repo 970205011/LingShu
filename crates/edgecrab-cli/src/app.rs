@@ -10508,7 +10508,7 @@ impl App {
                     return;
                 }
             };
-            let Some(db) = agent.state_db().await else {
+            let Some(db) = agent.state_db_handle() else {
                 let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(
                     "Handoff failed: no state database configured.".into(),
                 )));
@@ -14013,7 +14013,7 @@ impl App {
         let target = match id {
             Some(id_or_title) => {
                 // Try resolve via DB (ID prefix, exact ID, title, lineage)
-                let db = self.rt_handle.block_on(agent.state_db());
+                let db = agent.state_db_handle();
                 match db {
                     Some(db) => match db.resolve_session(&id_or_title) {
                         Ok(Some(resolved)) => resolved,
@@ -14523,7 +14523,7 @@ impl App {
             let Some(current_session_id) = snapshot.session_id else {
                 return Err("Current session has no ID.".to_string());
             };
-            let Some(db) = agent.state_db().await else {
+            let Some(db) = agent.state_db_handle() else {
                 return Err("No state database configured.".to_string());
             };
 
@@ -17230,7 +17230,7 @@ impl App {
         ));
 
         if let Some(session_id) = snap.session_id.as_deref()
-            && let Some(db) = self.rt_handle.block_on(async { agent.state_db().await })
+            && let Some(db) = agent.state_db_handle()
         {
             match db.list_model_transfers(session_id) {
                 Ok(handoffs) => {
@@ -17245,7 +17245,7 @@ impl App {
         }
 
         // ── Historical window ──────────────────────────────────────────
-        let db_opt = self.rt_handle.block_on(async { agent.state_db().await });
+        let db_opt = agent.state_db_handle();
         if let Some(db) = db_opt {
             match db.query_insights(days) {
                 Ok(report) if report.overview.total_sessions > 0 => {

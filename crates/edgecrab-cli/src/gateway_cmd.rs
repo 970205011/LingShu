@@ -44,7 +44,7 @@ pub async fn attach_gateway_sender_if_running(
         return Ok(());
     }
 
-    if let Some(sender) = build_standalone_gateway_sender(runtime, agent.state_db().await)? {
+    if let Some(sender) = build_standalone_gateway_sender(runtime, agent.state_db_handle())? {
         agent.set_gateway_sender(sender).await;
     }
 

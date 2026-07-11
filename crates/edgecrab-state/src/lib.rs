@@ -28,12 +28,14 @@ pub mod session_db;
 #[cfg(feature = "surrealdb")]
 pub mod session_db_surreal;
 
-// ── Kanban module (SQLite only for now) ──────────────────────────────────────
+// ── Kanban module ─────────────────────────────────────────────────────────────
+
+#[cfg(feature = "surrealdb")]
+pub mod kanban_db_surreal;
 
 #[cfg(feature = "sqlite")]
 pub mod kanban_db;
 
-#[cfg(feature = "sqlite")]
 pub mod kanban_board;
 
 #[cfg(feature = "sqlite")]
@@ -50,13 +52,18 @@ pub use kanban_board::{
     list_board_slugs, set_current_board,
 };
 
-#[cfg(feature = "sqlite")]
-pub use kanban_db::{
+#[cfg(feature = "surrealdb")]
+pub use kanban_db_surreal::{
     KanbanComment, KanbanDb, KanbanDecomposeChild, KanbanEvent, KanbanNotifySub, KanbanRun,
-    KanbanStatus, KanbanTask, DEFAULT_FAILURE_LIMIT, KANBAN_NOTIFY_TERMINAL_KINDS, kanban_db_path,
+    KanbanStatus, KanbanTask, DEFAULT_FAILURE_LIMIT, KANBAN_NOTIFY_TERMINAL_KINDS,
 };
 
 #[cfg(feature = "sqlite")]
+pub use kanban_db::{
+    KanbanComment, KanbanDb, KanbanDecomposeChild, KanbanEvent, KanbanNotifySub, KanbanRun,
+    KanbanStatus, KanbanTask, DEFAULT_FAILURE_LIMIT, KANBAN_NOTIFY_TERMINAL_KINDS,
+};
+
 pub use kanban_worker_context::build_worker_context;
 
 // Re-export types based on feature flag
