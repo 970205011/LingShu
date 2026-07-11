@@ -12,11 +12,12 @@ pub struct EmbeddingConfig {
     /// Primary embedding service (cloud or local)
     pub primary: EmbeddingProviderConfig,
 
-    /// Fallback embedding service (optional)
-    pub fallback: Option<EmbeddingProviderConfig>,
+    /// Fallback embedding service (inherits model/dimension from primary)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fallback: Option<FallbackConfig>,
 }
 
-/// Embedding provider configuration (unified for cloud and local)
+/// Primary embedding provider configuration
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct EmbeddingProviderConfig {
     /// API endpoint URL
@@ -46,8 +47,27 @@ pub struct EmbeddingProviderConfig {
     pub api_style: String,
 }
 
+/// Fallback configuration (only endpoint and api_key needed, rest inherited from primary)
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FallbackConfig {
+    /// Enable fallback
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+
+    /// Fallback endpoint URL
+    pub endpoint: String,
+
+    /// Fallback API key (optional for local services)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub api_key: Option<String>,
+}
+
 fn default_api_style() -> String {
     "openai".to_string()
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl Default for EmbeddingConfig {
@@ -72,9 +92,9 @@ impl EmbeddingConfig {
         self.enabled && !self.primary.endpoint.is_empty()
     }
 
-    /// Check if fallback is available
+    /// Check if fallback is enabled
     pub fn has_fallback(&self) -> bool {
-        self.fallback.is_some()
+        self.fallback.as_ref().map(|f| f.enabled).unwrap_or(false)
     }
 
     /// Resolve API key from env reference or direct value
@@ -106,6 +126,17 @@ impl EmbeddingConfig {
     pub fn get_fallback_api_key(&self) -> Option<String> {
         self.fallback.as_ref().and_then(|f| {
             f.api_key.as_ref().and_then(|k| Self::resolve_api_key(k))
+        })
+    }
+
+    /// Build fallback provider config (inherits model/dimension from primary)
+    pub fn build_fallback_provider_config(&self) -> Option<EmbeddingProviderConfig> {
+        self.fallback.as_ref().map(|f| EmbeddingProviderConfig {
+            endpoint: f.endpoint.clone(),
+            model: self.primary.model.clone(),
+            api_key: f.api_key.clone(),
+            dimension: self.primary.dimension,
+            api_style: self.primary.api_style.clone(),
         })
     }
 }

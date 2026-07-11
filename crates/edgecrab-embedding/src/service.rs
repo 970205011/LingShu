@@ -12,7 +12,7 @@ pub struct EmbeddingService {
     /// Primary provider
     primary: Option<Arc<dyn EmbeddingModel>>,
 
-    /// Fallback provider (optional)
+    /// Fallback provider (optional, inherits model/dimension from primary)
     fallback: Option<Arc<dyn EmbeddingModel>>,
 
     /// Global enabled flag
@@ -40,17 +40,22 @@ impl EmbeddingService {
         };
 
         // Create fallback provider (if configured)
-        let fallback: Option<Arc<dyn EmbeddingModel>> = if let Some(fallback_config) = &config.fallback {
-            match HttpEmbedding::new(fallback_config) {
-                Ok(embedding) => Some(Arc::new(embedding)),
-                Err(e) => {
-                    warn!("Failed to create fallback embedding: {}", e);
+        let fallback: Option<Arc<dyn EmbeddingModel>> = 
+            if let Some(fallback_config) = config.build_fallback_provider_config() {
+                if config.has_fallback() {
+                    match HttpEmbedding::new(&fallback_config) {
+                        Ok(embedding) => Some(Arc::new(embedding)),
+                        Err(e) => {
+                            warn!("Failed to create fallback embedding: {}", e);
+                            None
+                        }
+                    }
+                } else {
                     None
                 }
-            }
-        } else {
-            None
-        };
+            } else {
+                None
+            };
 
         // Validate that at least one provider exists
         if primary.is_none() && fallback.is_none() {
@@ -66,7 +71,7 @@ impl EmbeddingService {
 
     /// Embed texts with automatic fallback
     ///
-    /// Priority: Primary → Fallback → Error
+    /// Priority: Primary → Fallback → Error (caller should fallback to BM25)
     pub async fn embed(&self, texts: &[String]) -> EmbeddingResult<Vec<Vec<f32>>> {
         if !self.enabled {
             return Err(EmbeddingError::Disabled);
@@ -106,7 +111,7 @@ impl EmbeddingService {
             }
         }
 
-        // All providers failed
+        // All providers failed, caller should fallback to BM25
         Err(EmbeddingError::NoProviders)
     }
 
@@ -133,7 +138,7 @@ impl EmbeddingService {
         self.primary.as_ref().map(|p| p.model_name())
     }
 
-    /// Get fallback model name
+    /// Get fallback model name (same as primary, inherited)
     pub fn fallback_model_name(&self) -> Option<&str> {
         self.fallback.as_ref().map(|f| f.model_name())
     }

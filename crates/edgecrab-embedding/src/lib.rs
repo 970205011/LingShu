@@ -4,9 +4,9 @@
 //!
 //! ## Architecture
 //!
-//! - **Primary service**: Cloud API or local service (priority)
-//! - **Fallback service**: Backup provider (optional)
-//! - **BM25 fallback**: When embedding disabled or failed
+//! - **Primary service**: Cloud API or local service (user configured)
+//! - **Fallback service**: Backup provider (inherits model/dimension from primary)
+//! - **BM25 fallback**: When embedding disabled or all providers failed
 //!
 //! ## Configuration
 //!
@@ -20,11 +20,13 @@
 //!     dimension: 1024
 //!     api_style: "openai"
 //!   fallback:
+//!     enabled: true
 //!     endpoint: "http://localhost:11434/api/embeddings"
-//!     model: "nomic-embed-text"
-//!     dimension: 768
-//!     api_style: "ollama"
+//!     api_key: null  # local doesn't need
 //! ```
+//!
+//! **Note**: Fallback inherits `model`, `dimension`, and `api_style` from primary
+//! to ensure vector consistency.
 //!
 //! ## Usage
 //!
@@ -45,6 +47,6 @@ mod http;
 mod service;
 
 pub use error::{EmbeddingError, EmbeddingResult};
-pub use config::{EmbeddingConfig, EmbeddingProviderConfig};
+pub use config::{EmbeddingConfig, EmbeddingProviderConfig, FallbackConfig};
 pub use model::EmbeddingModel;
 pub use service::EmbeddingService;
