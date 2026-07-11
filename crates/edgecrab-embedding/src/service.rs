@@ -4,16 +4,15 @@ use std::sync::Arc;
 
 use tracing::{debug, warn};
 
-use crate::cloud::CloudEmbedding;
-use crate::local::LocalEmbedding;
+use crate::http::HttpEmbedding;
 use crate::{EmbeddingConfig, EmbeddingError, EmbeddingModel, EmbeddingResult};
 
-/// Embedding service with cloud priority and local fallback
+/// Embedding service with primary and fallback providers
 pub struct EmbeddingService {
-    /// Primary provider (cloud)
+    /// Primary provider
     primary: Option<Arc<dyn EmbeddingModel>>,
 
-    /// Fallback provider (local)
+    /// Fallback provider (optional)
     fallback: Option<Arc<dyn EmbeddingModel>>,
 
     /// Global enabled flag
@@ -31,25 +30,21 @@ impl EmbeddingService {
             });
         }
 
-        // Try to create cloud provider (primary)
-        let primary: Option<Arc<dyn EmbeddingModel>> = if config.cloud.enabled {
-            match CloudEmbedding::new(config) {
-                Ok(cloud) => Some(Arc::new(cloud)),
-                Err(e) => {
-                    warn!("Failed to create cloud embedding: {}", e);
-                    None
-                }
+        // Create primary provider
+        let primary: Option<Arc<dyn EmbeddingModel>> = match HttpEmbedding::new(&config.primary) {
+            Ok(embedding) => Some(Arc::new(embedding)),
+            Err(e) => {
+                warn!("Failed to create primary embedding: {}", e);
+                None
             }
-        } else {
-            None
         };
 
-        // Try to create local provider (fallback)
-        let fallback: Option<Arc<dyn EmbeddingModel>> = if config.local.enabled {
-            match LocalEmbedding::new(config) {
-                Ok(local) => Some(Arc::new(local)),
+        // Create fallback provider (if configured)
+        let fallback: Option<Arc<dyn EmbeddingModel>> = if let Some(fallback_config) = &config.fallback {
+            match HttpEmbedding::new(fallback_config) {
+                Ok(embedding) => Some(Arc::new(embedding)),
                 Err(e) => {
-                    warn!("Failed to create local embedding: {}", e);
+                    warn!("Failed to create fallback embedding: {}", e);
                     None
                 }
             }
@@ -71,7 +66,7 @@ impl EmbeddingService {
 
     /// Embed texts with automatic fallback
     ///
-    /// Priority: Cloud → Local → Error
+    /// Priority: Primary → Fallback → Error
     pub async fn embed(&self, texts: &[String]) -> EmbeddingResult<Vec<Vec<f32>>> {
         if !self.enabled {
             return Err(EmbeddingError::Disabled);
@@ -81,32 +76,32 @@ impl EmbeddingService {
             return Ok(Vec::new());
         }
 
-        // Try primary (cloud) first
+        // Try primary first
         if let Some(primary) = &self.primary {
-            debug!("Trying cloud embedding for {} texts", texts.len());
+            debug!("Trying primary embedding for {} texts", texts.len());
 
             match primary.embed(texts).await {
                 Ok(vectors) => {
-                    debug!("Cloud embedding successful");
+                    debug!("Primary embedding successful");
                     return Ok(vectors);
                 }
                 Err(e) => {
-                    warn!("Cloud embedding failed: {}, trying fallback", e);
+                    warn!("Primary embedding failed: {}, trying fallback", e);
                 }
             }
         }
 
-        // Try fallback (local)
+        // Try fallback
         if let Some(fallback) = &self.fallback {
-            debug!("Trying local embedding for {} texts", texts.len());
+            debug!("Trying fallback embedding for {} texts", texts.len());
 
             match fallback.embed(texts).await {
                 Ok(vectors) => {
-                    debug!("Local embedding successful");
+                    debug!("Fallback embedding successful");
                     return Ok(vectors);
                 }
                 Err(e) => {
-                    warn!("Local embedding failed: {}", e);
+                    warn!("Fallback embedding failed: {}", e);
                 }
             }
         }
@@ -143,8 +138,8 @@ impl EmbeddingService {
         self.fallback.as_ref().map(|f| f.model_name())
     }
 
-    /// Check if cloud provider is available
-    pub async fn cloud_available(&self) -> bool {
+    /// Check if primary provider is available
+    pub async fn primary_available(&self) -> bool {
         if let Some(primary) = &self.primary {
             primary.is_available().await
         } else {
@@ -152,8 +147,8 @@ impl EmbeddingService {
         }
     }
 
-    /// Check if local provider is available
-    pub async fn local_available(&self) -> bool {
+    /// Check if fallback provider is available
+    pub async fn fallback_available(&self) -> bool {
         if let Some(fallback) = &self.fallback {
             fallback.is_available().await
         } else {

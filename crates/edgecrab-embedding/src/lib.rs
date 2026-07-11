@@ -4,9 +4,27 @@
 //!
 //! ## Architecture
 //!
-//! - **Cloud API** (priority): SiliconFlow, OpenAI, custom providers
-//! - **Local fallback**: External embedding service (Ollama, LocalAI)
+//! - **Primary service**: Cloud API or local service (priority)
+//! - **Fallback service**: Backup provider (optional)
 //! - **BM25 fallback**: When embedding disabled or failed
+//!
+//! ## Configuration
+//!
+//! ```yaml
+//! embedding:
+//!   enabled: true
+//!   primary:
+//!     endpoint: "https://api.siliconflow.cn/v1/embeddings"
+//!     model: "BAAI/bge-reranker-v2-m3"
+//!     api_key: "${SILICONFLOW_API_KEY}"
+//!     dimension: 1024
+//!     api_style: "openai"
+//!   fallback:
+//!     endpoint: "http://localhost:11434/api/embeddings"
+//!     model: "nomic-embed-text"
+//!     dimension: 768
+//!     api_style: "ollama"
+//! ```
 //!
 //! ## Usage
 //!
@@ -23,11 +41,10 @@
 mod error;
 mod config;
 mod model;
-mod cloud;
-mod local;
+mod http;
 mod service;
 
 pub use error::{EmbeddingError, EmbeddingResult};
-pub use config::{EmbeddingConfig, CloudEmbeddingConfig, LocalEmbeddingConfig};
+pub use config::{EmbeddingConfig, EmbeddingProviderConfig};
 pub use model::EmbeddingModel;
 pub use service::EmbeddingService;
