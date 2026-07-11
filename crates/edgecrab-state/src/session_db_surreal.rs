@@ -208,7 +208,7 @@ impl SessionDb {
     /// Connect to a SurrealDB server via WebSocket.
     ///
     /// # Arguments
-    /// * `url` - WebSocket URL, e.g., "ws://localhost:8000"
+    /// * `url` - WebSocket URL, e.g., "ws://localhost:8000" (SDK auto-adds /rpc path)
     /// * `namespace` - SurrealDB namespace, e.g., "ec"
     /// * `database` - SurrealDB database name, e.g., "sessions"
     /// * `username` - Authentication username
@@ -220,17 +220,34 @@ impl SessionDb {
         username: &str,
         password: &str,
     ) -> Result<Self, AgentError> {
-        let db = Surreal::new::<Ws>(url).await
+        // SDK expects address without ws:// prefix, e.g., "localhost:8000"
+        let address = url
+            .strip_prefix("ws://")
+            .or_else(|| url.strip_prefix("wss://"))
+            .unwrap_or(url);
+
+        let db = Surreal::new::<Ws>(address).await
             .map_err(|e| AgentError::Database(format!("Failed to connect to SurrealDB: {}", e)))?;
 
-        db.use_ns(namespace).use_db(database).await
-            .map_err(|e| AgentError::Database(format!("Failed to select namespace/database: {}", e)))?;
-
+        // Sign in first
         db.signin(Root {
             username: username.to_string(),
             password: password.to_string(),
         }).await
             .map_err(|e| AgentError::Database(format!("Authentication failed: {}", e)))?;
+
+        // Define namespace and database (creates if not exists)
+        db.query(format!("DEFINE NAMESPACE IF NOT EXISTS {};", namespace))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to create namespace: {}", e)))?;
+        
+        db.query(format!("DEFINE DATABASE IF NOT EXISTS {};", database))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to create database: {}", e)))?;
+
+        // Select the namespace and database
+        db.use_ns(namespace).use_db(database).await
+            .map_err(|e| AgentError::Database(format!("Failed to select namespace/database: {}", e)))?;
 
         Ok(Self {
             db: Arc::new(db),
@@ -245,8 +262,10 @@ impl SessionDb {
     // ── Session CRUD ──────────────────────────────────────────────────
 
     pub async fn save_session(&self, session: &SessionRecord) -> Result<(), AgentError> {
+        // Use CREATE with a specific record ID
+        // The ID should be just the string part, SurrealDB will create session:<id>
         self.db
-            .query("CREATE session SET id = type::thing('session', $id), source = $source, user_id = $user_id, model = $model, system_prompt = $system_prompt, parent_session_id = $parent_session_id, started_at = $started_at, ended_at = $ended_at, end_reason = $end_reason, message_count = $message_count, tool_call_count = $tool_call_count, input_tokens = $input_tokens, output_tokens = $output_tokens, cache_read_tokens = $cache_read_tokens, cache_write_tokens = $cache_write_tokens, reasoning_tokens = $reasoning_tokens, estimated_cost_usd = $estimated_cost_usd, title = $title, handoff_state = $handoff_state, handoff_platform = $handoff_platform, handoff_error = $handoff_error")
+            .query("CREATE type::record('session', $id) SET source = $source, user_id = $user_id, model = $model, system_prompt = $system_prompt, parent_session_id = $parent_session_id, started_at = $started_at, ended_at = $ended_at, end_reason = $end_reason, message_count = $message_count, tool_call_count = $tool_call_count, input_tokens = $input_tokens, output_tokens = $output_tokens, cache_read_tokens = $cache_read_tokens, cache_write_tokens = $cache_write_tokens, reasoning_tokens = $reasoning_tokens, estimated_cost_usd = $estimated_cost_usd, title = $title, handoff_state = $handoff_state, handoff_platform = $handoff_platform, handoff_error = $handoff_error")
             .bind(("id", session.id.clone()))
             .bind(("source", session.source.clone()))
             .bind(("user_id", session.user_id.clone()))
@@ -286,17 +305,45 @@ impl SessionDb {
     }
 
     pub async fn get_session(&self, id: &str) -> Result<Option<SessionRecord>, AgentError> {
+        // Query and extract the id as string (removing table prefix)
+        // Use meta::id() to get just the ID part
         let result: Vec<serde_json::Value> = self.db
-            .query("SELECT * FROM session WHERE id = type::thing('session', $id)")
+            .query("SELECT id, source, user_id, model, system_prompt, parent_session_id, started_at, ended_at, end_reason, message_count, tool_call_count, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, reasoning_tokens, estimated_cost_usd, title, handoff_state, handoff_platform, handoff_error FROM session WHERE id = type::record('session', $id)")
             .bind(("id", id.to_string()))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to get session: {}", e)))?
             .take(0)
             .map_err(|e| AgentError::Database(format!("Failed to parse session: {}", e)))?;
 
+        // Parse each result, extracting the pure ID from RecordId string representation
         let records: Vec<SessionRecord> = result
             .into_iter()
-            .filter_map(|v| serde_json::from_value(v).ok())
+            .filter_map(|v| {
+                // Get the id field and clean it up
+                let id_str = v.get("id")?.as_str()?.to_string();
+                // SurrealDB returns RecordId as "session:`xxx`" or "session:xxx"
+                // We need to extract just "xxx"
+                let pure_id = if let Some(rest) = id_str.strip_prefix("session:") {
+                    // Rest might be "`xxx`" or "xxx" or "⟨xxx⟩"
+                    // Strip backticks if present
+                    if rest.starts_with("`") && rest.ends_with("`") {
+                        rest[1..rest.len()-1].to_string()
+                    } else if rest.starts_with("⟨") && rest.ends_with("⟩") {
+                        rest[1..rest.len()-1].to_string()
+                    } else {
+                        rest.to_string()
+                    }
+                } else {
+                    id_str.clone()
+                };
+                
+                let mut r = v;
+                // Replace id with cleaned version
+                if let Some(obj) = r.as_object_mut() {
+                    obj.insert("id".to_string(), serde_json::json!(pure_id));
+                }
+                serde_json::from_value(r).ok()
+            })
             .collect();
 
         Ok(records.into_iter().next())
@@ -334,7 +381,7 @@ impl SessionDb {
             .map_err(|e| AgentError::Database(format!("Failed to delete messages: {}", e)))?;
 
         self.db
-            .query("DELETE session WHERE id = type::thing('session', $id)")
+            .query("DELETE session WHERE id = type::record('session', $id)")
             .bind(("id", id.to_string()))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to delete session: {}", e)))?;
@@ -345,7 +392,7 @@ impl SessionDb {
     pub async fn update_session_title(&self, id: &str, title: &str) -> Result<(), AgentError> {
         let cleaned = Self::sanitize_title(title)?;
         self.db
-            .query("UPDATE session SET title = $title WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET title = $title WHERE id = type::record('session', $id)")
             .bind(("id", id.to_string()))
             .bind(("title", cleaned))
             .await
@@ -355,7 +402,7 @@ impl SessionDb {
 
     pub async fn update_session_model(&self, id: &str, model: &str) -> Result<(), AgentError> {
         self.db
-            .query("UPDATE session SET model = $model WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET model = $model WHERE id = type::record('session', $id)")
             .bind(("id", id.to_string()))
             .bind(("model", model.to_string()))
             .await
@@ -366,7 +413,7 @@ impl SessionDb {
     pub async fn end_session(&self, id: &str, reason: &str) -> Result<(), AgentError> {
         let now = chrono::Utc::now().timestamp_millis() as f64 / 1000.0;
         self.db
-            .query("UPDATE session SET ended_at = $ts, end_reason = $reason WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET ended_at = $ts, end_reason = $reason WHERE id = type::record('session', $id)")
             .bind(("id", id.to_string()))
             .bind(("ts", now))
             .bind(("reason", reason.to_string()))
@@ -377,7 +424,7 @@ impl SessionDb {
 
     pub async fn reopen_session(&self, id: &str) -> Result<(), AgentError> {
         self.db
-            .query("UPDATE session SET ended_at = NONE, end_reason = NONE WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET ended_at = NONE, end_reason = NONE WHERE id = type::record('session', $id)")
             .bind(("id", id.to_string()))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to reopen session: {}", e)))?;
@@ -529,7 +576,7 @@ impl SessionDb {
 
         // Update message count
         self.db
-            .query("UPDATE session SET message_count = $count WHERE id = type::thing('session', $session_id)")
+            .query("UPDATE session SET message_count = $count WHERE id = type::record('session', $session_id)")
             .bind(("session_id", session_id.to_string()))
             .bind(("count", messages.len() as i64))
             .await
@@ -618,7 +665,7 @@ impl SessionDb {
 
     pub async fn request_session_handoff(&self, session_id: &str, platform: &str) -> Result<(), AgentError> {
         self.db
-            .query("UPDATE session SET handoff_state = 'pending', handoff_platform = $platform WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET handoff_state = 'pending', handoff_platform = $platform WHERE id = type::record('session', $id)")
             .bind(("id", session_id.to_string()))
             .bind(("platform", platform.to_string()))
             .await
@@ -657,7 +704,7 @@ impl SessionDb {
 
     pub async fn claim_session_handoff(&self, session_id: &str) -> Result<bool, AgentError> {
         let result: Vec<serde_json::Value> = self.db
-            .query("UPDATE session SET handoff_state = 'running' WHERE id = type::thing('session', $id) AND handoff_state = 'pending' RETURN BEFORE")
+            .query("UPDATE session SET handoff_state = 'running' WHERE id = type::record('session', $id) AND handoff_state = 'pending' RETURN BEFORE")
             .bind(("id", session_id.to_string()))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to claim handoff: {}", e)))?
@@ -674,7 +721,7 @@ impl SessionDb {
 
     pub async fn complete_session_handoff(&self, session_id: &str) -> Result<(), AgentError> {
         self.db
-            .query("UPDATE session SET handoff_state = 'completed', handoff_error = NONE WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET handoff_state = 'completed', handoff_error = NONE WHERE id = type::record('session', $id)")
             .bind(("id", session_id.to_string()))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to complete handoff: {}", e)))?;
@@ -688,7 +735,7 @@ impl SessionDb {
             error.to_string()
         };
         self.db
-            .query("UPDATE session SET handoff_state = 'failed', handoff_error = $error WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET handoff_state = 'failed', handoff_error = $error WHERE id = type::record('session', $id)")
             .bind(("id", session_id.to_string()))
             .bind(("error", truncated))
             .await
@@ -703,7 +750,7 @@ impl SessionDb {
         user_id: Option<&str>,
     ) -> Result<(), AgentError> {
         self.db
-            .query("UPDATE session SET source = $source, user_id = $user_id WHERE id = type::thing('session', $id)")
+            .query("UPDATE session SET source = $source, user_id = $user_id WHERE id = type::record('session', $id)")
             .bind(("id", session_id.to_string()))
             .bind(("source", source.to_string()))
             .bind(("user_id", user_id.map(|s| s.to_string())))
@@ -856,5 +903,59 @@ mod tests {
     fn test_escape_fts5_query() {
         let escaped = SessionDb::escape_fts5_query("hello-world AND test");
         assert_eq!(escaped, "hello world AND test");
+    }
+
+    // Integration test for WebSocket connection (requires SurrealDB server running)
+    #[tokio::test]
+    #[ignore] // Run with: cargo test -- --include-ignored
+    async fn test_websocket_connection() {
+        // Connect to local SurrealDB
+        let db = SessionDb::connect_local().await.expect("Failed to connect");
+
+        // Create a test session
+        let session = SessionRecord {
+            id: "test-session-001".to_string(),
+            source: "cli".to_string(),
+            user_id: None,
+            model: Some("anthropic/claude-opus-4.6".to_string()),
+            system_prompt: None,
+            parent_session_id: None,
+            started_at: chrono::Utc::now().timestamp_millis() as f64 / 1000.0,
+            ended_at: None,
+            end_reason: None,
+            message_count: 0,
+            tool_call_count: 0,
+            input_tokens: 0,
+            output_tokens: 0,
+            cache_read_tokens: 0,
+            cache_write_tokens: 0,
+            reasoning_tokens: 0,
+            estimated_cost_usd: None,
+            title: Some("Test Session".to_string()),
+            handoff_state: None,
+            handoff_platform: None,
+            handoff_error: None,
+        };
+
+        // Save session
+        db.save_session(&session).await.expect("Failed to save session");
+
+        // Retrieve session
+        let retrieved = db.get_session("test-session-001").await.expect("Failed to get session");
+        assert!(retrieved.is_some());
+        let retrieved = retrieved.unwrap();
+        assert_eq!(retrieved.id, "test-session-001");
+        assert_eq!(retrieved.source, "cli");
+        assert_eq!(retrieved.title, Some("Test Session".to_string()));
+
+        // Update title
+        db.update_session_title("test-session-001", "Updated Title").await.expect("Failed to update title");
+        let updated = db.get_session("test-session-001").await.expect("Failed to get session").unwrap();
+        assert_eq!(updated.title, Some("Updated Title".to_string()));
+
+        // Delete session
+        db.delete_session("test-session-001").await.expect("Failed to delete session");
+        let deleted = db.get_session("test-session-001").await.expect("Failed to get session");
+        assert!(deleted.is_none());
     }
 }
