@@ -886,7 +886,169 @@ Agent 决定如何处理错误:
 
 ---
 
-## 七、已知问题与解决方案
+## 七、SurrealDB 部署模式
+
+### 7.1 两种部署模式对比
+
+| 特性 | 嵌入式模式 | 独立进程模式 |
+|------|-----------|-------------|
+| **EdgeCrab 编译** | 需要编译 RocksDB C++（10-20分钟） | 只编译 reqwest（几秒） |
+| **二进制体积** | +30MB | 几乎不增加 |
+| **依赖管理** | 数据库编译进 EdgeCrab | 数据库独立安装 |
+| **资源隔离** | AffinityPool bug 影响 EdgeCrab 进程 | 隔离在 SurrealDB 进程 |
+| **启动方式** | 直接运行 EdgeCrab | 需要先启动 SurrealDB |
+| **网络开销** | 零（内存共享） | 本地回环 <1ms |
+| **升级维护** | 需要重新编译 EdgeCrab | 可独立升级 |
+
+### 7.2 推荐模式：独立进程 + 自动管理
+
+**设计目标**：用户体验接近嵌入式，但保持架构隔离。
+
+#### 目录结构
+
+```
+# 二进制文件（和 EdgeCrab 放一起或系统 PATH）
+/usr/local/bin/edgecrab
+/usr/local/bin/surreal          # SurrealDB 官方二进制（首次运行时自动下载）
+
+# 数据目录（用户工作目录，可配置）
+~/.edgecrab/
+├── config.yaml                  # EdgeCrab 配置
+├── sessions.db                  # SQLite（保留，用于 Kanban 等）
+├── surreal_data/                # SurrealDB 数据库文件
+├── memories/                    # Agent 记忆
+└── skills/                      # 技能库
+```
+
+#### 自动管理流程
+
+```rust
+// EdgeCrab 启动时的 SurrealDB 管理逻辑
+
+fn ensure_surrealdb_running() -> Result<SurrealClient> {
+    const SURREAL_PORT: u16 = 8000;
+    const SURREAL_BINARY_URL: &str = "https://github.com/surrealdb/surrealdb/releases/latest/download/surreal-linux-x86_64.tar.gz";
+    
+    // Step 1: 检查 SurrealDB 是否已运行
+    if check_health(SURREAL_PORT).is_ok() {
+        return connect(SURREAL_PORT);  // 已运行，直接连接
+    }
+    
+    // Step 2: 检查二进制是否存在
+    let surreal_bin = get_surreal_binary_path();  // ~/.edgecrab/bin/surreal 或 EdgeCrab 同目录
+    if !surreal_bin.exists() {
+        download_surrealdb(SURREAL_BINARY_URL, &surreal_bin)?;
+    }
+    
+    // Step 3: 启动 SurrealDB 进程
+    let data_dir = get_data_dir().join("surreal_data");
+    Command::new(&surreal_bin)
+        .args([
+            "start",
+            "--user", "root",
+            "--pass", "root",
+            "--bind", &format!("0.0.0.0:{}", SURREAL_PORT),
+            &format!("file://{}", data_dir.display()),
+        ])
+        .spawn()
+        .context("启动 SurrealDB 失败")?;
+    
+    // Step 4: 等待就绪（最多 30 秒）
+    for _ in 0..30 {
+        if check_health(SURREAL_PORT).is_ok() {
+            return connect(SURREAL_PORT);
+        }
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    
+    Err(anyhow!("SurrealDB 启动超时"))
+}
+```
+
+#### 用户体验
+
+```bash
+# 首次运行
+$ ./edgecrab
+[SurrealDB] 首次运行，正在下载... (~50MB)
+[SurrealDB] 下载完成，启动中...
+[SurrealDB] 就绪 ✓ (localhost:8000)
+[EdgeCrab] 欢迎使用！
+
+# 后续运行（二进制已缓存）
+$ ./edgecrab
+[SurrealDB] 检测到已有进程运行 ✓
+[EdgeCrab] 欢迎使用！
+
+# 或 SurrealDB 未运行
+$ ./edgecrab
+[SurrealDB] 启动中...
+[SurrealDB] 就绪 ✓
+[EdgeCrab] 欢迎使用！
+```
+
+### 7.3 Cargo.toml 配置
+
+#### 嵌入式模式（当前）
+
+```toml
+[workspace.dependencies]
+surrealdb = { version = "3.2", default-features = false, features = ["kv-mem", "kv-rocksdb"] }
+```
+
+#### 独立进程模式（推荐）
+
+```toml
+[workspace.dependencies]
+# 方案 A：使用官方客户端（仍有一定体积）
+surrealdb = { version = "3", default-features = false, features = ["protocol-http"] }
+
+# 方案 B：直接用 reqwest（最轻量）
+# 不需要 surrealdb crate，直接用已有的 reqwest
+```
+
+### 7.4 HTTP API 调用示例
+
+```rust
+use reqwest::Client;
+
+pub struct SurrealClient {
+    client: Client,
+    base_url: String,
+    auth_header: String,
+}
+
+impl SurrealClient {
+    pub async fn query(&self, sql: &str) -> Result<Vec<Value>> {
+        let response = self.client
+            .post(&format!("{}/sql", self.base_url))
+            .header("Authorization", &self.auth_header)  // Basic cm9vdDpyb290
+            .header("NS", "ec")
+            .header("DB", "sessions")
+            .header("Accept", "application/json")
+            .body(sql.to_string())
+            .send()
+            .await?
+            .json::<SurrealResponse>()
+            .await?;
+        
+        Ok(response.result)
+    }
+}
+```
+
+### 7.5 部署建议
+
+| 场景 | 推荐模式 | 原因 |
+|------|---------|------|
+| **开发/测试** | 独立进程 | 编译快，调试方便 |
+| **N100 边缘设备** | 独立进程 + Docker 限制 2 核 | 隔离 AffinityPool bug |
+| **单机生产** | 独立进程 | 维护简单 |
+| **容器化部署** | 独立容器 | 微服务架构 |
+
+---
+
+## 八、已知问题与解决方案
 
 ### 7.1 SurrealDB CPU Bug（临时规避）
 
