@@ -3,7 +3,7 @@
 Instructions for AI coding assistants and developers working on the edgecrab codebase.
 
 ## Development Environment
-
+编译程序的时候要重定向到log中，因为编译过程可能需要20分钟之久，所以需要等待很长的时间。
 ```bash
 cargo run               # launches the default CLI target from the workspace root
 cargo build --workspace             # debug build for the full workspace

@@ -11,6 +11,11 @@
 //! - `surrealdb`: SurrealDB with vector search capabilities
 //!
 //! The public API is identical regardless of which backend is selected.
+//!
+//! # Note on Kanban Module
+//!
+//! The kanban module currently only supports SQLite. When using `surrealdb`
+//! feature, kanban functionality is disabled.
 
 #![deny(clippy::unwrap_used)]
 #![cfg_attr(test, allow(clippy::unwrap_used))]
@@ -23,23 +28,35 @@ pub mod session_db;
 #[cfg(feature = "surrealdb")]
 pub mod session_db_surreal;
 
-// ── Common modules ──────────────────────────────────────────────────────────
+// ── Kanban module (SQLite only for now) ──────────────────────────────────────
 
+#[cfg(feature = "sqlite")]
 pub mod kanban_db;
+
+#[cfg(feature = "sqlite")]
 pub mod kanban_board;
+
+#[cfg(feature = "sqlite")]
 pub mod kanban_rate_limit;
+
+#[cfg(feature = "sqlite")]
 pub mod kanban_worker_context;
 
 // ── Re-exports ──────────────────────────────────────────────────────────────
 
+#[cfg(feature = "sqlite")]
 pub use kanban_board::{
     DEFAULT_BOARD, ensure_board, get_current_board, kanban_db_path_for_board, kanban_home,
     list_board_slugs, set_current_board,
 };
+
+#[cfg(feature = "sqlite")]
 pub use kanban_db::{
     KanbanComment, KanbanDb, KanbanDecomposeChild, KanbanEvent, KanbanNotifySub, KanbanRun,
     KanbanStatus, KanbanTask, DEFAULT_FAILURE_LIMIT, KANBAN_NOTIFY_TERMINAL_KINDS, kanban_db_path,
 };
+
+#[cfg(feature = "sqlite")]
 pub use kanban_worker_context::build_worker_context;
 
 // Re-export types based on feature flag

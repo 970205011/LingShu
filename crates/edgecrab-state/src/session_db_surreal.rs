@@ -1129,7 +1129,7 @@ impl SessionDb {
     // ── FTS utilities ───────────────────────────────────────────────────
 
     pub fn escape_fts5_query(query: &str) -> String {
-        query.replace('-', ' ').replace('"', "\\\"").replace('*', "\\*")
+        query.replace('-', " ").replace('"', "\\\"").replace('*', "\\*")
     }
 }
 
