@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
-default = ["sqlite"]
+default = ["surrealdb"]
 sqlite = ["dep:rusqlite"]
 surrealdb = ["dep:surrealdb"]
 

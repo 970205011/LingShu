@@ -7,8 +7,8 @@
 //!
 //! This crate supports two database backends, selected via feature flags:
 //!
-//! - `sqlite` (default): SQLite with WAL mode and FTS5 full-text search
-//! - `surrealdb`: SurrealDB with vector search capabilities
+//! - `surrealdb` (default): SurrealDB with vector search, real-time subscriptions
+//! - `sqlite`: SQLite with WAL mode and FTS5 full-text search (legacy)
 //!
 //! The public API is identical regardless of which backend is selected.
 //!
