@@ -16,6 +16,7 @@ edgecrab-plugins = { workspace = true }
 edgecrab-lsp = { workspace = true }
 edgecrab-tools = { workspace = true }
 edgecrab-state = { workspace = true }
+edgecrab-embedding = { workspace = true }
 edgecrab-security = { workspace = true }
 edgequake-llm = { workspace = true }
 anyhow = { workspace = true }

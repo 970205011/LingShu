@@ -2662,6 +2662,7 @@ dependencies = [
  "chrono",
  "dirs 5.0.1",
  "dotenvy",
+ "edgecrab-embedding",
  "edgecrab-lsp",
  "edgecrab-plugins",
  "edgecrab-security",

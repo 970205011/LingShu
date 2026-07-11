@@ -80,6 +80,8 @@ pub struct AppConfig {
     pub web: WebToolsConfig,
     /// LM Studio / Ollama harness tuning (prefill prune lives in code; see spec 014).
     pub local_inference: LocalInferenceConfig,
+    /// Text embedding service for vector search.
+    pub embedding: edgecrab_embedding::EmbeddingConfig,
 }
 
 /// Local inference provider harness options (deterministic; active by default on lmstudio/ollama).
