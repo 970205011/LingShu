@@ -23,8 +23,45 @@ const REAL_EVEY_REPO_URL: &str = "https://github.com/42-evey/hermes-plugins";
 const REAL_EVEY_REF: &str = "816c99efdd3ed86e3d253632415b9482123c50cd";
 
 fn clone_repo_checkout_ref_or_head(repo_url: &str, git_ref: &str, path: &Path, label: &str) {
+    let path_str = path.to_str().expect("utf8 path");
+
     if path.exists() {
-        return;
+        let lock_path = path.join(".git/index.lock");
+        let _ = std::fs::remove_file(&lock_path);
+
+        let head_output = Command::new("git")
+            .args(["-C", path_str, "rev-parse", "HEAD"])
+            .output()
+            .expect("git rev-parse HEAD");
+        if head_output.status.success() {
+            let current_head = String::from_utf8_lossy(&head_output.stdout).trim().to_string();
+            if current_head.starts_with(git_ref) || git_ref.starts_with(&current_head) {
+                return;
+            }
+        }
+
+        let fetch = Command::new("git")
+            .args([
+                "-C",
+                path_str,
+                "fetch",
+                "--depth",
+                "1",
+                "origin",
+                git_ref,
+            ])
+            .status()
+            .expect("git fetch repo ref");
+        if fetch.success() {
+            let checkout = Command::new("git")
+                .args(["-C", path_str, "checkout", "FETCH_HEAD"])
+                .status()
+                .expect("git checkout fetched ref");
+            assert!(checkout.success(), "failed to checkout fetched {label} ref");
+            return;
+        }
+
+        panic!("failed to resolve pinned {label} ref {git_ref} in existing repo at {path_str}");
     }
 
     let status = Command::new("git")
@@ -32,14 +69,14 @@ fn clone_repo_checkout_ref_or_head(repo_url: &str, git_ref: &str, path: &Path, l
             "clone",
             "--filter=blob:none",
             repo_url,
-            path.to_str().expect("utf8 path"),
+            path_str,
         ])
         .status()
         .expect("git clone");
     assert!(status.success(), "failed to clone {label}");
 
     let checkout = Command::new("git")
-        .args(["-C", path.to_str().expect("utf8 path"), "checkout", git_ref])
+        .args(["-C", path_str, "checkout", git_ref])
         .status()
         .expect("git checkout repo ref");
     if checkout.success() {
@@ -49,7 +86,7 @@ fn clone_repo_checkout_ref_or_head(repo_url: &str, git_ref: &str, path: &Path, l
     let fetch = Command::new("git")
         .args([
             "-C",
-            path.to_str().expect("utf8 path"),
+            path_str,
             "fetch",
             "--depth",
             "1",
@@ -60,21 +97,14 @@ fn clone_repo_checkout_ref_or_head(repo_url: &str, git_ref: &str, path: &Path, l
         .expect("git fetch repo ref");
     if fetch.success() {
         let checkout = Command::new("git")
-            .args([
-                "-C",
-                path.to_str().expect("utf8 path"),
-                "checkout",
-                "FETCH_HEAD",
-            ])
+            .args(["-C", path_str, "checkout", "FETCH_HEAD"])
             .status()
             .expect("git checkout fetched ref");
         assert!(checkout.success(), "failed to checkout fetched {label} ref");
         return;
     }
 
-    eprintln!(
-        "warning: failed to resolve pinned {label} ref {git_ref}; using cloned default branch HEAD"
-    );
+    panic!("failed to resolve pinned {label} ref {git_ref}");
 }
 
 fn edgecrab() -> Command {
