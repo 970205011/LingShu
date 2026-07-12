@@ -527,7 +527,12 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
         let input = prompt_line("  API key env var [OPENAI_API_KEY]: ")?;
         let trimmed = input.trim();
         if !trimmed.is_empty() {
-            config.api_key_env = Some(trimmed.to_string());
+            if is_valid_env_var_name(trimmed) {
+                config.api_key_env = Some(trimmed.to_string());
+            } else {
+                println!("  ! Invalid environment variable name. Using default OPENAI_API_KEY.");
+                config.api_key_env = Some("OPENAI_API_KEY".to_string());
+            }
         } else {
             config.api_key_env = None;
         }
@@ -1428,7 +1433,24 @@ fn choose_provider_interactively() -> anyhow::Result<String> {
         // Custom OpenAI-compatible endpoint
         println!("  Selected: Custom OpenAI-compatible endpoint");
         println!("  You can configure the base URL and API key in the model settings.");
-        Ok("openai".to_string())
+        
+        let env_var = prompt_line("  API key env var [OPENAI_API_KEY]: ")?;
+        let env_var = if env_var.trim().is_empty() {
+            "OPENAI_API_KEY".to_string()
+        } else {
+            sanitize_input(env_var.trim().to_string())
+        };
+        
+        if std::env::var(&env_var).is_ok() {
+            println!("  ✓ ${env_var} already set in environment");
+        } else {
+            let key = prompt_secret(&format!("  API key for {env_var}"))?;
+            if !key.trim().is_empty() {
+                save_env_key(&env_var, key.trim())?;
+            }
+        }
+        
+        Ok("openai-compatible".to_string())
     }
 }
 
@@ -1474,6 +1496,21 @@ fn prompt_yes_no(question: &str, default: bool) -> io::Result<bool> {
         .wait_for_newline(true)
         .interact()
         .map_err(dialoguer_to_io)
+}
+
+/// Check if a string is a valid environment variable name.
+/// Valid env var names start with a letter or underscore, followed by
+/// letters, numbers, or underscores.
+fn is_valid_env_var_name(name: &str) -> bool {
+    if name.is_empty() {
+        return false;
+    }
+    let mut chars = name.chars();
+    let first = chars.next().unwrap();
+    if !first.is_ascii_alphabetic() && first != '_' {
+        return false;
+    }
+    chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
 /// Read a line from stdin using dialoguer Input (styled, parity with gateway_setup).
