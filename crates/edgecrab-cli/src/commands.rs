@@ -242,6 +242,8 @@ pub enum CommandResult {
     LoginTarget(String),
     /// Clear cached auth state for one or all targets.
     LogoutTarget(Option<String>),
+    /// Manage SurrealDB state (`/db status|start|stop|install`).
+    ShowDatabase(String),
     /// Manage dynamic gateway webhook subscriptions.
     WebhookCommand(crate::cli_args::WebhookCommand),
     /// Plan or execute a local uninstall action.
@@ -1364,6 +1366,13 @@ impl CommandRegistry {
             aliases: &["kb"],
             description: "Multi-agent task board (list, create, claim, complete)",
             handler: |args| CommandResult::ShowKanban(args.trim().to_string()),
+        });
+
+        self.register(Command {
+            name: "db",
+            aliases: &["database"],
+            description: "Manage SurrealDB state (status, start, stop, install)",
+            handler: |args| CommandResult::ShowDatabase(args.trim().to_string()),
         });
 
         self.register(Command {

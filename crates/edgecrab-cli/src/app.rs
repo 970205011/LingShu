@@ -9533,6 +9533,25 @@ impl App {
                     OutputRole::System,
                 );
             }
+            CommandResult::ShowDatabase(args) => {
+                let output = match args.as_str() {
+                    "status" => edgecrab_state::surreal_status().unwrap_or_else(|e| e.to_string()),
+                    "start" => match edgecrab_state::ensure_surreal_running() {
+                        Ok(_) => "SurrealDB started successfully".to_string(),
+                        Err(e) => format!("Failed to start SurrealDB: {}", e),
+                    },
+                    "stop" => match edgecrab_state::surreal_stop() {
+                        Ok(_) => "SurrealDB stopped".to_string(),
+                        Err(e) => format!("Failed to stop SurrealDB: {}", e),
+                    },
+                    "install" => match edgecrab_state::ensure_surreal_available() {
+                        Ok(_) => "SurrealDB is already installed or installation successful".to_string(),
+                        Err(e) => format!("Failed to install SurrealDB: {}", e),
+                    },
+                    _ => "/db status|start|stop|install".to_string(),
+                };
+                self.push_output(output, OutputRole::System);
+            }
             CommandResult::ShowBundles(args) => {
                 let ctx = Self::skills_scan_context();
                 if let Some(reply) = edgecrab_tools::skills::handle_bundles_subcommand(&ctx, &args)
