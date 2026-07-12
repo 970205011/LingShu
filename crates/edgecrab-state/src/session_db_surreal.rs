@@ -268,6 +268,13 @@ impl SessionDb {
         Self::connect("ws://localhost:8000", "ec", "sessions", "root", "root").await
     }
 
+    /// Open with default database name ("sessions").
+    pub fn open_default() -> Result<Self, AgentError> {
+        let backend = SurrealBackend::open_default()?;
+        Self::init_schema(&backend)?;
+        Ok(Self { backend })
+    }
+
     // ── Session CRUD ──────────────────────────────────────────────────
 
     pub async fn save_session(&self, session: &SessionRecord) -> Result<(), AgentError> {

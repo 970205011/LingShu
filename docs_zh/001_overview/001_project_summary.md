@@ -45,14 +45,14 @@ edgecrab migrate   # imports ~/.hermes/ → ~/.edgecrab/
 
 在生产环境中跨多个渠道（终端、Telegram、Discord、VS Code、定时任务）运行 AI 代理，通常意味着每个渠道都要维护独立的代理运行时，在每个集成中重复实现提示词组装、工具分发、安全检查和会话持久化。
 
-EdgeCrab 通过提供一个**单一的 Rust 二进制文件**解决了这个问题，该文件包含一个共享的代理运行时（`edgecrab-core`），所有前端都委托给它。您只需在一个地方处理工具执行逻辑，在一个地方调优系统提示词，在一个地方加固安全，无论会话来自哪里，都统一存储在一个 SQLite 数据库中。
+EdgeCrab 通过提供一个**单一的 Rust 二进制文件**解决了这个问题，该文件包含一个共享的代理运行时（`edgecrab-core`），所有前端都委托给它。您只需在一个地方处理工具执行逻辑，在一个地方调优系统提示词，在一个地方加固安全，无论会话来自哪里，都统一存储在一个 SurrealDB 数据库中。
 
 这种设计带来的具体好处：
 
 | 关注点 | 没有 EdgeCrab | 有 EdgeCrab |
 |---|---|---|
 | 工具分发 | 每个前端重新实现 | `ToolRegistry` 包含 91 个已注册的核心工具 |
-| 会话历史 | 按渠道隔离 | 统一的 SQLite 数据库，支持 FTS5 搜索 |
+| 会话历史 | 按渠道隔离 | 统一的 SurrealDB 数据库，支持 BM25 全文搜索 |
 | 安全 | 每个集成自行决定 | `CommandScanner`、`PathJail`、`InjectionCheck` 在注册表级别强制执行 |
 | 提示组装 | 手工编写字符串 | `PromptBuilder` 支持内存、技能和上下文文件注入 |
 | 上下文溢出 | OOM 或截断 | 5 遍压缩管道，使用 LLM 总结历史 |
@@ -138,7 +138,7 @@ pub struct Agent {
   │     └── text response? → break                   │
   │                                                  │
   │  7. Optional learning reflection (≥5 tool calls) │
-  │  8. Persist session to SQLite                    │
+  │  8. Persist session to SurrealDB                 │
   └────────────────────┬────────────────────────────┘
                        │ ConversationResult
                        ▼
@@ -156,7 +156,8 @@ edgecrab/
 ├── crates/
 │   ├── edgecrab-types/        ← leaf: Message, AgentError, ToolSchema, Usage
 │   ├── edgecrab-security/     ← path jail, cmd scan, injection, redaction
-│   ├── edgecrab-state/        ← SQLite WAL + FTS5 session persistence
+│   ├── edgecrab-state/        ← SurrealDB 会话持久化（BM25 全文搜索）
+│   ├── edgecrab-embedding/    ← 向量嵌入服务（支持云端和本地模型）
 │   ├── edgecrab-cron/         ← schedule parsing, job store, delivery metadata
 │   ├── edgecrab-tools/        ← registry, 91 tools, toolsets, process table
 │   ├── edgecrab-core/         ← Agent, loop, prompt builder, compression, routing
@@ -183,7 +184,7 @@ edgecrab/
 | 已注册核心工具 | 91 | `edgecrab-tools/src/toolsets.rs` `CORE_TOOLS` |
 | CLI 斜杠命令 | 53 | `edgecrab-cli/src/commands.rs` |
 | 网关适配器 | 15 | `edgecrab-gateway/src/lib.rs` |
-| SQLite 架构版本 | 6 | `edgecrab-state/src/session_db.rs` |
+| 数据库后端 | SurrealDB | `edgecrab-state/src/session_db_surreal.rs` |
 | 命令扫描模式 | ~40 字面量 + 正则二次检查 | `edgecrab-security/src/command_scan.rs` |
 | 最大压缩重试次数 | 3 | `conversation.rs: MAX_RETRIES` |
 | 技能反思阈值 | 5 次工具调用 | `conversation.rs: SKILL_REFLECTION_THRESHOLD` |
@@ -210,6 +211,9 @@ Release profile 使用 `lto = true`、`codegen-units = 1`、`strip = true`。
 **5. 工具层的特征对象解耦。**
 `edgecrab-tools` 将 `SubAgentRunner` 和 `GatewaySender` 定义为 trait；`edgecrab-core` 实现它们。这打破了工具（需要运行子代理）和核心（拥有代理）之间明显的循环依赖。
 
+**6. SurrealDB 作为默认数据库后端。**
+SurrealDB 提供实时订阅、BM25 全文搜索和向量搜索能力，同时保持嵌入式部署的便利性。数据存储在 `~/.edgecrab/surreal_data/`，与 EdgeCrab 配置在一起。
+
 ---
 
 ## 快速开始清单
@@ -235,6 +239,11 @@ edgecrab --toolset coding "refactor src/lib.rs to use thiserror"
 
 # Start the multi-platform gateway
 edgecrab gateway start
+
+# Manage SurrealDB
+edgecrab /db status          # 检查数据库状态
+edgecrab /db start           # 启动数据库
+edgecrab /db stop            # 停止数据库
 ```
 
 ---
@@ -246,8 +255,11 @@ edgecrab gateway start
 `~/.edgecrab/config.yaml` 中配置 `model.name`。
 
 **问：会话历史存储在哪里？**
-`~/.edgecrab/state.db` ——一个启用 WAL 模式和 FTS5 全文搜索的 SQLite 数据库。
+`~/.edgecrab/surreal_data/` ——一个使用 RocksDB 持久化的 SurrealDB 数据库，支持 BM25 全文搜索。
 详见 [会话存储](../009_config_state/002_session_storage.md)。
+
+**问：我需要单独安装 SurrealDB 吗？**
+不需要。EdgeCrab 会自动安装和启动 SurrealDB。您也可以使用 `/db` 命令手动管理。
 
 **问：如何添加自己的工具？**
 实现 `ToolHandler`，调用 `inventory::submit!`，然后重新编译。详见
@@ -269,3 +281,4 @@ edgecrab gateway start
 - 工具分发详情 → [工具注册表](../004_tools_system/001_tool_registry.md)
 - 安全模型 → [安全](../011_security/001_security.md)
 - 配置解析 → [配置和状态](../009_config_state/001_config_state.md)
+- 向量嵌入 → [edgecrab-embedding](https://github.com/970205011/edgecrab/tree/main/crates/edgecrab-embedding)

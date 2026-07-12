@@ -14,7 +14,7 @@ cargo clippy --workspace -- -D warnings   # lint（零警告要求）
 
 **二进制文件位置：** `target/release/edgecrab`  
 **用户配置：** `~/.edgecrab/config.yaml`（设置）  
-**状态目录：** `~/.edgecrab/`（记忆、技能、会话）
+**状态目录：** `~/.edgecrab/`（记忆、技能、会话、SurrealDB 数据）
 
 ---
 
@@ -49,7 +49,7 @@ edgecrab/
 │   │       ├── browser.rs       无头 Chrome 自动化（CDP）
 │   │       ├── memory.rs        持久化代理内存（MEMORY.md / USER.md）
 │   │       ├── skills.rs        技能库（列表/查看/管理）
-│   │       ├── session_search.rs SQLite FTS5 会话搜索
+│   │       ├── session_search.rs SurrealDB BM25 会话搜索
 │   │       ├── execute_code.rs  沙箱代码执行
 │   │       ├── delegate_task.rs 子代理委派
 │   │       ├── mcp_client.rs    MCP 客户端 — stdio + HTTP 带 Bearer token OAuth
@@ -66,7 +66,14 @@ edgecrab/
 │   │       ├── skills_hub.rs   远程技能注册表 + 安装
 │   │       ├── skills_guard.rs 外部技能安全扫描器
 │   │       └── skills_sync.rs  基于清单的技能同步/播种
-│   ├── edgecrab-state/      SQLite WAL + FTS5 会话存储
+│   ├── edgecrab-state/      SurrealDB 会话存储（BM25 全文搜索）
+│   │   ├── surreal_backend.rs 共享 SurrealDB 后端 — 运行时和 WebSocket 连接
+│   │   ├── session_db_surreal.rs SessionDb SurrealDB 实现
+│   │   └── kanban_db_surreal.rs KanbanDb SurrealDB 实现
+│   ├── edgecrab-embedding/  向量嵌入服务（支持云端和本地模型）
+│   │   ├── config.rs        嵌入配置
+│   │   ├── http.rs          HTTP 客户端
+│   │   └── service.rs       嵌入服务
 │   ├── edgecrab-security/   路径安全、SSRF 防护、命令扫描器、代理
 │   ├── edgecrab-plugins/    插件系统（WASM + Lua）
 │   ├── edgecrab-command-catalog/  斜杠命令定义目录
@@ -94,6 +101,7 @@ edgecrab/
 │   ├── edgecrab-acp/        ACP JSON-RPC 2.0 stdio 适配器（VS Code 集成）
 │   └── edgecrab-migrate/    导入 hermes-agent 配置/记忆/技能
 └── docs/                    架构文档、指南、功能规格
+    └── surreal/             SurrealDB 相关文档和 systemd 服务模板
 ```
 
 **Crate 依赖图：**
@@ -105,8 +113,9 @@ edgecrab-security  (仅类型)
 edgecrab-tools   (类型 + 安全)
      ↑
 edgecrab-state   (类型)
+edgecrab-embedding  (类型)
      ↑
-edgecrab-core    (工具 + 状态 + 安全 + 类型)
+edgecrab-core    (工具 + 状态 + 安全 + 类型 + 嵌入)
      ↑
 edgecrab-cli, edgecrab-gateway, edgecrab-acp, edgecrab-migrate, edgecrab-plugins
 ```
@@ -157,7 +166,7 @@ steer_tx.send(SteeringEvent::new(SteeringKind::Stop, "stop after this tool")).ok
 
 ### 持久化目标（Ralph 循环）
 
-持久化目标使代理在长会话、`/compress` 和重启之间保持任务聚焦。目标存储在 SQLite 中（`session_goals` / `session_subgoals` 表），通过 `session_id` 键索引，**位于**消息历史**之外**。
+持久化目标使代理在长会话、`/compress` 和重启之间保持任务聚焦。目标存储在 SurrealDB 中（`session_goals` / `session_subgoals` 表），通过 `session_id` 键索引，**位于**消息历史**之外**。
 
 每个 ReAct 迭代在 `provider.chat(...)` 之前立即追加一个合成的**用户角色**目标块 — 从不修改 `cached_system_prompt`（Anthropic 缓存安全）。
 
@@ -246,6 +255,74 @@ while api_call_count < max_iterations && budget.try_consume() {
 **提示词缓存策略：** 系统提示词通过 `PromptBuilder::build_blocks()` 每个会话组装一次，并缓存在 `SessionState.cached_system_prompt` + `cached_stable_prompt` 中。**稳定**区域（身份、工具指导、行为常量）绝不能包含时间戳、会话 ID、上下文文件、内存或技能 — 这些属于**动态**区域，以便 Anthropic 的跨会话前缀缓存可以命中。不要在会话中途重建或修改缓存的系统提示词（会使缓存断点失效）。唯一例外是手动 `/compress` 或自动压缩事件。配置：`cache.prompt_prefix.enabled` 和 `cache.prompt_prefix.ttl`（`"5m"` 或 `"1h"`；默认 `"1h"`）。目标、文件变异页脚和引导注入到 `messages` 中，从不注入到缓存的系统提示词中。
 
 **注入扫描：** 所有上下文文件（AGENTS.md、SOUL.md、.edgecrab.md 等）在注入前都会扫描提示注入模式。被阻止的文件会被替换为 `[BLOCKED: ...]` 占位符。
+
+---
+
+## SurrealDB 后端（edgecrab-state）
+
+### 架构
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                    Agent / Gateway                          │
+│   save_session()   get_messages()   list_sessions_rich()      │
+└──────────────────────────┬───────────────────────────────────┘
+                           │ SessionDb API
+                           ▼
+┌──────────────────────────────────────────────────────────────┐
+│                     SurrealBackend                           │
+│  ┌─────────────────┐  ┌─────────────────────────────────┐   │
+│  │   Tokio Runtime │  │    Surreal<Client> WebSocket    │   │
+│  │   (worker=2)    │  │       Connection Pool           │   │
+│  └─────────────────┘  └─────────────────────────────────┘   │
+└──────────────────────────┬───────────────────────────────────┘
+                           │ WebSocket
+                           ▼
+                  SurrealDB Server (local)
+                  rocksdb://~/.edgecrab/surreal_data
+```
+
+### 自动安装与启动
+
+EdgeCrab 在首次运行时会自动处理 SurrealDB：
+
+1. **检查可用性**：检查 `surreal` 命令是否在 PATH 中，或在 `~/.surrealdb/`、`~/.cargo/bin/` 等位置查找
+2. **自动安装**：如果未找到，执行官方安装脚本 `curl -sSf https://install.surrealdb.com | sh`
+3. **自动启动**：如果连接失败，自动启动 SurrealDB 服务器
+
+### 配置
+
+**环境变量覆盖：**
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `SURREAL_URL` | `ws://localhost:8000` | WebSocket 连接地址 |
+| `SURREAL_NAMESPACE` | `ec` | 命名空间 |
+| `SURREAL_DATABASE` | `sessions` | 数据库名称 |
+| `SURREAL_USERNAME` | `root` | 用户名 |
+| `SURREAL_PASSWORD` | `root` | 密码 |
+
+**配置文件 (`config.yaml`)：**
+
+```yaml
+surreal:
+  enabled: true
+  url: "ws://localhost:8000"
+  namespace: "ec"
+  database: "sessions"
+  username: "root"
+  password: "root"
+  auto_start: true
+```
+
+### 数据库管理命令
+
+| 命令 | 描述 |
+|---|---|
+| `/db status` | 检查 SurrealDB 是否运行 |
+| `/db start` | 启动 SurrealDB 服务 |
+| `/db stop` | 停止 SurrealDB 服务 |
+| `/db install` | 安装 SurrealDB |
 
 ---
 
@@ -425,6 +502,7 @@ pub fn remove_mcp_token(server_name)        // 删除存储的令牌
 | 会话 | `/new` `/session [list/switch/delete]` `/retry` `/undo` `/stop` `/history` `/save` `/export` `/title` `/resume` |
 | 配置 | `/config` `/prompt` `/verbose` `/personality` `/statusbar` |
 | 工具 | `/tools` `/toolsets` `/reload-mcp` `/mcp-token` `/plugins` |
+| 数据库 | `/db [status\|start\|stop\|install]` |
 | 内存 | `/memory` |
 | 分析 | `/cost` `/usage` `/compress` `/insights` |
 | 外观 | `/theme` `/paste` `/details` `/tail` |
@@ -434,10 +512,19 @@ pub fn remove_mcp_token(server_name)        // 删除存储的令牌
 | 媒体 | `/voice <on\|off\|status>` |
 | 技能 | `/skills [list\|view \<name\>\|install \<path-or-github\>\|remove \<name\>\|hub]` |
 
+### 数据库命令详情
+
+| 命令 | 描述 |
+|---|---|
+| `/db status` | 检查 SurrealDB 是否运行 |
+| `/db start` | 启动 SurrealDB 服务 |
+| `/db stop` | 停止 SurrealDB 服务 |
+| `/db install` | 安装 SurrealDB |
+
 ### MCP 命令详情
 
 | 命令 | 描述 |
-|------|------|
+|---|---|
 | `/reload-mcp` | 删除所有活动 MCP 连接；下次工具调用时强制重新连接 |
 | `/mcp-token set <server> <token>` | 为 HTTP MCP 服务器存储 Bearer 令牌 |
 | `/mcp-token remove <server>` | 删除命名服务器的存储令牌 |
@@ -459,7 +546,7 @@ pub fn remove_mcp_token(server_name)        // 删除存储的令牌
 当 `display.activity_shelf: true`（默认）时，实时轮次状态在转录和状态栏之间渲染。
 
 | 命令 | 描述 |
-|------|------|
+|---|---|
 | `/details` | 打开交互式选择器（如 `/reasoning`、`/statusbar`） |
 | `/details [mode\|status\|cycle]` | 全局架公开：`hidden`、`collapsed`、`expanded` |
 | `/details <section> [mode\|reset]` | 每节覆盖：`thinking`、`tools`、`subagents`、`activity` |
@@ -531,6 +618,31 @@ pub fn remove_mcp_token(server_name)        // 删除存储的令牌
 ### 媒体传递（MEDIA:// 协议）
 
 当代理在响应中包含 `MEDIA:/path/to/file` 时，`DeliveryRouter` 在发送前拦截它，并使用平台的原生媒体上传 API（图片用于图像，语音用于音频，文档用于其他）。
+
+---
+
+## 向量嵌入（edgecrab-embedding）
+
+`edgecrab-embedding` crate 提供向量嵌入服务，支持云端和本地模型：
+
+### 配置
+
+```yaml
+embedding:
+  primary:
+    provider: "openai"
+    model: "text-embedding-3-small"
+    api_key_env: "OPENAI_API_KEY"
+  fallback:
+    provider: "ollama"
+    model: "all-minilm"
+```
+
+### 特性
+
+- 支持多种提供商：OpenAI、Ollama、本地 HTTP 服务
+- Fallback 机制：主提供商失败时自动切换到备用提供商
+- 统一的 HTTP API 模式，简化集成
 
 ---
 
@@ -659,13 +771,13 @@ model_catalog_default.yaml ← 嵌入的默认值（13 个提供商，200+ 模�
 
 ## 状态 / 会话（edgecrab-state）
 
-SQLite WAL + FTS5 用于跨会话历史的快速全文搜索。
+SurrealDB 使用 WebSocket 协议连接，数据存储在 `~/.edgecrab/surreal_data/`（RocksDB）。
 
 ```rust
-let db = SessionDb::open("~/.edgecrab/sessions.db")?;
+let db = SessionDb::open_default()?;
 db.save_session(&session)?;
 db.list_sessions(limit)?;
-db.search_sessions("query text")?;   // FTS5
+db.search_sessions("query text")?;   // BM25 全文搜索
 db.get_messages(session_id)?;
 ```
 
@@ -681,7 +793,7 @@ db.get_messages(session_id)?;
 | 上下文文件 | 提示注入扫描 — 正则表达式 + 不可见 unicode + 同形字 | `edgecrab-core` |
 | 内存写入 | 注入模式在持久化前被阻止 | `edgecrab-tools` |
 | LLM 输出 | 编辑管道 — 在显示前剥离机密/令牌 | `edgecrab-core` |
-| 状态数据库 | WAL 模式 + 完整性检查 | `edgecrab-state` |
+| 状态数据库 | SurrealDB WebSocket + RocksDB 持久化 | `edgecrab-state` |
 | 网关 webhook | Twilio 签名验证、微信 XML 加密 | `edgecrab-gateway` |
 | HTTP 代理 | 出站请求的可选 `HTTPS_PROXY`/`HTTP_PROXY` 支持 | `edgecrab-security` |
 
@@ -732,6 +844,29 @@ edgecrab migrate              # 实时迁移
 
 ---
 
+## systemd 服务（生产部署）
+
+对于生产环境，可以使用 systemd 服务来管理 SurrealDB：
+
+```bash
+# 复制服务模板
+cp docs/surreal/edgecrab-surrealdb.service ~/.config/systemd/user/
+
+# 重载 systemd
+systemctl --user daemon-reload
+
+# 启用并启动服务
+systemctl --user enable --now edgecrab-surrealdb@$USER
+
+# 检查状态
+systemctl --user status edgecrab-surrealdb@$USER
+
+# 查看日志
+journalctl --user -u edgecrab-surrealdb@$USER -f
+```
+
+---
+
 ## 已知陷阱 / 请勿
 
 - **请勿在会话中途重建系统提示词。** 缓存破坏迫使 Anthropic 在每轮重新处理提示词。只在显式 `/compress` 或会话开始时重建。
@@ -770,5 +905,25 @@ cargo doc --no-deps --open          # 浏览生成的文档
 - **rust-analyzer** — Rust 的 LSP 服务器
 - **CodeLLDB** — 调试适配器
 - **Even Better TOML** — Cargo.toml 编辑
+- **mold** — 更快的链接器（需安装：`sudo apt install mold`）
+- **sccache** — 编译缓存（需安装：`sudo apt install sccache`）
 
 除了 `cargo build --workspace` 之外不需要额外设置。
+
+---
+
+## 编译优化
+
+以下配置已在 `.cargo/config.toml` 中启用：
+
+```toml
+[build]
+incremental = true
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+rustc-wrapper = "sccache"
+```
+
+这些优化可以显著减少编译时间：
+- **mold 链接器**：比默认链接器快 5-10 倍
+- **sccache**：缓存编译结果，重复编译更快
+- **增量编译**：只重新编译更改的部分

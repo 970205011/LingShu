@@ -93,17 +93,21 @@ fn schedule_startup_skills_sync() {
     });
 }
 
-pub fn open_state_db(path: &Path) -> anyhow::Result<Arc<SessionDb>> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).with_context(|| {
-            format!(
-                "failed to create state db parent directory {}",
-                parent.display()
-            )
-        })?;
+pub fn open_state_db(_path: &Path) -> anyhow::Result<Arc<SessionDb>> {
+    match edgecrab_state::ensure_surreal_running() {
+        Ok(_) => {
+            tracing::debug!("SurrealDB is running and ready");
+        }
+        Err(e) => {
+            tracing::warn!(
+                "Failed to ensure SurrealDB is running: {}. You may need to start SurrealDB manually: `surreal start --user root --pass root ws://localhost:8000`",
+                e
+            );
+        }
     }
-    let db = SessionDb::open(path)
-        .with_context(|| format!("failed to open state db {}", path.display()))?;
+
+    let db = SessionDb::open_default()
+        .with_context(|| "failed to open SurrealDB state database")?;
     Ok(Arc::new(db))
 }
 
