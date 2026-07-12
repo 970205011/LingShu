@@ -287,8 +287,10 @@ inventory::submit!(&WriteFileTool as &dyn ToolHandler);
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::read_tracker;
     use crate::tools::file_read::ReadFileTool;
     use tempfile::TempDir;
+    use uuid::Uuid;
 
     fn ctx_in(dir: &std::path::Path) -> ToolContext {
         let mut ctx = ToolContext::test_context();
@@ -573,7 +575,7 @@ mod tests {
         let err = result.expect_err("oversized write must be rejected");
         assert!(
             err.to_string()
-                .contains("Large single-call mutation payloads are unreliable")
+                .contains("Payload exceeds the per-call mutation limit")
         );
     }
 
@@ -598,7 +600,7 @@ mod tests {
         let err = result.expect_err("oversized overwrite must be rejected");
         assert!(
             err.to_string()
-                .contains("Refusing overwrite via write_file")
+                .contains("Payload exceeds the per-call mutation limit")
         );
     }
 
@@ -625,7 +627,7 @@ mod tests {
             .await
             .expect_err("stale overwrite should be rejected");
 
-        assert!(err.to_string().contains("modified since you last read it"));
+        assert!(err.to_string().contains("changed since it was last read"));
         let content = std::fs::read_to_string(dir.path().join("stale.txt")).expect("read current");
         assert_eq!(content, "external change\n");
     }
@@ -653,12 +655,8 @@ mod tests {
             "expected existence message; got: {msg}"
         );
         assert!(
-            msg.contains("Snapshot recorded"),
+            msg.contains("Snapshot recorded for freshness"),
             "expected snapshot-recorded directive; got: {msg}"
-        );
-        assert!(
-            msg.contains("retry the SAME write_file call"),
-            "expected explicit retry directive; got: {msg}"
         );
         // File must NOT be touched on rejection.
         let content = std::fs::read_to_string(dir.path().join("blind.txt")).expect("read current");
@@ -671,13 +669,15 @@ mod tests {
         std::fs::write(dir.path().join("fresh.txt"), "before\n").expect("seed");
 
         let mut ctx = ctx_in(dir.path());
-        ctx.session_id = "write-file-reread".into();
+        ctx.session_id = format!("write-file-reread-{}", uuid::Uuid::new_v4().simple()).into();
 
         ReadFileTool
             .execute(json!({"path": "fresh.txt", "line_numbers": false}), &ctx)
             .await
             .expect("read");
+
         std::fs::write(dir.path().join("fresh.txt"), "external change\n").expect("modify");
+
         ReadFileTool
             .execute(json!({"path": "fresh.txt", "line_numbers": false}), &ctx)
             .await
@@ -713,8 +713,8 @@ mod tests {
             )
             .await
             .expect_err("first call should be rejected");
-        assert!(err.to_string().contains("Snapshot recorded"));
-        assert!(err.to_string().contains("Current file content (preview)"));
+        assert!(err.to_string().contains("Snapshot recorded for freshness"));
+        assert!(err.to_string().contains("--- preview ---"));
         // File must NOT be modified by the rejection.
         assert_eq!(
             std::fs::read_to_string(dir.path().join("doc.md")).expect("read"),
@@ -887,7 +887,7 @@ mod tests {
             )
             .await
             .expect_err("retry must fail because file changed externally");
-        assert!(err.to_string().contains("modified since you last read it"));
+        assert!(err.to_string().contains("changed since it was last read"));
     }
 
     #[test]

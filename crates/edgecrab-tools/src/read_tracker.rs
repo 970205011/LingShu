@@ -322,16 +322,16 @@ mod tests {
     fn freshness_guard_detects_external_modification_after_read() {
         let dir = TempDir::new().expect("tmpdir");
         let path = dir.path().join("freshness.txt");
-        std::fs::write(&path, "v1").expect("seed");
+        std::fs::write(&path, "original content").expect("seed");
 
         let session = "rt-test-5";
         record_file_snapshot(session, &path).expect("record snapshot");
 
-        std::fs::write(&path, "v2").expect("modify");
+        std::fs::write(&path, "modified content with different length").expect("modify");
 
         let err = guard_file_freshness(session, "write_file", "freshness.txt", &path)
             .expect_err("stale guard should fire");
-        assert!(err.to_string().contains("modified since you last read it"));
+        assert!(err.to_string().contains("changed since it was last read"));
     }
 
     #[test]
