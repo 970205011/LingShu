@@ -67,6 +67,7 @@ pub struct AppConfig {
     /// Update safety and check settings (Hermes `updates:` section).
     pub updates: UpdatesConfig,
     pub kanban: KanbanConfig,
+    pub surreal: SurrealConfig,
     pub auxiliary: AuxiliaryConfig,
     pub shadow_judge: ShadowJudgeConfig,
     pub goals: GoalsConfig,
@@ -2592,6 +2593,35 @@ impl Default for KanbanConfig {
             rate_limit_cooldown_secs: 300,
             respawn_guard_success_window_secs: 3600,
             respawn_guard_pr_window_secs: 86_400,
+        }
+    }
+}
+
+/// SurrealDB database configuration (`surreal:` in config.yaml).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default)]
+pub struct SurrealConfig {
+    pub enabled: bool,
+    pub url: Option<String>,
+    pub namespace: Option<String>,
+    pub database: Option<String>,
+    pub username: Option<String>,
+    pub password: Option<String>,
+    pub auto_start: bool,
+    pub data_dir: Option<PathBuf>,
+}
+
+impl Default for SurrealConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            url: None,
+            namespace: None,
+            database: None,
+            username: None,
+            password: None,
+            auto_start: true,
+            data_dir: None,
         }
     }
 }
