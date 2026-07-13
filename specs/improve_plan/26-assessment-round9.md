@@ -11,7 +11,7 @@
 > coverage, task-completion semantic definition, research-to-file task pattern.
 >
 > **Reference:** Hermes Agent (`agent/prompt_builder.py`), Claude Code (`context.ts`,
-> `query.ts`), EdgeCrab v0.7.0.
+> `query.ts`), Lingshu v0.7.0.
 >
 > **Baseline:** 361 tests passing after Round 8.
 
@@ -125,11 +125,11 @@ Examples: `phi`, `deepseek`, `cohere`, `falcon`, `yi`, `solar`, `openchat`, `wiz
 
 ---
 
-## Gap Matrix (EdgeCrab vs Hermes vs Claude Code)
+## Gap Matrix (Lingshu vs Hermes vs Claude Code)
 
 ```
 +----------------------------------+-------------+-------------+-------------+
-| Gap                              | EdgeCrab    | Hermes      | Claude Code |
+| Gap                              | Lingshu    | Hermes      | Claude Code |
 |                                  | v0.7.0      | (reference) |             |
 +----------------------------------+-------------+-------------+-------------+
 | Explicit file-output enforcement | MISSING     | MISSING     | N/A (Claude)|
@@ -162,14 +162,14 @@ Examples: `phi`, `deepseek`, `cohere`, `falcon`, `yi`, `solar`, `openchat`, `wiz
 ```
 
 **Hermes has the same gaps because it primarily uses Claude.**
-**EdgeCrab is worse because it actively promotes open-source model use via OpenRouter.**
+**Lingshu is worse because it actively promotes open-source model use via OpenRouter.**
 
 ---
 
-## Why This Matters More for EdgeCrab
+## Why This Matters More for Lingshu
 
 ```
-EdgeCrab architecture:
+Lingshu architecture:
   Users → OpenRouter → gpt-oss-20b:free / llama-3.3-70b / mistral-24b / etc.
                         ^--- ALL of these are affected by this gap
 
@@ -182,7 +182,7 @@ Claude Code:
                       ^--- Never an issue
 ```
 
-EdgeCrab's strategic differentiator is open-source model support via OpenRouter.
+Lingshu's strategic differentiator is open-source model support via OpenRouter.
 This gap directly undermines that differentiator.
 
 ---
@@ -304,7 +304,7 @@ when no model-specific guidance matches.
 
 ```
 Files to change:
-  crates/edgecrab-core/src/prompt_builder.rs  (main changes)
+  crates/lingshu-core/src/prompt_builder.rs  (main changes)
 
 New constants:
   FILE_OUTPUT_ENFORCEMENT_GUIDANCE    (FP34)

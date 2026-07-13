@@ -39,7 +39,7 @@ Pros:
 - Lower bandwidth for large files
 
 Cons:
-- EdgeCrab does not maintain an in-memory buffer model — files are on disk
+- Lingshu does not maintain an in-memory buffer model — files are on disk
 - Computing a proper incremental diff requires: (a) knowing the current server state,
   (b) running a character-level diff (e.g., `similar::ChangeTag`), (c) mapping byte
   ranges to LSP line/character positions (UTF-16 encoding)
@@ -89,5 +89,5 @@ fn compute_incremental_edits(old: &str, new: &str) -> Vec<TextDocumentContentCha
 
 - `DocumentSyncLayer` stores the last-synced content per URI (avoids re-reading disk for diff)
 - Version counter is per-URI and strictly monotonically increasing (u32 wrapping is fine at LSP scale)
-- If a file is written from outside EdgeCrab (e.g., `cargo fmt` in terminal), the sync layer
+- If a file is written from outside Lingshu (e.g., `cargo fmt` in terminal), the sync layer
   detects stale version via the `notify` file watcher and re-opens with a fresh version

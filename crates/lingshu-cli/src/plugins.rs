@@ -1,8 +1,8 @@
-use edgecrab_core::AppConfig;
-use edgecrab_plugins::{
+use lingshu_core::AppConfig;
+use lingshu_plugins::{
     HermesCliCommand, PluginKind, PluginStatus, SkillSource, TrustLevel, discover_plugins,
 };
-use edgecrab_types::Platform;
+use lingshu_types::Platform;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PluginSource {

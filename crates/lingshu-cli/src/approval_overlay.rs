@@ -1,7 +1,7 @@
 //! Pure approval overlay key dispatch (Hermes `approvalAction` parity).
 
 use crossterm::event::{KeyCode, KeyModifiers};
-use edgecrab_core::ApprovalChoice;
+use lingshu_core::ApprovalChoice;
 
 pub const APPROVAL_LABELS: [&str; 4] = ["once", "session", "always", "deny"];
 pub const APPROVAL_CHOICE_COUNT: usize = 4;

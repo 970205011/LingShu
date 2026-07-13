@@ -1,4 +1,4 @@
-# 005 — Code Anchors (EdgeCrab + edgequake-llm)
+# 005 — Code Anchors (Lingshu + edgequake-llm)
 
 Cross-ref: [006-solution-plan.md](./006-solution-plan.md) · [007-acceptance-criteria.md](./007-acceptance-criteria.md)
 
@@ -8,7 +8,7 @@ Implementation map from first principles to source files.
 
 ## Policy module (single responsibility)
 
-**File:** `crates/edgecrab-core/src/local_provider_policy.rs`
+**File:** `crates/lingshu-core/src/local_provider_policy.rs`
 
 | Symbol | Role |
 |--------|------|
@@ -33,7 +33,7 @@ Implementation map from first principles to source files.
 
 ## Mutation / output geometry (DRY)
 
-**File:** `crates/edgecrab-tools/src/mutation_turn_policy.rs`
+**File:** `crates/lingshu-tools/src/mutation_turn_policy.rs`
 
 ```text
   output_token_budget_for_tool_turn()
@@ -62,7 +62,7 @@ Implementation map from first principles to source files.
 
 ## ReAct loop wiring
 
-**File:** `crates/edgecrab-core/src/conversation.rs`
+**File:** `crates/lingshu-core/src/conversation.rs`
 
 | Location | Behavior |
 |----------|----------|
@@ -80,7 +80,7 @@ Implementation map from first principles to source files.
 
 ## Compression / prune primitives
 
-**File:** `crates/edgecrab-core/src/compression.rs`
+**File:** `crates/lingshu-core/src/compression.rs`
 
 | Symbol | Role |
 |--------|------|
@@ -91,13 +91,13 @@ Implementation map from first principles to source files.
 | `compress_structural_only` | Prune + stat summary (circuit breaker path) |
 | `PRUNED_TOOL_PLACEHOLDER` | Deterministic replacement text |
 
-**File:** `crates/edgecrab-core/src/tool_result_spill.rs` — artifact spill when enabled in config.
+**File:** `crates/lingshu-core/src/tool_result_spill.rs` — artifact spill when enabled in config.
 
 ---
 
 ## Shelf / operator UX
 
-**File:** `crates/edgecrab-tools/src/tool_progress_tail.rs`
+**File:** `crates/lingshu-tools/src/tool_progress_tail.rs`
 
 | Formatter | When |
 |-----------|------|
@@ -126,7 +126,7 @@ Implementation map from first principles to source files.
 
 ## File tools (secondary homelab failure)
 
-**File:** `crates/edgecrab-tools/src/tools/file_write.rs`
+**File:** `crates/lingshu-tools/src/tools/file_write.rs`
 
 | Behavior | Default | Homelab impact |
 |----------|---------|----------------|
@@ -141,11 +141,11 @@ Schema documents `create_dirs` in parameters — model must set `true` for new n
 
 | Test file | Covers |
 |-----------|--------|
-| `crates/edgecrab-core/src/local_provider_policy.rs` (unit) | Budget formula, reasoning cap, tool_choice |
-| `crates/edgecrab-core/src/compression.rs` (unit) | `structural_prefill_prune_reclaims_tool_output_tokens` |
-| `crates/edgecrab-core/tests/local_prefill_prune_e2e.rs` | Homelab band: >43.7k prune, <131k no compress; **LH-11** mid-band length recovery |
-| `crates/edgecrab-tools/src/mutation_turn_policy.rs` (unit) | 6963 B derivation |
-| `crates/edgecrab-tools/src/tool_progress_tail.rs` (unit) | Shelf formatters |
+| `crates/lingshu-core/src/local_provider_policy.rs` (unit) | Budget formula, reasoning cap, tool_choice |
+| `crates/lingshu-core/src/compression.rs` (unit) | `structural_prefill_prune_reclaims_tool_output_tokens` |
+| `crates/lingshu-core/tests/local_prefill_prune_e2e.rs` | Homelab band: >43.7k prune, <131k no compress; **LH-11** mid-band length recovery |
+| `crates/lingshu-tools/src/mutation_turn_policy.rs` (unit) | 6963 B derivation |
+| `crates/lingshu-tools/src/tool_progress_tail.rs` (unit) | Shelf formatters |
 
 ---
 

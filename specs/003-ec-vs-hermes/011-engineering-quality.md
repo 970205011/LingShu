@@ -6,7 +6,7 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 
 ## Test scale
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Framework | pytest + xdist | cargo test |
 | Approx. tests | ~25,000 (per architecture docs) | ~650+ |
@@ -18,7 +18,7 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 | UI tests | 71 TS files (`ui-tui`) | Stream harness Rust tests |
 | E2E ignored tests | Copilot/VS Code | `--include-ignored` ACP E2E |
 
-**Verdict:** **Hermes leads raw test mass by 40×**. EdgeCrab leads **Rust compile-time guarantees** (types, clippy deny unwrap in prod).
+**Verdict:** **Hermes leads raw test mass by 40×**. Lingshu leads **Rust compile-time guarantees** (types, clippy deny unwrap in prod).
 
 **Brutal note:** Hermes test count includes extensive matrix/param tests; EC count is smaller but core paths are covered. Neither metric alone proves reliability.
 
@@ -26,7 +26,7 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 
 ## CI / quality gates
 
-| Gate | Hermes | EdgeCrab |
+| Gate | Hermes | Lingshu |
 |------|--------|----------|
 | Lint | ruff/flake conventions | `clippy -- -D warnings` (zero warnings) |
 | Format | black/ruff | `cargo fmt --check` |
@@ -34,7 +34,7 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 | SDK CI | N/A | Python maturin + pytest |
 | Release | PyPI / uv | Static binary releases |
 
-**Verdict:** **EdgeCrab leads strictness** on compiler+clippy gate; **Hermes leads platform coverage**.
+**Verdict:** **Lingshu leads strictness** on compiler+clippy gate; **Hermes leads platform coverage**.
 
 ---
 
@@ -44,10 +44,10 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 |---------|-----------------|------|
 | Hermes `tui_gateway/server.py` | ~10,000 | Gateway RPC complexity |
 | Hermes `run_agent.py` | Large monolith | Agent changes ripple |
-| EC `edgecrab-cli/src/app.rs` | ~34,000 | UI changes high-risk |
-| EC `edgecrab-core/conversation.rs` | Manageable | Core loop readable |
+| EC `lingshu-cli/src/app.rs` | ~34,000 | UI changes high-risk |
+| EC `lingshu-core/conversation.rs` | Manageable | Core loop readable |
 
-**Extraction progress (EC):** `app/response_dispatch.rs`, `stream_forward.rs`, `event_loop.rs`, overlays — see [002-tui 007](../002-tui-hemes-vs-edgecrab/007-first-principles-lead-plan.md).
+**Extraction progress (EC):** `app/response_dispatch.rs`, `stream_forward.rs`, `event_loop.rs`, overlays — see [002-tui 007](../002-tui-hemes-vs-lingshu/007-first-principles-lead-plan.md).
 
 **Verdict:** **Both carry monolith debt** in different files. Hermes splits UI; EC splits crates but not TUI.
 
@@ -55,14 +55,14 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 
 ## Documentation
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | User docs | Docusaurus site + i18n | `docs/` + AGENTS.md |
 | Architecture | `website/docs/developer-guide/` | `specs/`, AGENTS.md |
 | API reference | tools-reference, slash-commands | command-catalog crate |
 | Gap tracking | Implicit in issues | Explicit `001-gap-analysis-v14/` |
 
-**Verdict:** **Hermes leads user-facing docs**; **EdgeCrab leads internal spec discipline**.
+**Verdict:** **Hermes leads user-facing docs**; **Lingshu leads internal spec discipline**.
 
 ---
 
@@ -70,30 +70,30 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 
 | Path | Tool |
 |------|------|
-| Hermes → EdgeCrab | `edgecrab migrate` (`edgecrab-migrate/`) |
-| OpenClaw → either | `hermes claw` / `edgecrab claw` |
+| Hermes → Lingshu | `lingshu migrate` (`lingshu-migrate/`) |
+| OpenClaw → either | `hermes claw` / `lingshu claw` |
 | Config compat | `compat.rs` env key aliasing | 
 
-**Verdict:** **EdgeCrab leads** Hermes migration story ( intentional successor).
+**Verdict:** **Lingshu leads** Hermes migration story ( intentional successor).
 
 ---
 
 ## Performance (first principles)
 
-| Workload | Hermes | EdgeCrab |
+| Workload | Hermes | Lingshu |
 |----------|--------|----------|
 | Cold start | Python import + optional Node TUI | Single binary (gap 022 tracks perf) |
 | Steady-state RAM | Python + Node higher | Lower |
 | Tool dispatch | Python async | Rust async |
 | Gateway throughput | Proven at Nous scale | Rust theoretical advantage |
 
-**Verdict:** **EdgeCrab leads resource efficiency** (hypothesis; gap 022 not fully closed).
+**Verdict:** **Lingshu leads resource efficiency** (hypothesis; gap 022 not fully closed).
 
 ---
 
 ## Grades
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Test coverage breadth | A | B |
 | Type/static safety | C | A |
@@ -109,6 +109,6 @@ Tests, CI, maintainability, and honest debt — not feature marketing.
 Both are **production-ready for coding agents** with different caveats:
 
 - **Hermes:** pick when you need plugins, kanban, curator, broad OAuth, Teams/LINE, desktop.
-- **EdgeCrab:** pick when you need binary deploy, Rust performance, LSP depth, shadow judge, Hermes migration.
+- **Lingshu:** pick when you need binary deploy, Rust performance, LSP depth, shadow judge, Hermes migration.
 
 Neither is production-ready for **all** Hermes plugins on day one — see [012-master-gap-matrix.md](012-master-gap-matrix.md).

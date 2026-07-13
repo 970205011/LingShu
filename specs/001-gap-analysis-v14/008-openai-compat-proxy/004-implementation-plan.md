@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │                       edgecrab-proxy (new crate)                 │
+   │                       lingshu-proxy (new crate)                 │
    │                                                                  │
    │   ┌─────────────────┐    ┌────────────────────────────────────┐  │
    │   │ ProxyServer     │    │ OpenAiTranslator (pure functions)  │  │
@@ -17,20 +17,20 @@
    │            ▼                                                     │
    │   ┌─────────────────────────────────────────────────┐            │
    │   │ AuthMiddleware (Bearer check vs                 │            │
-   │   │   ~/.edgecrab/proxy-token)                      │            │
+   │   │   ~/.lingshu/proxy-token)                      │            │
    │   └─────────────────────────────────────────────────┘            │
    │            │                                                     │
    │            ▼                                                     │
    │   ┌─────────────────────────────────────────────────┐            │
    │   │ resolve.rs + create_provider_for_model()        │            │
    │   │   model_alias  →  Arc<dyn LLMProvider>          │            │
-   │   │   (ModelCatalog + edgecrab-tools factory)       │            │
+   │   │   (ModelCatalog + lingshu-tools factory)       │            │
    │   └─────────────────────────────────────────────────┘            │
    └──────────────────────────────────────────────────────────────────┘
                                 │
                                 ▼
    ┌──────────────────────────────────────────────────────────────────┐
-   │      edgecrab-core providers (existing + OAuth additions)        │
+   │      lingshu-core providers (existing + OAuth additions)        │
    │                                                                  │
    │   AnthropicApiProvider | ClaudeProOAuthProvider | OpenAiProvider │
    │   ChatGptProOAuthProvider | XaiGrokOAuthProvider | CopilotProv.. │
@@ -41,15 +41,15 @@
 
 | Action | Path |
 |--------|------|
-| **New crate** | `crates/edgecrab-proxy/` — keeps proxy out of `edgecrab-core` (DIP). Depends on `edgecrab-core`, `edgecrab-types`, `edgecrab-security`, `axum`, `tokio`, `serde_json`. |
-| **HTTP server** | `crates/edgecrab-proxy/src/server.rs` — axum router |
-| **Endpoints** | `crates/edgecrab-proxy/src/routes/chat.rs`, `routes/models.rs`, `routes/embeddings.rs` (stub initially) |
-| **Translator** | `crates/edgecrab-proxy/src/translate/mod.rs` — pure functions per provider backend |
+| **New crate** | `crates/lingshu-proxy/` — keeps proxy out of `lingshu-core` (DIP). Depends on `lingshu-core`, `lingshu-types`, `lingshu-security`, `axum`, `tokio`, `serde_json`. |
+| **HTTP server** | `crates/lingshu-proxy/src/server.rs` — axum router |
+| **Endpoints** | `crates/lingshu-proxy/src/routes/chat.rs`, `routes/models.rs`, `routes/embeddings.rs` (stub initially) |
+| **Translator** | `crates/lingshu-proxy/src/translate/mod.rs` — pure functions per provider backend |
 | **Translator per backend** | `translate/anthropic.rs`, `translate/openai.rs`, `translate/gemini.rs`, `translate/grok.rs` |
-| **Auth middleware** | `crates/edgecrab-proxy/src/auth.rs` — bearer-token check; token at `~/.edgecrab/proxy-token` (chmod 0600) |
-| **Token CLI** | `edgecrab proxy token` subcommands (`set`, `rotate`, `show`) |
-| **CLI subcommand** | `crates/edgecrab-cli/src/main.rs` — `edgecrab proxy [--port N] [--bind 127.0.0.1] [--allow-public]` |
-| **Config** | `proxy.bind: 127.0.0.1`, `proxy.port: 11434`, `proxy.token_path: ~/.edgecrab/proxy-token`, `proxy.model_aliases: {…}` |
+| **Auth middleware** | `crates/lingshu-proxy/src/auth.rs` — bearer-token check; token at `~/.lingshu/proxy-token` (chmod 0600) |
+| **Token CLI** | `lingshu proxy token` subcommands (`set`, `rotate`, `show`) |
+| **CLI subcommand** | `crates/lingshu-cli/src/main.rs` — `lingshu proxy [--port N] [--bind 127.0.0.1] [--allow-public]` |
+| **Config** | `proxy.bind: 127.0.0.1`, `proxy.port: 11434`, `proxy.token_path: ~/.lingshu/proxy-token`, `proxy.model_aliases: {…}` |
 | **Tests** | full e2e: spin proxy, call from `reqwest` with OpenAI client shape, assert byte-perfect response |
 
 ## DRY / SOLID Notes
@@ -103,7 +103,7 @@ Error response body matches OpenAI shape:
 - No CORS by default (browser-origin requests rejected); opt-in via
   `proxy.cors_allow_origins`.
 - Outbound provider calls respect `HTTPS_PROXY` / `HTTP_PROXY` env vars
-  (see `edgecrab-security`).
+  (see `lingshu-security`).
 
 ## Implementation Status (landed)
 
@@ -117,8 +117,8 @@ Error response body matches OpenAI shape:
 Run locally:
 
 ```bash
-edgecrab proxy token set
-edgecrab proxy start --host 127.0.0.1 --port 11434
+lingshu proxy token set
+lingshu proxy start --host 127.0.0.1 --port 11434
 # OPENAI_BASE_URL=http://127.0.0.1:11434/v1  OPENAI_API_KEY=<proxy-token>
 ```
 

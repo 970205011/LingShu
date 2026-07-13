@@ -199,7 +199,7 @@ pub fn logs_dir_for(home: &Path) -> PathBuf {
 pub fn default_log_level(home: &Path) -> LogLevelSetting {
     let config_path = home.join("config.yaml");
     if config_path.exists() {
-        edgecrab_core::AppConfig::load_from(&config_path)
+        lingshu_core::AppConfig::load_from(&config_path)
             .ok()
             .and_then(|config| LogLevelSetting::parse(&config.logging.level))
             .unwrap_or_default()
@@ -223,9 +223,9 @@ pub fn effective_log_level(home: &Path, debug: bool) -> LogLevelSetting {
 pub fn persist_log_level(home: &Path, level: LogLevelSetting) -> anyhow::Result<()> {
     let config_path = home.join("config.yaml");
     let mut config = if config_path.exists() {
-        edgecrab_core::AppConfig::load_from(&config_path).unwrap_or_default()
+        lingshu_core::AppConfig::load_from(&config_path).unwrap_or_default()
     } else {
-        edgecrab_core::AppConfig::default()
+        lingshu_core::AppConfig::default()
     };
     config.logging.level = level.as_str().to_string();
     config
@@ -392,7 +392,7 @@ pub fn resolve_log_path(home: &Path, name: Option<&str>) -> anyhow::Result<PathB
     }
 
     Err(anyhow::anyhow!(
-        "Multiple log files found. Use `edgecrab logs list` or specify one by name."
+        "Multiple log files found. Use `lingshu logs list` or specify one by name."
     ))
 }
 
@@ -450,9 +450,9 @@ pub fn default_tail_lines() -> usize {
 
 fn base_env_filter(home: &Path, debug: bool) -> EnvFilter {
     let default_level = effective_log_level(home, debug).to_filter();
-    // WHY ignore ambient RUST_LOG here: persistent EdgeCrab file logs should
+    // WHY ignore ambient RUST_LOG here: persistent Lingshu file logs should
     // stay debuggable even when the parent shell exports restrictive filters
-    // like `RUST_LOG=warn`. EdgeCrab uses its own override knob instead.
+    // like `RUST_LOG=warn`. Lingshu uses its own override knob instead.
     let filter = if let Ok(spec) = std::env::var("LINGSHU_LOG_FILTER") {
         EnvFilter::builder()
             .with_default_directive(default_level.into())
@@ -533,7 +533,7 @@ fn fallback_log_file() -> std::fs::File {
         }
     }
 
-    let fallback_dir = std::env::temp_dir().join("edgecrab-logs");
+    let fallback_dir = std::env::temp_dir().join("lingshu-logs");
     let _ = fs::create_dir_all(&fallback_dir);
     let fallback_path = fallback_dir.join("fallback.log");
     open_append_file(&fallback_path, true).unwrap_or_else(|err| {

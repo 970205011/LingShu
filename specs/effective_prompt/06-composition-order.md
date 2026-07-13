@@ -1,6 +1,6 @@
 # Composition Order — Before and After
 
-> The most impactful single change to EdgeCrab's prompt assembly.
+> The most impactful single change to Lingshu's prompt assembly.
 > Shows the before/after ASCII diagrams, explains why the order matters,
 > and quantifies the cache benefit.
 
@@ -30,7 +30,7 @@ it to the END of the prompt maximizes the cacheable prefix length.
 
 ---
 
-## BEFORE: Composition Order in EdgeCrab (Bug)
+## BEFORE: Composition Order in Lingshu (Bug)
 
 ```
   Position  Section                         Stable?   Approx tokens
@@ -215,7 +215,7 @@ After the reordering, verify that:
 
 ```bash
 # Build a debug prompt and check the DYNAMIC BOUNDARY marker position
-cargo test -p edgecrab-core -- prompt_builder::tests --nocapture 2>&1 | \
+cargo test -p lingshu-core -- prompt_builder::tests --nocapture 2>&1 | \
     grep -A 5 "DYNAMIC BOUNDARY"
 ```
 

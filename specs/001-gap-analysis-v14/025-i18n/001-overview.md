@@ -12,9 +12,9 @@ ships 16 locales for system prompt + UI strings.
 
 ## The Gap
 
-EdgeCrab is English-only.
+Lingshu is English-only.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 A French user writes "résume ce fichier" — the agent often replies in
 English because every system prompt component is English. Slash
@@ -23,6 +23,6 @@ command help is in English. Error messages are in English.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

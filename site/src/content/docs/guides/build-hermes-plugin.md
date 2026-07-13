@@ -1,15 +1,15 @@
 ---
 title: Build A Hermes Plugin
-description: Create Hermes-style plugins that run in EdgeCrab without EdgeCrab-specific files.
+description: Create Hermes-style plugins that run in Lingshu without Lingshu-specific files.
 sidebar:
   order: 4
 ---
 
-EdgeCrab treats the Hermes plugin guide as the contract. If you build a standard Hermes plugin bundle, EdgeCrab should load it unchanged.
+Lingshu treats the Hermes plugin guide as the contract. If you build a standard Hermes plugin bundle, Lingshu should load it unchanged.
 
 Use this guide when you need runtime registration. If you only need a reusable
 instruction bundle with helper files or Python scripts, build a standalone
-skill under `~/.edgecrab/skills/` instead of a plugin.
+skill under `~/.lingshu/skills/` instead of a plugin.
 
 ## Layout
 
@@ -49,7 +49,7 @@ def register(ctx):
     ctx.register_tool("unit_convert", UNIT_CONVERT, unit_convert)
 ```
 
-EdgeCrab accepts the same Hermes-style registration APIs real plugins use:
+Lingshu accepts the same Hermes-style registration APIs real plugins use:
 
 - `ctx.register_tool(...)`
 - `ctx.register_hook(...)`
@@ -64,27 +64,27 @@ That is the practical boundary:
 
 ## Bundled Skill
 
-If you add `SKILL.md`, EdgeCrab loads it as bundled plugin skill metadata. Use it for prompt guidance, `compatibility`, and `metadata.hermes.related_skills`.
+If you add `SKILL.md`, Lingshu loads it as bundled plugin skill metadata. Use it for prompt guidance, `compatibility`, and `metadata.hermes.related_skills`.
 
 ## Install
 
 ```bash
-edgecrab plugins install ./calculator
-edgecrab plugins info calculator
+lingshu plugins install ./calculator
+lingshu plugins info calculator
 ```
 
 ## Search Real Hermes Sources
 
 ```bash
-edgecrab plugins search --source edgecrab calculator
-edgecrab plugins search --source edgecrab json
-edgecrab plugins search --source hermes holographic
-edgecrab plugins search --source hermes-evey telemetry
+lingshu plugins search --source lingshu calculator
+lingshu plugins search --source lingshu json
+lingshu plugins search --source hermes holographic
+lingshu plugins search --source hermes-evey telemetry
 
-edgecrab plugins install ./plugins/productivity/calculator
-edgecrab plugins install ./plugins/developer/json-toolbox
-edgecrab plugins install hub:hermes-plugins/plugins/memory/holographic
-edgecrab plugins install hub:hermes-evey/evey-telemetry
+lingshu plugins install ./plugins/productivity/calculator
+lingshu plugins install ./plugins/developer/json-toolbox
+lingshu plugins install hub:hermes-plugins/plugins/memory/holographic
+lingshu plugins install hub:hermes-evey/evey-telemetry
 ```
 
 ## Official Repo Examples
@@ -98,10 +98,10 @@ official plugin search source:
   - bundled skill metadata in `SKILL.md`
 - `plugins/developer/json-toolbox`
   - tools: `json_validate`, `json_pointer_get`
-  - CLI: `edgecrab json-toolbox pretty|validate`
+  - CLI: `lingshu json-toolbox pretty|validate`
   - bundled skill metadata in `SKILL.md`
 
-`42-evey/hermes-plugins` uses repo-root Hermes plugin directories. EdgeCrab indexes that layout directly and, for curated GitHub installs, fetches declared shared support files such as `evey_utils.py` when required by the source contract.
+`42-evey/hermes-plugins` uses repo-root Hermes plugin directories. Lingshu indexes that layout directly and, for curated GitHub installs, fetches declared shared support files such as `evey_utils.py` when required by the source contract.
 
 ## Proven Examples
 

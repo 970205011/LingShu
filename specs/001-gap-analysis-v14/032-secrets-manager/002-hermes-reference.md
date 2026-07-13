@@ -27,7 +27,7 @@ per-provider API keys" — PR
 
 The vault is a **pluggable backend behind a resolver**, not a hard
 dependency. No token configured ⇒ behave exactly as before. This is the
-contract EdgeCrab should copy so existing `.env` users are unaffected.
+contract Lingshu should copy so existing `.env` users are unaffected.
 
 ## Cross-References
 

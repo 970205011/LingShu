@@ -80,7 +80,7 @@ pub fn apply_llm_wait_progress(
     provider: &str,
     elapsed_secs: u64,
     has_tools: bool,
-    ctx: edgecrab_tools::tool_progress_tail::LlmWaitContext,
+    ctx: lingshu_tools::tool_progress_tail::LlmWaitContext,
 ) {
     state.on_llm_wait_progress(provider, elapsed_secs, has_tools, ctx);
 }
@@ -137,7 +137,7 @@ pub fn maybe_agents_nudge(state: &mut TurnActivityState, nudged: &mut bool) {
 
 /// Truncate reasoning for shelf display (centralized budget).
 pub fn truncate_reasoning_snippet(text: &str) -> String {
-    edgecrab_core::safe_truncate(text.trim(), THINKING_COT_MAX).to_string()
+    lingshu_core::safe_truncate(text.trim(), THINKING_COT_MAX).to_string()
 }
 
 #[cfg(test)]
@@ -292,11 +292,11 @@ mod tests {
     /// Anti-stuck invariant: shelf detail receives tail-3 from `tool_progress_tail` formatter.
     #[test]
     fn tool_progress_applies_tail_three_detail() {
-        use edgecrab_tools::tool_progress_tail::format_tail_from_text;
+        use lingshu_tools::tool_progress_tail::format_tail_from_text;
 
-        let stdout = "line1\nline2\nline3\nline4\n   Compiling edgecrab v0.9.0";
+        let stdout = "line1\nline2\nline3\nline4\n   Compiling lingshu v0.9.0";
         let tail = format_tail_from_text(stdout);
-        assert!(tail.contains("Compiling edgecrab"));
+        assert!(tail.contains("Compiling lingshu"));
         assert!(!tail.contains("line1"));
 
         let mut state = TurnActivityState::new(true);

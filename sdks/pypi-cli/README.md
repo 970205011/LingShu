@@ -1,22 +1,22 @@
-# edgecrab-cli (PyPI)
+# lingshu-cli (PyPI)
 
-> **EdgeCrab** — Super Powerful Personal Assistant inspired by **NousHermes** and **OpenClaw**.  
+> **Lingshu** — Super Powerful Personal Assistant inspired by **NousHermes** and **OpenClaw**.  
 > Blazing-fast TUI · ReAct tool loop · Multi-provider LLM · ACP protocol · Rust-native prebuilt binary.
 
-[![PyPI](https://img.shields.io/pypi/v/edgecrab-cli.svg)](https://pypi.org/project/edgecrab-cli/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/raphaelmansuy/edgecrab/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/lingshu-cli.svg)](https://pypi.org/project/lingshu-cli/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/970205011/lingshu/blob/main/LICENSE)
 
 ---
 
 ## Installation
 
 ```bash
-pip install edgecrab-cli
+pip install lingshu-cli
 ```
 
 On first run, the package automatically downloads the correct pre-built Rust binary for
 your platform (macOS arm64/x64, Linux x64/arm64, Windows x64) from
-[GitHub Releases](https://github.com/raphaelmansuy/edgecrab/releases).
+[GitHub Releases](https://github.com/970205011/lingshu/releases).
 
 No Rust, GCC, or build tools are required.
 
@@ -25,30 +25,30 @@ No Rust, GCC, or build tools are required.
 ## Quick Start
 
 ```bash
-# First-run setup wizard — detects API keys, writes ~/.edgecrab/config.yaml
-edgecrab setup
+# First-run setup wizard — detects API keys, writes ~/.lingshu/config.yaml
+lingshu setup
 
 # Verify your environment
-edgecrab doctor
+lingshu doctor
 
 # Start the interactive TUI
-edgecrab
+lingshu
 
 # One-shot query (pipe-friendly)
-edgecrab "summarise the git log for today"
+lingshu "summarise the git log for today"
 
 # Pick a specific LLM provider
-edgecrab --model anthropic/claude-opus-4 "explain this codebase"
+lingshu --model anthropic/claude-opus-4 "explain this codebase"
 
 # Quiet / pipe mode
-edgecrab --quiet "write a Rust hello-world"
+lingshu --quiet "write a Rust hello-world"
 ```
 
 ---
 
-## Why EdgeCrab?
+## Why Lingshu?
 
-EdgeCrab is a **Rust-native** autonomous coding agent and personal assistant, inspired by
+Lingshu is a **Rust-native** autonomous coding agent and personal assistant, inspired by
 the reasoning depth of **NousHermes** and the tool-use power of **OpenClaw**.
 
 | Feature | Detail |
@@ -72,24 +72,24 @@ the reasoning depth of **NousHermes** and the tool-use power of **OpenClaw**.
 
 | Method | Command |
 |--------|---------|
-| **PyPI** | `pip install edgecrab-cli` |
-| **npm** | `npm install -g edgecrab-cli` |
-| **Cargo** | `cargo install edgecrab-cli` |
-| **Docker** | `docker pull ghcr.io/raphaelmansuy/edgecrab:latest` |
-| **Pre-built binary** | [GitHub Releases](https://github.com/raphaelmansuy/edgecrab/releases) |
+| **PyPI** | `pip install lingshu-cli` |
+| **npm** | `npm install -g lingshu-cli` |
+| **Cargo** | `cargo install lingshu-cli` |
+| **Docker** | `docker pull ghcr.io/raphaelmansuy/lingshu:latest` |
+| **Pre-built binary** | [GitHub Releases](https://github.com/970205011/lingshu/releases) |
 
 ---
 
 ## Documentation
 
-Full docs: **[edgecrab.com](https://www.edgecrab.com)**
+Full docs: **[lingshu.com](https://www.lingshu.com)**
 
-- [Quick Start](https://www.edgecrab.com/getting-started/quick-start/)
-- [Installation Guide](https://www.edgecrab.com/getting-started/installation/)
-- [CLI Commands Reference](https://www.edgecrab.com/reference/cli-commands/)
+- [Quick Start](https://www.lingshu.com/getting-started/quick-start/)
+- [Installation Guide](https://www.lingshu.com/getting-started/installation/)
+- [CLI Commands Reference](https://www.lingshu.com/reference/cli-commands/)
 
 ---
 
 ## License
 
-MIT © [Raphael Mansuy](https://github.com/raphaelmansuy)
+MIT © [Raphael Mansuy](https://github.com/970205011/lingshu)

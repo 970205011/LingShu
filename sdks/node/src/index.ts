@@ -1,9 +1,9 @@
 /**
- * EdgeCrab Node.js SDK — main entry point.
+ * Lingshu Node.js SDK — main entry point.
  *
  * @example
  * ```ts
- * import { Agent } from 'edgecrab-sdk';
+ * import { Agent } from 'lingshu-sdk';
  *
  * const agent = new Agent({ model: 'anthropic/claude-sonnet-4-20250514' });
  * const reply = await agent.chat('Hello!');
@@ -13,8 +13,8 @@
 
 export { Agent } from './agent.js';
 export {
-  EdgeCrabClient,
-  EdgeCrabError,
+  LingshuClient,
+  LingshuError,
   AuthenticationError,
   RateLimitError,
   ServerError,

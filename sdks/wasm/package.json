@@ -1,22 +1,22 @@
 {
-  "name": "@edgecrab/wasm",
+  "name": "@lingshu/wasm",
   "version": "0.10.0",
-  "description": "WASM bindings for the EdgeCrab AI agent SDK — browser & edge runtime",
+  "description": "WASM bindings for the Lingshu AI agent SDK — browser & edge runtime",
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/raphaelmansuy/edgecrab"
+    "url": "https://github.com/970205011/lingshu"
   },
   "files": [
-    "edgecrab_wasm_bg.wasm",
-    "edgecrab_wasm.js",
-    "edgecrab_wasm.d.ts",
-    "edgecrab_wasm_bg.wasm.d.ts"
+    "lingshu_wasm_bg.wasm",
+    "lingshu_wasm.js",
+    "lingshu_wasm.d.ts",
+    "lingshu_wasm_bg.wasm.d.ts"
   ],
-  "module": "edgecrab_wasm.js",
-  "types": "edgecrab_wasm.d.ts",
+  "module": "lingshu_wasm.js",
+  "types": "lingshu_wasm.d.ts",
   "sideEffects": [
-    "./edgecrab_wasm.js",
+    "./lingshu_wasm.js",
     "./snippets/*"
   ],
   "keywords": [
@@ -24,7 +24,7 @@
     "ai",
     "agent",
     "llm",
-    "edgecrab",
+    "lingshu",
     "webassembly"
   ]
 }

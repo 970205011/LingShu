@@ -4,7 +4,7 @@
 
 ```
    ┌───────────────────────────────────────────────────────────────────┐
-   │             edgecrab-tools/src/tools/mcp/                         │
+   │             lingshu-tools/src/tools/mcp/                         │
    │                                                                   │
    │   mod.rs          (public: ToolHandler entry point)               │
    │   transport/                                                      │
@@ -20,7 +20,7 @@
    └───────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌───────────────────────────────────────────────────────────────────┐
-   │             edgecrab-core/src/conversation.rs                     │
+   │             lingshu-core/src/conversation.rs                     │
    │                                                                   │
    │   for batch in group_independent(tool_calls):                     │
    │       results = join_all([dispatch(c) for c in batch]).await      │
@@ -32,13 +32,13 @@
 
 | Action | Path |
 |--------|------|
-| **Refactor** | Split `crates/edgecrab-tools/src/tools/mcp_client.rs` into module `mcp/` (mod.rs, transport/, auth/, client.rs, notifications.rs) — keep backward-compat re-exports |
+| **Refactor** | Split `crates/lingshu-tools/src/tools/mcp_client.rs` into module `mcp/` (mod.rs, transport/, auth/, client.rs, notifications.rs) — keep backward-compat re-exports |
 | **New** | `mcp/transport/sse.rs` — `reqwest::Client::get(...).send().await?.bytes_stream()` parser; reconnects with exponential backoff; emits `JsonRpcMessage` enum |
-| **New** | `mcp/auth/oauth.rs` — `oauth2` crate (or hand-rolled PKCE — small enough); challenge=`SHA256(verifier).base64url`; persist tokens at `~/.edgecrab/mcp-oauth/<server>.json` chmod 0600 |
+| **New** | `mcp/auth/oauth.rs` — `oauth2` crate (or hand-rolled PKCE — small enough); challenge=`SHA256(verifier).base64url`; persist tokens at `~/.lingshu/mcp-oauth/<server>.json` chmod 0600 |
 | **New** | `mcp/auth/callback.rs` — bind 127.0.0.1:0 (ephemeral), serve `/callback`, await one request, return code+state |
 | **New** | `mcp/auth/discovery.rs` — parse `WWW-Authenticate: Bearer ...` per RFC 9728; fetch `/.well-known/oauth-authorization-server` |
-| **Modify** | `crates/edgecrab-core/src/conversation.rs` — `dispatch_tool_calls_parallel` helper; respects `ToolHandler::serial_with(&self) -> &[&'static str]` for tools that must not run concurrently with named peers |
-| **Modify** | `crates/edgecrab-tools/src/registry.rs` — `ToolHandler::serial_with` default-empty method (OCP) |
+| **Modify** | `crates/lingshu-core/src/conversation.rs` — `dispatch_tool_calls_parallel` helper; respects `ToolHandler::serial_with(&self) -> &[&'static str]` for tools that must not run concurrently with named peers |
+| **Modify** | `crates/lingshu-tools/src/registry.rs` — `ToolHandler::serial_with` default-empty method (OCP) |
 | **Slash commands** | `/mcp auth <server>` (trigger OAuth interactively), `/mcp status` (list connections + auth state), `/mcp refresh <server>` |
 | **Tests** | mock HTTP+SSE server; OAuth happy/refresh/expired paths; parallel dispatch determinism for independent calls |
 
@@ -59,7 +59,7 @@ batches such that no two calls in the same batch claim a serial peer.
 ## OAuth Storage
 
 ```
-~/.edgecrab/mcp-oauth/
+~/.lingshu/mcp-oauth/
 ├── server-a.json   (mode 0600)
 │   { "access_token": "...", "refresh_token": "...",
 │     "expires_at": "2026-05-25T12:00:00Z",
@@ -79,7 +79,7 @@ refresh once and retry.
   (new), not on `mcp` internals.
 - **DRY:** OAuth callback listener reusable for future OAuth providers
   (folder 024 — Claude Pro/ChatGPT Pro/Grok). Lift into
-  `edgecrab-security/src/oauth_callback.rs` once two callers exist.
+  `lingshu-security/src/oauth_callback.rs` once two callers exist.
 
 ## Cross-References
 

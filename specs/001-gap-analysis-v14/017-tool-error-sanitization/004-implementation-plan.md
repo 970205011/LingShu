@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-security/src/redaction/                           │
+   │       lingshu-security/src/redaction/                           │
    │                                                                  │
    │   mod.rs                                                         │
    │   patterns.rs       (compiled regexes — single lazy_static set)  │
@@ -15,7 +15,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/conversation.rs (hook point)             │
+   │       lingshu-core/src/conversation.rs (hook point)             │
    │                                                                  │
    │   match registry.dispatch(call).await {                          │
    │       Ok(result) => push_tool_message(call.id, result),          │
@@ -32,11 +32,11 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-security/src/redaction/mod.rs` |
-| **Patterns** | `crates/edgecrab-security/src/redaction/patterns.rs` — `OnceLock<Vec<(Regex, &'static str)>>` |
-| **Sanitiser** | `crates/edgecrab-security/src/redaction/sanitizer.rs` — `fn sanitize_text(input: &str) -> String` applies all patterns; benchmarked for hot-path |
+| **New module** | `crates/lingshu-security/src/redaction/mod.rs` |
+| **Patterns** | `crates/lingshu-security/src/redaction/patterns.rs` — `OnceLock<Vec<(Regex, &'static str)>>` |
+| **Sanitiser** | `crates/lingshu-security/src/redaction/sanitizer.rs` — `fn sanitize_text(input: &str) -> String` applies all patterns; benchmarked for hot-path |
 | **Per-tool opt-out** | a `ToolHandler::redaction_policy(&self) -> RedactionPolicy` trait method (default: `Full`); options `Full`, `KeepPaths`, `KeepIps`, `None` |
-| **Hook** | `crates/edgecrab-core/src/conversation.rs` — sanitise on Err branch |
+| **Hook** | `crates/lingshu-core/src/conversation.rs` — sanitise on Err branch |
 | **Also apply to Ok results** | gated by config `security.sanitize_tool_output: true` (off by default — would break tools that legitimately emit paths) |
 | **DRY with assistant redaction** | refactor existing output redaction to use the same `redaction::sanitize_text` so we have one regex catalog |
 | **Tests** | golden-file tests; every pattern has at least one positive + negative case |

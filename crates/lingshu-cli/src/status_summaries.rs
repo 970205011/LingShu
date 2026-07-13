@@ -27,7 +27,7 @@ pub fn format_background_status_summary(
         .as_deref()
         .filter(|text| !text.trim().is_empty())
         .unwrap_or(&current.preview);
-    Some(edgecrab_core::safe_truncate(detail, 58).to_string())
+    Some(lingshu_core::safe_truncate(detail, 58).to_string())
 }
 
 pub fn format_subagent_status_summary(
@@ -38,8 +38,8 @@ pub fn format_subagent_status_summary(
         .last_detail
         .as_deref()
         .filter(|text| !text.trim().is_empty())
-        .map(|text| edgecrab_core::safe_truncate(text, 52).to_string())
-        .unwrap_or_else(|| edgecrab_core::safe_truncate(&current.goal, 52).to_string());
+        .map(|text| lingshu_core::safe_truncate(text, 52).to_string())
+        .unwrap_or_else(|| lingshu_core::safe_truncate(&current.goal, 52).to_string());
     Some(format!(
         "[{}/{}] {}",
         current.task_index + 1,

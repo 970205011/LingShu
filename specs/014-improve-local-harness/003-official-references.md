@@ -8,14 +8,14 @@ Authoritative sources for local tool-use harness design. Prefer these over anecd
 
 ## LM Studio (primary local server)
 
-| Topic | Official source | Implication for EdgeCrab |
+| Topic | Official source | Implication for Lingshu |
 |-------|-----------------|--------------------------|
 | OpenAI-compat chat | [Chat Completions](https://lmstudio.ai/docs/developer/openai-compat/chat-completions) | `POST /v1/chat/completions`; supports `max_tokens`, `stream`, messages |
 | Tool use | [Tool Use](https://lmstudio.ai/docs/developer/openai-compat/tools) | Pass `tools[]`; parsed into `choices[0].message.tool_calls` |
 | Tool parse failure | Same doc: *“If LM Studio cannot parse any correctly formatted tool calls, it will simply return the response to the standard `message.content` field”* | `length` + empty tools + small `content` = truncated or non-Hermes output |
 | Streaming tools | Same doc: tool calls stream in **chunks** via `delta.tool_calls` | Large args + streaming = assembly risk; motivates non-streaming tool turns |
 | API key | Docs use `api_key="lm-studio"` in OpenAI client examples | `"No API key set for provider: lmstudio"` log is **benign** on localhost |
-| Debug | `lms log stream` (linked from chat-completions doc) | Correlate server-side template + GEN with client `edgecrab::local_llm` logs |
+| Debug | `lms log stream` (linked from chat-completions doc) | Correlate server-side template + GEN with client `lingshu::local_llm` logs |
 
 **GitHub mirror:** [lmstudio-ai/docs — chat-completions.md](https://github.com/lmstudio-ai/docs/blob/main/1_developer/3_openai-compat/chat-completions.md)
 
@@ -31,7 +31,7 @@ Authoritative sources for local tool-use harness design. Prefer these over anecd
 | Reasoning + completion budget | [Community: O4-mini empty + length](https://community.openai.com/t/o4-mini-returns-empty-response-because-reasoning-token-used-all-the-completion-token/1359002) | Reasoning tokens can consume entire `max_completion_tokens`, leaving empty content |
 | Function JSON truncation | [Community: max_tokens + functions](https://community.openai.com/t/issue-with-max-tokens-in-case-of-using-functions/434887) | Truncated `arguments` → invalid JSON → no usable tool call |
 
-**OpenAI `reasoning_effort`:** Documented on Chat Completions create ([API ref](https://platform.openai.com/docs/api-reference/chat/create)); values include `none` on supported models. EdgeCrab sends this via edgequake-llm; LM Studio may map to template kwargs depending on build.
+**OpenAI `reasoning_effort`:** Documented on Chat Completions create ([API ref](https://platform.openai.com/docs/api-reference/chat/create)); values include `none` on supported models. Lingshu sends this via edgequake-llm; LM Studio may map to template kwargs depending on build.
 
 ---
 
@@ -41,7 +41,7 @@ Authoritative sources for local tool-use harness design. Prefer these over anecd
 |-------|--------|-------------|
 | Function calling | [Qwen3 function_call.md](https://github.com/QwenLM/Qwen3/blob/main/docs/source/framework/function_call.md) | Hermes-style tool format; vLLM flags: `--enable-auto-tool-choice --tool-call-parser hermes` |
 | Thinking default | Qwen3.5 provider docs (e.g. [Doubleword Qwen3.5-9B](https://docs.doubleword.ai/inference-api/models/qwen-qwen3-5-9b)) | Disable via `chat_template_kwargs: { enable_thinking: false }` on some hosts |
-| `reasoning_effort` on local stacks | [LocalAI #10072](https://github.com/mudler/LocalAI/issues/10072) | Ecosystem still aligning; EdgeCrab forces `none` + relies on LM Studio template behavior |
+| `reasoning_effort` on local stacks | [LocalAI #10072](https://github.com/mudler/LocalAI/issues/10072) | Ecosystem still aligning; Lingshu forces `none` + relies on LM Studio template behavior |
 | Context length | Qwen3.6 synced in LM Studio | Homelab: **262,144** tokens after `refresh_model_metadata` |
 
 **Serving recommendation from Qwen docs:** use `--reasoning-parser deepseek_r1` when reasoning models are enabled — when disabled, reasoning tokens should not appear in completion.
@@ -53,7 +53,7 @@ Authoritative sources for local tool-use harness design. Prefer these over anecd
 | Topic | Source | Implication |
 |-------|--------|-------------|
 | Reasoning counted in max | [vLLM #28266](https://github.com/vllm-project/vllm/issues/28266) | With reasoning parser, `max_completion_tokens` may limit **reasoning + content** sum — same failure mode as OpenAI |
-| Tool choice required | vLLM `--enable-auto-tool-choice` | Parallels EdgeCrab `tool_choice: required` for local |
+| Tool choice required | vLLM `--enable-auto-tool-choice` | Parallels Lingshu `tool_choice: required` for local |
 
 ---
 
@@ -62,7 +62,7 @@ Authoritative sources for local tool-use harness design. Prefer these over anecd
 | Topic | Source | Implication |
 |-------|--------|-------------|
 | Silent empty on `length` | [agno #6910](https://github.com/agno-agi/agno/issues/6910) | `finish_reason=length` + no content + no tools should be **explicit recovery**, not empty assistant turn |
-| Non-retry on context | Same issue | Retrying same oversized prompt is pointless — matches EdgeCrab `blocks_transport_retry` |
+| Non-retry on context | Same issue | Retrying same oversized prompt is pointless — matches Lingshu `blocks_transport_retry` |
 
 ---
 
@@ -85,7 +85,7 @@ Authoritative sources for local tool-use harness design. Prefer these over anecd
 
 1. **Sub-second tool turns** at 30k+ prompt — not specified; local latency is hardware-bound.
 2. **Valid tool_calls** when generation hits `max_tokens` mid-JSON — opposite: truncation is expected ([OpenAI community](https://community.openai.com/t/issue-with-max-tokens-in-case-of-using-functions/434887)).
-3. **`reasoning_effort: none`** on every local server — Qwen may need template kwargs ([Doubleword](https://docs.doubleword.ai/inference-api/models/qwen-qwen3-5-9b)); EdgeCrab must verify via `thinking_tokens` in logs.
-4. **Automatic parent directory creation** on write — filesystem concern, not LLM API; EdgeCrab `write_file` requires `create_dirs: true` explicitly.
+3. **`reasoning_effort: none`** on every local server — Qwen may need template kwargs ([Doubleword](https://docs.doubleword.ai/inference-api/models/qwen-qwen3-5-9b)); Lingshu must verify via `thinking_tokens` in logs.
+4. **Automatic parent directory creation** on write — filesystem concern, not LLM API; Lingshu `write_file` requires `create_dirs: true` explicitly.
 
 These gaps are **harness responsibilities**, not server bugs.

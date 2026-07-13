@@ -6,7 +6,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::ListItem;
 
-use edgecrab_proxy::{ALL_RECIPES, AuthProbe, BuiltinRecipe, probe_oauth_auth};
+use lingshu_proxy::{ALL_RECIPES, AuthProbe, BuiltinRecipe, probe_oauth_auth};
 
 use crate::proxy_cmd::ProxySession;
 use crate::proxy_hub::{self, PROXY_ACCENT};
@@ -24,7 +24,7 @@ pub enum ProxySetupAction {
     Close,
     /// Config saved — show toast only.
     ConfigSaved,
-    /// Suspend TUI and run `edgecrab auth login <target>` (Copilot-style handoff).
+    /// Suspend TUI and run `lingshu auth login <target>` (Copilot-style handoff).
     RunOAuthLogin(&'static str),
 }
 
@@ -138,7 +138,7 @@ impl ProxySetupTui {
     pub fn selected_recipe(&self) -> &'static BuiltinRecipe {
         ALL_RECIPES
             .get(self.list_cursor)
-            .unwrap_or(&edgecrab_proxy::RECIPE_XAI)
+            .unwrap_or(&lingshu_proxy::RECIPE_XAI)
     }
 
     pub fn detail_lines(&self) -> Vec<Line<'static>> {
@@ -177,7 +177,7 @@ impl ProxySetupTui {
             }),
             Line::from(""),
             Line::from("After enable, start in a terminal:"),
-            Line::from(format!("  edgecrab proxy start --provider {}", recipe.key)),
+            Line::from(format!("  lingshu proxy start --provider {}", recipe.key)),
             Line::from(format!(
                 "  Clients: OPENAI_API_BASE={}",
                 session

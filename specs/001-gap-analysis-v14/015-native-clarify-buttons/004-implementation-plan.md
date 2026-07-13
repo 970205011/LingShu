@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-tools/src/tools/clarify.rs                        │
+   │       lingshu-tools/src/tools/clarify.rs                        │
    │                                                                  │
    │   ClarifyArgs {                                                  │
    │     question: String,                                            │
@@ -19,7 +19,7 @@
                                   │
                                   ▼
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-gateway/src/clarify_router.rs (NEW)               │
+   │       lingshu-gateway/src/clarify_router.rs (NEW)               │
    │                                                                  │
    │   intercept CLARIFY:// in DeliveryRouter                         │
    │   decode → ClarifyPayload                                        │
@@ -44,14 +44,14 @@
 
 | Action | Path |
 |--------|------|
-| **Modify** | `crates/edgecrab-tools/src/tools/clarify.rs` — add `options` arg + `CLARIFY://` output sentinel |
-| **New** | `crates/edgecrab-gateway/src/clarify_router.rs` — sentinel interception |
+| **Modify** | `crates/lingshu-tools/src/tools/clarify.rs` — add `options` arg + `CLARIFY://` output sentinel |
+| **New** | `crates/lingshu-gateway/src/clarify_router.rs` — sentinel interception |
 | **Trait extension** | `PlatformAdapter` gains `async fn send_clarify(&self, target, payload) -> Result<MessageId>` with default that calls `send_text` with numbered fallback |
-| **Telegram impl** | `crates/edgecrab-gateway/src/platforms/telegram.rs` — `inline_keyboard` per row of 2 |
+| **Telegram impl** | `crates/lingshu-gateway/src/platforms/telegram.rs` — `inline_keyboard` per row of 2 |
 | **Telegram callback** | same file — handle `callback_query`; `bot.answer_callback_query`; synthesise user message with `option.value` |
-| **Discord impl** | `crates/edgecrab-gateway/src/platforms/discord.rs` — `components: [action_row]` |
+| **Discord impl** | `crates/lingshu-gateway/src/platforms/discord.rs` — `components: [action_row]` |
 | **Discord interaction** | same file — HTTP interaction endpoint or gateway opcode 2 |
-| **Slack impl** | `crates/edgecrab-gateway/src/platforms/slack.rs` — block kit `actions` |
+| **Slack impl** | `crates/lingshu-gateway/src/platforms/slack.rs` — block kit `actions` |
 | **Tests** | mock adapter; assert text fallback works; per-platform unit tests |
 
 ## Encoding Rationale

@@ -3,7 +3,7 @@ import { Agent, ModelCatalog } from '../index.js';
 const MODEL = 'ollama/gemma4:latest';
 
 async function main() {
-  console.log('EdgeCrab Node.js SDK — Business Case Showcase');
+  console.log('Lingshu Node.js SDK — Business Case Showcase');
   console.log(`Model: ${MODEL}`);
 
   const catalog = new ModelCatalog();

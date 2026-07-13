@@ -14,7 +14,7 @@
 
 ## Brutal Honest Comparison: Code Is Law
 
-### What EdgeCrab actually does today
+### What Lingshu actually does today
 
 ```
 STATUS BAR:  ▶ 169tok  21t/s
@@ -57,13 +57,13 @@ line = f"  {frame} {self.message} ({elapsed:.1f}s)"
 ```
 
 For tool execution only. During LLM streaming, Hermes relies on prompt_toolkit's
-`patch_stdout` and the raw token output — essentially the same as EdgeCrab but worse
+`patch_stdout` and the raw token output — essentially the same as Lingshu but worse
 because it's a print loop, not a TUI. The spinner is DISABLED during streaming
 (`_is_patch_stdout_proxy()` → `while self.running: time.sleep(0.1)`).
 
 **Verdict on Hermes:** Hermes has NO live streaming feedback during LLM text generation.
 The user sees tokens streaming to the terminal and that's it. No status bar at all.
-EdgeCrab is already ahead of Hermes on streaming UX.
+Lingshu is already ahead of Hermes on streaming UX.
 
 The Hermes gap is real and unaddressed — its architecture (prompt_toolkit + print loop)
 makes it structurally hard to add without a full TUI rewrite.
@@ -97,7 +97,7 @@ Claude Code:
 - Progress bar or gradient
 
 **Verdict on Claude Code:** Better than Hermes (line-complete streaming), roughly equal
-to EdgeCrab on the information dimension. Neither shows semantic progress for long docs.
+to Lingshu on the information dimension. Neither shows semantic progress for long docs.
 
 ---
 
@@ -157,7 +157,7 @@ A rolling 3-second average would show the plateau honestly. A heartbeat animatio
 
 ### Principle 4: Claude Code's "hide spinner when text flows" is correct
 
-EdgeCrab currently shows `▶ 169tok  21t/s` ALONGSIDE the streaming tokens.
+Lingshu currently shows `▶ 169tok  21t/s` ALONGSIDE the streaming tokens.
 Claude Code's design decision: **the text IS the feedback** — no spinner needed.
 However, the status bar should stay visible as a progress indicator.
 
@@ -171,12 +171,12 @@ These two signals are complementary, not redundant.
 
 ### Principle 5: Line-complete rendering prevents horizontal scroll
 
-EdgeCrab currently appends each token to the last line in the output buffer.
+Lingshu currently appends each token to the last line in the output buffer.
 For a long markdown document this means the last line grows character by character,
 causing layout thrash on every render tick. Claude Code solves this by only showing
 lines with a trailing `\n`, keeping the visible text in complete-line units.
 
-EdgeCrab's ratatui rendering should adopt the same pattern: display the current
+Lingshu's ratatui rendering should adopt the same pattern: display the current
 streaming line as a "ghost" in a dim style, committing it to normal rendering only
 when a newline is received.
 
@@ -186,7 +186,7 @@ when a newline is received.
 
 ```
 +------------------------------------------+------------+------------+-------------+
-| UX Signal                                | EdgeCrab   | Hermes     | Claude Code |
+| UX Signal                                | Lingshu   | Hermes     | Claude Code |
 +------------------------------------------+------------+------------+-------------+
 | Token velocity (t/s)                     | ✓ present  | ✗ absent   | ✗ absent    |
 | Word / char count in status bar          | ✗ absent   | ✗ absent   | ✗ absent    |
@@ -200,8 +200,8 @@ when a newline is received.
 +------------------------------------------+------------+------------+-------------+
 ```
 
-EdgeCrab has token velocity — unique among the three. All three lack the semantic
-layer (words, section, ETA). EdgeCrab is best positioned to lead here because of
+Lingshu has token velocity — unique among the three. All three lack the semantic
+layer (words, section, ETA). Lingshu is best positioned to lead here because of
 the full ratatui TUI stack.
 
 ---
@@ -285,7 +285,7 @@ AFTER:   5t/s    ← current 3s rate (model pausing before new section)
 
 ### FP42 — Line-Complete Streaming Render (Ghost Line)
 
-**Problem:** EdgeCrab appends each token directly to the last output line.
+**Problem:** Lingshu appends each token directly to the last output line.
 For wide terminals, mid-line tokens cause layout thrash on every render tick.
 Claude Code only shows complete lines (`lastIndexOf('\n')`).
 

@@ -26,12 +26,12 @@
 
 | Action | Path |
 |--------|------|
-| **Lazy tool schemas** | refactor `crates/edgecrab-tools/src/registry.rs` — each tool wraps `schema()` in `OnceLock`; collection iterates names eagerly, schemas lazily |
-| **Catalog background merge** | `crates/edgecrab-core/src/model_catalog.rs` — split `get_embedded()` vs `get_full()`; spawn merge task |
-| **Skills cache** | `~/.edgecrab/skills/.cache.json` (path, mtime, summary); refreshed in background; freshness check: if any skill file mtime > cache mtime, refresh |
-| **Context-file cache** | `~/.edgecrab/.context_cache.json` (path → {mtime,size,scan_verdict,injection_blocked}); reused if unchanged |
+| **Lazy tool schemas** | refactor `crates/lingshu-tools/src/registry.rs` — each tool wraps `schema()` in `OnceLock`; collection iterates names eagerly, schemas lazily |
+| **Catalog background merge** | `crates/lingshu-core/src/model_catalog.rs` — split `get_embedded()` vs `get_full()`; spawn merge task |
+| **Skills cache** | `~/.lingshu/skills/.cache.json` (path, mtime, summary); refreshed in background; freshness check: if any skill file mtime > cache mtime, refresh |
+| **Context-file cache** | `~/.lingshu/.context_cache.json` (path → {mtime,size,scan_verdict,injection_blocked}); reused if unchanged |
 | **Startup profiler** | `--profile-startup` instruments each phase with `Instant::now()` deltas, prints sorted breakdown |
-| **Tests** | benchmark harness measuring TTFP (time to first paint) on a fixture `~/.edgecrab` with many skills + AGENTS.md |
+| **Tests** | benchmark harness measuring TTFP (time to first paint) on a fixture `~/.lingshu` with many skills + AGENTS.md |
 
 ## Risks
 

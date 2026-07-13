@@ -2,11 +2,11 @@
 
 use pyo3::prelude::*;
 
-use edgecrab_sdk_core::{SdkConfig, edgecrab_home, ensure_edgecrab_home};
+use lingshu_sdk_core::{SdkConfig, lingshu_home, ensure_lingshu_home};
 
 use crate::error::sdk_err;
 
-/// EdgeCrab configuration.
+/// Lingshu configuration.
 #[pyclass(name = "Config")]
 #[derive(Clone)]
 pub struct PyConfig {
@@ -15,7 +15,7 @@ pub struct PyConfig {
 
 #[pymethods]
 impl PyConfig {
-    /// Load configuration from the default location (~/.edgecrab/config.yaml).
+    /// Load configuration from the default location (~/.lingshu/config.yaml).
     #[staticmethod]
     fn load() -> PyResult<Self> {
         let inner = SdkConfig::load().map_err(sdk_err)?;
@@ -29,7 +29,7 @@ impl PyConfig {
         Ok(Self { inner })
     }
 
-    /// Load configuration for a named profile under the current EdgeCrab home.
+    /// Load configuration for a named profile under the current Lingshu home.
     #[staticmethod]
     fn load_profile(name: &str) -> PyResult<Self> {
         let inner = SdkConfig::load_profile(name).map_err(sdk_err)?;
@@ -80,7 +80,7 @@ impl PyConfig {
         self.inner.set_temperature(t);
     }
 
-    /// Save the configuration to disk (~/.edgecrab/config.yaml).
+    /// Save the configuration to disk (~/.lingshu/config.yaml).
     fn save(&self) -> PyResult<()> {
         self.inner.save().map_err(sdk_err)
     }
@@ -90,18 +90,18 @@ impl PyConfig {
     }
 }
 
-/// Get the EdgeCrab home directory path.
+/// Get the Lingshu home directory path.
 #[pyfunction]
-#[pyo3(name = "edgecrab_home")]
-pub fn py_edgecrab_home() -> String {
-    edgecrab_home().to_string_lossy().to_string()
+#[pyo3(name = "lingshu_home")]
+pub fn py_lingshu_home() -> String {
+    lingshu_home().to_string_lossy().to_string()
 }
 
-/// Ensure the EdgeCrab home directory and all subdirectories exist.
+/// Ensure the Lingshu home directory and all subdirectories exist.
 #[pyfunction]
-#[pyo3(name = "ensure_edgecrab_home")]
-pub fn py_ensure_edgecrab_home() -> PyResult<String> {
-    let path = ensure_edgecrab_home()
+#[pyo3(name = "ensure_lingshu_home")]
+pub fn py_ensure_lingshu_home() -> PyResult<String> {
+    let path = ensure_lingshu_home()
         .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?;
     Ok(path.to_string_lossy().to_string())
 }

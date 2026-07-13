@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use edgecrab_core::{DiscoveryAvailability, DiscoverySource, ModelCatalog};
+use lingshu_core::{DiscoveryAvailability, DiscoverySource, ModelCatalog};
 
 use crate::fuzzy_selector::{FuzzyItem, FuzzySelector};
 
@@ -129,9 +129,9 @@ pub fn build_models_inventory_report(
 ) -> String {
     let current_provider = current_model
         .split_once('/')
-        .map(|(provider, _)| edgecrab_core::normalize_discovery_provider(provider));
+        .map(|(provider, _)| lingshu_core::normalize_discovery_provider(provider));
     let discovery_statuses: BTreeMap<String, DiscoveryAvailability> =
-        edgecrab_core::discovery_provider_statuses()
+        lingshu_core::discovery_provider_statuses()
             .into_iter()
             .collect();
     let mut text = if filter.is_empty() {

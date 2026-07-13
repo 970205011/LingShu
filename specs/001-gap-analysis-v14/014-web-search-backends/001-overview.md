@@ -5,7 +5,7 @@
 
 ## Why It Matters (First Principles)
 
-`web_search` is one of the highest-frequency tools. Today EdgeCrab
+`web_search` is one of the highest-frequency tools. Today Lingshu
 depends on a single backend; cost, rate limits, and reliability all
 flow from that choice. Hermes v0.14 ships a pluggable backend trait
 with three concrete implementations:
@@ -21,10 +21,10 @@ fallback* — primary fails or rate-limits → secondary fires.
 
 ## The Gap
 
-EdgeCrab's `web_search` is monolithic. Switching backend requires code
+Lingshu's `web_search` is monolithic. Switching backend requires code
 change. No fallback. No way for a plugin to add a new backend.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 Heavy `web_search` use will hit rate limits silently or rack up API
 costs on the single hardcoded provider, with no graceful degradation.
@@ -32,7 +32,7 @@ costs on the single hardcoded provider, with no graceful degradation.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Uses plugin override pattern from: [../009-pluggable-providers-plugins/](../009-pluggable-providers-plugins/)

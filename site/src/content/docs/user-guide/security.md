@@ -1,11 +1,11 @@
 ---
 title: Security Model
-description: EdgeCrab's defense-in-depth security architecture. Path traversal prevention, SSRF guards, Aho-Corasick command scanning, code sandbox env-stripping, output redaction, and safe defaults. 7 independent layers grounded in crates/edgecrab-security/ and crates/edgecrab-tools/.
+description: Lingshu's defense-in-depth security architecture. Path traversal prevention, SSRF guards, Aho-Corasick command scanning, code sandbox env-stripping, output redaction, and safe defaults. 7 independent layers grounded in crates/lingshu-security/ and crates/lingshu-tools/.
 sidebar:
   order: 5
 ---
 
-Security is compiled into EdgeCrab — not runtime configuration switches.
+Security is compiled into Lingshu — not runtime configuration switches.
 Every tool execution passes through a **7-layer** defense stack before any
 file is read, any command is run, or any URL is fetched.
 
@@ -13,7 +13,7 @@ file is read, any command is run, or any URL is fetched.
 
 ## Threat Model
 
-EdgeCrab is an autonomous agent: it reads files, runs shell commands, and
+Lingshu is an autonomous agent: it reads files, runs shell commands, and
 makes HTTP requests on your behalf. The primary risks are:
 
 ```
@@ -178,11 +178,11 @@ scripts inside an isolated subprocess. Two protections apply before the subproce
 
 **API key stripping:** All `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and other known credential env vars are removed from the subprocess environment. Scripts cannot exfiltrate your API keys by reading environment variables.
 
-**7-tool RPC over Unix socket:** The sandbox can only interact with the outside world through exactly 7 whitelisted tool RPCs via a Unix domain socket (`/tmp/edgecrab-sandbox-*.sock`). It cannot make arbitrary HTTP calls or execute shell commands outside the RPC surface.
+**7-tool RPC over Unix socket:** The sandbox can only interact with the outside world through exactly 7 whitelisted tool RPCs via a Unix domain socket (`/tmp/lingshu-sandbox-*.sock`). It cannot make arbitrary HTTP calls or execute shell commands outside the RPC surface.
 
 **Timeout + output cap:** Maximum 5 minutes of execution; stdout is capped at 50 KB.
 
-This layer lives in `crates/edgecrab-tools/src/tools/execute_code.rs`, not in `edgecrab-security`, but is a compiled-in constraint applied at every `execute_code` invocation.
+This layer lives in `crates/lingshu-tools/src/tools/execute_code.rs`, not in `lingshu-security`, but is a compiled-in constraint applied at every `execute_code` invocation.
 
 ---
 
@@ -198,7 +198,7 @@ The SQLite session database uses WAL (Write-Ahead Logging) mode:
 ## Principle of Least Privilege — Config Template
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 tools:
   file:
     allowed_roots:
@@ -224,7 +224,7 @@ security:
 
 ## Reporting Security Issues
 
-Report vulnerabilities privately via [GitHub Security Advisories](https://github.com/raphaelmansuy/edgecrab/security/advisories/new). Do not open a public issue for security bugs.
+Report vulnerabilities privately via [GitHub Security Advisories](https://github.com/970205011/lingshu/security/advisories/new). Do not open a public issue for security bugs.
 
 ---
 
@@ -280,9 +280,9 @@ Only explicitly listed users can interact with the agent. All others receive an 
 
 **Prefer `allowed_roots` over relying on agent judgment.** The agent is smart, but the path policy is deterministic runtime enforcement. Always set the smallest roots you actually need.
 
-**Run `edgecrab doctor` after changing security config.** It checks that your settings are valid before you rely on them.
+**Run `lingshu doctor` after changing security config.** It checks that your settings are valid before you rely on them.
 
-**Log everything in production.** Set `save_trajectories: true` in config.yaml. All tool calls and results are saved as JSON trajectory files in `~/.edgecrab/trajectories/`. Invaluable for post-incident review.
+**Log everything in production.** Set `save_trajectories: true` in config.yaml. All tool calls and results are saved as JSON trajectory files in `~/.lingshu/trajectories/`. Invaluable for post-incident review.
 
 ---
 
@@ -300,7 +300,7 @@ tools:
 
 **Q: Can a malicious web page take control of the agent?**
 
-EdgeCrab implements prompt injection detection (Layer 5). Content containing common injection markers is wrapped in a sandbox comment and flagged. This is defense-in-depth — do not rely on it as the only control. Never point the agent at untrusted web pages without an explicit approval policy.
+Lingshu implements prompt injection detection (Layer 5). Content containing common injection markers is wrapped in a sandbox comment and flagged. This is defense-in-depth — do not rely on it as the only control. Never point the agent at untrusted web pages without an explicit approval policy.
 
 **Q: Can the SSRF guard be disabled?**
 
@@ -312,7 +312,7 @@ User-typed commands in the TUI are never scanned — only agent-generated comman
 1. Type the command yourself in the TUI instead
 2. Or temporarily add it to `terminal.allowed_commands`
 
-**Q: Does EdgeCrab send any data to external servers by default?**
+**Q: Does Lingshu send any data to external servers by default?**
 
 Only to the configured LLM API. No telemetry, no crash reporting, no analytics. Network calls are limited to: LLM provider API, web tools (if enabled), gateway platforms (if configured), and Honcho (if cloud sync is enabled).
 
@@ -322,7 +322,7 @@ Only to the configured LLM API. No telemetry, no crash reporting, no analytics. 
 
 ### Hardened SSRF HTTP Client
 
-Web tools now use a shared SSRF-guarded HTTP client (`edgecrab_security::ssrf::build_ssrf_client()`) that enforces:
+Web tools now use a shared SSRF-guarded HTTP client (`lingshu_security::ssrf::build_ssrf_client()`) that enforces:
 - DNS resolution checks before every request
 - Redirect following disabled (prevents open-redirect SSRF)
 - Connection timeout enforcement
@@ -330,7 +330,7 @@ Web tools now use a shared SSRF-guarded HTTP client (`edgecrab_security::ssrf::b
 
 ### HTTP Proxy Support
 
-Outbound requests respect `HTTPS_PROXY` and `HTTP_PROXY` environment variables. The proxy configuration is applied at the `edgecrab-security` crate level, ensuring all HTTP clients (web tools, gateway adapters) route through the configured proxy.
+Outbound requests respect `HTTPS_PROXY` and `HTTP_PROXY` environment variables. The proxy configuration is applied at the `lingshu-security` crate level, ensuring all HTTP clients (web tools, gateway adapters) route through the configured proxy.
 
 ### Gateway Webhook Validation
 

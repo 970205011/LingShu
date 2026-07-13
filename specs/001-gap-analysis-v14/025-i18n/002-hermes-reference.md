@@ -12,7 +12,7 @@
 
 ```toml
 [identity]
-default = "You are EdgeCrab, …"
+default = "You are Lingshu, …"
 
 [memory_guidance]
 text = "…"

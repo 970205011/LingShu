@@ -24,8 +24,8 @@
 
 ## Code Quality
 
-- [x] `cargo clippy -p edgecrab-tools` clean for new `web/search` module (pre-existing `computer_use` warnings remain elsewhere in crate).
-- [x] Website blocklist gates `web_extract` (`web_extract_policy_e2e`, `edgecrab-security/website_policy`).
+- [x] `cargo clippy -p lingshu-tools` clean for new `web/search` module (pre-existing `computer_use` warnings remain elsewhere in crate).
+- [x] Website blocklist gates `web_extract` (`web_extract_policy_e2e`, `lingshu-security/website_policy`).
 - [x] ≥ 12 tests across backends + chain (65 unit + 33 mock integration + 6 Docker + 2 config + 2–3 agent).
 - [x] Backends gated behind cargo features (`searxng`, `brave`, `ddgs`, `firecrawl`, `tavily`).
 

@@ -43,7 +43,7 @@ function countQuotedItemsInArray(source: string, constName: string): number {
 }
 
 function countTopLevelProviderEntries(): number {
-  const yaml = readRepoFile('crates/edgecrab-core/src/model_catalog_default.yaml');
+  const yaml = readRepoFile('crates/lingshu-core/src/model_catalog_default.yaml');
   const lines = yaml.split('\n');
   let inProviders = false;
   let count = 0;
@@ -73,7 +73,7 @@ function countTopLevelProviderEntries(): number {
 }
 
 function countGatewayPlatforms(): number {
-  const source = readRepoFile('crates/edgecrab-cli/src/gateway_catalog.rs');
+  const source = readRepoFile('crates/lingshu-cli/src/gateway_catalog.rs');
   const start = source.indexOf('const PLATFORMS: &[GatewayPlatformDef] = &[');
   if (start === -1) {
     throw new Error('missing gateway platform catalog');
@@ -86,7 +86,7 @@ function countGatewayPlatforms(): number {
     .length;
 }
 
-const toolsetsSource = readRepoFile('crates/edgecrab-tools/src/toolsets.rs');
+const toolsetsSource = readRepoFile('crates/lingshu-tools/src/toolsets.rs');
 
 export const workspaceVersion = readWorkspaceVersion();
 export const coreToolCount = countQuotedItemsInArray(toolsetsSource, 'CORE_TOOLS');

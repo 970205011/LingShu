@@ -1,0 +1,23 @@
+[package]
+name = "lingshu-sdk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Lingshu SDK — build autonomous AI agents in Rust"
+readme = "README.md"
+keywords = ["ai", "agent", "llm", "sdk", "lingshu"]
+categories = ["api-bindings", "asynchronous"]
+
+[dependencies]
+lingshu-sdk-core = { workspace = true }
+lingshu-sdk-macros = { workspace = true }
+
+# Re-export these so users don't need to depend on them directly
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+inventory = { workspace = true }
+tokio = { workspace = true }

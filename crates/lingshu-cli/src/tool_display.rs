@@ -603,14 +603,14 @@ pub fn extract_streaming_tool_preview_width(
     if !complete.is_empty() {
         return complete;
     }
-    let partial = edgecrab_tools::tool_progress_tail::streaming_tool_field_preview(
+    let partial = lingshu_tools::tool_progress_tail::streaming_tool_field_preview(
         tool_name,
         partial_args,
     );
     if !partial.is_empty() {
         return unicode_trunc(&partial, max_preview_cols);
     }
-    edgecrab_tools::tool_progress_tail::format_streaming_args_progress(partial_args.len())
+    lingshu_tools::tool_progress_tail::format_streaming_args_progress(partial_args.len())
 }
 
 pub fn extract_tool_preview_width(
@@ -700,7 +700,7 @@ pub fn extract_tool_preview_width(
             let sid = obj
                 .get("session_id")
                 .and_then(|v| v.as_str())
-                .map(|s| edgecrab_core::safe_truncate(s, 12).to_string())
+                .map(|s| lingshu_core::safe_truncate(s, 12).to_string())
                 .unwrap_or_default();
             let detail = match action {
                 "list" => "list".to_string(),
@@ -2301,7 +2301,7 @@ fn format_web_search_result(val: &serde_json::Value, max_cols: usize) -> String 
         .get("skipped_tool_override")
         .and_then(|v| v.as_str())
         .filter(|s| !s.is_empty());
-    let count_part = edgecrab_tools::format_web_search_status_line(
+    let count_part = lingshu_tools::format_web_search_status_line(
         count,
         backend.unwrap_or("web"),
         fallback,
@@ -2859,8 +2859,8 @@ mod tests {
     #[test]
     fn test_extract_tool_preview_uses_specialized_terminal_summary() {
         let preview =
-            extract_tool_preview("terminal", r#"{"command":"cargo test -p edgecrab-cli"}"#);
-        assert_eq!(preview, "cargo test -p edgecrab-cli");
+            extract_tool_preview("terminal", r#"{"command":"cargo test -p lingshu-cli"}"#);
+        assert_eq!(preview, "cargo test -p lingshu-cli");
     }
 
     #[test]
@@ -3484,7 +3484,7 @@ mod tests {
             tool: computer_use\n\
             lines: 1\n\
             bytes: 64\n\
-            artifact: .edgecrab/artifacts/ses1/computer_use_001.md\n\
+            artifact: .lingshu/artifacts/ses1/computer_use_001.md\n\
             showing: 1/1 lines (first 100%)\n\
             \n\
             --- BEGIN PREVIEW (1 lines) ---\n\

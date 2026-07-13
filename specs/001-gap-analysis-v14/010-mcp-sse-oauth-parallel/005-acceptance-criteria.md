@@ -2,7 +2,7 @@
 
 ## Functional
 
-- [ ] Configure an SSE-only MCP server in `~/.edgecrab/config.yaml`; tool
+- [ ] Configure an SSE-only MCP server in `~/.lingshu/config.yaml`; tool
       calls succeed.
 - [ ] SSE reconnect after server-side disconnect (10s within 3 attempts).
 - [ ] OAuth flow: first call to an OAuth-gated server opens the browser,
@@ -29,8 +29,8 @@
 
 - [ ] `cargo clippy --workspace -- -D warnings`.
 - [ ] ≥ 25 tests in the `mcp/` module tree.
-- [ ] No dependency added to `edgecrab-core` (all new deps stay in
-      `edgecrab-tools`).
+- [ ] No dependency added to `lingshu-core` (all new deps stay in
+      `lingshu-tools`).
 
 ## Cross-References
 

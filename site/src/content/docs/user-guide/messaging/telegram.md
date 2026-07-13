@@ -1,11 +1,11 @@
 ---
 title: Telegram
-description: Connect EdgeCrab to Telegram. Step-by-step bot creation, configuration, security, and troubleshooting. Grounded in crates/edgecrab-gateway/src/telegram.rs.
+description: Connect Lingshu to Telegram. Step-by-step bot creation, configuration, security, and troubleshooting. Grounded in crates/lingshu-gateway/src/telegram.rs.
 sidebar:
   order: 1
 ---
 
-Chat with EdgeCrab from anywhere on your phone via Telegram. One bot, one token, and EdgeCrab answers all your messages with the full power of the agent loop including tools, memory, and skills.
+Chat with Lingshu from anywhere on your phone via Telegram. One bot, one token, and Lingshu answers all your messages with the full power of the agent loop including tools, memory, and skills.
 
 ---
 
@@ -13,7 +13,7 @@ Chat with EdgeCrab from anywhere on your phone via Telegram. One bot, one token,
 
 1. Open Telegram and search for `@BotFather`
 2. Send `/newbot`
-3. Enter a name (display name), then a username (must end in `bot`, e.g. `my_edgecrab_bot`)
+3. Enter a name (display name), then a username (must end in `bot`, e.g. `my_lingshu_bot`)
 4. Copy the token: `1234567890:AAF...` — you'll need this
 
 **For group chats:** In BotFather, send `/mybots` → select your bot → *Bot Settings* → *Group Privacy* → **Disable** (so the bot receives all messages, not just commands).
@@ -35,20 +35,20 @@ Look for `"chat":{"id":` in the response.
 
 ---
 
-## Step 3 — Configure EdgeCrab
+## Step 3 — Configure Lingshu
 
 ### Environment Variable (Quickest)
 
 ```bash
 export TELEGRAM_BOT_TOKEN=1234567890:AAF...
-edgecrab gateway start
+lingshu gateway start
 ```
 
 Setting `TELEGRAM_BOT_TOKEN` auto-enables Telegram on startup.
 
 ### Persistent Setup (Recommended)
 
-Add to `~/.edgecrab/.env`:
+Add to `~/.lingshu/.env`:
 ```bash
 TELEGRAM_BOT_TOKEN=1234567890:AAF...
 TELEGRAM_ALLOWED_USERS=your_username   # restrict access
@@ -78,12 +78,12 @@ gateway:
 ## Step 4 — Start the Gateway
 
 ```bash
-edgecrab gateway start
+lingshu gateway start
 ```
 
 Check status:
 ```bash
-edgecrab gateway status
+lingshu gateway status
 # Expected: telegram: connected
 ```
 
@@ -110,9 +110,9 @@ Send your first message to the bot on Telegram!
 
 **Multi-line messages:** Telegram sends messages line by line. If you need to send a multi-line prompt, use a code block in Telegram or send the text as a file attachment.
 
-**File attachments:** Send a file and EdgeCrab sees the file content (for text files) or the file path (for binaries). Useful for code reviews.
+**File attachments:** Send a file and Lingshu sees the file content (for text files) or the file path (for binaries). Useful for code reviews.
 
-**Inline approval buttons:** When `security.approval_required` matches a command, EdgeCrab sends an inline keyboard with ✅ Approve / ❌ Deny buttons directly in the chat.
+**Inline approval buttons:** When `security.approval_required` matches a command, Lingshu sends an inline keyboard with ✅ Approve / ❌ Deny buttons directly in the chat.
 
 ---
 
@@ -126,7 +126,7 @@ gateway:
     home_channel: "123456789"   # your chat ID
 ```
 
-Then cron results, background task completions, and explicit `/sethome` messages all go to this channel. You can use EdgeCrab as a personal monitoring bot that sends you daily summaries, alerts, and reports.
+Then cron results, background task completions, and explicit `/sethome` messages all go to this channel. You can use Lingshu as a personal monitoring bot that sends you daily summaries, alerts, and reports.
 
 ---
 
@@ -142,7 +142,7 @@ Then cron results, background task completions, and explicit `/sethome` messages
 ## Troubleshooting
 
 **Bot doesn't respond:**
-- Check `edgecrab gateway status` — is Telegram showing as connected?
+- Check `lingshu gateway status` — is Telegram showing as connected?
 - Verify the token: `curl https://api.telegram.org/bot<TOKEN>/getMe`
 - Ensure the bot is not blocked by `allowed_users` (try sending from the allowed username)
 
@@ -153,7 +153,7 @@ Then cron results, background task completions, and explicit `/sethome` messages
 - Disable privacy mode in BotFather: `/mybots` → Bot Settings → Group Privacy → Disable
 - Or prefix commands with `/command@your_bot_username`
 
-**Message chunking:** Telegram has a 4096-character message limit. EdgeCrab auto-chunks long responses. If a response seems cut off, it should continue automatically.
+**Message chunking:** Telegram has a 4096-character message limit. Lingshu auto-chunks long responses. If a response seems cut off, it should continue automatically.
 
 ---
 

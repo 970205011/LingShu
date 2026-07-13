@@ -5,21 +5,21 @@
 | Status      | Implemented                                             |
 | Date        | 2026-04-14                                              |
 | Implements  | hermes-agent PR #7464                                   |
-| Crate       | `edgecrab-core`, `edgecrab-plugins`                     |
-| Files       | `crates/edgecrab-core/src/context_engine.rs`            |
-|             | `crates/edgecrab-plugins/src/context.rs`                |
+| Crate       | `lingshu-core`, `lingshu-plugins`                     |
+| Files       | `crates/lingshu-core/src/context_engine.rs`            |
+|             | `crates/lingshu-plugins/src/context.rs`                |
 
 ---
 
 ## 1. Context
 
-EdgeCrab's context management is currently hardcoded: `compression.rs` handles
+Lingshu's context management is currently hardcoded: `compression.rs` handles
 context compression when token usage exceeds a threshold. hermes-agent v0.9.0
 introduces a **pluggable context engine** slot — an abstraction that lets
 users swap in custom context engines via the plugin system, controlling what
 the agent sees each turn (filtering, summarization, domain-specific injection).
 
-EdgeCrab already has `edgecrab-plugins` with plugin discovery, manifest
+Lingshu already has `lingshu-plugins` with plugin discovery, manifest
 parsing, and security scanning. This ADR extends it with context engine support.
 
 ---
@@ -41,7 +41,7 @@ parsing, and security scanning. This ADR extends it with context engine support.
 
 ```
 +-------------------------------------------------------------------+
-|                     edgecrab-core                                  |
+|                     lingshu-core                                  |
 |                                                                    |
 |  +-------------------+       +-------------------------------+     |
 |  | Agent             |       | dyn ContextEngine             |     |
@@ -60,7 +60,7 @@ parsing, and security scanning. This ADR extends it with context engine support.
 |               +--------------------+   +-------------------+      |
 |               | BuiltinCompressor  |   | PluginEngine      |      |
 |               | (existing impl)    |   | (loaded from      |      |
-|               | compression.rs     |   |  edgecrab-plugins)|      |
+|               | compression.rs     |   |  lingshu-plugins)|      |
 |               +--------------------+   +-------------------+      |
 +-------------------------------------------------------------------+
 ```
@@ -72,7 +72,7 @@ parsing, and security scanning. This ADR extends it with context engine support.
 ### 4.1 Context Engine Trait
 
 ```rust
-// crates/edgecrab-core/src/context_engine.rs
+// crates/lingshu-core/src/context_engine.rs
 
 #[async_trait]
 pub trait ContextEngine: Send + Sync + 'static {
@@ -106,7 +106,7 @@ pub trait ContextEngine: Send + Sync + 'static {
 
 pub struct ContextEngineSessionCtx {
     pub session_id: String,
-    pub edgecrab_home: PathBuf,
+    pub lingshu_home: PathBuf,
     pub platform: Platform,
     pub model: String,
     pub context_length: usize,
@@ -116,7 +116,7 @@ pub struct ContextEngineSessionCtx {
 ### 4.2 Built-in Compressor as Default Engine
 
 ```rust
-// crates/edgecrab-core/src/builtin_compressor_engine.rs
+// crates/lingshu-core/src/builtin_compressor_engine.rs
 
 pub struct BuiltinCompressorEngine {
     context_length: usize,
@@ -141,7 +141,7 @@ impl ContextEngine for BuiltinCompressorEngine {
 ### 4.3 Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 context:
   engine: "compressor"    # default; or name of plugin in plugins/
 ```
@@ -153,7 +153,7 @@ AgentBuilder::build()
   |
   +-- 1. Read config.context.engine (default: "compressor")
   +-- 2. If "compressor": use BuiltinCompressorEngine
-  +-- 3. Else: try edgecrab_plugins::load_context_engine(name)
+  +-- 3. Else: try lingshu_plugins::load_context_engine(name)
   +-- 4. If plugin not found: warn, fallback to BuiltinCompressorEngine
   +-- 5. Inject engine.get_tool_schemas() into agent's tool list
   +-- 6. Call engine.on_session_start()
@@ -166,10 +166,10 @@ AgentBuilder::build()
 ### 5.1 Plugin Discovery
 
 ```rust
-// crates/edgecrab-plugins/src/context.rs
+// crates/lingshu-plugins/src/context.rs
 
 pub fn discover_context_engines() -> Vec<(String, String, bool)> {
-    // Scan ~/.edgecrab/plugins/context_engine/<name>/
+    // Scan ~/.lingshu/plugins/context_engine/<name>/
     // Each must have a manifest.yaml with:
     //   name, description, command, args
     // Returns (name, description, available)
@@ -243,19 +243,19 @@ This allows engines to add domain-specific tools (e.g., `lcm_grep`,
 
 | File                                               | Purpose                              |
 |----------------------------------------------------|--------------------------------------|
-| `crates/edgecrab-core/src/context_engine.rs`       | `ContextEngine` trait definition     |
-| `crates/edgecrab-core/src/builtin_compressor_engine.rs` | Default engine wrapping compression.rs |
-| `crates/edgecrab-plugins/src/context.rs`           | Plugin engine discovery + loading    |
+| `crates/lingshu-core/src/context_engine.rs`       | `ContextEngine` trait definition     |
+| `crates/lingshu-core/src/builtin_compressor_engine.rs` | Default engine wrapping compression.rs |
+| `crates/lingshu-plugins/src/context.rs`           | Plugin engine discovery + loading    |
 
 ### 8.2 Files to Modify
 
 | File                                               | Change                                         |
 |----------------------------------------------------|-------------------------------------------------|
-| `crates/edgecrab-core/src/agent.rs`                | Add `context_engine` field to Agent/AgentBuilder|
-| `crates/edgecrab-core/src/conversation.rs`         | Inject engine tools into tool schemas           |
-| `crates/edgecrab-core/src/config.rs`               | Add `context.engine` config key                 |
-| `crates/edgecrab-core/src/lib.rs`                  | Export new modules                              |
-| `crates/edgecrab-plugins/src/lib.rs`               | Export context module                           |
+| `crates/lingshu-core/src/agent.rs`                | Add `context_engine` field to Agent/AgentBuilder|
+| `crates/lingshu-core/src/conversation.rs`         | Inject engine tools into tool schemas           |
+| `crates/lingshu-core/src/config.rs`               | Add `context.engine` config key                 |
+| `crates/lingshu-core/src/lib.rs`                  | Export new modules                              |
+| `crates/lingshu-plugins/src/lib.rs`               | Export context module                           |
 
 ### 8.3 Test Matrix
 
@@ -292,8 +292,8 @@ once by `prompt_builder.rs` and cached in `SessionState.cached_system_prompt`.
 - [x] `AgentBuilder` accepts custom context engine via `.context_engine()`
 - [x] Engine tool schemas injected into agent tool list (capped at 20)
 - [x] Engine tool calls dispatched to engine (not ToolRegistry)
-- [x] `PluginContextEngine` (subprocess JSON-RPC stdio) in `edgecrab-core`
-- [x] `find_context_engine_manifest()` in `edgecrab-plugins` (no trait dep)
+- [x] `PluginContextEngine` (subprocess JSON-RPC stdio) in `lingshu-core`
+- [x] `find_context_engine_manifest()` in `lingshu-plugins` (no trait dep)
 - [x] `load_context_engine()` cascade: builtin > plugin > warn+fallback
 - [x] `build_agent()` in CLI wires context engine from `config.context.engine`
 - [x] 30s timeout on all plugin subprocess JSON-RPC calls
@@ -310,7 +310,7 @@ This section shows how to write a Python context engine plugin.
 ### 11.1 Plugin Directory Structure
 
 ```
-~/.edgecrab/plugins/context_engine/my-engine/
+~/.lingshu/plugins/context_engine/my-engine/
 ├── manifest.yaml
 └── engine.py
 ```
@@ -329,7 +329,7 @@ args: ["-m", "engine"]
 ```python
 #!/usr/bin/env python3
 """
-EdgeCrab context engine plugin — JSON-RPC 2.0 over stdio.
+Lingshu context engine plugin — JSON-RPC 2.0 over stdio.
 
 Protocol:
   Host → Plugin: {"jsonrpc": "2.0", "id": N, "method": "...", "params": {...}}
@@ -428,11 +428,11 @@ if __name__ == "__main__":
 ### 11.4 Activation
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 context:
   engine: "my-engine"
 ```
 
 The engine subprocess is spawned once per session. All JSON-RPC calls have
-a 30-second timeout. If the subprocess exits or times out, EdgeCrab falls
+a 30-second timeout. If the subprocess exits or times out, Lingshu falls
 back to the built-in compressor engine with a warning.

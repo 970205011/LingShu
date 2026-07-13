@@ -23,7 +23,7 @@
 
 ## Operational
 
-- [ ] On startup, EdgeCrab runs a `prune()` for the active session if the
+- [ ] On startup, Lingshu runs a `prune()` for the active session if the
       previous run crashed mid-write.
 - [ ] `/rollback` shows total disk usage per checkpoint in the listing.
 

@@ -24,8 +24,8 @@ pub struct JsConversationResult {
     pub total_cost: f64,
 }
 
-impl From<edgecrab_sdk_core::ConversationResult> for JsConversationResult {
-    fn from(r: edgecrab_sdk_core::ConversationResult) -> Self {
+impl From<lingshu_sdk_core::ConversationResult> for JsConversationResult {
+    fn from(r: lingshu_sdk_core::ConversationResult) -> Self {
         Self {
             response: r.final_response,
             session_id: r.session_id,
@@ -50,24 +50,24 @@ pub struct JsStreamEvent {
     pub data: String,
 }
 
-impl From<edgecrab_sdk_core::StreamEvent> for JsStreamEvent {
-    fn from(e: edgecrab_sdk_core::StreamEvent) -> Self {
+impl From<lingshu_sdk_core::StreamEvent> for JsStreamEvent {
+    fn from(e: lingshu_sdk_core::StreamEvent) -> Self {
         match e {
-            edgecrab_sdk_core::StreamEvent::Token(text) => Self {
+            lingshu_sdk_core::StreamEvent::Token(text) => Self {
                 event_type: "token".into(),
                 data: text,
             },
-            edgecrab_sdk_core::StreamEvent::Reasoning(text) => Self {
+            lingshu_sdk_core::StreamEvent::Reasoning(text) => Self {
                 event_type: "reasoning".into(),
                 data: text,
             },
-            edgecrab_sdk_core::StreamEvent::ToolExec {
+            lingshu_sdk_core::StreamEvent::ToolExec {
                 name, args_json, ..
             } => Self {
                 event_type: "tool_exec".into(),
                 data: format!("{name}: {args_json}"),
             },
-            edgecrab_sdk_core::StreamEvent::ToolDone {
+            lingshu_sdk_core::StreamEvent::ToolDone {
                 name,
                 result_preview,
                 ..
@@ -75,21 +75,21 @@ impl From<edgecrab_sdk_core::StreamEvent> for JsStreamEvent {
                 event_type: "tool_result".into(),
                 data: format!("{name}: {}", result_preview.unwrap_or_default()),
             },
-            edgecrab_sdk_core::StreamEvent::ToolProgress { name, message, .. } => Self {
+            lingshu_sdk_core::StreamEvent::ToolProgress { name, message, .. } => Self {
                 event_type: "tool_progress".into(),
                 data: format!("{name}: {message}"),
             },
-            edgecrab_sdk_core::StreamEvent::ToolGenerating {
+            lingshu_sdk_core::StreamEvent::ToolGenerating {
                 name, partial_args, ..
             } => Self {
                 event_type: "tool_generating".into(),
                 data: format!("{name}: {partial_args}"),
             },
-            edgecrab_sdk_core::StreamEvent::ActivityNotice(text) => Self {
+            lingshu_sdk_core::StreamEvent::ActivityNotice(text) => Self {
                 event_type: "activity_notice".into(),
                 data: text,
             },
-            edgecrab_sdk_core::StreamEvent::LlmWaitProgress {
+            lingshu_sdk_core::StreamEvent::LlmWaitProgress {
                 provider,
                 elapsed_secs,
                 has_tools,
@@ -102,7 +102,7 @@ impl From<edgecrab_sdk_core::StreamEvent> for JsStreamEvent {
                     "{provider}:{elapsed_secs}:tools={has_tools}:prompt={prompt_tokens_estimated:?}:ctx={context_length:?}:prefill={prefill_pct:?}"
                 ),
             },
-            edgecrab_sdk_core::StreamEvent::BackgroundProcessTail {
+            lingshu_sdk_core::StreamEvent::BackgroundProcessTail {
                 process_id,
                 command_preview,
                 tail,
@@ -110,26 +110,26 @@ impl From<edgecrab_sdk_core::StreamEvent> for JsStreamEvent {
                 event_type: "background_process_tail".into(),
                 data: format!("{process_id} · {command_preview}\n{tail}"),
             },
-            edgecrab_sdk_core::StreamEvent::BackgroundProcessFinished {
+            lingshu_sdk_core::StreamEvent::BackgroundProcessFinished {
                 process_id,
                 exit_code,
             } => Self {
                 event_type: "background_process_finished".into(),
                 data: format!("{process_id}: exit={exit_code:?}"),
             },
-            edgecrab_sdk_core::StreamEvent::SteerPending { count } => Self {
+            lingshu_sdk_core::StreamEvent::SteerPending { count } => Self {
                 event_type: "steer_pending".into(),
                 data: count.to_string(),
             },
-            edgecrab_sdk_core::StreamEvent::SteerApplied { message } => Self {
+            lingshu_sdk_core::StreamEvent::SteerApplied { message } => Self {
                 event_type: "steer_applied".into(),
                 data: message,
             },
-            edgecrab_sdk_core::StreamEvent::Done => Self {
+            lingshu_sdk_core::StreamEvent::Done => Self {
                 event_type: "done".into(),
                 data: String::new(),
             },
-            edgecrab_sdk_core::StreamEvent::Error(msg) => Self {
+            lingshu_sdk_core::StreamEvent::Error(msg) => Self {
                 event_type: "error".into(),
                 data: msg,
             },
@@ -159,8 +159,8 @@ pub struct JsSessionSummary {
     pub title: Option<String>,
 }
 
-impl From<edgecrab_sdk_core::SessionSummary> for JsSessionSummary {
-    fn from(s: edgecrab_sdk_core::SessionSummary) -> Self {
+impl From<lingshu_sdk_core::SessionSummary> for JsSessionSummary {
+    fn from(s: lingshu_sdk_core::SessionSummary) -> Self {
         Self {
             session_id: s.id,
             source: s.source,
@@ -186,8 +186,8 @@ pub struct JsSessionSearchHit {
     pub score: f64,
 }
 
-impl From<edgecrab_sdk_core::SessionSearchHit> for JsSessionSearchHit {
-    fn from(h: edgecrab_sdk_core::SessionSearchHit) -> Self {
+impl From<lingshu_sdk_core::SessionSearchHit> for JsSessionSearchHit {
+    fn from(h: lingshu_sdk_core::SessionSearchHit) -> Self {
         Self {
             session_id: h.session.id,
             role: h.role,
@@ -200,7 +200,7 @@ impl From<edgecrab_sdk_core::SessionSearchHit> for JsSessionSearchHit {
 /// Standalone session store access — query sessions without creating an Agent.
 #[napi(js_name = "Session")]
 pub struct JsSession {
-    inner: edgecrab_sdk_core::SdkSession,
+    inner: lingshu_sdk_core::SdkSession,
 }
 
 #[napi]
@@ -210,9 +210,9 @@ impl JsSession {
     pub fn new(path: Option<String>) -> napi::Result<Self> {
         let _db_path = match path {
             Some(p) => std::path::PathBuf::from(p),
-            None => edgecrab_sdk_core::edgecrab_home().join("sessions.db"),
+            None => lingshu_sdk_core::lingshu_home().join("sessions.db"),
         };
-        let inner = edgecrab_sdk_core::SdkSession::open_default()
+        let inner = lingshu_sdk_core::SdkSession::open_default()
             .map_err(|e| napi::Error::from_reason(e.to_string()))?;
         Ok(Self { inner })
     }
@@ -260,14 +260,14 @@ impl JsSession {
                 obj.insert("role".into(), serde_json::json!(format!("{:?}", m.role)));
                 if let Some(ref content) = m.content {
                     match content {
-                        edgecrab_sdk_core::Content::Text(text) => {
+                        lingshu_sdk_core::Content::Text(text) => {
                             obj.insert("content".into(), serde_json::json!(text));
                         }
-                        edgecrab_sdk_core::Content::Parts(parts) => {
+                        lingshu_sdk_core::Content::Parts(parts) => {
                             let texts: Vec<&str> = parts
                                 .iter()
                                 .filter_map(|p| match p {
-                                    edgecrab_sdk_core::ContentPart::Text { text } => {
+                                    lingshu_sdk_core::ContentPart::Text { text } => {
                                         Some(text.as_str())
                                     }
                                     _ => None,
@@ -359,13 +359,13 @@ impl JsModelCatalog {
     /// List all provider IDs.
     #[napi]
     pub fn provider_ids(&self) -> Vec<String> {
-        edgecrab_sdk_core::types::SdkModelCatalog::provider_ids()
+        lingshu_sdk_core::types::SdkModelCatalog::provider_ids()
     }
 
     /// List model IDs for a given provider. Returns array of [model_id, display_name].
     #[napi]
     pub fn models_for_provider(&self, provider: String) -> Vec<Vec<String>> {
-        edgecrab_sdk_core::types::SdkModelCatalog::models_for_provider(&provider)
+        lingshu_sdk_core::types::SdkModelCatalog::models_for_provider(&provider)
             .into_iter()
             .map(|(id, name)| vec![id, name])
             .collect()
@@ -374,21 +374,21 @@ impl JsModelCatalog {
     /// Get the context window size for a model.
     #[napi]
     pub fn context_window(&self, provider: String, model: String) -> Option<i64> {
-        edgecrab_sdk_core::types::SdkModelCatalog::context_window(&provider, &model)
+        lingshu_sdk_core::types::SdkModelCatalog::context_window(&provider, &model)
             .map(|w| w as i64)
     }
 
     /// Get pricing for a provider/model pair. Returns [input_cost, output_cost] per 1M tokens.
     #[napi]
     pub fn pricing(&self, provider: String, model: String) -> Option<Vec<f64>> {
-        edgecrab_sdk_core::types::SdkModelCatalog::pricing(&provider, &model)
+        lingshu_sdk_core::types::SdkModelCatalog::pricing(&provider, &model)
             .map(|p| vec![p.input, p.output])
     }
 
     /// Flat list of all models: [[provider, model_id, display_name], ...].
     #[napi]
     pub fn flat_catalog(&self) -> Vec<Vec<String>> {
-        edgecrab_sdk_core::types::SdkModelCatalog::flat_catalog()
+        lingshu_sdk_core::types::SdkModelCatalog::flat_catalog()
             .into_iter()
             .map(|(p, m, d)| vec![p, m, d])
             .collect()
@@ -397,7 +397,7 @@ impl JsModelCatalog {
     /// Get the default model for a provider.
     #[napi]
     pub fn default_model_for(&self, provider: String) -> Option<String> {
-        edgecrab_sdk_core::types::SdkModelCatalog::default_model_for(&provider)
+        lingshu_sdk_core::types::SdkModelCatalog::default_model_for(&provider)
     }
 
     /// Estimate cost (USD) for a given token count.
@@ -410,7 +410,7 @@ impl JsModelCatalog {
         input_tokens: i64,
         output_tokens: i64,
     ) -> Option<Vec<f64>> {
-        edgecrab_sdk_core::types::SdkModelCatalog::estimate_cost(
+        lingshu_sdk_core::types::SdkModelCatalog::estimate_cost(
             &provider,
             &model,
             input_tokens as u64,

@@ -3,9 +3,9 @@
 > **Status as of 2026-04-21:** Phases 1 & 2 fully shipped and verified.
 > Phase 3 (TUI overlay) and Phase 4 (gateway second-message) are planned next work.
 
-## Phase 1: Core Types (edgecrab-core) ✅ COMPLETE
+## Phase 1: Core Types (lingshu-core) ✅ COMPLETE
 
-- [x] Create `crates/edgecrab-core/src/steering.rs`
+- [x] Create `crates/lingshu-core/src/steering.rs`
   - `SteeringKind` enum (Hint, Redirect, Stop)
   - `SteeringEvent` struct with `new()` constructor
   - `SteeringSender` / `SteeringReceiver` type aliases (tokio unbounded mpsc)
@@ -16,7 +16,7 @@
   - 6 unit tests — all pass
 - [x] Register `pub mod steering;` + re-exports in `lib.rs`
 
-## Phase 2: Agent Integration (edgecrab-core) ✅ COMPLETE
+## Phase 2: Agent Integration (lingshu-core) ✅ COMPLETE
 
 - [x] Extend `Agent` struct with `steer_tx: SteeringSender` + `steer_rx: Mutex<Option<SteeringReceiver>>`
 - [x] Initialise channel pair in `build_runtime_clone()` — single `steering_channel()` call
@@ -27,13 +27,13 @@
 - [x] Emit `StreamEvent::SteerApplied { message }` on each injected steer
 - [x] Add `StreamEvent::SteerPending { count }` variant (for future optimistic TUI sync)
 - [x] All exhaustive `match event` consumers updated:
-  - `crates/edgecrab-gateway/src/event_processor.rs` — log-only arms
-  - `crates/edgecrab-cli/src/app.rs` — forwards `SteerApplied` as `AgentResponse::Notice`
-  - `crates/edgecrab-core/tests/e2e_copilot.rs` — no-op arms (test hygiene)
+  - `crates/lingshu-gateway/src/event_processor.rs` — log-only arms
+  - `crates/lingshu-cli/src/app.rs` — forwards `SteerApplied` as `AgentResponse::Notice`
+  - `crates/lingshu-core/tests/e2e_copilot.rs` — no-op arms (test hygiene)
 - [x] Full workspace builds clean (`cargo build --workspace`)
 - [x] All 43 library unit tests pass; 6/6 steering unit tests pass
 
-## Phase 3: TUI Interactive Overlay (edgecrab-cli) 🔜 NEXT
+## Phase 3: TUI Interactive Overlay (lingshu-cli) 🔜 NEXT
 
 - [ ] Add `steer_tx: Option<SteeringSender>`, `pending_steer_count: usize`,
       `steering_overlay_active: bool`, `steering_input: TextArea`,

@@ -6,9 +6,9 @@
 - [x] `CachePromptConfig::cache_ttl`
 - [x] Anthropic provider: serialize `cache_control` on system blocks + user messages
 - [x] Auto `anthropic-beta` header for 1h tier
-- [x] PR [#76](https://github.com/raphaelmansuy/edgequake-llm/pull/76) squash-merged; tag `v0.6.22`
+- [x] PR [#76](https://github.com/970205011/lingshu/edgequake-llm/pull/76) squash-merged; tag `v0.6.22`
 
-## Phase 2 — edgecrab-core
+## Phase 2 — lingshu-core
 
 - [x] `AppConfig.cache.prompt_prefix` (`enabled`, `ttl`)
 - [x] `AgentConfig.cache` projection
@@ -20,9 +20,9 @@
 
 ## Phase 3 — Verification
 
-- [x] `cargo test -p edgecrab-core --lib`
+- [x] `cargo test -p lingshu-core --lib`
 - [ ] Live Anthropic: two sessions ≤1h apart → `cache_read_input_tokens` ≥80% stable size (requires API key)
-- [ ] `cargo test -p edgecrab-core --test e2e_copilot -- --ignored` with `copilot/gpt-5-mini`
+- [ ] `cargo test -p lingshu-core --test e2e_copilot -- --ignored` with `copilot/gpt-5-mini`
 
 ## Dependency
 

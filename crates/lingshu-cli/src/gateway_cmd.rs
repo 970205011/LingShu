@@ -5,9 +5,9 @@ use std::process::Stdio;
 use std::sync::Arc;
 
 use anyhow::Context;
-use edgecrab_gateway::platform::PlatformAdapter;
-use edgecrab_state::SessionDb;
-use edgecrab_tools::registry::GatewaySender;
+use lingshu_gateway::platform::PlatformAdapter;
+use lingshu_state::SessionDb;
+use lingshu_tools::registry::GatewaySender;
 use tokio_util::sync::CancellationToken;
 
 use crate::cli_args::CliArgs;
@@ -37,7 +37,7 @@ pub struct GatewayStatus {
 }
 
 pub async fn attach_gateway_sender_if_running(
-    agent: &Arc<edgecrab_core::Agent>,
+    agent: &Arc<lingshu_core::Agent>,
     runtime: &crate::runtime::RuntimeContext,
 ) -> anyhow::Result<()> {
     if !snapshot()?.running {
@@ -95,18 +95,18 @@ fn build_standalone_gateway_sender(
         return Ok(None);
     }
 
-    let mut router = edgecrab_gateway::delivery::DeliveryRouter::new();
+    let mut router = lingshu_gateway::delivery::DeliveryRouter::new();
     for adapter in adapters {
         router.register(adapter);
     }
 
     Ok(Some(Arc::new(
-        edgecrab_gateway::sender::GatewaySenderBridge::new(Arc::new(router), state_db),
+        lingshu_gateway::sender::GatewaySenderBridge::new(Arc::new(router), state_db),
     )))
 }
 
 fn build_outbound_platform_adapters(
-    config: &edgecrab_core::AppConfig,
+    config: &lingshu_core::AppConfig,
 ) -> anyhow::Result<Vec<Arc<dyn PlatformAdapter>>> {
     let mut adapters: Vec<Arc<dyn PlatformAdapter>> = Vec::new();
 
@@ -119,7 +119,7 @@ fn build_outbound_platform_adapters(
         match maybe_token {
             Some(token) if disc.enabled || discord_requested => {
                 adapters.push(Arc::new(
-                    edgecrab_gateway::discord::DiscordAdapter::from_token(
+                    lingshu_gateway::discord::DiscordAdapter::from_token(
                         token,
                         disc.allowed_users.clone(),
                     )?,
@@ -128,7 +128,7 @@ fn build_outbound_platform_adapters(
             _ if discord_requested => {
                 tracing::warn!(
                     token_env = %disc.token_env,
-                    "Discord enabled but token not found — run `edgecrab gateway configure`"
+                    "Discord enabled but token not found — run `lingshu gateway configure`"
                 );
             }
             _ => {}
@@ -144,7 +144,7 @@ fn build_outbound_platform_adapters(
         match maybe_token {
             Some(token) if tg.enabled || telegram_requested => {
                 adapters.push(Arc::new(
-                    edgecrab_gateway::telegram::TelegramAdapter::from_token(
+                    lingshu_gateway::telegram::TelegramAdapter::from_token(
                         token,
                         tg.allowed_users.clone(),
                     )?,
@@ -153,7 +153,7 @@ fn build_outbound_platform_adapters(
             _ if telegram_requested => {
                 tracing::warn!(
                     token_env = %tg.token_env,
-                    "Telegram enabled but token not found — run `edgecrab gateway configure`"
+                    "Telegram enabled but token not found — run `lingshu gateway configure`"
                 );
             }
             _ => {}
@@ -170,7 +170,7 @@ fn build_outbound_platform_adapters(
         match (maybe_bot, maybe_app) {
             (Some(bot), Some(app)) if sl.enabled || slack_requested => {
                 adapters.push(Arc::new(
-                    edgecrab_gateway::slack::SlackAdapter::from_tokens(
+                    lingshu_gateway::slack::SlackAdapter::from_tokens(
                         bot,
                         app,
                         sl.allowed_users.clone(),
@@ -181,7 +181,7 @@ fn build_outbound_platform_adapters(
                 tracing::warn!(
                     bot_env = %sl.bot_token_env,
                     app_env = %sl.app_token_env,
-                    "Slack enabled but tokens not found — run `edgecrab gateway configure`"
+                    "Slack enabled but tokens not found — run `lingshu gateway configure`"
                 );
             }
             _ => {}
@@ -189,14 +189,14 @@ fn build_outbound_platform_adapters(
     }
 
     if config.gateway.platform_enabled("feishu") {
-        match edgecrab_gateway::feishu::FeishuAdapter::from_env() {
+        match lingshu_gateway::feishu::FeishuAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("Feishu requested but configuration is incomplete"),
         }
     }
 
     if config.gateway.platform_enabled("wecom") {
-        match edgecrab_gateway::wecom::WeComAdapter::from_env() {
+        match lingshu_gateway::wecom::WeComAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("WeCom requested but configuration is incomplete"),
         }
@@ -213,20 +213,20 @@ fn build_outbound_platform_adapters(
                     tracing::warn!(error = %e, "Could not auto-start signal-cli daemon — continuing anyway");
                 }
                 adapters.push(Arc::new(
-                    edgecrab_gateway::signal::SignalAdapter::from_config(
+                    lingshu_gateway::signal::SignalAdapter::from_config(
                         url.clone(),
                         account.clone(),
                         sig.allowed_users.clone(),
                     )?,
                 ));
             }
-            _ if edgecrab_gateway::signal::SignalAdapter::is_available() => {
-                adapters.push(Arc::new(edgecrab_gateway::signal::SignalAdapter::new()?));
+            _ if lingshu_gateway::signal::SignalAdapter::is_available() => {
+                adapters.push(Arc::new(lingshu_gateway::signal::SignalAdapter::new()?));
             }
             _ if signal_requested => {
                 tracing::warn!(
                     "Signal enabled but http_url / account not configured — \
-                     run `edgecrab gateway configure` to set them up"
+                     run `lingshu gateway configure` to set them up"
                 );
             }
             _ => {}
@@ -238,9 +238,9 @@ fn build_outbound_platform_adapters(
         .platform_requested("whatsapp", config.gateway.whatsapp.enabled)
     {
         let wa_cfg =
-            edgecrab_gateway::whatsapp::WhatsappAdapterConfig::from(&config.gateway.whatsapp);
-        if edgecrab_gateway::whatsapp::WhatsAppAdapter::is_available(&wa_cfg) {
-            adapters.push(Arc::new(edgecrab_gateway::whatsapp::WhatsAppAdapter::new(
+            lingshu_gateway::whatsapp::WhatsappAdapterConfig::from(&config.gateway.whatsapp);
+        if lingshu_gateway::whatsapp::WhatsAppAdapter::is_available(&wa_cfg) {
+            adapters.push(Arc::new(lingshu_gateway::whatsapp::WhatsAppAdapter::new(
                 wa_cfg,
             )?));
         } else {
@@ -250,7 +250,7 @@ fn build_outbound_platform_adapters(
 
     let sms_requested = config.gateway.platform_enabled("sms");
     if sms_requested {
-        match edgecrab_gateway::sms::SmsAdapter::from_env() {
+        match lingshu_gateway::sms::SmsAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("SMS requested but configuration is incomplete"),
         }
@@ -258,7 +258,7 @@ fn build_outbound_platform_adapters(
 
     let matrix_requested = config.gateway.platform_enabled("matrix");
     if matrix_requested {
-        match edgecrab_gateway::matrix::MatrixAdapter::from_env() {
+        match lingshu_gateway::matrix::MatrixAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("Matrix requested but configuration is incomplete"),
         }
@@ -266,7 +266,7 @@ fn build_outbound_platform_adapters(
 
     let mattermost_requested = config.gateway.platform_enabled("mattermost");
     if mattermost_requested {
-        match edgecrab_gateway::mattermost::MattermostAdapter::from_env() {
+        match lingshu_gateway::mattermost::MattermostAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("Mattermost requested but configuration is incomplete"),
         }
@@ -274,7 +274,7 @@ fn build_outbound_platform_adapters(
 
     let dingtalk_requested = config.gateway.platform_enabled("dingtalk");
     if dingtalk_requested {
-        match edgecrab_gateway::dingtalk::DingTalkAdapter::from_env() {
+        match lingshu_gateway::dingtalk::DingTalkAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("DingTalk requested but configuration is incomplete"),
         }
@@ -282,7 +282,7 @@ fn build_outbound_platform_adapters(
 
     let ha_requested = config.gateway.platform_enabled("homeassistant");
     if ha_requested {
-        match edgecrab_gateway::homeassistant::HomeAssistantAdapter::from_env() {
+        match lingshu_gateway::homeassistant::HomeAssistantAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("Home Assistant requested but configuration is incomplete"),
         }
@@ -290,21 +290,21 @@ fn build_outbound_platform_adapters(
 
     let email_requested = config.gateway.platform_enabled("email");
     if email_requested {
-        match edgecrab_gateway::email::EmailAdapter::from_env() {
+        match lingshu_gateway::email::EmailAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("Email requested but configuration is incomplete or invalid"),
         }
     }
 
     if config.gateway.platform_enabled("bluebubbles") {
-        match edgecrab_gateway::bluebubbles::BlueBubblesAdapter::from_env() {
+        match lingshu_gateway::bluebubbles::BlueBubblesAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("BlueBubbles requested but configuration is incomplete"),
         }
     }
 
     if config.gateway.platform_enabled("weixin") {
-        match edgecrab_gateway::weixin::WeixinAdapter::from_env() {
+        match lingshu_gateway::weixin::WeixinAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("Weixin requested but configuration is incomplete"),
         }
@@ -331,13 +331,13 @@ async fn run_foreground(args: &CliArgs) -> anyhow::Result<()> {
         provider,
         state_db,
         tool_registry,
-        edgecrab_types::Platform::Webhook,
+        lingshu_types::Platform::Webhook,
         false,
         None,
     )
     .await?;
 
-    let gateway_cfg = edgecrab_gateway::config::GatewayConfig {
+    let gateway_cfg = lingshu_gateway::config::GatewayConfig {
         host: runtime.config.gateway.host.clone(),
         port: runtime.config.gateway.port,
         default_model: runtime.config.model.default_model.clone(),
@@ -348,9 +348,9 @@ async fn run_foreground(args: &CliArgs) -> anyhow::Result<()> {
         ..Default::default()
     };
     let cancel = CancellationToken::new();
-    let mut gateway = edgecrab_gateway::run::Gateway::new(gateway_cfg.clone(), cancel.clone());
+    let mut gateway = lingshu_gateway::run::Gateway::new(gateway_cfg.clone(), cancel.clone());
     if gateway_cfg.webhook_enabled {
-        gateway.add_adapter(Arc::new(edgecrab_gateway::webhook::WebhookAdapter::new()));
+        gateway.add_adapter(Arc::new(lingshu_gateway::webhook::WebhookAdapter::new()));
     }
 
     for adapter in build_outbound_platform_adapters(&runtime.config)? {
@@ -373,7 +373,7 @@ async fn run_foreground(args: &CliArgs) -> anyhow::Result<()> {
     // ── API Server ───────────────────────────────────────────────────────
     let api_server_requested = runtime.config.gateway.platform_enabled("api_server");
     if api_server_requested {
-        match edgecrab_gateway::api_server::ApiServerAdapter::from_env() {
+        match lingshu_gateway::api_server::ApiServerAdapter::from_env() {
             Some(adapter) => {
                 tracing::info!("API Server adapter enabled (OpenAI-compatible)");
                 gateway.add_adapter(Arc::new(adapter));
@@ -423,8 +423,8 @@ fn start_background_report(args: &CliArgs) -> anyhow::Result<String> {
     {
         anyhow::bail!(
             "Gateway is already running (pid {pid}).\n\
-                     Run `edgecrab gateway status` for health details,\n\
-                     or `edgecrab gateway restart` to roll it cleanly."
+                     Run `lingshu gateway status` for health details,\n\
+                     or `lingshu gateway restart` to roll it cleanly."
         );
     }
 
@@ -548,7 +548,7 @@ fn status_report(args: &CliArgs) -> anyhow::Result<String> {
     .ok();
     writeln!(
         &mut report,
-        "║   EdgeCrab Gateway — Runtime Status         ║"
+        "║   Lingshu Gateway — Runtime Status         ║"
     )
     .ok();
     writeln!(
@@ -645,29 +645,29 @@ fn status_report(args: &CliArgs) -> anyhow::Result<String> {
     if status.running {
         writeln!(
             &mut report,
-            "    edgecrab gateway restart    ← apply new config safely"
+            "    lingshu gateway restart    ← apply new config safely"
         )
         .ok();
         writeln!(
             &mut report,
-            "    edgecrab gateway stop       ← stop background process"
+            "    lingshu gateway stop       ← stop background process"
         )
         .ok();
     } else {
         writeln!(
             &mut report,
-            "    edgecrab gateway start      ← launch gateway"
+            "    lingshu gateway start      ← launch gateway"
         )
         .ok();
     }
     writeln!(
         &mut report,
-        "    edgecrab gateway configure  ← manage platform setup"
+        "    lingshu gateway configure  ← manage platform setup"
     )
     .ok();
     writeln!(
         &mut report,
-        "    edgecrab gateway --help     ← command reference"
+        "    lingshu gateway --help     ← command reference"
     )
     .ok();
     writeln!(&mut report, "    tail -f {}", status.log_path.display()).ok();
@@ -711,7 +711,7 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
         .config
         .as_deref()
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| edgecrab_core::edgecrab_home().join("config.yaml"));
+        .unwrap_or_else(|| lingshu_core::lingshu_home().join("config.yaml"));
 
     let mut out = String::new();
     let mut issues: Vec<(String, String)> = Vec::new(); // (title, fix_command)
@@ -725,7 +725,7 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
     .ok();
     writeln!(
         &mut out,
-        "║      EdgeCrab Gateway  ·  Diagnostics Report     ║"
+        "║      Lingshu Gateway  ·  Diagnostics Report     ║"
     )
     .ok();
     writeln!(
@@ -780,7 +780,7 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
         if http_ok == Some(false) {
             issues.push((
                 format!("Gateway HTTP not responding at {base_url}/health"),
-                "edgecrab gateway restart".to_string(),
+                "lingshu gateway restart".to_string(),
             ));
         }
     }
@@ -802,10 +802,10 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
 
         if visible.is_empty() {
             writeln!(&mut out, "  ○  (no platforms configured yet)").ok();
-            writeln!(&mut out, "     Run: edgecrab gateway configure").ok();
+            writeln!(&mut out, "     Run: lingshu gateway configure").ok();
             issues.push((
                 "No messaging platforms enabled".to_string(),
-                "edgecrab gateway configure".to_string(),
+                "lingshu gateway configure".to_string(),
             ));
         }
 
@@ -833,24 +833,24 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
                         diag.name,
                         diag.missing_required.join(", ")
                     ),
-                    format!("edgecrab gateway configure {}", diag.id),
+                    format!("lingshu gateway configure {}", diag.id),
                 ));
             } else if diag.state == PlatformState::Incomplete {
                 issues.push((
                     format!("{}: {}", diag.name, diag.detail),
-                    format!("edgecrab gateway configure {}", diag.id),
+                    format!("lingshu gateway configure {}", diag.id),
                 ));
             }
         }
     } else {
         writeln!(
             &mut out,
-            "  ✗  Could not load config — run `edgecrab gateway configure`"
+            "  ✗  Could not load config — run `lingshu gateway configure`"
         )
         .ok();
         issues.push((
             "Config file could not be loaded".to_string(),
-            "edgecrab gateway configure".to_string(),
+            "lingshu gateway configure".to_string(),
         ));
     }
 
@@ -902,17 +902,17 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
     .ok();
     writeln!(
         &mut out,
-        "  edgecrab gateway configure    ← manage platform credentials"
+        "  lingshu gateway configure    ← manage platform credentials"
     )
     .ok();
     if status.running {
         writeln!(
             &mut out,
-            "  edgecrab gateway restart      ← apply config changes"
+            "  lingshu gateway restart      ← apply config changes"
         )
         .ok();
     } else {
-        writeln!(&mut out, "  edgecrab gateway start        ← launch gateway").ok();
+        writeln!(&mut out, "  lingshu gateway start        ← launch gateway").ok();
     }
     writeln!(
         &mut out,
@@ -932,14 +932,14 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
 /// allowing platform-specific probe logic to grow independently.
 fn platform_runtime_probe(
     diag: &crate::gateway_catalog::PlatformDiagnostic,
-    config: &edgecrab_core::AppConfig,
+    config: &lingshu_core::AppConfig,
     detail: &mut String,
     issues: &mut Vec<(String, String)>,
 ) {
     match diag.id {
         "whatsapp" if diag.active => {
             let wa = &config.gateway.whatsapp;
-            let wa_cfg = edgecrab_gateway::whatsapp::WhatsappAdapterConfig::from(wa);
+            let wa_cfg = lingshu_gateway::whatsapp::WhatsappAdapterConfig::from(wa);
             let bridge_ok = check_http_health(&wa_cfg.health_url());
             match bridge_ok {
                 Some(true) => detail.push_str(" · bridge connected"),
@@ -947,7 +947,7 @@ fn platform_runtime_probe(
                     detail.push_str(" · bridge not responding");
                     issues.push((
                         format!("WhatsApp bridge not responding at {}", wa_cfg.health_url()),
-                        "edgecrab gateway restart".to_string(),
+                        "lingshu gateway restart".to_string(),
                     ));
                 }
                 None => detail.push_str(" · bridge unreachable"),
@@ -965,13 +965,13 @@ fn platform_runtime_probe(
             }
         }
         "whatsapp" if !diag.active && diag.state == PlatformState::NotConfigured => {
-            detail.push_str(" · run: edgecrab gateway configure whatsapp");
+            detail.push_str(" · run: lingshu gateway configure whatsapp");
         }
         "whatsapp" if diag.state == PlatformState::Available => {
             // Available but not enabled — help user enable it.
             issues.push((
                 "WhatsApp is paired but not enabled in config".to_string(),
-                "edgecrab config set gateway.whatsapp.enabled true && edgecrab gateway restart"
+                "lingshu config set gateway.whatsapp.enabled true && lingshu gateway restart"
                     .to_string(),
             ));
         }
@@ -987,7 +987,7 @@ fn platform_runtime_probe(
                 detail.push_str(" · token rejected by Slack API");
                 issues.push((
                     "Slack bot token is invalid (invalid_auth)".to_string(),
-                    "edgecrab gateway configure slack".to_string(),
+                    "lingshu gateway configure slack".to_string(),
                 ));
             }
         }
@@ -997,7 +997,7 @@ fn platform_runtime_probe(
 
 /// Strip the RFC 3339 timestamp prefix and verbose crate path from a tracing log line.
 ///
-/// Input:  "2026-04-13T00:59:31.000145Z  WARN edgecrab_gateway::run: crates/…/run.rs:123: message"
+/// Input:  "2026-04-13T00:59:31.000145Z  WARN lingshu_gateway::run: crates/…/run.rs:123: message"
 /// Output: "WARN  message"
 fn strip_log_timestamp(line: &str) -> String {
     // 1. Remove leading timestamp (up to the first space after 'Z'), e.g. "2026-04-13T00:59:31Z "
@@ -1041,7 +1041,7 @@ fn strip_log_timestamp(line: &str) -> String {
     }
 }
 
-fn build_gateway_runtime_snapshot(config: &edgecrab_core::AppConfig) -> GatewayRuntimeSnapshot {
+fn build_gateway_runtime_snapshot(config: &lingshu_core::AppConfig) -> GatewayRuntimeSnapshot {
     let gw = &config.gateway;
     let base_url = format!("http://{}:{}", gw.host, gw.port);
     let diagnostics = collect_platform_diagnostics(config);
@@ -1125,8 +1125,8 @@ fn print_gateway_failure_guidance(action: GatewayAction, args: &CliArgs, err: &a
     eprintln!("Gateway command failed: {err}");
     eprintln!();
     eprintln!("Troubleshooting:");
-    eprintln!("  1. edgecrab gateway status");
-    eprintln!("  2. edgecrab gateway configure");
+    eprintln!("  1. lingshu gateway status");
+    eprintln!("  2. lingshu gateway configure");
 
     if let Ok(s) = snapshot() {
         eprintln!("  3. tail -n 120 {}", s.log_path.display());
@@ -1145,12 +1145,12 @@ fn print_gateway_failure_guidance(action: GatewayAction, args: &CliArgs, err: &a
     match action {
         GatewayAction::Start { .. } | GatewayAction::Restart => {
             eprintln!(
-                "  Tip: If a stale process owns the port, run `edgecrab gateway stop` then retry."
+                "  Tip: If a stale process owns the port, run `lingshu gateway stop` then retry."
             );
         }
         GatewayAction::Status => {
             eprintln!(
-                "  Tip: If status is stale, run `edgecrab gateway restart` to refresh runtime state."
+                "  Tip: If status is stale, run `lingshu gateway restart` to refresh runtime state."
             );
         }
         GatewayAction::Stop => {}
@@ -1173,7 +1173,7 @@ fn format_success_panel(pid: u32, log_path: &std::path::Path, args: &CliArgs) ->
         }
     }
     writeln!(&mut report, "   Logs: {}", log_path.display()).ok();
-    writeln!(&mut report, "   Next: edgecrab gateway status").ok();
+    writeln!(&mut report, "   Next: lingshu gateway status").ok();
     report
 }
 
@@ -1202,13 +1202,13 @@ pub fn snapshot() -> anyhow::Result<GatewayStatus> {
 }
 
 fn gateway_pid_path() -> anyhow::Result<PathBuf> {
-    let dir = edgecrab_core::edgecrab_home();
+    let dir = lingshu_core::lingshu_home();
     std::fs::create_dir_all(dir.join("logs"))?;
     Ok(dir.join("gateway.pid"))
 }
 
 fn gateway_log_path() -> anyhow::Result<PathBuf> {
-    let dir = edgecrab_core::edgecrab_home().join("logs");
+    let dir = lingshu_core::lingshu_home().join("logs");
     std::fs::create_dir_all(&dir)?;
     Ok(dir.join("gateway.log"))
 }
@@ -1263,7 +1263,7 @@ fn signal_daemon_reachable(http_url: &str) -> bool {
 }
 
 /// Launch `signal-cli daemon --http <bind>` as a detached background process,
-/// writing output to `~/.edgecrab/logs/signal-cli.log`.
+/// writing output to `~/.lingshu/logs/signal-cli.log`.
 ///
 /// Does nothing if the daemon is already reachable.
 fn ensure_signal_cli_daemon(http_url: &str, account: &str) -> anyhow::Result<()> {
@@ -1286,7 +1286,7 @@ fn ensure_signal_cli_daemon(http_url: &str, account: &str) -> anyhow::Result<()>
 
     // Build log path.
     let log_dir = home_dir()?.join("logs");
-    std::fs::create_dir_all(&log_dir).context("failed to create ~/.edgecrab/logs directory")?;
+    std::fs::create_dir_all(&log_dir).context("failed to create ~/.lingshu/logs directory")?;
     let log_path = log_dir.join("signal-cli.log");
     let log_file = OpenOptions::new()
         .create(true)
@@ -1466,13 +1466,13 @@ fn parse_java_major(version_output: &str) -> Option<u32> {
 }
 
 fn home_dir() -> anyhow::Result<std::path::PathBuf> {
-    Ok(edgecrab_core::edgecrab_home())
+    Ok(lingshu_core::lingshu_home())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use edgecrab_core::AppConfig;
+    use lingshu_core::AppConfig;
 
     #[test]
     fn process_running_false_for_impossible_pid() {
@@ -1542,8 +1542,8 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
-    fn gateway_paths_follow_edgecrab_home() {
+    #[serial_test::serial(lingshu_home_env)]
+    fn gateway_paths_follow_lingshu_home() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {

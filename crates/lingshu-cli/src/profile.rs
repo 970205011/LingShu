@@ -1,7 +1,7 @@
-//! # profile — Profile management for EdgeCrab
+//! # profile — Profile management for Lingshu
 //!
 //! Mirrors `hermes profile` — each profile is an isolated home directory
-//! under `~/.edgecrab/profiles/<name>/` containing its own:
+//! under `~/.lingshu/profiles/<name>/` containing its own:
 //!
 //! * `config.yaml` — per-profile model/toolset/platform settings
 //! * `.env` — per-profile API keys
@@ -10,9 +10,9 @@
 //! * `skills/` — per-profile skill library
 //! * `state.db` — per-profile SQLite session store
 //!
-//! The **active** profile is persisted in `~/.edgecrab/.active_profile`.
+//! The **active** profile is persisted in `~/.lingshu/.active_profile`.
 //! Shell aliases live at `~/.local/bin/<profile_name>` and are thin
-//! wrappers that forward all arguments to `edgecrab -p <name>`.
+//! wrappers that forward all arguments to `lingshu -p <name>`.
 //!
 //! ## SOLID compliance
 //!
@@ -27,8 +27,8 @@ use std::time::{Duration, Instant};
 
 use crate::bundled_profiles::{BundledProfileSyncReport, sync_bundled_profiles};
 use anyhow::{Context, Result, bail};
-use edgecrab_core::AppConfig;
-use edgecrab_state::SessionDb;
+use lingshu_core::AppConfig;
+use lingshu_state::SessionDb;
 use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
@@ -56,7 +56,7 @@ const PROFILE_DEFAULT_EXPORT_EXCLUDE_ROOT: &[&str] = &[
     "images",
     "sandboxes",
 ];
-const RESERVED_ALIAS_NAMES: &[&str] = &["edgecrab", "default", "test", "tmp", "root", "sudo"];
+const RESERVED_ALIAS_NAMES: &[&str] = &["lingshu", "default", "test", "tmp", "root", "sudo"];
 const LINGSHU_SUBCOMMANDS: &[&str] = &[
     "auth",
     "login",
@@ -166,9 +166,9 @@ impl ProfileCreateReport {
 
         lines.push(String::new());
         lines.push("Next steps:".into());
-        lines.push(format!("  edgecrab -p {} config edit", self.name));
-        lines.push(format!("  edgecrab -p {} \"your first prompt\"", self.name));
-        lines.push(format!("  edgecrab profile use {}", self.name));
+        lines.push(format!("  lingshu -p {} config edit", self.name));
+        lines.push(format!("  lingshu -p {} \"your first prompt\"", self.name));
+        lines.push(format!("  lingshu profile use {}", self.name));
         lines.push(format!(
             "  edit {}/.env for profile-specific secrets",
             self.home.display()
@@ -184,7 +184,7 @@ impl ProfileCreateReport {
 
 // ─── Directories ──────────────────────────────────────────────────────────
 
-fn default_edgecrab_home() -> PathBuf {
+fn default_lingshu_home() -> PathBuf {
     #[cfg(test)]
     if let Some(path) = TEST_LINGSHU_HOME_OVERRIDE.with(|slot| slot.borrow().clone()) {
         return path;
@@ -195,12 +195,12 @@ fn default_edgecrab_home() -> PathBuf {
         .unwrap_or_else(|_| {
             dirs::home_dir()
                 .unwrap_or_else(|| PathBuf::from("/tmp"))
-                .join(".edgecrab")
+                .join(".lingshu")
         })
 }
 
 #[cfg(test)]
-pub fn set_test_edgecrab_home_override(path: Option<&Path>) {
+pub fn set_test_lingshu_home_override(path: Option<&Path>) {
     TEST_LINGSHU_HOME_OVERRIDE.with(|slot| {
         *slot.borrow_mut() = path.map(Path::to_path_buf);
     });
@@ -226,14 +226,14 @@ fn normalize_root_home(path: PathBuf) -> PathBuf {
     }
 }
 
-/// Root directory for EdgeCrab user data.
-pub fn edgecrab_home() -> PathBuf {
-    normalize_root_home(default_edgecrab_home())
+/// Root directory for Lingshu user data.
+pub fn lingshu_home() -> PathBuf {
+    normalize_root_home(default_lingshu_home())
 }
 
 /// Directory that holds all named profiles.
 fn profiles_root() -> PathBuf {
-    edgecrab_home().join("profiles")
+    lingshu_home().join("profiles")
 }
 
 fn profiles_root_at(root_home: &Path) -> PathBuf {
@@ -251,7 +251,7 @@ fn profile_home_at(root_home: &Path, name: &str) -> PathBuf {
 
 /// Path to the file that records the currently active profile name.
 fn active_profile_file() -> PathBuf {
-    edgecrab_home().join(".active_profile")
+    lingshu_home().join(".active_profile")
 }
 
 fn active_profile_file_at(root_home: &Path) -> PathBuf {
@@ -260,7 +260,7 @@ fn active_profile_file_at(root_home: &Path) -> PathBuf {
 
 fn effective_home_for(name: &str) -> PathBuf {
     if name == "default" {
-        edgecrab_home()
+        lingshu_home()
     } else {
         profile_home(name)
     }
@@ -292,7 +292,7 @@ pub fn activate_profile(name: Option<&str>) -> Result<String> {
         let home = profile_home(&profile_name);
         if !home.exists() {
             bail!(
-                "Profile '{}' does not exist. Create it with: edgecrab profile create {}",
+                "Profile '{}' does not exist. Create it with: lingshu profile create {}",
                 profile_name,
                 profile_name
             );
@@ -309,7 +309,7 @@ pub fn activate_profile(name: Option<&str>) -> Result<String> {
 }
 
 pub fn ensure_bundled_profiles_seeded() -> Result<BundledProfileSyncReport> {
-    sync_bundled_profiles(&edgecrab_home(), seed_profile_home)
+    sync_bundled_profiles(&lingshu_home(), seed_profile_home)
 }
 
 // ─── ProfileManager ───────────────────────────────────────────────────────
@@ -329,7 +329,7 @@ impl ProfileManager {
 
     /// Return the currently active profile name (defaults to "default").
     pub fn active(&self) -> String {
-        read_active_profile_at(&edgecrab_home())
+        read_active_profile_at(&lingshu_home())
     }
 
     /// Persist the active profile name.
@@ -632,7 +632,7 @@ impl ProfileManager {
             let home = profile_home(name);
             if !home.exists() {
                 bail!(
-                    "Profile '{}' does not exist. Create it with: edgecrab profile create {}",
+                    "Profile '{}' does not exist. Create it with: lingshu profile create {}",
                     name,
                     name
                 );
@@ -727,14 +727,14 @@ impl ProfileManager {
 
     /// Delete a profile after optional confirmation.
     pub fn delete(&self, name: &str, yes: bool) -> Result<()> {
-        let root_home = edgecrab_home();
+        let root_home = lingshu_home();
         if name == "default" {
             bail!("Cannot delete the 'default' profile.");
         }
         if name == read_active_profile_at(&root_home) {
             bail!(
                 "Cannot delete the currently active profile '{}'. \
-                 Switch to another profile first: edgecrab profile use default",
+                 Switch to another profile first: lingshu profile use default",
                 name
             );
         }
@@ -967,7 +967,7 @@ impl ProfileManager {
             return Ok(Some(format!("cannot create {} ({e})", bin_dir.display())));
         }
 
-        let script = format!("#!/bin/sh\nexec edgecrab --profile '{profile_name}' \"$@\"\n");
+        let script = format!("#!/bin/sh\nexec lingshu --profile '{profile_name}' \"$@\"\n");
         let path = bin_dir.join(alias_name);
         fs::write(&path, &script).with_context(|| format!("Writing alias {}", path.display()))?;
 
@@ -999,8 +999,8 @@ pub fn print_completion(shell: &str) -> Result<()> {
     }
 }
 
-const BASH_COMPLETION: &str = r#"# EdgeCrab bash completion
-_edgecrab_completions() {
+const BASH_COMPLETION: &str = r#"# Lingshu bash completion
+_lingshu_completions() {
     local cur prev words cword
     _init_completion || return
 
@@ -1008,7 +1008,7 @@ _edgecrab_completions() {
     local profile_cmds="list use create delete show alias rename export import"
 
     case "${prev}" in
-        edgecrab)
+        lingshu)
             COMPREPLY=($(compgen -W "${subcommands}" -- "${cur}"))
             return ;;
         profile)
@@ -1017,12 +1017,12 @@ _edgecrab_completions() {
         use|delete|show|alias|rename|export)
             # complete profile names
             local profiles
-            profiles=$(edgecrab profile list 2>/dev/null | sed 's/^[* ] //')
+            profiles=$(lingshu profile list 2>/dev/null | sed 's/^[* ] //')
             COMPREPLY=($(compgen -W "${profiles}" -- "${cur}"))
             return ;;
         -p|--profile)
             local profiles
-            profiles=$(edgecrab profile list 2>/dev/null | sed 's/^[* ] //')
+            profiles=$(lingshu profile list 2>/dev/null | sed 's/^[* ] //')
             COMPREPLY=($(compgen -W "${profiles}" -- "${cur}"))
             return ;;
         completion)
@@ -1030,12 +1030,12 @@ _edgecrab_completions() {
             return ;;
     esac
 }
-complete -F _edgecrab_completions edgecrab
+complete -F _lingshu_completions lingshu
 "#;
 
-const ZSH_COMPLETION: &str = r#"#compdef edgecrab
-# EdgeCrab zsh completion
-_edgecrab() {
+const ZSH_COMPLETION: &str = r#"#compdef lingshu
+# Lingshu zsh completion
+_lingshu() {
     local -a subcommands profile_cmds
     subcommands=(
         'setup:Interactive first-run wizard'
@@ -1070,7 +1070,7 @@ _edgecrab() {
     )
 
     _arguments \
-        '(-p --profile)'{-p,--profile}'[Profile to use]:profile:_edgecrab_profiles' \
+        '(-p --profile)'{-p,--profile}'[Profile to use]:profile:_lingshu_profiles' \
         '1: :->subcommand' \
         '*: :->args'
 
@@ -1081,7 +1081,7 @@ _edgecrab() {
                 profile)
                     case $words[3] in
                         use|delete|show|rename|export)
-                            _edgecrab_profiles ;;
+                            _lingshu_profiles ;;
                         *)
                             _describe 'profile subcommand' profile_cmds ;;
                     esac ;;
@@ -1091,13 +1091,13 @@ _edgecrab() {
     esac
 }
 
-_edgecrab_profiles() {
+_lingshu_profiles() {
     local -a profiles
-    profiles=(${(f)"$(edgecrab profile list 2>/dev/null | sed 's/^[* ] //')"})
+    profiles=(${(f)"$(lingshu profile list 2>/dev/null | sed 's/^[* ] //')"})
     _describe 'profile' profiles
 }
 
-_edgecrab
+_lingshu
 "#;
 
 // ─── Private helpers ──────────────────────────────────────────────────────
@@ -1146,7 +1146,7 @@ fn check_alias_collision(name: &str) -> Option<String> {
         return Some(format!("'{name}' is reserved"));
     }
     if LINGSHU_SUBCOMMANDS.contains(&name) {
-        return Some(format!("'{name}' conflicts with an edgecrab subcommand"));
+        return Some(format!("'{name}' conflicts with an lingshu subcommand"));
     }
     if let Ok(existing) = which::which(name) {
         let expected_wrapper = alias_bin_path(name);
@@ -1154,7 +1154,7 @@ fn check_alias_collision(name: &str) -> Option<String> {
             && existing.is_file()
             && fs::read_to_string(&existing)
                 .ok()
-                .is_some_and(|text| text.contains("edgecrab --profile"))
+                .is_some_and(|text| text.contains("lingshu --profile"))
         {
             return None;
         }
@@ -1251,7 +1251,7 @@ fn count_sessions(_state_db_path: &Path) -> usize {
 
 fn effective_home_for_existing(name: &str) -> Result<PathBuf> {
     if name == "default" {
-        Ok(edgecrab_home())
+        Ok(lingshu_home())
     } else {
         let home = profile_home(name);
         if !home.exists() {
@@ -1613,21 +1613,21 @@ mod tests {
 
     #[test]
     fn normalize_root_home_strips_profile_leaf() {
-        let root = normalize_root_home(PathBuf::from("/tmp/.edgecrab/profiles/work"));
-        assert_eq!(root, PathBuf::from("/tmp/.edgecrab"));
+        let root = normalize_root_home(PathBuf::from("/tmp/.lingshu/profiles/work"));
+        assert_eq!(root, PathBuf::from("/tmp/.lingshu"));
     }
 
     #[test]
     fn normalize_root_home_keeps_plain_home() {
-        let root = normalize_root_home(PathBuf::from("/tmp/.edgecrab"));
-        assert_eq!(root, PathBuf::from("/tmp/.edgecrab"));
+        let root = normalize_root_home(PathBuf::from("/tmp/.lingshu"));
+        assert_eq!(root, PathBuf::from("/tmp/.lingshu"));
     }
 
     #[test]
     fn create_report_render_for_starter_profile_includes_next_steps() {
         let report = ProfileCreateReport {
             name: "work".into(),
-            home: PathBuf::from("/tmp/.edgecrab/profiles/work"),
+            home: PathBuf::from("/tmp/.lingshu/profiles/work"),
             clone_source: None,
             clone_all: false,
             alias_path: Some(PathBuf::from("/tmp/.local/bin/work")),
@@ -1635,9 +1635,9 @@ mod tests {
         };
 
         let rendered = report.render();
-        assert!(rendered.contains("Profile 'work' created at /tmp/.edgecrab/profiles/work"));
+        assert!(rendered.contains("Profile 'work' created at /tmp/.lingshu/profiles/work"));
         assert!(rendered.contains("Starter files created"));
-        assert!(rendered.contains("edgecrab -p work config edit"));
+        assert!(rendered.contains("lingshu -p work config edit"));
         assert!(rendered.contains("Alias ready: /tmp/.local/bin/work"));
     }
 
@@ -1645,7 +1645,7 @@ mod tests {
     fn create_report_render_for_clone_all_mentions_full_copy() {
         let report = ProfileCreateReport {
             name: "audit".into(),
-            home: PathBuf::from("/tmp/.edgecrab/profiles/audit"),
+            home: PathBuf::from("/tmp/.lingshu/profiles/audit"),
             clone_source: Some("work".into()),
             clone_all: true,
             alias_path: None,

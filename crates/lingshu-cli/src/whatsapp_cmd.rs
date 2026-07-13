@@ -8,9 +8,9 @@ use crate::cli_args::CliArgs;
 pub fn run(args: &CliArgs) -> anyhow::Result<()> {
     let config_path = resolve_config_path(args)?;
     let mut config = if config_path.exists() {
-        edgecrab_core::AppConfig::load_from(&config_path)?
+        lingshu_core::AppConfig::load_from(&config_path)?
     } else {
-        edgecrab_core::AppConfig::default()
+        lingshu_core::AppConfig::default()
     };
 
     let mut wa = config.gateway.whatsapp.clone();
@@ -19,7 +19,7 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
     }
 
     println!();
-    println!("EdgeCrab WhatsApp Setup");
+    println!("Lingshu WhatsApp Setup");
     println!("=======================");
 
     // Check prerequisites
@@ -55,7 +55,7 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
     println!("Node.js: {}", node_ver.trim());
 
     println!();
-    println!("How will you use WhatsApp with EdgeCrab?");
+    println!("How will you use WhatsApp with Lingshu?");
     println!("  1. Separate bot number");
     println!("  2. Personal number (self-chat)");
     let current_choice = if wa.mode == "bot" { 1 } else { 2 };
@@ -93,15 +93,15 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
     config.gateway.enable_platform("whatsapp");
     if wa.session_path.is_none() {
         config.gateway.whatsapp.session_path =
-            Some(edgecrab_gateway::whatsapp::WhatsAppAdapter::default_session_path());
+            Some(lingshu_gateway::whatsapp::WhatsAppAdapter::default_session_path());
     }
     config
         .save_to(&config_path)
         .with_context(|| format!("failed to write {}", config_path.display()))?;
 
     let adapter_cfg =
-        edgecrab_gateway::whatsapp::WhatsappAdapterConfig::from(&config.gateway.whatsapp);
-    let assets = edgecrab_gateway::whatsapp::WhatsAppAdapter::resolve_bridge_assets(&adapter_cfg)?;
+        lingshu_gateway::whatsapp::WhatsappAdapterConfig::from(&config.gateway.whatsapp);
+    let assets = lingshu_gateway::whatsapp::WhatsAppAdapter::resolve_bridge_assets(&adapter_cfg)?;
     println!();
     println!("Bridge: {}", assets.bridge_script.display());
     println!("Session: {}", adapter_cfg.session_path.display());
@@ -135,7 +135,7 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
         if !matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes") {
             println!();
             println!("WhatsApp is configured.");
-            println!("Start the gateway with: edgecrab gateway start");
+            println!("Start the gateway with: lingshu gateway start");
             return Ok(());
         }
         std::fs::remove_dir_all(&adapter_cfg.session_path).with_context(|| {
@@ -148,11 +148,11 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
 
     println!();
     println!("Open WhatsApp on the target device and scan the QR code when it appears.");
-    edgecrab_gateway::whatsapp::WhatsAppAdapter::pair(&adapter_cfg)?;
+    lingshu_gateway::whatsapp::WhatsAppAdapter::pair(&adapter_cfg)?;
 
     println!();
     println!("WhatsApp paired successfully.");
-    println!("Start the gateway with: edgecrab gateway start");
+    println!("Start the gateway with: lingshu gateway start");
     println!("Bridge log: {}", adapter_cfg.log_path.display());
     Ok(())
 }
@@ -160,7 +160,7 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
 fn resolve_config_path(args: &CliArgs) -> anyhow::Result<PathBuf> {
     match &args.config {
         Some(path) => Ok(PathBuf::from(path)),
-        None => Ok(edgecrab_core::config::ensure_edgecrab_home()?.join("config.yaml")),
+        None => Ok(lingshu_core::config::ensure_lingshu_home()?.join("config.yaml")),
     }
 }
 

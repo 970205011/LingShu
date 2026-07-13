@@ -1,4 +1,4 @@
-# Agent Harness Study — EdgeCrab vs Hermes Agent vs Claude Code
+# Agent Harness Study — Lingshu vs Hermes Agent vs Claude Code
 
 Date: 2026-04-19
 Status: draft study
@@ -12,18 +12,18 @@ Study three agent runtimes through three practical questions:
 2. Does the runtime expose a dedicated task-done signal/tool/hook?
 3. How does the runtime decide that work is done and stop safely?
 
-The outcome of this study is an ADR recommendation for improving the EdgeCrab harness.
+The outcome of this study is an ADR recommendation for improving the Lingshu harness.
 
 ---
 
 ## Evidence base
 
-### EdgeCrab
+### Lingshu
 
-- Progress/event transport: [../../crates/edgecrab-gateway/src/event_processor.rs](../../crates/edgecrab-gateway/src/event_processor.rs)
-- Core loop and completion logic: [../../crates/edgecrab-core/src/conversation.rs](../../crates/edgecrab-core/src/conversation.rs)
-- Agent surface and session todo store: [../../crates/edgecrab-core/src/agent.rs](../../crates/edgecrab-core/src/agent.rs)
-- Todo persistence tool: [../../crates/edgecrab-tools/src/tools/todo.rs](../../crates/edgecrab-tools/src/tools/todo.rs)
+- Progress/event transport: [../../crates/lingshu-gateway/src/event_processor.rs](../../crates/lingshu-gateway/src/event_processor.rs)
+- Core loop and completion logic: [../../crates/lingshu-core/src/conversation.rs](../../crates/lingshu-core/src/conversation.rs)
+- Agent surface and session todo store: [../../crates/lingshu-core/src/agent.rs](../../crates/lingshu-core/src/agent.rs)
+- Todo persistence tool: [../../crates/lingshu-tools/src/tools/todo.rs](../../crates/lingshu-tools/src/tools/todo.rs)
 
 ### Hermes Agent
 
@@ -40,7 +40,7 @@ The outcome of this study is an ADR recommendation for improving the EdgeCrab ha
 
 ## Comparative findings
 
-| Question | EdgeCrab | Hermes Agent | Claude Code |
+| Question | Lingshu | Hermes Agent | Claude Code |
 | --- | --- | --- | --- |
 | Progress communication | Strong typed event bus: reasoning, tool start, tool progress, tool done, subagent start/finish, context pressure, stream done | Rich callback surface and CLI spinner; also gateway stream consumer for progressive editing | Generator-driven progress messages, tool summaries, hook progress, and task lifecycle updates |
 | Dedicated task-done tool | No dedicated done tool; there is a transport-level `StreamEvent::Done` and a gateway `agent:done` hook after delivery | No dedicated done tool; done is inferred from final assistant response | No dedicated done tool, but it has explicit task statuses plus `TaskCompleted` hooks |
@@ -52,9 +52,9 @@ The outcome of this study is an ADR recommendation for improving the EdgeCrab ha
 
 ## 1. How do they communicate loop progress?
 
-### EdgeCrab progress model
+### Lingshu progress model
 
-EdgeCrab already has the cleanest low-level architecture for progress transport.
+Lingshu already has the cleanest low-level architecture for progress transport.
 
 It uses a typed stream event model that distinguishes:
 
@@ -84,7 +84,7 @@ This model is excellent for UI composition because the consumer can render granu
 
 ## 2. Do they have a task-done tool?
 
-### EdgeCrab done signaling
+### Lingshu done signaling
 
 No dedicated task-done tool. It has:
 
@@ -113,7 +113,7 @@ This is closer to the right abstraction: a completion contract rather than a nai
 
 ## 3. How do they stop and decide work is done?
 
-### EdgeCrab stop semantics
+### Lingshu stop semantics
 
 The loop stops when:
 
@@ -164,7 +164,7 @@ A robust harness must therefore separate four concepts that are currently too ea
 - task is actually complete
 - run stopped for a known reason
 
-That separation is the main architectural improvement EdgeCrab should make.
+That separation is the main architectural improvement Lingshu should make.
 
 ---
 
@@ -172,7 +172,7 @@ That separation is the main architectural improvement EdgeCrab should make.
 
 ### DRY
 
-EdgeCrab already avoids some duplication by using a shared event model. That is good.
+Lingshu already avoids some duplication by using a shared event model. That is good.
 
 But completion meaning is still repeated in several places with slightly different interpretations:
 
@@ -195,7 +195,7 @@ Those are related, but they are not the same concept.
 
 ## Main conclusion
 
-EdgeCrab is already strong on **progress transport**.
+Lingshu is already strong on **progress transport**.
 
 The biggest gap is **task completion semantics**.
 

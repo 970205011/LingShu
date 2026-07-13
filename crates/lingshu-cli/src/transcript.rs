@@ -233,17 +233,17 @@ pub fn render_transcript_rich(
                     if elapsed > 10 {
                         format!(
                             "  {spinner}  {}  {elapsed}s  (^C to stop)",
-                            edgecrab_core::safe_truncate(label, 64)
+                            lingshu_core::safe_truncate(label, 64)
                         )
                     } else if elapsed > 3 {
                         format!(
                             "  {spinner}  {}  {elapsed}s",
-                            edgecrab_core::safe_truncate(label, 64)
+                            lingshu_core::safe_truncate(label, 64)
                         )
                     } else {
                         format!(
                             "  {spinner}  {}",
-                            edgecrab_core::safe_truncate(label, 64)
+                            lingshu_core::safe_truncate(label, 64)
                         )
                     }
                 } else if elapsed > 10 {
@@ -485,7 +485,7 @@ pub fn render_transcript_compact(
             let ghost: String = if let Some(label) = params.llm_wait_label {
                 format!(
                     "  {spinner}  {}  {elapsed}s",
-                    edgecrab_core::safe_truncate(label, 48)
+                    lingshu_core::safe_truncate(label, 48)
                 )
             } else if elapsed > 3 {
                 format!("  {spinner}  awaiting\u{2026}  {elapsed}s")

@@ -8,9 +8,9 @@ Persistent knowledge, procedural skills, conversation history.
 
 ## Built-in memory (files)
 
-| Asset | Hermes | EdgeCrab |
+| Asset | Hermes | Lingshu |
 |-------|--------|----------|
-| MEMORY.md | `~/.hermes/memories/` | `~/.edgecrab/memories/` |
+| MEMORY.md | `~/.hermes/memories/` | `~/.lingshu/memories/` |
 | USER.md | Yes | Yes |
 | Tool API | `memory` (unified) | `memory_read`, `memory_write` |
 | **Write approval gate** | **`/memory pending\|approve\|reject`** | **Yes** — `/memory pending\|approve\|reject\|approval` (CLI + gateway) |
@@ -24,7 +24,7 @@ Persistent knowledge, procedural skills, conversation history.
 
 Hermes `plugins/memory/` — **8 pluggable backends** (single-select via `memory.provider`):
 
-| Provider | Hermes | EdgeCrab |
+| Provider | Hermes | Lingshu |
 |----------|--------|----------|
 | Honcho | Plugin + 5–6 tools | 6 built-in tools |
 | OpenViking | Plugin | No |
@@ -35,16 +35,16 @@ Hermes `plugins/memory/` — **8 pluggable backends** (single-select via `memory
 | ByteRover | Plugin | No |
 | Supermemory | Plugin | No |
 
-**Verdict:** **Hermes leads choice**; EdgeCrab **bakes in Honcho** without plugin swap.
+**Verdict:** **Hermes leads choice**; Lingshu **bakes in Honcho** without plugin swap.
 
 ---
 
 ## Skills system
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Bundled skills | `skills/` + `optional-skills/` | Bundled + `skills_sync.rs` |
-| User skills dir | `~/.hermes/skills/` | `~/.edgecrab/skills/` |
+| User skills dir | `~/.hermes/skills/` | `~/.lingshu/skills/` |
 | Agent-created skills | `skill_manage` | `skill_manage` |
 | Dynamic `/<skill>` slash | Yes | **Yes** — single dispatch path |
 | Skills Hub remote install | GitHub, ClawHub, LobeHub, Claude Marketplace, agentskills.io, **custom taps** | **Yes** — GitHub + **ClawHub + LobeHub + Claude Marketplace + browse.sh + agentskills.io federation** + skills.sh install + **`/skills tap add`** |
@@ -77,7 +77,7 @@ Hermes `plugins/memory/` — **8 pluggable backends** (single-select via `memory
 
 > **Status:** Skills production-complete for deterministic ops + **multi-registry hub**. Optional: LLM merge (021), memory approval.
 
-**Implementation:** `crates/edgecrab-tools/src/skills/` — discovery, **filters**, bundles, invocation, write_approval, usage, curator, preprocess, archive, config_settings, scheduler, **backup**, **protected**, **credential_files**.
+**Implementation:** `crates/lingshu-tools/src/skills/` — discovery, **filters**, bundles, invocation, write_approval, usage, curator, preprocess, archive, config_settings, scheduler, **backup**, **protected**, **credential_files**.
 
 **First-principles wins over Hermes:**
 - Single Rust module (no Python split across cli/gateway/tools)
@@ -92,17 +92,17 @@ Hermes `plugins/memory/` — **8 pluggable backends** (single-select via `memory
 - Pre-run **tar.gz backups** before mutating prune (rollback without LLM; **cron `skills` links** reconciled on rollback)
 - `/skills approve all` / `/skills reject all` (Hermes parity)
 - Shared **offer-time filters** (`platforms`, `environments`, `user-invocable`) — one module for slash + skills_list (fixes macos/darwin alias bug)
-- Slash messages include **setup notes** + **absolute-path supporting file hints** (Hermes `_build_skill_message` parity; credential file paths under `~/.edgecrab/`)
+- Slash messages include **setup notes** + **absolute-path supporting file hints** (Hermes `_build_skill_message` parity; credential file paths under `~/.lingshu/`)
 - `/reload-skills` invalidates bundle + prompt caches immediately (no 60s stale window)
 - **Hub exceeds Hermes:** parallel multi-registry search (ClawHub + **LobeHub** + **Claude Marketplace** + browse.sh + agentskills.io federation + skills.sh install path + **custom GitHub taps**), **unified local index** (instant search + self-improving merge + bootstrap from local hub + marketplace + **bundled repo trees** caches), real `inspect`, URL install, ClawHub community-trust warnings, path-safe ZIP extraction, **shared `hub_slash.rs` dispatch** (CLI + gateway DRY), **auto cache invalidation** after hub install/update/remove (tool + slash + `on_skills_changed`), **versioned snapshot export** with content hashes + Hermes snapshot import compatibility, **hash-bound dangerous-skill trust** (`/skills trust` + `--trust`) with audit trail + **TUI guard overlay with inline file inspector** (Findings/Files tabs, line highlights, f-to-jump, proactive scan-on-select in remote browser) — Hermes blocks dangerous entirely; agent tool **`skills_hub scan`** for guard + file listing
 
-**Verdict:** **Skills parity exceeded on deterministic ops and hub UX.** Hermes still leads on **LLM curator merge/review** only; **Claude Marketplace parity closed**. Hub catalog latency: EdgeCrab unified index + local-cache bootstrap exceeds Hermes when remote index CDN is down. Gateway `/skills` shares hub slash handler with CLI.
+**Verdict:** **Skills parity exceeded on deterministic ops and hub UX.** Hermes still leads on **LLM curator merge/review** only; **Claude Marketplace parity closed**. Hub catalog latency: Lingshu unified index + local-cache bootstrap exceeds Hermes when remote index CDN is down. Gateway `/skills` shares hub slash handler with CLI.
 
 ---
 
 ## Sessions & search
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Storage | SQLite WAL | SQLite WAL |
 | FTS5 search | Yes | Yes |
@@ -112,7 +112,7 @@ Hermes `plugins/memory/` — **8 pluggable backends** (single-select via `memory
 | Branch | `/branch` | `/branch` |
 | Background session | `/background` | `/background` |
 | Handoff preserves ID | `/handoff` | Handoff module |
-| Profiles | `hermes -p name` | `edgecrab profile` (`profile.rs`) |
+| Profiles | `hermes -p name` | `lingshu profile` (`profile.rs`) |
 | Schema version | Migrated in config | v10 (`session_db.rs`) |
 | Multi-process DB contention | Yes | Jitter-retry writes |
 
@@ -122,10 +122,10 @@ Hermes `plugins/memory/` — **8 pluggable backends** (single-select via `memory
 
 ## Personalities / profiles
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | `/personality` | Bundled presets | `bundled_profiles.rs` |
-| Named profiles (isolated home) | `hermes profile` | `edgecrab profile` |
+| Named profiles (isolated home) | `hermes profile` | `lingshu profile` |
 | Per-profile secrets/SOUL/skills | Yes | Yes |
 
 **Verdict:** **Parity** — earlier docs claiming EC lacks profiles were **wrong** (`profile.rs` mirrors Hermes).
@@ -134,7 +134,7 @@ Hermes `plugins/memory/` — **8 pluggable backends** (single-select via `memory
 
 ## Grades
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | File memory | A | A |
 | External memory plugins | A | C (Honcho only) |

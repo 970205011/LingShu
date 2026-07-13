@@ -18,7 +18,7 @@ This manifest is the single source of truth for:
 - Exposed tools (for tool-server and script kinds)
 - Security: allowed file paths, network allowlist
 - Execution: command, startup timeout, call timeout
-- Compatibility: minimum edgecrab version
+- Compatibility: minimum lingshu version
 
 The agent and installer read ONLY `plugin.toml`. Plugin code is never
 executed during install or scan — only after the install policy approves it.
@@ -28,7 +28,7 @@ executed during install or scan — only after the install policy approves it.
 ## 2. Directory Layout
 
 ```
-~/.edgecrab/plugins/<plugin-name>/
+~/.lingshu/plugins/<plugin-name>/
     plugin.toml          ← REQUIRED: manifest (this spec)
     SKILL.md             ← REQUIRED for kind="skill"
     main.py / main.js /  ← REQUIRED for kind="tool-server"
@@ -39,7 +39,7 @@ executed during install or scan — only after the install policy approves it.
     scripts/             ← OPTIONAL: helper scripts for tool-server kind
 ```
 
-For skill-only plugins, the layout is identical to the existing `~/.edgecrab/skills/`
+For skill-only plugins, the layout is identical to the existing `~/.lingshu/skills/`
 layout. A `plugin.toml` is added alongside the existing `SKILL.md`.
 
 ---
@@ -83,10 +83,10 @@ license = "MIT"
 # OPTIONAL. Must be HTTPS.
 homepage = "https://example.com/my-plugin"
 
-# Minimum edgecrab version required to run this plugin.
+# Minimum lingshu version required to run this plugin.
 # OPTIONAL. Compared with semver: plugin is rejected if
-# running edgecrab version < min_edgecrab_version.
-min_edgecrab_version = "0.1.4"
+# running lingshu version < min_lingshu_version.
+min_lingshu_version = "0.1.4"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -105,7 +105,7 @@ args = ["main.py"]
 
 # Working directory for the subprocess.
 # OPTIONAL. Defaults to the plugin directory.
-# Must not escape ~/.edgecrab/plugins/<name>/ (validated).
+# Must not escape ~/.lingshu/plugins/<name>/ (validated).
 cwd = "."
 
 # Additional environment variables set in the subprocess.
@@ -221,7 +221,7 @@ level = "community"
 
 # Source URL or repo path from which this plugin was installed.
 # Set by the installer from discovery metadata.
-source = "https://github.com/raphaelmansuy/edgecrab/tree/main/plugins/my-plugin"
+source = "https://github.com/970205011/lingshu/tree/main/plugins/my-plugin"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -312,7 +312,7 @@ description = "Create/query GitHub issues and PRs."
 kind      = "tool-server"
 author    = "raphaelmansuy"
 license   = "Apache-2.0"
-min_edgecrab_version = "0.1.4"
+min_lingshu_version = "0.1.4"
 
 [exec]
 command = "python3"
@@ -359,7 +359,7 @@ host = []
 
 ## 6. Schema Version & Compatibility
 
-The manifest format is versioned via the edgecrab binary version in `min_edgecrab_version`.
+The manifest format is versioned via the lingshu binary version in `min_lingshu_version`.
 Future manifest fields are OPTIONAL and ignored by older runtimes unless they change behavior.
 
 A `manifest_version` field may be added in Phase 2 to enable strict schema validation.
@@ -368,11 +368,11 @@ A `manifest_version` field may be added in Phase 2 to enable strict schema valid
 
 ## 7. Hermes-Compatible SKILL.md (Skill-Only Path)
 
-Skill plugins authored for **Hermes Agent** do not ship a `plugin.toml`. EdgeCrab MUST
+Skill plugins authored for **Hermes Agent** do not ship a `plugin.toml`. Lingshu MUST
 accept a bare `SKILL.md` as a valid skill plugin with `kind = "skill"`.
 
 The full SKILL.md field spec is in `015_hermes_compatibility.md §3`. This section lists
-the fields that extend beyond what earlier EdgeCrab docs described.
+the fields that extend beyond what earlier Lingshu docs described.
 
 ### 7.1 Credential-Collection Fields
 
@@ -396,7 +396,7 @@ env_name = str(entry.get("name") or entry.get("env_var") or "").strip()
 Env var names are validated with `^[A-Za-z_][A-Za-z0-9_]*$` (allows uppercase,
 distinct from skill name regex which requires lowercase start).
 
-EdgeCrab MUST parse this field and, when a listed variable is unset, offer the
+Lingshu MUST parse this field and, when a listed variable is unset, offer the
 interactive credential wizard before injecting the skill into the system prompt.
 
 #### `prerequisites.env_vars` (legacy form — normalised at load time)
@@ -479,7 +479,7 @@ This is validated at install time (not at prompt-injection time).
 
 ### 7.5 SKILL.md → PluginManifest Mapping
 
-When EdgeCrab infers a `plugin.toml`-equivalent from a SKILL.md it applies:
+When Lingshu infers a `plugin.toml`-equivalent from a SKILL.md it applies:
 
 ```
 SKILL.md field                   →  plugin.toml equivalent

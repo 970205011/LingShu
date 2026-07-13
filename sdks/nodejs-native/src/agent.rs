@@ -4,20 +4,20 @@ use std::sync::Arc;
 
 use napi::Result;
 
-use edgecrab_sdk_core::{MemoryManager, SdkAgent};
+use lingshu_sdk_core::{MemoryManager, SdkAgent};
 
 use crate::config::JsConfig;
 use crate::types::{JsConversationResult, JsSessionSearchHit, JsSessionSummary, JsStreamEvent};
 
 /// Extract text content from a Message's content field.
-fn content_to_string(content: &Option<edgecrab_sdk_core::Content>) -> Option<String> {
+fn content_to_string(content: &Option<lingshu_sdk_core::Content>) -> Option<String> {
     match content {
-        Some(edgecrab_sdk_core::Content::Text(s)) => Some(s.clone()),
-        Some(edgecrab_sdk_core::Content::Parts(parts)) => {
+        Some(lingshu_sdk_core::Content::Text(s)) => Some(s.clone()),
+        Some(lingshu_sdk_core::Content::Parts(parts)) => {
             let texts: Vec<&str> = parts
                 .iter()
                 .filter_map(|p| match p {
-                    edgecrab_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
+                    lingshu_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
                     _ => None,
                 })
                 .collect();
@@ -64,10 +64,10 @@ pub struct AgentOptions {
     pub skip_memory: Option<bool>,
 }
 
-/// The EdgeCrab Agent — build and interact with autonomous AI agents.
+/// The Lingshu Agent — build and interact with autonomous AI agents.
 ///
 /// ```js
-/// const { Agent } = require('edgecrab');
+/// const { Agent } = require('lingshu');
 /// const agent = new Agent({ model: 'anthropic/claude-sonnet-4' });
 /// const reply = await agent.chat('Hello!');
 /// ```
@@ -185,7 +185,7 @@ impl JsAgent {
         let agent = Arc::clone(&self.inner);
         let hist = history.map(|msgs| {
             msgs.into_iter()
-                .map(|text| edgecrab_sdk_core::Message::user(&text))
+                .map(|text| lingshu_sdk_core::Message::user(&text))
                 .collect::<Vec<_>>()
         });
         let result = agent

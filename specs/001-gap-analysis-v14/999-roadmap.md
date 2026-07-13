@@ -86,7 +86,7 @@ Folder 024 (OAuth) is done. Pull 024 forward to early Phase 2.
 | 30 | [030-transform-llm-output-hook/](030-transform-llm-output-hook/) | M | 009 |
 
 **Notes**: 024 ships in Phase 2 (prerequisite for 008). 030 depends on
-the plugin loader from 009. 028 builds on EdgeCrab's existing skills
+the plugin loader from 009. 028 builds on Lingshu's existing skills
 system.
 
 ---
@@ -171,7 +171,7 @@ a quick win on top of the existing skill loader. 032 layers a
 `SecretResolver` seam under the provider factory without breaking `.env`.
 
 **Sequencing note**: do 031 step 1 (consolidate the four threat-pattern
-sources into `edgecrab-security`) as a pure refactor *before* any new
+sources into `lingshu-security`) as a pure refactor *before* any new
 pattern work — it is the highest-leverage, lowest-risk move.
 
 ---

@@ -72,11 +72,11 @@ Hermes uses a per-task dict with:
 
 ---
 
-## EdgeCrab Implementation
+## Lingshu Implementation
 
-### Location: `crates/edgecrab-tools/src/read_tracker.rs`
+### Location: `crates/lingshu-tools/src/read_tracker.rs`
 
-EdgeCrab already has `read_tracker.rs` with `record_file_snapshot()` and
+Lingshu already has `read_tracker.rs` with `record_file_snapshot()` and
 `has_file_snapshot()`. We extend it with:
 
 1. **Dedup cache**: `HashMap<(PathBuf, Option<u64>, Option<u64>), SystemTime>`

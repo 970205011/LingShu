@@ -1,7 +1,7 @@
 # Memoized Section Registry Pattern
 
 > Derived from Claude Code's `systemPromptSection` / `DANGEROUS_uncachedSystemPromptSection`
-> architecture. Documents the EdgeCrab `PromptBlocks` implementation.
+> architecture. Documents the Lingshu `PromptBlocks` implementation.
 
 ---
 
@@ -72,10 +72,10 @@ it's volatile. This prevents silent cache-breaking additions.
 
 ---
 
-## EdgeCrab's PromptBlocks Implementation
+## Lingshu's PromptBlocks Implementation
 
 ```
-EdgeCrab doesn't have a per-section registry (too complex for the current 
+Lingshu doesn't have a per-section registry (too complex for the current 
 single-threaded session model), but does expose stable/dynamic split:
 
 PromptBlocks {
@@ -90,12 +90,12 @@ build()        → String          // stable + "\n\n" + dynamic — backward com
 ### How PromptBlocks Maps to Claude Code's Registry
 
 ```
-Claude Code registry concept    EdgeCrab equivalent
+Claude Code registry concept    Lingshu equivalent
 ─────────────────────────────   ─────────────────────────────────────────────
 systemPromptSection             All content in PromptBlocks::stable
   (memoized per conversation)   (built once per session, same semantics)
 
-DANGEROUS_uncachedSystemPrompt  No direct equivalent — EdgeCrab rebuilds the
+DANGEROUS_uncachedSystemPrompt  No direct equivalent — Lingshu rebuilds the
   Section (volatile, per turn)  entire prompt only once per session anyway.
                                  If per-turn rebuilds were needed, volatile
                                  content would go in a separate "turn_header"
@@ -133,8 +133,8 @@ SKILLS_GUIDANCE               STABLE          Text is a binary constant
 DateTime block                DYNAMIC         Changes each session (current time)
 execution_environment         DYNAMIC         cwd changes per session
 Context files                 DYNAMIC         AGENTS.md content changes with project
-Memory sections               DYNAMIC         ~/.edgecrab/memories/ grows over time
-Skills prompt                 DYNAMIC         ~/.edgecrab/skills/ changes with installs
+Memory sections               DYNAMIC         ~/.lingshu/memories/ grows over time
+Skills prompt                 DYNAMIC         ~/.lingshu/skills/ changes with installs
 Personality addon             DYNAMIC         config.personality_addon per session
 ```
 
@@ -156,26 +156,26 @@ Does the section content change between sessions?
            │
            ├── NO  → DYNAMIC zone (add after DYNAMIC_BOUNDARY comment)
            │         Example: datetime, context files, memory
-           │         These are already "stable" in EdgeCrab's model since
+           │         These are already "stable" in Lingshu's model since
            │         the prompt is built once per session.
            │
            └── YES → Per-turn injection (NOT in system prompt)
                      Inject as a user message prefix instead.
                      Example: MCP tool list changes (Claude Code's case)
-                     In EdgeCrab: add to the user message, not system prompt.
+                     In Lingshu: add to the user message, not system prompt.
                      DOCUMENT with: // VOLATILE_REASON: <why>
 ```
 
 ---
 
-## Why EdgeCrab Uses PromptBlocks Instead of a Full Registry
+## Why Lingshu Uses PromptBlocks Instead of a Full Registry
 
 Claude Code's registry pattern (`Map<string, string | null>`) is suitable because:
 - Claude Code makes per-turn API calls with fresh system prompts
 - Different sections need different TTLs
 - MCP server connections change between turns
 
-EdgeCrab's model is simpler:
+Lingshu's model is simpler:
 - System prompt is built ONCE per session (first turn)
 - No per-turn rebuilds except for compression notes (FP33)
 - Skills cache is the only content that needs invalidation between sessions
@@ -183,7 +183,7 @@ EdgeCrab's model is simpler:
 Therefore, a two-zone split (stable + dynamic) captures 95% of the value of
 Claude Code's registry with 5% of the complexity.
 
-The `PromptBlocks` struct is the right abstraction for EdgeCrab:
+The `PromptBlocks` struct is the right abstraction for Lingshu:
 1. Enables cache_control breakpoint for Anthropic providers
 2. Doesn't require changing the `build()` API (backward compatible)
 3. Makes the stable/dynamic split explicit and testable

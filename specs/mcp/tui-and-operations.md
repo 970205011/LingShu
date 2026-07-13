@@ -1,4 +1,4 @@
-# EdgeCrab MCP TUI and Operations
+# Lingshu MCP TUI and Operations
 
 See [architecture.md](./architecture.md) for the layer model and [ADR-002](./adr-002-tui-first-mcp-operator-ux.md) for the decision rationale.
 
@@ -96,7 +96,7 @@ Catalog entries must expose:
 
 Remote official search entries must expose:
 
-- `Enter`: install when EdgeCrab has a deterministic install plan, otherwise view
+- `Enter`: install when Lingshu has a deterministic install plan, otherwise view
 - `i`: install when supported
 - `v`: view
 - `l`: return to the local `/mcp` browser
@@ -104,21 +104,21 @@ Remote official search entries must expose:
 Install support is intentionally narrower than search support:
 
 - supported: bundled presets, streamable HTTP registry entries, npm stdio registry entries, PyPI stdio registry entries
-- view-only: unsupported registry transports such as SSE or package types EdgeCrab cannot launch deterministically yet
+- view-only: unsupported registry transports such as SSE or package types Lingshu cannot launch deterministically yet
 
 ## 3. CLI Rules
 
 The CLI must remain scriptable and stable:
 
 ```bash
-edgecrab mcp list
-edgecrab mcp view github
-edgecrab mcp install filesystem --path "/tmp/workspace"
-edgecrab mcp test github
-edgecrab mcp doctor
-edgecrab mcp doctor github
-edgecrab mcp auth github
-edgecrab mcp login github
+lingshu mcp list
+lingshu mcp view github
+lingshu mcp install filesystem --path "/tmp/workspace"
+lingshu mcp test github
+lingshu mcp doctor
+lingshu mcp doctor github
+lingshu mcp auth github
+lingshu mcp login github
 ```
 
 The CLI is not secondary. It is the automation surface. The TUI is the operator surface.
@@ -144,7 +144,7 @@ Interactive login output should be operator-safe:
 Browser-loopback login rules:
 
 - `oauth.redirect_url` must be an `http` loopback URL (`localhost`, `127.0.0.1`, or `::1`).
-- A redirect without an explicit port, or with port `0`, means EdgeCrab should allocate a free local callback port dynamically.
+- A redirect without an explicit port, or with port `0`, means Lingshu should allocate a free local callback port dynamically.
 - A fixed-port redirect remains supported when the operator or provider requires it.
 
 Good:
@@ -164,7 +164,7 @@ The server called github appears to maybe be configured for HTTP, but there are 
 
 ## 5. Why This Exceeds Claude Code and Hermes
 
-Claude Code excels at coding workflows, but EdgeCrab can exceed it in MCP operations by exposing:
+Claude Code excels at coding workflows, but Lingshu can exceed it in MCP operations by exposing:
 
 - controlled preset install
 - config-backed server lifecycle
@@ -174,4 +174,4 @@ Claude Code excels at coding workflows, but EdgeCrab can exceed it in MCP operat
 - interactive OAuth login from the MCP control plane
 - TUI-native browse/test/diagnose/remove flows
 
-Hermes established the agent model. EdgeCrab should exceed it by giving MCP the same operational quality bar as model routing or gateway setup.
+Hermes established the agent model. Lingshu should exceed it by giving MCP the same operational quality bar as model routing or gateway setup.

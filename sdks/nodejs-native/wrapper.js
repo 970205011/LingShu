@@ -1,4 +1,4 @@
-// EdgeCrab SDK — TypeScript wrapper types
+// Lingshu SDK — TypeScript wrapper types
 // These are pure-JS/TS types that complement the native bindings.
 
 /**

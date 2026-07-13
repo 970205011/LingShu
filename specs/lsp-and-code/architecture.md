@@ -1,16 +1,16 @@
-# EdgeCrab LSP — Architecture
+# Lingshu LSP — Architecture
 
 ---
 
 ## 1. System Overview
 
-EdgeCrab acts as an **LSP client**. It spawns one language server process per language,
+Lingshu acts as an **LSP client**. It spawns one language server process per language,
 keeps documents open in each server, and exposes the LSP operations as agent tools via
 the normal `ToolHandler` / `inventory::submit!` registration pattern.
 
 ```
  ┌─────────────────────────────────────────────────────────────────────────────┐
- │                         edgecrab-core (Agent Loop)                         │
+ │                         lingshu-core (Agent Loop)                         │
  │                                                                             │
  │   model requests tool call   ─────────────────────────────────────────►   │
  │   "lsp_hover" {"file":... }                                                │
@@ -18,7 +18,7 @@ the normal `ToolHandler` / `inventory::submit!` registration pattern.
                                           │  ToolRegistry.dispatch()
                                           ▼
  ┌────────────────────────────────────────────────────────────────────────────┐
- │                         edgecrab-lsp  (new crate)                         │
+ │                         lingshu-lsp  (new crate)                         │
  │                                                                            │
  │  ┌──────────────────┐   ┌──────────────────┐   ┌─────────────────────┐   │
  │  │  LspServerManager│   │ DocumentSyncLayer │   │  DiagnosticCache    │   │
@@ -230,12 +230,12 @@ impl PositionEncoder {
 
 ## 3. async-lsp Integration
 
-`async-lsp` uses a **tower-like layered service** model. EdgeCrab acts as the **client** side:
+`async-lsp` uses a **tower-like layered service** model. Lingshu acts as the **client** side:
 it spawns servers and holds `ServerSocket` handles to send requests.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
-│  EdgeCrab process                                                           │
+│  Lingshu process                                                           │
 │                                                                             │
 │   LspServerManager::spawn_server("rust-analyzer")                          │
 │        │                                                                    │
@@ -297,7 +297,7 @@ pub async fn spawn_server(
         .layer(CatchUnwindLayer::default())
         .layer(ConcurrencyLayer::default())
         .service(
-            Router::from_language_client(EdgeCrabClientHandler {
+            Router::from_language_client(LingshuClientHandler {
                 diag_cache: diag_cache.clone(),
             })
         );
@@ -328,7 +328,7 @@ pub async fn spawn_server(
     Ok((server_socket, task))
 }
 
-/// Declare what EdgeCrab supports as a client — drives what servers will send.
+/// Declare what Lingshu supports as a client — drives what servers will send.
 fn edge_client_capabilities() -> lsp_types::ClientCapabilities {
     use lsp_types::*;
     ClientCapabilities {
@@ -365,7 +365,7 @@ fn edge_client_capabilities() -> lsp_types::ClientCapabilities {
 
 ---
 
-## 4. Integration with edgecrab-tools
+## 4. Integration with lingshu-tools
 
 All LSP tools follow the existing `ToolHandler` pattern and are registered at compile time.
 The tools receive an `LspToolContext` (a minimal wrapper around the shared `LspServerManager`).
@@ -373,7 +373,7 @@ The tools receive an `LspToolContext` (a minimal wrapper around the shared `LspS
 ```rust
 // tools/hover.rs
 
-use edgecrab_tools::registry::{ToolContext, ToolHandler, ToolError};
+use lingshu_tools::registry::{ToolContext, ToolHandler, ToolError};
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
@@ -385,8 +385,8 @@ impl ToolHandler for LspHoverTool {
     fn toolset(&self) -> &'static str { "lsp" }
     fn emoji(&self) -> &'static str { "🔍" }
 
-    fn schema(&self) -> edgecrab_types::ToolSchema {
-        edgecrab_types::ToolSchema {
+    fn schema(&self) -> lingshu_types::ToolSchema {
+        lingshu_types::ToolSchema {
             name: "lsp_hover".into(),
             description: "Return type info and documentation for the symbol at a file position. \
                           Uses the language server for the file's language.".into(),
@@ -413,8 +413,8 @@ impl ToolHandler for LspHoverTool {
         let line   = args["line"].as_u64().unwrap_or(0) as u32;
         let column = args["column"].as_u64().unwrap_or(0) as u32;
 
-        // Validate path (edgecrab-security)
-        edgecrab_security::path_safety::validate_path(file, ctx.config.workspace_root())?;
+        // Validate path (lingshu-security)
+        lingshu_security::path_safety::validate_path(file, ctx.config.workspace_root())?;
 
         let uri    = Url::from_file_path(file).map_err(|_| ToolError::Internal("bad path".into()))?;
         let lang   = detect_language(file);
@@ -469,14 +469,14 @@ impl ToolHandler for LspHoverTool {
     }
 }
 
-inventory::submit!(edgecrab_tools::registry::RegisteredTool { handler: &LspHoverTool });
+inventory::submit!(lingshu_tools::registry::RegisteredTool { handler: &LspHoverTool });
 ```
 
 ---
 
 ## 5. File Event Integration (notify crate)
 
-EdgeCrab's workspace already lists `notify` as a dependency. The LSP layer hooks into file
+Lingshu's workspace already lists `notify` as a dependency. The LSP layer hooks into file
 change events to push `textDocument/didChange` and `textDocument/didSave` automatically,
 keeping server state consistent without tools having to manually trigger sync.
 
@@ -497,7 +497,7 @@ keeping server state consistent without tools having to manually trigger sync.
 
 ## 6. LLM Enrichment Layer (`enrichment.rs`)
 
-Unique to EdgeCrab. Not present in Claude Code.
+Unique to Lingshu. Not present in Claude Code.
 
 ```
  LlmEnrichedDiagnostics tool
@@ -519,10 +519,10 @@ Unique to EdgeCrab. Not present in Claude Code.
 
 ## 7. Security Integration
 
-All LSP tool paths go through `edgecrab_security::path_safety::validate_path()` before the
+All LSP tool paths go through `lingshu_security::path_safety::validate_path()` before the
 file is opened in the server. This prevents LSP operations from being weaponised to read
 files outside the workspace root (a real threat when the model generates file arguments).
 
 Language server binaries are also subject to an allowlist — servers are only spawned if
-they appear in the user's `~/.edgecrab/config.yaml` under `lsp.servers`. No arbitrary
+they appear in the user's `~/.lingshu/config.yaml` under `lsp.servers`. No arbitrary
 binary is executed based on model output alone.

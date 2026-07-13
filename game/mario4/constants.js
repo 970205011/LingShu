@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-//  SUPER MARIO 4 — EdgeCrab Edition  |  constants.js
+//  SUPER MARIO 4 — Lingshu Edition  |  constants.js
 // ═══════════════════════════════════════════════════════════════
 const TILE = 40;
 const GRAVITY = 0.56;  // Slightly reduced for floatier feel

@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Competitive Analysis
+# Lingshu SDK — Competitive Analysis
 
 > **Cross-references:** [WHY](01-WHY.md) | [SPEC](02-SPEC.md) | [TUTORIAL](04-TUTORIAL.md)
 
@@ -6,7 +6,7 @@
 
 ## WHY This Document Exists
 
-Developers evaluating AI agent SDKs need to understand how EdgeCrab compares to the dominant alternatives. This analysis is brutally honest — we acknowledge where competitors excel and where EdgeCrab must prove itself.
+Developers evaluating AI agent SDKs need to understand how Lingshu compares to the dominant alternatives. This analysis is brutally honest — we acknowledge where competitors excel and where Lingshu must prove itself.
 
 ---
 
@@ -21,7 +21,7 @@ Developers evaluating AI agent SDKs need to understand how EdgeCrab compares to 
 |  (Tied to one model family)              (Model-agnostic)              |
 |                                                                        |
 |  +-------------------+                  +------------------------+    |
-|  | Claude Agent SDK  |                  | EdgeCrab SDK           |    |
+|  | Claude Agent SDK  |                  | Lingshu SDK           |    |
 |  | Anthropic-only    |                  | 15 providers, 200+     |    |
 |  | ~8 built-in tools |                  | models, 90+ tools      |    |
 |  | Python only       |                  | Rust + Python + Node   |    |
@@ -104,8 +104,8 @@ async def main():
         print(message)
 anyio.run(main)
 
-# EdgeCrab SDK — Same thing
-from edgecrab import Agent
+# Lingshu SDK — Same thing
+from lingshu import Agent
 print(await Agent("claude-sonnet-4").chat("What is 2+2?"))
 ```
 
@@ -127,8 +127,8 @@ async with ClaudeSDKClient(options=options) as client:
     async for msg in client.receive_response():
         print(msg)
 
-# EdgeCrab SDK — Same thing
-from edgecrab import Agent, Tool
+# Lingshu SDK — Same thing
+from lingshu import Agent, Tool
 
 @Tool("greet", description="Greet a user")
 async def greet_user(name: str) -> str:
@@ -138,7 +138,7 @@ agent = Agent("claude-sonnet-4", tools=[greet_user])
 print(await agent.chat("Greet Alice"))
 ```
 
-**EdgeCrab advantage:** 3 lines vs 12 lines. No MCP server boilerplate. No context manager. No separate receive loop.
+**Lingshu advantage:** 3 lines vs 12 lines. No MCP server boilerplate. No context manager. No separate receive loop.
 
 ---
 
@@ -205,11 +205,11 @@ root_agent = Agent(
 )
 # Then need Runner to actually run it
 from google.adk import Runner
-result = Runner.run_sync(root_agent, "What is EdgeCrab?")
+result = Runner.run_sync(root_agent, "What is Lingshu?")
 
-# EdgeCrab SDK — Same thing
-from edgecrab import Agent
-result = await Agent("gemini-2.5-flash").run("What is EdgeCrab?")
+# Lingshu SDK — Same thing
+from lingshu import Agent
+result = await Agent("gemini-2.5-flash").run("What is Lingshu?")
 ```
 
 ```python
@@ -224,8 +224,8 @@ coordinator = LlmAgent(
     sub_agents=[greeter, task_exec]
 )
 
-# EdgeCrab SDK — Built-in delegation
-from edgecrab import Agent, DelegationConfig
+# Lingshu SDK — Built-in delegation
+from lingshu import Agent, DelegationConfig
 agent = Agent(
     "claude-sonnet-4",
     delegation=DelegationConfig(enabled=True, max_subagents=5)
@@ -233,7 +233,7 @@ agent = Agent(
 result = await agent.run("Greet the user then execute the build task")
 ```
 
-**EdgeCrab advantage:** No separate Runner class. Delegation is automatic, not manual wiring.
+**Lingshu advantage:** No separate Runner class. Delegation is automatic, not manual wiring.
 
 ---
 
@@ -295,12 +295,12 @@ agent = Agent(
     instructions="You are a helpful assistant.",
     model="gpt-4o"
 )
-result = Runner.run_sync(agent, "What is EdgeCrab?")
+result = Runner.run_sync(agent, "What is Lingshu?")
 print(result.final_output)
 
-# EdgeCrab SDK — Same thing
-from edgecrab import Agent
-print(await Agent("openai/gpt-4o").chat("What is EdgeCrab?"))
+# Lingshu SDK — Same thing
+from lingshu import Agent
+print(await Agent("openai/gpt-4o").chat("What is Lingshu?"))
 ```
 
 ```python
@@ -318,8 +318,8 @@ agent = Agent(
     input_guardrails=[check_input]
 )
 
-# EdgeCrab SDK — Built-in security + custom approval
-from edgecrab import Agent, ApprovalRequest, ApprovalResponse
+# Lingshu SDK — Built-in security + custom approval
+from lingshu import Agent, ApprovalRequest, ApprovalResponse
 
 async def check(req: ApprovalRequest) -> ApprovalResponse:
     if "dangerous" in req.command:
@@ -329,7 +329,7 @@ async def check(req: ApprovalRequest) -> ApprovalResponse:
 agent = Agent("gpt-4o", approval_handler=check)
 ```
 
-**EdgeCrab advantage:** Security is built into every tool (SSRF, path traversal, command scan) — not just user-defined guardrails. EdgeCrab's 6-layer security stack operates at the infrastructure level.
+**Lingshu advantage:** Security is built into every tool (SSRF, path traversal, command scan) — not just user-defined guardrails. Lingshu's 6-layer security stack operates at the infrastructure level.
 
 ---
 
@@ -398,8 +398,8 @@ agent = Agent('anthropic:claude-sonnet-4-6', output_type=CityInfo)
 result = agent.run_sync('Tell me about Tokyo')
 print(result.output)  # CityInfo(name='Tokyo', population=14000000, country='Japan')
 
-# EdgeCrab SDK — Structured output (via schema)
-from edgecrab import Agent
+# Lingshu SDK — Structured output (via schema)
+from lingshu import Agent
 from pydantic import BaseModel
 
 class CityInfo(BaseModel):
@@ -414,7 +414,7 @@ print(result.parsed_output)  # CityInfo(name='Tokyo', ...)
 
 **Pydantic AI advantage:** The generic type system (`Agent[SupportDeps, SupportOutput]`) provides tighter compile-time guarantees.
 
-**EdgeCrab advantage:** 90+ built-in tools, session persistence, multi-platform delivery, security stack. Pydantic AI is a "framework" — EdgeCrab is a "runtime with an SDK."
+**Lingshu advantage:** 90+ built-in tools, session persistence, multi-platform delivery, security stack. Pydantic AI is a "framework" — Lingshu is a "runtime with an SDK."
 
 ---
 
@@ -498,16 +498,16 @@ print(result.parsed_output)  # CityInfo(name='Tokyo', ...)
 +---------------------------------------------------------------------+
 
 *  OpenAI via LiteLLM adapter, not native
-** EdgeCrab uses delegation model, not explicit handoffs
+** Lingshu uses delegation model, not explicit handoffs
 ```
 
 ---
 
-## 4. WHY EdgeCrab SDK Wins
+## 4. WHY Lingshu SDK Wins
 
 ### 4.1 For the Solo Developer
 
-You want to build a coding assistant that reads files, runs commands, searches the web, and remembers previous conversations. With other SDKs, you'd spend days building tools. With EdgeCrab:
+You want to build a coding assistant that reads files, runs commands, searches the web, and remembers previous conversations. With other SDKs, you'd spend days building tools. With Lingshu:
 
 ```python
 agent = Agent("claude-sonnet-4")  # 90+ tools ready, sessions auto-saved
@@ -515,7 +515,7 @@ agent = Agent("claude-sonnet-4")  # 90+ tools ready, sessions auto-saved
 
 ### 4.2 For the Startup
 
-You need an AI agent that works across Telegram, Slack, and your API — with cost tracking and security. Other SDKs give you the agent; you build everything else. EdgeCrab:
+You need an AI agent that works across Telegram, Slack, and your API — with cost tracking and security. Other SDKs give you the agent; you build everything else. Lingshu:
 
 ```python
 agent = Agent("claude-sonnet-4", platform=Platform.TELEGRAM)
@@ -524,11 +524,11 @@ agent = Agent("claude-sonnet-4", platform=Platform.TELEGRAM)
 
 ### 4.3 For the Enterprise
 
-You need multi-provider support (hedge against vendor lock-in), audit trails (session persistence + FTS5 search), security (OWASP compliance), and the ability to deploy on-premise. EdgeCrab is the only SDK that delivers all four.
+You need multi-provider support (hedge against vendor lock-in), audit trails (session persistence + FTS5 search), security (OWASP compliance), and the ability to deploy on-premise. Lingshu is the only SDK that delivers all four.
 
 ### 4.4 For the Rust Developer
 
-You're the forgotten demographic. Every AI SDK is Python-first. EdgeCrab is **Rust-first** — the Python and Node.js SDKs are bindings to the Rust core. You get native performance, `async`/`await`, strong typing, and zero-cost abstractions.
+You're the forgotten demographic. Every AI SDK is Python-first. Lingshu is **Rust-first** — the Python and Node.js SDKs are bindings to the Rust core. You get native performance, `async`/`await`, strong typing, and zero-cost abstractions.
 
 ---
 
@@ -536,7 +536,7 @@ You're the forgotten demographic. Every AI SDK is Python-first. EdgeCrab is **Ru
 
 Being honest about what we don't have:
 
-| Competitor | Genuine Advantage | EdgeCrab Response |
+| Competitor | Genuine Advantage | Lingshu Response |
 |-----------|-------------------|-------------------|
 | **Claude SDK** | Simplest possible API (`query()` is elegant) | Match simplicity with `Agent().chat()` |
 | **Google ADK** | Built-in Dev UI, 4 languages, Google ecosystem | Add web dev UI in v2.1; Go/Java later |
@@ -552,7 +552,7 @@ Being honest about what we don't have:
 - Feature matrix is factual and verifiable
 - Code comparisons use real, working examples from each SDK
 - Honest about competitors' strengths (Dev UI, type generics, guardrails)
-- Clear positioning: EdgeCrab = runtime with SDK, not just SDK
+- Clear positioning: Lingshu = runtime with SDK, not just SDK
 
 ### What's Risky About This Positioning
 - **"90+ tools" quantity argument can backfire** — developers want the RIGHT tools, not the MOST
@@ -565,4 +565,4 @@ Being honest about what we don't have:
 - Acknowledged that Pydantic AI's type generics are genuinely superior in Python
 - Added "Where Competitors Genuinely Excel" section with honest response plans
 - Noted that OpenAI's 100+ model support is via LiteLLM adapter, not native
-- Clarified that EdgeCrab's delegation model differs from handoffs — not a gap, a different pattern
+- Clarified that Lingshu's delegation model differs from handoffs — not a gap, a different pattern

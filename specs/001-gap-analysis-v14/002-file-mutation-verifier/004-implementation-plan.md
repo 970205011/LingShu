@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────┐
-   │                    edgecrab-core                             │
+   │                    lingshu-core                             │
    │                                                              │
    │   ┌──────────────┐  records  ┌──────────────────────────┐    │
    │   │ file_write   │──────────►│  MutationBuffer          │    │
@@ -28,12 +28,12 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-core/src/mutations/mod.rs` — `MutationRecord`, `MutationKind`, `MutationBuffer`, `render_mutation_footer` |
+| **New module** | `crates/lingshu-core/src/mutations/mod.rs` — `MutationRecord`, `MutationKind`, `MutationBuffer`, `render_mutation_footer` |
 | **Tool integration** | `file_write.rs`, `file_patch.rs`, `file_search.rs` (delete path) — call `ctx.mutation_buffer.push(...)` on success |
-| **ToolContext** | `crates/edgecrab-tools/src/registry.rs` — add `pub mutation_buffer: Arc<Mutex<MutationBuffer>>` |
-| **Loop integration** | `crates/edgecrab-core/src/conversation.rs` — at end of `execute_loop`, drain buffer, render footer, emit as `StreamEvent::Footer`, and push `Message::system_note(footer)` into messages for next turn |
-| **CLI render** | `crates/edgecrab-cli/src/app.rs` — handle new `StreamEvent::Footer` variant |
-| **Gateway render** | `crates/edgecrab-gateway/src/stream_consumer.rs` — same |
+| **ToolContext** | `crates/lingshu-tools/src/registry.rs` — add `pub mutation_buffer: Arc<Mutex<MutationBuffer>>` |
+| **Loop integration** | `crates/lingshu-core/src/conversation.rs` — at end of `execute_loop`, drain buffer, render footer, emit as `StreamEvent::Footer`, and push `Message::system_note(footer)` into messages for next turn |
+| **CLI render** | `crates/lingshu-cli/src/app.rs` — handle new `StreamEvent::Footer` variant |
+| **Gateway render** | `crates/lingshu-gateway/src/stream_consumer.rs` — same |
 
 ## DRY / SOLID Notes
 

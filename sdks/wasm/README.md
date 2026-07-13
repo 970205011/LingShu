@@ -1,4 +1,4 @@
-# EdgeCrab WASM SDK
+# Lingshu WASM SDK
 
 ## WHY
 

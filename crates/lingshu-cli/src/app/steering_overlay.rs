@@ -28,7 +28,7 @@ impl App {
                 self.needs_redraw = true;
             }
             (_, KeyCode::Tab) => {
-                use edgecrab_core::SteeringKind;
+                use lingshu_core::SteeringKind;
                 self.steering_kind = match self.steering_kind {
                     SteeringKind::Hint => SteeringKind::Redirect,
                     SteeringKind::Redirect => SteeringKind::Stop,
@@ -63,9 +63,9 @@ impl App {
             let promoted = format!(
                 "[⛵ STEER/{kind}] {text}",
                 kind = match &kind {
-                    edgecrab_core::SteeringKind::Hint => "HINT",
-                    edgecrab_core::SteeringKind::Redirect => "REDIRECT",
-                    edgecrab_core::SteeringKind::Stop => "STOP",
+                    lingshu_core::SteeringKind::Hint => "HINT",
+                    lingshu_core::SteeringKind::Redirect => "REDIRECT",
+                    lingshu_core::SteeringKind::Stop => "STOP",
                 },
             );
             self.push_output(
@@ -77,13 +77,13 @@ impl App {
         }
 
         let send_result = if let Some(agent) = self.agent.as_ref() {
-            Some(agent.send_steering(edgecrab_core::SteeringEvent::new(
+            Some(agent.send_steering(lingshu_core::SteeringEvent::new(
                 kind.clone(),
                 text.clone(),
             )))
         } else {
             self.steer_tx.as_ref().map(|tx| {
-                tx.send(edgecrab_core::SteeringEvent::new(
+                tx.send(lingshu_core::SteeringEvent::new(
                     kind.clone(),
                     text.clone(),
                 ))
@@ -96,11 +96,11 @@ impl App {
                     format!(
                         "⛵ Steer queued ({}/{})",
                         match &kind {
-                            edgecrab_core::SteeringKind::Hint => "HINT",
-                            edgecrab_core::SteeringKind::Redirect => "REDIRECT",
-                            edgecrab_core::SteeringKind::Stop => "STOP",
+                            lingshu_core::SteeringKind::Hint => "HINT",
+                            lingshu_core::SteeringKind::Redirect => "REDIRECT",
+                            lingshu_core::SteeringKind::Stop => "STOP",
                         },
-                        edgecrab_core::safe_truncate(&text, 60),
+                        lingshu_core::safe_truncate(&text, 60),
                     ),
                     OutputRole::System,
                 );
@@ -126,7 +126,7 @@ impl App {
 
     /// Render the compact mission-steering overlay.
     pub(super) fn render_steering_overlay(&mut self, frame: &mut Frame, area: Rect) {
-        use edgecrab_core::SteeringKind;
+        use lingshu_core::SteeringKind;
 
         let pw: u16 = 60.min(area.width);
         let ph: u16 = 7;

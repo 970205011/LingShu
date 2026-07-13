@@ -25,7 +25,7 @@ Thumbs.db
 mcp-tokens/
 
 # ── Edgecrab runtime state (generated at run-time, not source) ───────────────
-.edgecrab/
+.lingshu/
 .agent/
 logs/
 
@@ -46,10 +46,10 @@ site/.astro/
 sdks/python/dist/
 sdks/python/*.egg-info/
 sdks/python/.pytest_cache/
-sdks/python/python/edgecrab/_native*.so
-sdks/python/python/edgecrab/_native*.dylib
-sdks/python/python/edgecrab/_native*.pyd
-sdks/python/python/edgecrab/*.abi3.so
+sdks/python/python/lingshu/_native*.so
+sdks/python/python/lingshu/_native*.dylib
+sdks/python/python/lingshu/_native*.pyd
+sdks/python/python/lingshu/*.abi3.so
 # Python common
 __pycache__/
 *.pyc
@@ -77,7 +77,7 @@ sdks/wasm/pkg-*/
 sdks/wasm/dist/
 sdks/wasm/node_modules/
 
-# SDK Core examples compiled artefacts (in crates/edgecrab-sdk/examples)
+# SDK Core examples compiled artefacts (in crates/lingshu-sdk/examples)
 # (these are compiled by Cargo into /target/ — already excluded above)
 
 # SDK examples working files (data, outputs)
@@ -101,7 +101,7 @@ video_script.py
 demo/*
 !demo/README.md
 !demo/persistent-goals/
-demo/.edgecrab-home/
+demo/.lingshu-home/
 demo/**/*.db
-.edgecrab-artifacts/
+.lingshu-artifacts/
 .aider*

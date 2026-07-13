@@ -18,11 +18,11 @@ to a **bounded, auto-pruned, disk-aware** subsystem:
 
 ## The Gap
 
-EdgeCrab has the `checkpoint` tool (`crates/edgecrab-tools/src/tools/checkpoint.rs`)
+Lingshu has the `checkpoint` tool (`crates/lingshu-tools/src/tools/checkpoint.rs`)
 and `/rollback` slash command but **no enforcement of pruning or disk caps**.
 A 4-hour coding session can balloon to gigabytes of checkpoints.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 Users either:
 - Disable checkpoints entirely after one full-disk incident, OR
@@ -32,5 +32,5 @@ Neither is acceptable.
 
 ## Cross-References
 
-- [002-hermes-reference.md](002-hermes-reference.md) · [003-edgecrab-current-state.md](003-edgecrab-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
+- [002-hermes-reference.md](002-hermes-reference.md) · [003-lingshu-current-state.md](003-lingshu-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Composes with: [002-file-mutation-verifier/](../002-file-mutation-verifier/)

@@ -7,19 +7,19 @@ BASE = "src/content/docs"
 # ─── user-guide/configuration.md ─────────────────────────────────────
 configuration = r"""---
 title: Configuration
-description: Complete configuration reference for EdgeCrab — directory layout, config precedence, all config.yaml sections, and LINGSHU_* environment variables. Grounded in crates/edgecrab-core/src/config.rs.
+description: Complete configuration reference for Lingshu — directory layout, config precedence, all config.yaml sections, and LINGSHU_* environment variables. Grounded in crates/lingshu-core/src/config.rs.
 sidebar:
   order: 2
 ---
 
-All EdgeCrab settings live in `~/.edgecrab/`. Configuration is layered — later entries override earlier ones, so you can set-and-forget in `config.yaml` and override per-invocation from the shell.
+All Lingshu settings live in `~/.lingshu/`. Configuration is layered — later entries override earlier ones, so you can set-and-forget in `config.yaml` and override per-invocation from the shell.
 
 ---
 
 ## Directory Structure
 
 ```
-~/.edgecrab/
+~/.lingshu/
 ├── config.yaml       # All settings (model, terminal, compression, memory, etc.)
 ├── .env              # API keys and secrets
 ├── SOUL.md           # Primary agent identity (slot #1 in system prompt)
@@ -38,7 +38,7 @@ All EdgeCrab settings live in `~/.edgecrab/`. Configuration is layered — later
 Override the home directory with `LINGSHU_HOME`:
 
 ```bash
-export LINGSHU_HOME=/opt/edgecrab
+export LINGSHU_HOME=/opt/lingshu
 ```
 
 ---
@@ -46,11 +46,11 @@ export LINGSHU_HOME=/opt/edgecrab
 ## Managing Configuration
 
 ```bash
-edgecrab config show         # print active config as YAML
-edgecrab config edit         # open config.yaml in $EDITOR
-edgecrab config set <key> <value>
-edgecrab config path         # print path to config.yaml
-edgecrab config env-path     # print path to .env
+lingshu config show         # print active config as YAML
+lingshu config edit         # open config.yaml in $EDITOR
+lingshu config set <key> <value>
+lingshu config path         # print path to config.yaml
+lingshu config env-path     # print path to .env
 ```
 
 The `set` command routes automatically — non-secret values go to `config.yaml`, API keys and tokens go to `.env`.
@@ -62,7 +62,7 @@ The `set` command routes automatically — non-secret values go to `config.yaml`
 Settings resolve from lowest to highest priority:
 
 1. **Compiled defaults** — `AppConfig::default()` in `config.rs`
-2. **`~/.edgecrab/config.yaml`** — your primary config file
+2. **`~/.lingshu/config.yaml`** — your primary config file
 3. **`LINGSHU_*` environment variables** — override specific keys at runtime
 4. **CLI flags** — `--model`, `--toolset`, etc. (highest priority, per-invocation)
 
@@ -75,7 +75,7 @@ Secrets (API keys, bot tokens) go in `.env`. Everything else goes in `config.yam
 ## Model Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 model:
   default: "anthropic/claude-sonnet-4-20250514"  # Default model
   max_iterations: 90           # Max tool call iterations per conversation
@@ -111,8 +111,8 @@ model:
 Override model per-invocation:
 
 ```bash
-edgecrab --model copilot/gpt-4.1-mini "quick question"
-edgecrab -m ollama/llama3.3 "offline task"
+lingshu --model copilot/gpt-4.1-mini "quick question"
+lingshu -m ollama/llama3.3 "offline task"
 ```
 
 ---
@@ -136,9 +136,9 @@ tools:
 Override toolsets per-invocation:
 
 ```bash
-edgecrab --toolset coding "implement the feature"
-edgecrab --toolset file,terminal "run tests and fix"
-edgecrab --toolset all "maximum capability"
+lingshu --toolset coding "implement the feature"
+lingshu --toolset file,terminal "run tests and fix"
+lingshu --toolset all "maximum capability"
 ```
 
 ---
@@ -165,7 +165,7 @@ memory:
 Disable memory for a single session:
 
 ```bash
-edgecrab --skip-memory "no memory this session"
+lingshu --skip-memory "no memory this session"
 ```
 
 ---
@@ -295,16 +295,16 @@ mcp_servers:
 Manage without editing YAML:
 
 ```bash
-edgecrab mcp list
-edgecrab mcp add github npx -y @modelcontextprotocol/server-github
-edgecrab mcp remove github
+lingshu mcp list
+lingshu mcp add github npx -y @modelcontextprotocol/server-github
+lingshu mcp remove github
 ```
 
 ---
 
 ## Context Compression
 
-EdgeCrab automatically compresses long conversations to stay within the model's context window:
+Lingshu automatically compresses long conversations to stay within the model's context window:
 
 ```yaml
 compression:
@@ -358,7 +358,7 @@ display:
   show_reasoning: false        # show model thinking tokens
   streaming: true              # stream response tokens
   show_cost: true              # show cost in status bar
-  skin: "default"              # skin name from ~/.edgecrab/skin.yaml
+  skin: "default"              # skin name from ~/.lingshu/skin.yaml
 ```
 
 Built-in personalities: `helpful`, `concise`, `technical`, `kawaii`, `pirate`, `philosopher`, `hype`, `shakespeare`, `noir`, `catgirl`, `creative`, `teacher`, `surfer`, `uwu`.
@@ -519,7 +519,7 @@ Key `LINGSHU_*` variables (applied via `apply_env_overrides` in `config.rs`):
 | `LINGSHU_TTS_PROVIDER` | `tts.provider` | TTS provider override |
 | `LINGSHU_TTS_VOICE` | `tts.voice` | TTS voice override |
 | `LINGSHU_REASONING_EFFORT` | `reasoning_effort` | Reasoning effort level |
-| `LINGSHU_HOME` | — | Override `~/.edgecrab` home directory |
+| `LINGSHU_HOME` | — | Override `~/.lingshu` home directory |
 | `LINGSHU_MANAGED` | `security.managed_mode` | Block config writes (`1` to enable) |
 | `TELEGRAM_BOT_TOKEN` | `gateway.telegram.enabled` | Auto-enable Telegram |
 | `DISCORD_BOT_TOKEN` | `gateway.discord.enabled` | Auto-enable Discord |
@@ -537,12 +537,12 @@ print("configuration.md written")
 # ─── user-guide/worktrees.md ──────────────────────────────────────────
 worktrees = r"""---
 title: Git Worktrees
-description: Run multiple EdgeCrab agents in parallel on the same repository using isolated git worktrees. Grounded in crates/edgecrab-cli/src/cli_args.rs.
+description: Run multiple Lingshu agents in parallel on the same repository using isolated git worktrees. Grounded in crates/lingshu-cli/src/cli_args.rs.
 sidebar:
   order: 7
 ---
 
-Git worktrees let you run multiple EdgeCrab sessions in parallel on the same repository without agents interfering with each other. Each session gets its own branch and working directory.
+Git worktrees let you run multiple Lingshu sessions in parallel on the same repository without agents interfering with each other. Each session gets its own branch and working directory.
 
 ---
 
@@ -562,8 +562,8 @@ Use worktrees when you want to:
 ### Per-invocation
 
 ```bash
-edgecrab -w "refactor the authentication module"
-edgecrab --worktree "add rate limiting to the API"
+lingshu -w "refactor the authentication module"
+lingshu --worktree "add rate limiting to the API"
 ```
 
 Each `-w` invocation creates a new branch and worktree under `.worktrees/` in your current git repository.
@@ -571,23 +571,23 @@ Each `-w` invocation creates a new branch and worktree under `.worktrees/` in yo
 ### Always-on
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 # Not directly supported in config — use -w flag per session
 ```
 
 ### One-shot (quiet mode)
 
 ```bash
-edgecrab -w -q "write tests for the parser module" | tee output.txt
+lingshu -w -q "write tests for the parser module" | tee output.txt
 ```
 
 ---
 
 ## How It Works
 
-When you run `edgecrab -w`:
+When you run `lingshu -w`:
 
-1. EdgeCrab creates a new branch: `edgecrab/<timestamp>-<short-hash>`
+1. Lingshu creates a new branch: `lingshu/<timestamp>-<short-hash>`
 2. Creates a worktree at `.worktrees/<branch-name>/`
 3. Starts the agent session from that worktree directory
 4. **On exit:** If the worktree has no uncommitted changes, it is removed automatically. If changes exist, the worktree is preserved for manual recovery.
@@ -596,8 +596,8 @@ When you run `edgecrab -w`:
 my-project/
 ├── src/              # main branch
 ├── .worktrees/
-│   ├── edgecrab-1714832400-a1b2c3/   # agent session 1
-│   └── edgecrab-1714832450-d4e5f6/   # agent session 2
+│   ├── lingshu-1714832400-a1b2c3/   # agent session 1
+│   └── lingshu-1714832450-d4e5f6/   # agent session 2
 ```
 
 ---
@@ -606,22 +606,22 @@ my-project/
 
 ```bash
 # Terminal 1 — refactor auth
-edgecrab -w "refactor authentication to use JWT with refresh tokens"
+lingshu -w "refactor authentication to use JWT with refresh tokens"
 
 # Terminal 2 — add tests
-edgecrab -w "write comprehensive unit tests for the user module"
+lingshu -w "write comprehensive unit tests for the user module"
 
 # Terminal 3 — fix a bug
-edgecrab -w "fix the race condition in the session manager"
+lingshu -w "fix the race condition in the session manager"
 ```
 
 All three agents work in isolation. When done, review each branch, cherry-pick what you want, and clean up:
 
 ```bash
-git branch -a                  # list all edgecrab branches
-git diff main edgecrab/...     # review changes
-git merge edgecrab/...         # merge good work
-git branch -D edgecrab/...     # clean up
+git branch -a                  # list all lingshu branches
+git diff main lingshu/...     # review changes
+git merge lingshu/...         # merge good work
+git branch -D lingshu/...     # clean up
 ```
 
 ---
@@ -647,15 +647,15 @@ Files matching these patterns are copied (not symlinked) into new worktrees befo
 To always use worktrees without the `-w` flag, there's no direct config key — but you can create a shell alias:
 
 ```bash
-alias ec='edgecrab -w'
+alias ec='lingshu -w'
 ```
 
 Or set your default workflow in a profile:
 
 ```bash
-edgecrab profile create isolated
-# edit ~/.edgecrab/profiles/isolated/config.yaml
-edgecrab -p isolated "task requiring isolation"
+lingshu profile create isolated
+# edit ~/.lingshu/profiles/isolated/config.yaml
+lingshu -p isolated "task requiring isolation"
 ```
 
 ---
@@ -669,8 +669,8 @@ Stale worktrees that weren't cleaned automatically (e.g. the agent crashed):
 git worktree list
 
 # Remove a stale worktree
-git worktree remove .worktrees/edgecrab-1714832400-a1b2c3
-git branch -D edgecrab/1714832400-a1b2c3
+git worktree remove .worktrees/lingshu-1714832400-a1b2c3
+git branch -D lingshu/1714832400-a1b2c3
 ```
 
 Or prune all worktrees whose directories no longer exist:
@@ -687,21 +687,21 @@ print("worktrees.md written")
 # ─── user-guide/checkpoints.md ────────────────────────────────────────
 checkpoints = r"""---
 title: Checkpoints & Rollback
-description: Automatic filesystem snapshots via shadow git — how EdgeCrab checkpoints before destructive operations and how to roll back. Grounded in crates/edgecrab-tools/src/tools/checkpoint.rs.
+description: Automatic filesystem snapshots via shadow git — how Lingshu checkpoints before destructive operations and how to roll back. Grounded in crates/lingshu-tools/src/tools/checkpoint.rs.
 sidebar:
   order: 8
 ---
 
-EdgeCrab automatically creates filesystem checkpoints before any destructive file operation — `write_file`, `patch`, and certain terminal commands. Checkpoints are stored as commits in a shadow git repository scoped to your working directory. If something goes wrong, you can roll back to any prior checkpoint.
+Lingshu automatically creates filesystem checkpoints before any destructive file operation — `write_file`, `patch`, and certain terminal commands. Checkpoints are stored as commits in a shadow git repository scoped to your working directory. If something goes wrong, you can roll back to any prior checkpoint.
 
 ---
 
 ## How Checkpoints Work
 
-Before every destructive operation, EdgeCrab:
+Before every destructive operation, Lingshu:
 
 1. Checks if `checkpoints.enabled` is `true` (default)
-2. Resolves the shadow git repository path: `~/.edgecrab/checkpoints/<sha256_of_cwd>/`
+2. Resolves the shadow git repository path: `~/.lingshu/checkpoints/<sha256_of_cwd>/`
 3. Stages all tracked files in the working directory
 4. Creates a commit with a label like `checkpoint: before write_file src/main.rs`
 
@@ -712,7 +712,7 @@ The shadow repo is fully isolated from your project's git history — it tracks 
 ## Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 checkpoints:
   enabled: true          # master switch (default: true)
   max_snapshots: 50      # max checkpoints per working directory
@@ -721,7 +721,7 @@ checkpoints:
 Enable/disable per-session:
 
 ```bash
-edgecrab --checkpoints    # (flag not yet in v0.x; use config)
+lingshu --checkpoints    # (flag not yet in v0.x; use config)
 ```
 
 Disable globally:
@@ -747,7 +747,7 @@ This shows a numbered list of available checkpoints with their labels and timest
 
 ## Rolling Back
 
-From the TUI, after `/rollback`, select the checkpoint number to restore to. EdgeCrab:
+From the TUI, after `/rollback`, select the checkpoint number to restore to. Lingshu:
 
 1. Shows a diff of what will change
 2. Asks for confirmation
@@ -794,7 +794,7 @@ Or use the slash command:
 
 ## Checkpoint Storage
 
-Checkpoints are stored in `~/.edgecrab/checkpoints/<sha256_of_cwd>/` — one shadow git repo per working directory. This means:
+Checkpoints are stored in `~/.lingshu/checkpoints/<sha256_of_cwd>/` — one shadow git repo per working directory. This means:
 
 - Working on `~/project-a` keeps its checkpoints separate from `~/project-b`
 - The shadow repos are never visible in your project's git log
@@ -832,21 +832,21 @@ print("checkpoints.md written")
 # ─── user-guide/profiles.md ───────────────────────────────────────────
 profiles = r"""---
 title: Profiles
-description: Named profiles with isolated home directories — separate config, env, SOUL.md, memory, skills, and state per profile. Grounded in crates/edgecrab-cli/src/profile.rs.
+description: Named profiles with isolated home directories — separate config, env, SOUL.md, memory, skills, and state per profile. Grounded in crates/lingshu-cli/src/profile.rs.
 sidebar:
   order: 9
 ---
 
-Profiles let you run EdgeCrab with completely isolated configurations. Each profile has its own `config.yaml`, `.env`, `SOUL.md`, memories, skills, and state database — making it easy to maintain separate agent identities for work, personal use, different clients, or different projects.
+Profiles let you run Lingshu with completely isolated configurations. Each profile has its own `config.yaml`, `.env`, `SOUL.md`, memories, skills, and state database — making it easy to maintain separate agent identities for work, personal use, different clients, or different projects.
 
 ---
 
 ## Profile Directory Structure
 
-Each profile lives under `~/.edgecrab/profiles/<name>/`:
+Each profile lives under `~/.lingshu/profiles/<name>/`:
 
 ```
-~/.edgecrab/profiles/
+~/.lingshu/profiles/
 ├── work/
 │   ├── config.yaml       # Work-specific model, toolsets, etc.
 │   ├── .env              # Work API keys
@@ -863,7 +863,7 @@ Each profile lives under `~/.edgecrab/profiles/<name>/`:
     └── ...
 ```
 
-The active profile is tracked in `~/.edgecrab/.active_profile`. Shell aliases are created at `~/.local/bin/<profile_name>` as thin wrappers for `edgecrab -p <name>`.
+The active profile is tracked in `~/.lingshu/.active_profile`. Shell aliases are created at `~/.local/bin/<profile_name>` as thin wrappers for `lingshu -p <name>`.
 
 ---
 
@@ -872,14 +872,14 @@ The active profile is tracked in `~/.edgecrab/.active_profile`. Shell aliases ar
 ### List Profiles
 
 ```bash
-edgecrab profile list
+lingshu profile list
 ```
 
 Output:
 ```
   default   (built-in)
-* work      ~/.edgecrab/profiles/work/
-  personal  ~/.edgecrab/profiles/personal/
+* work      ~/.lingshu/profiles/work/
+  personal  ~/.lingshu/profiles/personal/
 ```
 
 `*` marks the active profile.
@@ -887,64 +887,64 @@ Output:
 ### Create a Profile
 
 ```bash
-edgecrab profile create work
-edgecrab profile create client-acme --clone work   # clone from an existing profile
+lingshu profile create work
+lingshu profile create client-acme --clone work   # clone from an existing profile
 ```
 
 This creates the profile directory with default config files. Edit them to customize:
 
 ```bash
-edgecrab -p work config edit    # edit work profile config
+lingshu -p work config edit    # edit work profile config
 ```
 
 ### Switch Active Profile
 
 ```bash
-edgecrab profile use work
+lingshu profile use work
 ```
 
-All subsequent `edgecrab` invocations use the work profile until you switch again.
+All subsequent `lingshu` invocations use the work profile until you switch again.
 
 ### Delete a Profile
 
 ```bash
-edgecrab profile delete client-acme
+lingshu profile delete client-acme
 ```
 
-This removes the entire `~/.edgecrab/profiles/client-acme/` directory permanently.
+This removes the entire `~/.lingshu/profiles/client-acme/` directory permanently.
 
 ### Show Profile Info
 
 ```bash
-edgecrab profile show            # show active profile
-edgecrab profile show work       # show a specific profile
-edgecrab profile path            # print active profile home path
-edgecrab profile path work       # print a specific profile's path
+lingshu profile show            # show active profile
+lingshu profile show work       # show a specific profile
+lingshu profile path            # print active profile home path
+lingshu profile path work       # print a specific profile's path
 ```
 
 ---
 
 ## Running Under a Profile
 
-Use `-p` / `--profile` to run EdgeCrab under a specific profile without switching the active profile:
+Use `-p` / `--profile` to run Lingshu under a specific profile without switching the active profile:
 
 ```bash
-edgecrab -p work "open a PR for the auth refactor"
-edgecrab -p personal "help me plan my vacation"
-edgecrab -p client-acme -S deploy-aws "deploy the staging environment"
+lingshu -p work "open a PR for the auth refactor"
+lingshu -p personal "help me plan my vacation"
+lingshu -p client-acme -S deploy-aws "deploy the staging environment"
 ```
 
 ---
 
 ## Shell Aliases
 
-When you create a profile, EdgeCrab registers a shell alias at `~/.local/bin/<name>` (if that directory is in `$PATH`). This lets you invoke profiles directly:
+When you create a profile, Lingshu registers a shell alias at `~/.local/bin/<name>` (if that directory is in `$PATH`). This lets you invoke profiles directly:
 
 ```bash
-# After: edgecrab profile create work
+# After: lingshu profile create work
 work "open a PR for the auth refactor"
 
-# After: edgecrab profile create personal
+# After: lingshu profile create personal
 personal "what should I make for dinner?"
 ```
 
@@ -952,14 +952,14 @@ The alias is a thin wrapper:
 
 ```bash
 #!/bin/bash
-exec edgecrab -p work "$@"
+exec lingshu -p work "$@"
 ```
 
 ---
 
 ## Profile-Specific SOUL.md
 
-Each profile can have a different agent identity. Edit `~/.edgecrab/profiles/<name>/SOUL.md` to define the persona:
+Each profile can have a different agent identity. Edit `~/.lingshu/profiles/<name>/SOUL.md` to define the persona:
 
 ```markdown
 # Work Profile Agent
@@ -991,7 +991,7 @@ Profiles are fully isolated:
 | `skills/` | ✅ |
 | `state.db` (sessions) | ✅ |
 | Binary / version | ❌ (shared) |
-| Cron jobs | ❌ (shared `~/.edgecrab/cron/`) |
+| Cron jobs | ❌ (shared `~/.lingshu/cron/`) |
 
 ---
 
@@ -999,8 +999,8 @@ Profiles are fully isolated:
 
 ```bash
 # Create work profile with high reasoning model
-edgecrab profile create work
-cat > ~/.edgecrab/profiles/work/config.yaml << 'EOF'
+lingshu profile create work
+cat > ~/.lingshu/profiles/work/config.yaml << 'EOF'
 model:
   default: "anthropic/claude-opus-4"
   max_iterations: 90
@@ -1010,8 +1010,8 @@ reasoning_effort: "high"
 EOF
 
 # Create personal profile with fast cheap model
-edgecrab profile create personal
-cat > ~/.edgecrab/profiles/personal/config.yaml << 'EOF'
+lingshu profile create personal
+cat > ~/.lingshu/profiles/personal/config.yaml << 'EOF'
 model:
   default: "copilot/gpt-4.1-mini"
   max_iterations: 30

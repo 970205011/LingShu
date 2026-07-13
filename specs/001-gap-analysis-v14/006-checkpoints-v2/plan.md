@@ -3,9 +3,9 @@
 ## Approach
 
 Port Hermes Agent v2 `CheckpointManager` (`tools/checkpoint_manager.py`) to Rust as a
-module under `crates/edgecrab-tools/src/tools/checkpoint/`. Hermes uses a **single shared
+module under `crates/lingshu-tools/src/tools/checkpoint/`. Hermes uses a **single shared
 bare git store** with per-project refs — not per-project shadow repos or hard-link FS
-snapshots. EdgeCrab v1 used per-project shadow repos with broken rebase pruning; v2
+snapshots. Lingshu v1 used per-project shadow repos with broken rebase pruning; v2
 aligns with Hermes Code.
 
 ## Module Layout

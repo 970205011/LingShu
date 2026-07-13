@@ -1,9 +1,9 @@
-# 006 — EdgeCrab Current State
+# 006 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Checkpoint tool | `crates/edgecrab-tools/src/tools/checkpoint.rs` |
-| `/rollback` command | `crates/edgecrab-cli/src/commands.rs` |
+| Checkpoint tool | `crates/lingshu-tools/src/tools/checkpoint.rs` |
+| `/rollback` command | `crates/lingshu-cli/src/commands.rs` |
 
 ## What Is Missing
 

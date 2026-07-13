@@ -1,8 +1,8 @@
-# Improve TUI / UX of EdgeCrab
+# Improve TUI / UX of Lingshu
 
 ## Problem Statement
 
-The EdgeCrab TUI has several display issues that reduce user confidence and readability:
+The Lingshu TUI has several display issues that reduce user confidence and readability:
 
 1. Tool call results are truncated to hardcoded column widths (preview: 44, result: 52, verbose: 108) regardless of available terminal width — wasting screen real estate on wide terminals.
 2. Tool names and arguments are not clearly visible during and after execution.
@@ -193,7 +193,7 @@ After implementing `DisplayWidths` (ADR-005), the result column in the done-line
 the raw tool output string — truncated but otherwise unformatted. This means:
 
 - `terminal` shows `[terminal_result status=success backend=local cwd=... exit_code=0]\ncargo build\n...`
-  instead of `✓ 0  Compiling edgecrab`.
+  instead of `✓ 0  Compiling lingshu`.
 - `web_search` shows raw JSON instead of `3 results · "Rust async patterns"`.
 - `read_file` shows the first line of file content instead of `142 lines`.
 - `apply_patch` shows `apply_patch succeeded. Modified: src/main.rs; Created: src/lib.rs`

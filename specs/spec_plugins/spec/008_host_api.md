@@ -10,7 +10,7 @@
 ## 1. Purpose
 
 Plugins are sandboxed subprocesses or scripts.  
-They need controlled access to EdgeCrab capabilities (memory, session history, secrets, etc.).
+They need controlled access to Lingshu capabilities (memory, session history, secrets, etc.).
 
 The **Host API** is the controlled set of JSON-RPC 2.0 methods a plugin may call
 back on the host over the SAME stdio channel used for tool dispatch.
@@ -151,7 +151,7 @@ Note: result excerpts are pre-sanitized — no raw message content with secrets.
 
 #### `host:secret_get`
 
-Read a secret from the EdgeCrab secret store (env vars / keychain).
+Read a secret from the Lingshu secret store (env vars / keychain).
 
 ```
 Capability: secrets:read
@@ -259,7 +259,7 @@ Result:     { "ok": true }
 ```
 
 This allows plugin developers to use `tracing::info!()` semantics from any language.
-Log lines appear prefixed with `[plugin:<name>]` in EdgeCrab's log output.
+Log lines appear prefixed with `[plugin:<name>]` in Lingshu's log output.
 
 ---
 
@@ -269,7 +269,7 @@ Log lines appear prefixed with `[plugin:<name>]` in EdgeCrab's log output.
 /// Routes host:* method calls from plugin subprocesses.
 pub struct HostApiRouter {
     db:          Arc<SessionDb>,
-    memory_path: PathBuf,     // ~/.edgecrab/memories/
+    memory_path: PathBuf,     // ~/.lingshu/memories/
     secret_store: Arc<SecretStore>,
     plugin_reg:  Weak<dyn PluginRegistry>,   // Weak to avoid cycle
     audit_log:  Arc<AuditLog>,
@@ -365,14 +365,14 @@ They live in memory (not persisted); a restart clears them.
 
 ## 8. SDK Stubs
 
-The `edgecrab-plugins` crate exports a Rust SDK for building plugins.
+The `lingshu-plugins` crate exports a Rust SDK for building plugins.
 For other languages, thin client stubs are provided:
 
 ```
-edgecrab-plugins/
+lingshu-plugins/
   sdk/
     rust/          Rust proc-macro + client (for Rhai is not needed)
-    python/        python/edgecrab_plugin/host.py  (<100 lines, zero deps)
+    python/        python/lingshu_plugin/host.py  (<100 lines, zero deps)
     typescript/    ts/src/host.ts  (uses Node.js stdio)
     go/            go/host.go
 ```
@@ -380,7 +380,7 @@ edgecrab-plugins/
 ### Python SDK (key surface)
 
 ```python
-# edgecrab_plugin/host.py
+# lingshu_plugin/host.py
 class HostClient:
     def memory_read(self, *keys: str) -> dict: ...
     def memory_write(self, key: str, value: str) -> None: ...

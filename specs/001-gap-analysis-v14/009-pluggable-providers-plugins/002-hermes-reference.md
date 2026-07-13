@@ -42,7 +42,7 @@ def tool_override(name, original):
 3. Per tool dispatch: registry consults `tool_override` chain before
    invoking the built-in handler.
 4. Plugin code runs in-process with full Python privileges (this is a
-   *trust* model — for sandboxed plugins use the WASM path EdgeCrab
+   *trust* model — for sandboxed plugins use the WASM path Lingshu
    already has).
 
 ## Cross-References

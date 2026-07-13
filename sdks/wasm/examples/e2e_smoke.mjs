@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const wasmPkg = require('../pkg-node/edgecrab_wasm.js');
+const wasmPkg = require('../pkg-node/lingshu_wasm.js');
 const { Agent, Tool, MemoryManager } = wasmPkg;
 
 const MODEL = 'ollama/gemma4:latest';
@@ -50,7 +50,7 @@ function expectContains(text, expected) {
 }
 
 async function main() {
-  console.log('EdgeCrab WASM SDK — E2E Smoke Test');
+  console.log('Lingshu WASM SDK — E2E Smoke Test');
   console.log(`Model: ${MODEL}`);
   console.log('═══════════════════════════════════════');
 

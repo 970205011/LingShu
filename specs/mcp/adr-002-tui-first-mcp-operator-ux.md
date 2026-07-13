@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-EdgeCrab already has a ratatui-based MCP selector in `crates/edgecrab-cli/src/app.rs`.
+Lingshu already has a ratatui-based MCP selector in `crates/lingshu-cli/src/app.rs`.
 
 That selector is not ornamental. It is the natural MCP operations console for interactive users.
 
@@ -28,10 +28,10 @@ The TUI will be treated as a first-class MCP operations surface, not a thin wrap
 - Browser-loopback OAuth must tolerate real operator environments, including busy local ports; dynamic loopback redirect ports are part of the supported operator path.
 - The selector must surface meaningful metadata, not just names.
 - Remote search must keep source provenance visible so users can distinguish steering-group references, official integrations, archived entries, and registry listings.
-- Search breadth and install breadth are allowed to differ when EdgeCrab cannot launch a registry entry deterministically yet.
+- Search breadth and install breadth are allowed to differ when Lingshu cannot launch a registry entry deterministically yet.
 - TUI command parsing must be robust enough to accept real-world quoted values.
 
 ## References
 
-- `crates/edgecrab-cli/src/app.rs`
+- `crates/lingshu-cli/src/app.rs`
 - [tui-and-operations.md](./tui-and-operations.md)

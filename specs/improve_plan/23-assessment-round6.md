@@ -1,4 +1,4 @@
-# EdgeCrab Improvement Plan — Round 6 Assessment
+# Lingshu Improvement Plan — Round 6 Assessment
 
 **Date:** 2025-07
 **Scope:** FP20 (dropped — Rust type system eliminates it) + FP21 (budget warning history purge)
@@ -16,7 +16,7 @@ Round 6 research surfaced two candidate gaps. After First-Principles analysis:
   construction; lone surrogates cannot exist in a `String`. `serde_json` rejects invalid UTF-8
   at parse time. **No action required. Gap does not exist in Rust.**
 
-- **FP21 (budget warning history purge)**: Real gap. EdgeCrab injects `_budget_warning` into
+- **FP21 (budget warning history purge)**: Real gap. Lingshu injects `_budget_warning` into
   tool-result messages but **never strips them from history** on subsequent turns. Hermes has a
   dedicated `_strip_budget_warnings_from_history()` call. This is implemented in this round.
 
@@ -131,7 +131,7 @@ def _strip_budget_warnings_from_history(self, messages):
 
 Hermes calls this at the top of every loop iteration before building the API payload.
 
-### EdgeCrab Implementation
+### Lingshu Implementation
 
 ```rust
 /// Strip stale budget-warning annotations from message history.
@@ -214,5 +214,5 @@ FP20 not implemented (Rust type safety = free guarantee).
 
 Cross-refs:
 - [Hermes `run_agent.py` L200-400](../../../hermes-agent/run_agent.py)
-- [EdgeCrab conversation.rs L1346-1360](../../../crates/edgecrab-core/src/conversation.rs)
+- [Lingshu conversation.rs L1346-1360](../../../crates/lingshu-core/src/conversation.rs)
 - [specs/improve_plan/README.md](README.md)

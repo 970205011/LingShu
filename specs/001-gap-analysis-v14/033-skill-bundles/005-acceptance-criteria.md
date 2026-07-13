@@ -2,7 +2,7 @@
 
 ## Bundle manifest
 
-- [ ] `~/.edgecrab/skills/bundles.yaml` parses `name: [member, …]` maps.
+- [ ] `~/.lingshu/skills/bundles.yaml` parses `name: [member, …]` maps.
 - [ ] A bundle referencing a non-existent skill is reported (not a parse
       failure) and that member is skipped at load.
 

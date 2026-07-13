@@ -2,13 +2,13 @@
 
 **First principle:** Users tolerate slow work; they do not tolerate **silent** work.
 
-**Winner on foreground tools: EdgeCrab (decisive).**
+**Winner on foreground tools: Lingshu (decisive).**
 
 ---
 
 ## Scenario matrix
 
-| Scenario | Hermes | EdgeCrab |
+| Scenario | Hermes | Lingshu |
 |----------|--------|----------|
 | Long `cargo build` | Spinner + elapsed; **no compiler lines** until exit | Placeholder + **last 3 lines @ 5/sec** |
 | `execute_code` mid-run | Activity touch only | `TailByteWriter` streaming tail |
@@ -38,7 +38,7 @@ Lifecycle-first pipeline:
 
 ---
 
-## EdgeCrab progress model
+## Lingshu progress model
 
 Lifecycle **plus** throttled tail:
 
@@ -51,7 +51,7 @@ Lifecycle **plus** throttled tail:
 
 **Long-run UX:** `turn_activity.rs` mirrors Hermes timing:
 
-```10:20:../../crates/edgecrab-cli/src/turn_activity.rs
+```10:20:../../crates/lingshu-cli/src/turn_activity.rs
 pub const LONG_RUN_HINT_SECS: u64 = 8;
 pub const MAX_LONG_RUN_HINTS_PER_TURN: usize = 4;
 pub const MAX_LONG_RUN_HINTS_PER_TOOL: usize = 2;
@@ -62,7 +62,7 @@ pub const LONG_RUN_HINT_INTERVAL_SECS: u64 = 10;
 
 ## Background processes
 
-| Surface | Hermes | EdgeCrab |
+| Surface | Hermes | Lingshu |
 |---------|--------|----------|
 | Shelf inline preview | status poller | **120 chars** (`SHELF_BG_TAIL_CHARS`) |
 | Dedicated viewer | RPC `process.list` → **4000 char** tail | `/tail` → **4096 char** (`process_tail_panel.rs`) |
@@ -77,7 +77,7 @@ pub const LONG_RUN_HINT_INTERVAL_SECS: u64 = 10;
 
 From [../002-terminal-ux-ui/006-stuck-scenarios-playbook.md](../002-terminal-ux-ui/006-stuck-scenarios-playbook.md):
 
-| ID | Hermes feel | EdgeCrab feel |
+| ID | Hermes feel | Lingshu feel |
 |----|-------------|---------------|
 | S1 cargo build | Frozen spinner | Last compiler lines visible |
 | S2 verbose off | Quiet transcript | **`⏳` + tail** |
@@ -93,7 +93,7 @@ From [../002-terminal-ux-ui/006-stuck-scenarios-playbook.md](../002-terminal-ux-
 
 > Do **not** drop live `ToolProgress` tail to match Hermes lifecycle-only model.
 
-That would surrender EdgeCrab’s primary differentiator for terminal-heavy users.
+That would surrender Lingshu’s primary differentiator for terminal-heavy users.
 
 ---
 
@@ -101,10 +101,10 @@ That would surrender EdgeCrab’s primary differentiator for terminal-heavy user
 
 | Behavior | Path |
 |----------|------|
-| EC minimal indicator | `edgecrab-tools/src/tool_progress_tail.rs` — `format_minimal_tool_indicator` |
-| EC wait heartbeat | `edgecrab-tools/src/tools/process.rs` — `wait_for_process` loop |
-| EC ActivityNotice | `edgecrab-core/src/conversation.rs` — compression / approval emits |
+| EC minimal indicator | `lingshu-tools/src/tool_progress_tail.rs` — `format_minimal_tool_indicator` |
+| EC wait heartbeat | `lingshu-tools/src/tools/process.rs` — `wait_for_process` loop |
+| EC ActivityNotice | `lingshu-core/src/conversation.rs` — compression / approval emits |
 | Hermes activity touch | `hermes-agent/tools/environments/base.py` — `touch_activity_if_due` |
 | Hermes long charms | `hermes-agent/ui-tui/src/app/useLongRunToolCharms.ts` |
 | Hermes bg watcher 500 | `hermes-agent/gateway/run.py` ~L12097–12104 |
-| EC gateway bg tail | `edgecrab-gateway/src/config.rs` — `bg_tail_chars: 500` |
+| EC gateway bg tail | `lingshu-gateway/src/config.rs` — `bg_tail_chars: 500` |

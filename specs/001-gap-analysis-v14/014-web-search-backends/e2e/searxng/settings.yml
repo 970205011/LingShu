@@ -1,4 +1,4 @@
-# Minimal SearXNG config for EdgeCrab web_search E2E (JSON API enabled, limiter off).
+# Minimal SearXNG config for Lingshu web_search E2E (JSON API enabled, limiter off).
 #
 # Default engines (google/ddg/brave) are rate-limited from Docker — mwmbl is stable
 # and needs explicit enable (disabled: true in upstream defaults).
@@ -8,7 +8,7 @@ use_default_settings:
       - mwmbl
 
 server:
-  secret_key: "edgecrab-e2e-only-not-for-production-use"
+  secret_key: "lingshu-e2e-only-not-for-production-use"
   limiter: false
   image_proxy: false
 

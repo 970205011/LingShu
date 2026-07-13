@@ -5,14 +5,14 @@
 | Status      | Proposed                                                |
 | Date        | 2026-04-14                                              |
 | Implements  | hermes-agent PR #6814                                   |
-| Crate       | `edgecrab-gateway`, `edgecrab-tools`                    |
-| File        | `crates/edgecrab-gateway/src/proxy.rs` (NEW)            |
+| Crate       | `lingshu-gateway`, `lingshu-tools`                    |
+| File        | `crates/lingshu-gateway/src/proxy.rs` (NEW)            |
 
 ---
 
 ## 1. Context
 
-EdgeCrab's gateway platform adapters use `reqwest` with no proxy configuration.
+Lingshu's gateway platform adapters use `reqwest` with no proxy configuration.
 Users behind corporate firewalls, in China (GFW), or using SOCKS tunnels
 cannot reach external APIs or platform endpoints. hermes-agent v0.9.0 ships
 unified proxy support: SOCKS, per-platform env vars, and macOS system proxy
@@ -66,7 +66,7 @@ auto-detection.
 ### 4.1 Proxy Resolution
 
 ```rust
-// crates/edgecrab-gateway/src/proxy.rs
+// crates/lingshu-gateway/src/proxy.rs
 
 /// Resolve proxy URL with cascade priority.
 ///
@@ -132,7 +132,7 @@ Remote DNS (rdns=true in hermes-agent):
   Required for GFW bypass (Shadowrocket, Clash, etc.)
   where local DNS is poisoned.
 
-EdgeCrab mapping:
+Lingshu mapping:
   socks5://  -> reqwest::Proxy::all("socks5://...")
   socks5h:// -> reqwest::Proxy::all("socks5h://...")  (reqwest native)
 ```
@@ -168,7 +168,7 @@ let proxy_url = resolve_proxy_url(Some("DISCORD_PROXY"));
 let client = build_proxy_client(proxy_url.as_deref(), Duration::from_secs(30));
 ```
 
-### 7.2 Web Tools (edgecrab-tools)
+### 7.2 Web Tools (lingshu-tools)
 
 `web.rs` web_search and web_extract tools should respect proxy:
 
@@ -211,19 +211,19 @@ let proxy_url = resolve_proxy_url(None);
 
 | File                                      | Purpose                            |
 |-------------------------------------------|-------------------------------------|
-| `crates/edgecrab-gateway/src/proxy.rs`    | Proxy resolution + client builder  |
+| `crates/lingshu-gateway/src/proxy.rs`    | Proxy resolution + client builder  |
 
 ### 9.2 Files to Modify
 
 | File                                        | Change                                       |
 |---------------------------------------------|----------------------------------------------|
-| `crates/edgecrab-gateway/src/lib.rs`        | Add `pub mod proxy;`                         |
-| `crates/edgecrab-gateway/src/telegram.rs`   | Use `build_proxy_client()` for reqwest       |
-| `crates/edgecrab-gateway/src/discord.rs`    | Use `build_proxy_client()` for reqwest       |
-| `crates/edgecrab-gateway/src/slack.rs`      | Use `build_proxy_client()` for reqwest       |
-| `crates/edgecrab-gateway/src/wecom.rs`      | SOCKS-aware WebSocket connection             |
-| `crates/edgecrab-tools/src/tools/web.rs`    | Use `build_proxy_client()` for web tools     |
-| `Cargo.toml` (edgecrab-gateway)            | Add `reqwest/socks` feature                  |
+| `crates/lingshu-gateway/src/lib.rs`        | Add `pub mod proxy;`                         |
+| `crates/lingshu-gateway/src/telegram.rs`   | Use `build_proxy_client()` for reqwest       |
+| `crates/lingshu-gateway/src/discord.rs`    | Use `build_proxy_client()` for reqwest       |
+| `crates/lingshu-gateway/src/slack.rs`      | Use `build_proxy_client()` for reqwest       |
+| `crates/lingshu-gateway/src/wecom.rs`      | SOCKS-aware WebSocket connection             |
+| `crates/lingshu-tools/src/tools/web.rs`    | Use `build_proxy_client()` for web tools     |
+| `Cargo.toml` (lingshu-gateway)            | Add `reqwest/socks` feature                  |
 
 ### 9.3 Dependencies
 
@@ -260,4 +260,4 @@ reqwest = { features = ["socks"] }   # enables native SOCKS5 support
 - [ ] SOCKS5 with remote DNS (`socks5h://`) supported for GFW bypass
 - [ ] `NO_PROXY` / `no_proxy` respected (reqwest native)
 - [ ] WebSocket connections (WeCom) proxy-aware
-- [ ] All tests pass: `cargo test -p edgecrab-gateway -- proxy`
+- [ ] All tests pass: `cargo test -p lingshu-gateway -- proxy`

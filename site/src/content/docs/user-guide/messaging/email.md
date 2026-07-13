@@ -1,6 +1,6 @@
 ---
 title: Email Setup
-description: Connect EdgeCrab to email via SendGrid, Mailgun, or generic SMTP relay with an inbound webhook. Grounded in crates/edgecrab-gateway/src/email.rs.
+description: Connect Lingshu to email via SendGrid, Mailgun, or generic SMTP relay with an inbound webhook. Grounded in crates/lingshu-gateway/src/email.rs.
 sidebar:
   order: 10
 ---
@@ -49,10 +49,10 @@ The Email adapter sends outbound email via HTTP relay APIs (SendGrid, Mailgun, o
    - **URL**: `https://your-server:8093/email`
 
 ```bash
-# ~/.edgecrab/.env
+# ~/.lingshu/.env
 EMAIL_PROVIDER=sendgrid
 EMAIL_API_KEY=SG.xxxxxxxxxxxxx
-EMAIL_FROM=edgecrab@example.com
+EMAIL_FROM=lingshu@example.com
 EMAIL_ALLOWED=you@example.com,team@example.com
 ```
 
@@ -65,7 +65,7 @@ EMAIL_ALLOWED=you@example.com,team@example.com
 ```bash
 EMAIL_PROVIDER=mailgun
 EMAIL_API_KEY=key-xxxxxxxxxxxxx
-EMAIL_FROM=edgecrab@mg.example.com
+EMAIL_FROM=lingshu@mg.example.com
 EMAIL_DOMAIN=mg.example.com
 ```
 
@@ -73,24 +73,24 @@ EMAIL_DOMAIN=mg.example.com
 
 ```bash
 EMAIL_PROVIDER=generic_smtp
-EMAIL_FROM=edgecrab@example.com
+EMAIL_FROM=lingshu@example.com
 EMAIL_SMTP_HOST=smtp.example.com
 EMAIL_SMTP_PORT=587
-EMAIL_SMTP_USERNAME=edgecrab@example.com
+EMAIL_SMTP_USERNAME=lingshu@example.com
 EMAIL_SMTP_PASSWORD=super-secret-password
 ```
 
 ### Start the Gateway
 
 ```bash
-edgecrab gateway start
+lingshu gateway start
 ```
 
 ---
 
 ## Usage
 
-Send an email to the `EMAIL_FROM` address. EdgeCrab replies to the `Reply-To` address in the email. Each unique sender address maintains its own session.
+Send an email to the `EMAIL_FROM` address. Lingshu replies to the `Reply-To` address in the email. Each unique sender address maintains its own session.
 
 ---
 
@@ -106,9 +106,9 @@ Send an email to the `EMAIL_FROM` address. EdgeCrab replies to the `Reply-To` ad
 
 ## Pro Tips
 
-- **Email is best for long-form, async tasks.** Unlike chat platforms, email recipients expect latency — use EdgeCrab's email adapter for batch analysis, report generation, or document review that takes minutes rather than seconds.
-- **`Reply-To` vs. `From`:** EdgeCrab replies to the `Reply-To` header if present, falling back to `From`. Set `Reply-To` explicitly in your email client to route replies to a different address (e.g., a team inbox).
-- **Subject line as context:** The email subject is passed to EdgeCrab as part of the message context. Use descriptive subjects like `Review PR #123` instead of `Hey` — it helps the agent understand task scope immediately.
+- **Email is best for long-form, async tasks.** Unlike chat platforms, email recipients expect latency — use Lingshu's email adapter for batch analysis, report generation, or document review that takes minutes rather than seconds.
+- **`Reply-To` vs. `From`:** Lingshu replies to the `Reply-To` header if present, falling back to `From`. Set `Reply-To` explicitly in your email client to route replies to a different address (e.g., a team inbox).
+- **Subject line as context:** The email subject is passed to Lingshu as part of the message context. Use descriptive subjects like `Review PR #123` instead of `Hey` — it helps the agent understand task scope immediately.
 - **Session isolation per sender:** Each unique `From` address gets its own persistent session. Use `EMAIL_ALLOWED` to restrict to known senders, which also limits session proliferation.
 - **Local testing:** Use [`mailhog`](https://github.com/mailhog/MailHog) or [`inbucket`](https://www.inbucket.org/) to capture emails locally, then forward them manually to the webhook:
   ```bash
@@ -122,7 +122,7 @@ Send an email to the `EMAIL_FROM` address. EdgeCrab replies to the `Reply-To` ad
 
 ## FAQ
 
-**Q: Does EdgeCrab support attachments in emails?**  
+**Q: Does Lingshu support attachments in emails?**  
 Text body only in the current version. Attachments are not parsed. Future versions may add PDF/document handling via the vision tool.
 
 **Q: Can I use Gmail directly?**  
@@ -135,7 +135,7 @@ Each email is queued per-sender. If a sender's session is already running an age
 The adapter extracts the plain-text part of the email (`text/plain`). HTML-only emails are delivered with HTML stripped to plain text.
 
 **Q: Is there a rate limit on outbound emails?**  
-EdgeCrab sends one email per agent response. The rate limit is your email provider's API limit (SendGrid: 100/s, Mailgun: varies by plan). EdgeCrab does not impose its own rate limit on email.
+Lingshu sends one email per agent response. The rate limit is your email provider's API limit (SendGrid: 100/s, Mailgun: varies by plan). Lingshu does not impose its own rate limit on email.
 
 ---
 

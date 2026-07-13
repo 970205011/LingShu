@@ -5,7 +5,7 @@
 - [ ] `kanban_create` adds a card with title/description/tags.
 - [ ] `kanban_list { state: "TODO" }` returns the new card.
 - [ ] `kanban_complete` transitions DOING → DONE.
-- [ ] Cards persist across `edgecrab` restarts.
+- [ ] Cards persist across `lingshu` restarts.
 
 ## Phase 2 (Leases)
 

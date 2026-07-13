@@ -1,7 +1,7 @@
 {
-  "name": "edgecrab-sdk",
+  "name": "lingshu-sdk",
   "version": "0.10.0",
-  "description": "Node.js SDK for EdgeCrab — a Rust-native autonomous coding agent",
+  "description": "Node.js SDK for Lingshu — a Rust-native autonomous coding agent",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -13,7 +13,7 @@
     }
   },
   "bin": {
-    "edgecrab": "dist/cli.mjs"
+    "lingshu": "dist/cli.mjs"
   },
   "files": [
     "dist/",
@@ -23,17 +23,17 @@
     "node": ">=18"
   },
   "license": "MIT",
-  "homepage": "https://github.com/raphaelmansuy/edgecrab#readme",
+  "homepage": "https://github.com/970205011/lingshu#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/raphaelmansuy/edgecrab.git",
+    "url": "git+https://github.com/970205011/lingshu.git",
     "directory": "sdks/node"
   },
   "keywords": [
     "ai",
     "agent",
     "llm",
-    "edgecrab",
+    "lingshu",
     "coding-agent",
     "rust"
   ],

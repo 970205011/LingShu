@@ -7,12 +7,12 @@ BASE = "src/content/docs"
 # ─── features/tools.md ────────────────────────────────────────────────
 tools_md = r"""---
 title: Tools & Toolsets
-description: All 60+ EdgeCrab tools organized into toolsets, custom groups, toolset aliases, and runtime gating. Grounded in crates/edgecrab-tools/src/toolsets.rs and the tool registry.
+description: All 60+ Lingshu tools organized into toolsets, custom groups, toolset aliases, and runtime gating. Grounded in crates/lingshu-tools/src/toolsets.rs and the tool registry.
 sidebar:
   order: 4
 ---
 
-Tools are the atomic actions EdgeCrab can perform. They are organized into **toolsets** (named groups) and activated via **aliases** in config or CLI.
+Tools are the atomic actions Lingshu can perform. They are organized into **toolsets** (named groups) and activated via **aliases** in config or CLI.
 
 ---
 
@@ -21,10 +21,10 @@ Tools are the atomic actions EdgeCrab can perform. They are organized into **too
 ### Via CLI
 
 ```bash
-edgecrab --toolset coding "implement the feature"
-edgecrab --toolset file,terminal "run tests"
-edgecrab --toolset all "maximum capability"
-edgecrab --toolset minimal "safe mode"
+lingshu --toolset coding "implement the feature"
+lingshu --toolset file,terminal "run tests"
+lingshu --toolset all "maximum capability"
+lingshu --toolset minimal "safe mode"
 ```
 
 ### Via config
@@ -117,7 +117,7 @@ Then use `--toolset my-research` on the CLI.
 ### `memory` — Persistent Memory
 | Tool | Description |
 |------|-------------|
-| `memory_read` | Read a memory file from `~/.edgecrab/memories/` |
+| `memory_read` | Read a memory file from `~/.lingshu/memories/` |
 | `memory_write` | Write or update a memory file |
 | `honcho_conclude` | Commit a Honcho memory entry at end of session |
 | `honcho_search` | Semantic search across Honcho user model |
@@ -199,7 +199,7 @@ Some tools are always present in the toolset but silently unavailable if their r
 | `generate_image` | Image generation API key |
 | `ha_*` (Home Assistant) | `HA_URL` + `HA_TOKEN` env vars |
 
-When a gated tool is called without its dependency, EdgeCrab returns a structured error explaining what's missing.
+When a gated tool is called without its dependency, Lingshu returns a structured error explaining what's missing.
 
 ---
 
@@ -221,22 +221,22 @@ print("features/tools.md written")
 # ─── features/memory.md ───────────────────────────────────────────────
 memory_md = r"""---
 title: Memory
-description: Persistent memory system — file-based memory in ~/.edgecrab/memories/ plus Honcho cross-session user modeling. Grounded in crates/edgecrab-tools/src/tools/memory.rs and config.rs.
+description: Persistent memory system — file-based memory in ~/.lingshu/memories/ plus Honcho cross-session user modeling. Grounded in crates/lingshu-tools/src/tools/memory.rs and config.rs.
 sidebar:
   order: 6
 ---
 
-EdgeCrab has two complementary memory layers: file-based session memory and Honcho user modeling.
+Lingshu has two complementary memory layers: file-based session memory and Honcho user modeling.
 
 ---
 
 ## File-Based Memory
 
-Memory files live in `~/.edgecrab/memories/` (or profile-specific if using profiles). They are plain Markdown files that persist between sessions.
+Memory files live in `~/.lingshu/memories/` (or profile-specific if using profiles). They are plain Markdown files that persist between sessions.
 
 ### Auto-Flush
 
-When `memory.auto_flush: true` (the default), EdgeCrab automatically saves all new memory at the end of each session.
+When `memory.auto_flush: true` (the default), Lingshu automatically saves all new memory at the end of each session.
 
 ```yaml
 memory:
@@ -247,7 +247,7 @@ memory:
 Disable for a single session:
 
 ```bash
-edgecrab --skip-memory "don't remember this session"
+lingshu --skip-memory "don't remember this session"
 ```
 
 ### Memory Tools
@@ -269,7 +269,7 @@ The agent writes a memory entry. Next session, it reads and injects `memories/*.
 
 ### Session Injection
 
-At the start of each session, EdgeCrab injects all memory files under `Persistent Memory` in the system prompt. This is exactly the same injection that Hermes Agent does.
+At the start of each session, Lingshu injects all memory files under `Persistent Memory` in the system prompt. This is exactly the same injection that Hermes Agent does.
 
 ---
 
@@ -321,7 +321,7 @@ All Honcho storage is local by default (`cloud_sync: false`). With cloud sync en
 
 ```bash
 # Skip memory for one session
-edgecrab --skip-memory "ephemeral task"
+lingshu --skip-memory "ephemeral task"
 
 # Disable globally
 # config.yaml
@@ -343,7 +343,7 @@ From the TUI:
 /memory           # show all memory files and their sizes
 ```
 
-This opens a summary view of `~/.edgecrab/memories/` with file names, sizes, and last-modified times.
+This opens a summary view of `~/.lingshu/memories/` with file names, sizes, and last-modified times.
 """
 
 with open(f"{BASE}/features/memory.md", "w") as f:
@@ -353,30 +353,30 @@ print("features/memory.md written")
 # ─── features/context-files.md ────────────────────────────────────────
 context_files_md = r"""---
 title: Context Files
-description: How EdgeCrab auto-loads SOUL.md, AGENTS.md, and other context files into the system prompt. Grounded in crates/edgecrab-core/src/context.rs.
+description: How Lingshu auto-loads SOUL.md, AGENTS.md, and other context files into the system prompt. Grounded in crates/lingshu-core/src/context.rs.
 sidebar:
   order: 7
 ---
 
-Context files tell EdgeCrab who it is and how to behave. They are injected into the system prompt at session start — before any user message.
+Context files tell Lingshu who it is and how to behave. They are injected into the system prompt at session start — before any user message.
 
 ---
 
 ## How Context Loading Works
 
-At each session start, EdgeCrab scans the following paths in order and injects any files it finds:
+At each session start, Lingshu scans the following paths in order and injects any files it finds:
 
-1. `~/.edgecrab/SOUL.md` — Global agent identity
-2. `~/.edgecrab/AGENTS.md` — Global project-agnostic instructions  
+1. `~/.lingshu/SOUL.md` — Global agent identity
+2. `~/.lingshu/AGENTS.md` — Global project-agnostic instructions  
 3. `AGENTS.md` in the current working directory — Project-specific instructions
 4. `AGENTS.md` traversed up from CWD (like git, stops at filesystem root)
-5. All files in `~/.edgecrab/memories/` — Persistent memory
+5. All files in `~/.lingshu/memories/` — Persistent memory
 
 ### Injection Order (in system prompt)
 
 ```
 [1] SOUL.md (identity/persona)
-[2] ~/.edgecrab/AGENTS.md (global instructions)
+[2] ~/.lingshu/AGENTS.md (global instructions)
 [3] ./AGENTS.md (project instructions, if present)
 [4] Memory files (persistent facts)
 ```
@@ -385,12 +385,12 @@ At each session start, EdgeCrab scans the following paths in order and injects a
 
 ## SOUL.md — Agent Identity
 
-`~/.edgecrab/SOUL.md` defines the agent's core personality and directives. It is the first thing in every system prompt.
+`~/.lingshu/SOUL.md` defines the agent's core personality and directives. It is the first thing in every system prompt.
 
 Example:
 
 ```markdown
-# EdgeCrab Agent Identity
+# Lingshu Agent Identity
 
 You are an expert Rust and TypeScript software engineer.
 You write clean, idiomatic, well-tested code.
@@ -402,16 +402,16 @@ You explain your reasoning concisely — no filler text.
 Edit it:
 
 ```bash
-edgecrab config edit-soul      # opens SOUL.md in $EDITOR
+lingshu config edit-soul      # opens SOUL.md in $EDITOR
 # or directly:
-$EDITOR ~/.edgecrab/SOUL.md
+$EDITOR ~/.lingshu/SOUL.md
 ```
 
 ---
 
 ## AGENTS.md — Project Instructions
 
-Place `AGENTS.md` in your project root to give EdgeCrab project-specific context:
+Place `AGENTS.md` in your project root to give Lingshu project-specific context:
 
 ```markdown
 # Project: my-rust-api
@@ -432,7 +432,7 @@ Services are in `crates/*/`, shared types in `crates/types/`.
 The HTTP layer uses Axum 0.8.
 ```
 
-EdgeCrab reads this automatically when it starts in or navigates into `my-rust-api/`.
+Lingshu reads this automatically when it starts in or navigates into `my-rust-api/`.
 
 ---
 
@@ -441,13 +441,13 @@ EdgeCrab reads this automatically when it starts in or navigates into `my-rust-a
 Disable for one session:
 
 ```bash
-edgecrab --skip-context-files "ignore SOUL.md and AGENTS.md"
+lingshu --skip-context-files "ignore SOUL.md and AGENTS.md"
 ```
 
 Or via environment variable:
 
 ```bash
-LINGSHU_SKIP_CONTEXT_FILES=1 edgecrab "task"
+LINGSHU_SKIP_CONTEXT_FILES=1 lingshu "task"
 ```
 
 ---
@@ -457,11 +457,11 @@ LINGSHU_SKIP_CONTEXT_FILES=1 edgecrab "task"
 Each [profile](/user-guide/profiles/) has its own `SOUL.md`:
 
 ```
-~/.edgecrab/profiles/work/SOUL.md
-~/.edgecrab/profiles/personal/SOUL.md
+~/.lingshu/profiles/work/SOUL.md
+~/.lingshu/profiles/personal/SOUL.md
 ```
 
-Profile files override the global `~/.edgecrab/SOUL.md` when the profile is active.
+Profile files override the global `~/.lingshu/SOUL.md` when the profile is active.
 """
 
 with open(f"{BASE}/features/context-files.md", "w") as f:
@@ -471,18 +471,18 @@ print("features/context-files.md written")
 # ─── features/cron.md ─────────────────────────────────────────────────
 cron_md = r"""---
 title: Cron Jobs
-description: Schedule recurring EdgeCrab agent tasks with the built-in cron engine. Grounded in crates/edgecrab-cron/src/lib.rs and the manage_cron_jobs tool.
+description: Schedule recurring Lingshu agent tasks with the built-in cron engine. Grounded in crates/lingshu-cron/src/lib.rs and the manage_cron_jobs tool.
 sidebar:
   order: 8
 ---
 
-EdgeCrab includes a built-in cron scheduler. Scheduled jobs run the EdgeCrab agent on a recurring schedule — the same agent loop, same tools, same config.
+Lingshu includes a built-in cron scheduler. Scheduled jobs run the Lingshu agent on a recurring schedule — the same agent loop, same tools, same config.
 
 ---
 
 ## Cron Syntax
 
-EdgeCrab uses standard 5-field cron syntax:
+Lingshu uses standard 5-field cron syntax:
 
 ```
 ┌──── minute (0-59)
@@ -511,23 +511,23 @@ Examples:
 
 ```bash
 # List all jobs
-edgecrab cron list
+lingshu cron list
 
 # Add a job
-edgecrab cron add "0 9 * * 1-5" "summarize overnight GitHub activity"
+lingshu cron add "0 9 * * 1-5" "summarize overnight GitHub activity"
 
 # Add with a name
-edgecrab cron add --name morning-standup "0 9 * * 1-5" "morning standup summary"
+lingshu cron add --name morning-standup "0 9 * * 1-5" "morning standup summary"
 
 # Enable/disable
-edgecrab cron enable morning-standup
-edgecrab cron disable morning-standup
+lingshu cron enable morning-standup
+lingshu cron disable morning-standup
 
 # Delete
-edgecrab cron delete morning-standup
+lingshu cron delete morning-standup
 
 # Run now (one-shot)
-edgecrab cron run morning-standup
+lingshu cron run morning-standup
 ```
 
 ### Agent Tool (`manage_cron_jobs`)
@@ -553,10 +553,10 @@ The agent calls `manage_cron_jobs` with:
 
 ## Cron Storage
 
-Jobs are stored in `~/.edgecrab/cron/`:
+Jobs are stored in `~/.lingshu/cron/`:
 
 ```
-~/.edgecrab/cron/
+~/.lingshu/cron/
 ├── morning-standup.json
 ├── daily-git-report.json
 └── weekly-review.json
@@ -608,7 +608,7 @@ timezone: "America/New_York"
 Override with env var:
 
 ```bash
-LINGSHU_TIMEZONE=Europe/London edgecrab cron list
+LINGSHU_TIMEZONE=Europe/London lingshu cron list
 ```
 
 ---
@@ -631,12 +631,12 @@ print("features/cron.md written")
 # ─── features/browser.md ──────────────────────────────────────────────
 browser_md = r"""---
 title: Browser Automation
-description: Control Chrome/Chromium from EdgeCrab using the Chrome DevTools Protocol. Grounded in crates/edgecrab-tools/src/tools/browser.rs and BrowserConfig in config.rs.
+description: Control Chrome/Chromium from Lingshu using the Chrome DevTools Protocol. Grounded in crates/lingshu-tools/src/tools/browser.rs and BrowserConfig in config.rs.
 sidebar:
   order: 9
 ---
 
-EdgeCrab includes a full suite of browser automation tools using the Chrome DevTools Protocol (CDP). The agent can navigate, interact with, screenshot, and visually analyze web pages.
+Lingshu includes a full suite of browser automation tools using the Chrome DevTools Protocol (CDP). The agent can navigate, interact with, screenshot, and visually analyze web pages.
 
 ---
 
@@ -701,7 +701,7 @@ browser:
   recording_max_age_hours: 72  # auto-delete after 72h
 ```
 
-Recordings are saved to `~/.edgecrab/browser_recordings/` with timestamps.
+Recordings are saved to `~/.lingshu/browser_recordings/` with timestamps.
 
 ---
 
@@ -710,8 +710,8 @@ Recordings are saved to `~/.edgecrab/browser_recordings/` with timestamps.
 Enable browser tools:
 
 ```bash
-edgecrab --toolset browser "research competitors at stripe.com"
-edgecrab --toolset research "find the latest release notes for Rust"
+lingshu --toolset browser "research competitors at stripe.com"
+lingshu --toolset research "find the latest release notes for Rust"
 ```
 
 Browser tools are included in the `core` and `research` toolset aliases.

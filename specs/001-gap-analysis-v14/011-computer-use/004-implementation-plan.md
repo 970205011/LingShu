@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │              edgecrab-tools/src/tools/computer_use/              │
+   │              lingshu-tools/src/tools/computer_use/              │
    │                                                                  │
    │   mod.rs          (ToolHandler entry; dispatches by `action`)    │
    │   driver.rs       (ComputerDriver trait — DIP boundary)          │
@@ -18,7 +18,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │      edgecrab-core/src/conversation.rs — multimodal handoff     │
+   │      lingshu-core/src/conversation.rs — multimodal handoff     │
    │                                                                  │
    │   - tool result with `screenshot_path` attached as image part   │
    │     in next assistant prompt                                    │
@@ -30,15 +30,15 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-tools/src/tools/computer_use/mod.rs` |
-| **Trait** | `crates/edgecrab-tools/src/tools/computer_use/driver.rs` — `trait ComputerDriver { fn screenshot() -> Image; fn click(p: Point); fn type_text(s: &str); fn scroll(...); fn key_combo(s: &str); }` |
+| **New module** | `crates/lingshu-tools/src/tools/computer_use/mod.rs` |
+| **Trait** | `crates/lingshu-tools/src/tools/computer_use/driver.rs` — `trait ComputerDriver { fn screenshot() -> Image; fn click(p: Point); fn type_text(s: &str); fn scroll(...); fn key_combo(s: &str); }` |
 | **macOS impl** | `drivers/macos.rs` — `core-graphics`, `core-foundation`, `cgevent` crates |
 | **X11 impl** | `drivers/x11.rs` — `xcb` + `xtest` |
 | **Wayland impl** | `drivers/wayland.rs` — `ashpd` (XDG desktop portal: Screenshot + RemoteDesktop) |
 | **Windows impl** | `drivers/windows.rs` — `windows` crate, GDI + SendInput |
 | **Permissions** | `permissions.rs` — `tcc-rs`-style probe on macOS; returns clear error if Screen Recording denied |
-| **Compression** | `crates/edgecrab-core/src/compression.rs` — strip image parts older than `keep_last_n_screenshots` (default 3) |
-| **Multimodal piping** | `crates/edgecrab-core/src/conversation.rs` — attach `screenshot_path` from tool result as image content block in next user/system message |
+| **Compression** | `crates/lingshu-core/src/compression.rs` — strip image parts older than `keep_last_n_screenshots` (default 3) |
+| **Multimodal piping** | `crates/lingshu-core/src/conversation.rs` — attach `screenshot_path` from tool result as image content block in next user/system message |
 | **Slash command** | `/computer permissions` — runs probe and prints status |
 | **Config** | `computer_use.enabled: false` by default; `computer_use.keep_last_n_screenshots: 3`; `computer_use.confirm_destructive: true` |
 | **Safety** | a default `BlocklistDriver` wrapper that refuses dangerous keys (e.g. `cmd+shift+option+esc` macOS force-quit shortcut) unless `--yolo` |

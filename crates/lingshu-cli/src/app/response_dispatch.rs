@@ -141,7 +141,7 @@ impl App {
                         &provider,
                         elapsed_secs,
                         has_tools,
-                        edgecrab_tools::tool_progress_tail::LlmWaitContext {
+                        lingshu_tools::tool_progress_tail::LlmWaitContext {
                             prompt_tokens_estimated,
                             context_length,
                             prefill_pct,
@@ -415,7 +415,7 @@ impl App {
                             let preview = extract_tool_preview(&tool_name, &args_json);
                             let elapsed = self.turn_activity.tool_elapsed_secs(&tool_call_id);
                             self.output[line_idx].text =
-                                edgecrab_tools::tool_progress_tail::format_minimal_tool_indicator(
+                                lingshu_tools::tool_progress_tail::format_minimal_tool_indicator(
                                     &tool_name, &preview, elapsed, &detail,
                                 );
                             self.output[line_idx].invalidate_render_cache();
@@ -676,7 +676,7 @@ impl App {
                     self.progress_seq = self.progress_seq.saturating_add(1);
                     let detail = format!(
                         "thinking: {}",
-                        edgecrab_core::safe_truncate(text.trim(), 72)
+                        lingshu_core::safe_truncate(text.trim(), 72)
                     );
                     if let Some(status) = self.active_subagents.get_mut(&task_index) {
                         status.last_detail = Some(detail.clone());
@@ -842,7 +842,7 @@ impl App {
                     }
                     let goal_last_response = self.last_agent_response_text.clone();
                     let goal_interrupted = self.last_run_outcome.as_ref().is_some_and(|o| {
-                        matches!(o.state, edgecrab_types::CompletionDecision::Interrupted)
+                        matches!(o.state, lingshu_types::CompletionDecision::Interrupted)
                     });
                     self.clear_active_request_state();
                     self.last_response_time = Some(Instant::now());
@@ -874,7 +874,7 @@ impl App {
                         );
                     }
 
-                    if edgecrab_core::prompt_queue_has_real_user_message(&self.prompt_queue) {
+                    if lingshu_core::prompt_queue_has_real_user_message(&self.prompt_queue) {
                         if let Some(next) = self.prompt_queue.first().cloned() {
                             self.prompt_queue.remove(0);
                             self.process_input(&next);
@@ -947,7 +947,7 @@ impl App {
 
                     if self.session_approvals.contains(&cache_key) {
                         // Already approved for this session — auto-accept.
-                        let _ = response_tx.send(edgecrab_core::ApprovalChoice::Once);
+                        let _ = response_tx.send(lingshu_core::ApprovalChoice::Once);
                         self.needs_redraw = true;
                     } else {
                         // Surface the approval overlay.
@@ -1017,7 +1017,7 @@ impl App {
                         }
                         BackgroundOpResult::CompressDone { msg } => {
                             self.turn_activity.push_activity(
-                                edgecrab_core::safe_truncate(msg.trim(), 72).to_string(),
+                                lingshu_core::safe_truncate(msg.trim(), 72).to_string(),
                                 crate::turn_activity::ActivityTone::Info,
                             );
                             self.note_shelf_activity();
@@ -1027,7 +1027,7 @@ impl App {
                             self.model_name = outcome.to_model().to_string();
                             self.update_context_window();
                             let confirmation =
-                                edgecrab_core::format_model_change_confirmation(&outcome);
+                                lingshu_core::format_model_change_confirmation(&outcome);
                             match persist_model_to_config(outcome.to_model()) {
                                 Ok(()) => self.push_output(
                                     format!(
@@ -1232,7 +1232,7 @@ impl App {
                     };
                     self.push_output(
                         format!(
-                            "EdgeCrab (background #{task_num})\nTask ID: {task_id}\nPrompt: \"{prompt_preview}\"\n\n{body}"
+                            "Lingshu (background #{task_num})\nTask ID: {task_id}\nPrompt: \"{prompt_preview}\"\n\n{body}"
                         ),
                         OutputRole::Assistant,
                     );
@@ -1267,7 +1267,7 @@ impl App {
                     self.push_output(
                         format!(
                             "/btw {}\n\n{body}",
-                            edgecrab_core::safe_truncate(question.trim(), 72)
+                            lingshu_core::safe_truncate(question.trim(), 72)
                         ),
                         OutputRole::Assistant,
                     );
@@ -1276,7 +1276,7 @@ impl App {
                     self.push_output(
                         format!(
                             "/btw {}\nError: {error}",
-                            edgecrab_core::safe_truncate(question.trim(), 72)
+                            lingshu_core::safe_truncate(question.trim(), 72)
                         ),
                         OutputRole::Error,
                     );

@@ -35,67 +35,67 @@ chunk_tx ──► forward_stream_event_to_tui (app.rs L510)
                     └─ render() → output pane + status bar
 ```
 
-## Layer 1 — Core agent (`edgecrab-core`)
+## Layer 1 — Core agent (`lingshu-core`)
 
 | Step | File | Lines | Observable output |
 |------|------|-------|-------------------|
-| Streaming entry | [agent.rs](../../crates/edgecrab-core/src/agent.rs) | L775–849 | Internal channel; `Done` at end |
-| ReAct loop | [conversation.rs](../../crates/edgecrab-core/src/conversation.rs) | L590–2494 | All `StreamEvent`s |
-| Native LLM stream | [conversation.rs](../../crates/edgecrab-core/src/conversation.rs) | L3286–3451 | `Token`, `Reasoning` |
-| Tool dispatch | [conversation.rs](../../crates/edgecrab-core/src/conversation.rs) | L4252–4641 | `ToolExec`, `ToolDone` |
-| Progress bridge | [conversation.rs](../../crates/edgecrab-core/src/conversation.rs) | L2886–2901 | `ToolProgress` (if tool calls `emit_progress`) |
-| Tool context build | [conversation.rs](../../crates/edgecrab-core/src/conversation.rs) | L321–393 | `watch_notification_tx: None` **hardcoded** |
+| Streaming entry | [agent.rs](../../crates/lingshu-core/src/agent.rs) | L775–849 | Internal channel; `Done` at end |
+| ReAct loop | [conversation.rs](../../crates/lingshu-core/src/conversation.rs) | L590–2494 | All `StreamEvent`s |
+| Native LLM stream | [conversation.rs](../../crates/lingshu-core/src/conversation.rs) | L3286–3451 | `Token`, `Reasoning` |
+| Tool dispatch | [conversation.rs](../../crates/lingshu-core/src/conversation.rs) | L4252–4641 | `ToolExec`, `ToolDone` |
+| Progress bridge | [conversation.rs](../../crates/lingshu-core/src/conversation.rs) | L2886–2901 | `ToolProgress` (if tool calls `emit_progress`) |
+| Tool context build | [conversation.rs](../../crates/lingshu-core/src/conversation.rs) | L321–393 | `watch_notification_tx: None` **hardcoded** |
 
 ### edgequake_llm boundary
 
-Messages convert OpenAI-shaped `edgecrab_types::Message` → `edgequake_llm::ChatMessage` before API calls ([conversation.rs L2497+](../../crates/edgecrab-core/src/conversation.rs)).
+Messages convert OpenAI-shaped `lingshu_types::Message` → `edgequake_llm::ChatMessage` before API calls ([conversation.rs L2497+](../../crates/lingshu-core/src/conversation.rs)).
 
-Streaming gate: `should_use_native_streaming` requires `streaming_enabled`, `event_tx`, and provider tool-stream support ([conversation.rs L295–310](../../crates/edgecrab-core/src/conversation.rs)).
+Streaming gate: `should_use_native_streaming` requires `streaming_enabled`, `event_tx`, and provider tool-stream support ([conversation.rs L295–310](../../crates/lingshu-core/src/conversation.rs)).
 
 **Gap:** `StreamChunk::ToolCallDelta` is assembled into `LLMResponse.tool_calls` but never forwarded to UI until post-parse `ToolExec`.
 
-## Layer 2 — Tools (`edgecrab-tools`)
+## Layer 2 — Tools (`lingshu-tools`)
 
 | Tool | Visibility behavior | Code |
 |------|---------------------|------|
-| `terminal` (foreground) | Blocks until complete; returns full stdout blob | [terminal.rs L197–402](../../crates/edgecrab-tools/src/tools/terminal.rs) |
-| `terminal` (background=true) | Delegates to `start_background_process` | [terminal.rs L210–239](../../crates/edgecrab-tools/src/tools/terminal.rs) |
-| `run_process` | Registers in `ProcessTable`, drains stdout async | [process.rs L120–205](../../crates/edgecrab-tools/src/tools/process.rs) |
-| `get_process_output` | Agent polls ring buffer (500 lines) | [process.rs](../../crates/edgecrab-tools/src/tools/process.rs) |
-| `wait_for_process` | **Blocks tool dispatch** 500ms poll loop | [process.rs L947–988](../../crates/edgecrab-tools/src/tools/process.rs) |
-| `emit_progress()` API | Exists on `ToolContext` | [registry.rs L424–443](../../crates/edgecrab-tools/src/registry.rs) |
+| `terminal` (foreground) | Blocks until complete; returns full stdout blob | [terminal.rs L197–402](../../crates/lingshu-tools/src/tools/terminal.rs) |
+| `terminal` (background=true) | Delegates to `start_background_process` | [terminal.rs L210–239](../../crates/lingshu-tools/src/tools/terminal.rs) |
+| `run_process` | Registers in `ProcessTable`, drains stdout async | [process.rs L120–205](../../crates/lingshu-tools/src/tools/process.rs) |
+| `get_process_output` | Agent polls ring buffer (500 lines) | [process.rs](../../crates/lingshu-tools/src/tools/process.rs) |
+| `wait_for_process` | **Blocks tool dispatch** 500ms poll loop | [process.rs L947–988](../../crates/lingshu-tools/src/tools/process.rs) |
+| `emit_progress()` API | Exists on `ToolContext` | [registry.rs L424–443](../../crates/lingshu-tools/src/registry.rs) |
 | Actual `emit_progress` callers | **Only** `mixture_of_agents.rs` | grep confirms |
 
 ### Execution backends (all batch-only to UI)
 
 | Backend | Timeout / cancel | Output path |
 |---------|------------------|-------------|
-| Local persistent shell | 120s default, 600s max; cancel→130 | [backends/local.rs L438–477](../../crates/edgecrab-tools/src/tools/backends/local.rs) |
-| Local PTY | 25ms poll loop | [local_pty.rs L108–148](../../crates/edgecrab-tools/src/local_pty.rs) |
-| Remote (Docker/SSH/Modal) | 2s log poll for background | [process.rs L497–514](../../crates/edgecrab-tools/src/tools/process.rs) |
+| Local persistent shell | 120s default, 600s max; cancel→130 | [backends/local.rs L438–477](../../crates/lingshu-tools/src/tools/backends/local.rs) |
+| Local PTY | 25ms poll loop | [local_pty.rs L108–148](../../crates/lingshu-tools/src/local_pty.rs) |
+| Remote (Docker/SSH/Modal) | 2s log poll for background | [process.rs L497–514](../../crates/lingshu-tools/src/tools/process.rs) |
 
-## Layer 3 — TUI bridge (`edgecrab-cli`)
+## Layer 3 — TUI bridge (`lingshu-cli`)
 
 | Function | Role | Lines |
 |----------|------|-------|
-| `forward_stream_event_to_tui` | `StreamEvent` → `AgentResponse` | [app.rs L510–771](../../crates/edgecrab-cli/src/app.rs) |
-| `check_responses` | State mutations + output lines | [app.rs L13038+](../../crates/edgecrab-cli/src/app.rs) |
-| `tick_spinner` | 80ms spinner; elapsed refresh at 3s | [app.rs L14522–14634](../../crates/edgecrab-cli/src/app.rs) |
-| `render_status_bar` | Spinner, model, tokens, steering | [app.rs L23975+](../../crates/edgecrab-cli/src/app.rs) |
-| `build_tool_running_line_width` | In-flight placeholder | [tool_display.rs](../../crates/edgecrab-cli/src/tool_display.rs) |
-| `format_terminal_result` | Done-line: `✓ 0  first-line` | [tool_display.rs L1823–1858](../../crates/edgecrab-cli/src/tool_display.rs) |
+| `forward_stream_event_to_tui` | `StreamEvent` → `AgentResponse` | [app.rs L510–771](../../crates/lingshu-cli/src/app.rs) |
+| `check_responses` | State mutations + output lines | [app.rs L13038+](../../crates/lingshu-cli/src/app.rs) |
+| `tick_spinner` | 80ms spinner; elapsed refresh at 3s | [app.rs L14522–14634](../../crates/lingshu-cli/src/app.rs) |
+| `render_status_bar` | Spinner, model, tokens, steering | [app.rs L23975+](../../crates/lingshu-cli/src/app.rs) |
+| `build_tool_running_line_width` | In-flight placeholder | [tool_display.rs](../../crates/lingshu-cli/src/tool_display.rs) |
+| `format_terminal_result` | Done-line: `✓ 0  first-line` | [tool_display.rs L1823–1858](../../crates/lingshu-cli/src/tool_display.rs) |
 
 ### Dropped / ignored events in bridge
 
 | Event | Bridge behavior |
 |-------|-----------------|
-| `SteerPending` | Debug log only; no `AgentResponse` ([app.rs L748–752](../../crates/edgecrab-cli/src/app.rs)) |
-| `HookEvent` | Routed to `HookRegistry`; not in transcript ([app.rs L717–728](../../crates/edgecrab-cli/src/app.rs)) |
-| `ModelTransferComplete` | Handled via background op path ([app.rs L765–767](../../crates/edgecrab-cli/src/app.rs)) |
+| `SteerPending` | Debug log only; no `AgentResponse` ([app.rs L748–752](../../crates/lingshu-cli/src/app.rs)) |
+| `HookEvent` | Routed to `HookRegistry`; not in transcript ([app.rs L717–728](../../crates/lingshu-cli/src/app.rs)) |
+| `ModelTransferComplete` | Handled via background op path ([app.rs L765–767](../../crates/lingshu-cli/src/app.rs)) |
 
 ## Layer 4 — Gateway (brief)
 
-[ event_processor.rs](../../crates/edgecrab-gateway/src/event_processor.rs) maps the same `StreamEvent`s to platform status messages:
+[ event_processor.rs](../../crates/lingshu-gateway/src/event_processor.rs) maps the same `StreamEvent`s to platform status messages:
 
 - `ToolExec` → `"🔧 {name}…"` when `tool_progress=true`
 - `ToolProgress` → status update
@@ -107,11 +107,11 @@ Streaming gate: `should_use_native_streaming` requires `streaming_enabled`, `eve
 
 When tools are parallel-safe, spawned tasks use `event_tx: None`:
 
-```4371:4371:crates/edgecrab-core/src/conversation.rs
+```4371:4371:crates/lingshu-core/src/conversation.rs
                         event_tx: None, // ToolExec event already sent before dispatch
 ```
 
-`ToolExec` is sent **before** spawn ([L4314–4319](../../crates/edgecrab-core/src/conversation.rs)), but **`ToolProgress` cannot fire** for parallel tools because `make_tool_progress_tx` is not wired into parallel `DispatchContext`.
+`ToolExec` is sent **before** spawn ([L4314–4319](../../crates/lingshu-core/src/conversation.rs)), but **`ToolProgress` cannot fire** for parallel tools because `make_tool_progress_tx` is not wired into parallel `DispatchContext`.
 
 ## Two-channel mental model
 

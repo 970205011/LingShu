@@ -11,11 +11,11 @@ and async background warm-up. Every millisecond is felt.
 
 ## The Gap
 
-EdgeCrab eagerly loads: full model catalog merge, every tool's
-`schema()`, scans `~/.edgecrab/skills/` synchronously, reads all
+Lingshu eagerly loads: full model catalog merge, every tool's
+`schema()`, scans `~/.lingshu/skills/` synchronously, reads all
 context files (SOUL.md/AGENTS.md) on startup.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 Profiling reveals the first-paint to TTFB is dominated by:
 1. Model catalog YAML parse + merge (~25ms).
@@ -28,6 +28,6 @@ All four happen *before* the user sees the prompt.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

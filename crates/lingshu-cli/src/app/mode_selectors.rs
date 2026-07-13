@@ -402,7 +402,7 @@ impl App {
             } else {
                 "Press Enter to apply"
             };
-            let preview_short = edgecrab_core::safe_truncate(preview, 240);
+            let preview_short = lingshu_core::safe_truncate(preview, 240);
             let detail = Paragraph::new(vec![
                 Line::from(""),
                 Line::from(Span::styled(

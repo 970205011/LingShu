@@ -11,8 +11,8 @@
 - [ ] Mode `never` → always new session.
 - [ ] After 2h+ inactivity → no prompt, new session.
 - [ ] Session with > 200 messages → no auto-resume; user must `/session switch`.
-- [ ] `edgecrab resume` subcommand forces resume.
-- [ ] `edgecrab new` subcommand forces new.
+- [ ] `lingshu resume` subcommand forces resume.
+- [ ] `lingshu new` subcommand forces new.
 - [ ] Pointer to deleted session → silent fall-through to new.
 
 ## Code Quality

@@ -44,9 +44,9 @@ for tool_def in filtered_tools:
 
 ---
 
-## EdgeCrab Implementation
+## Lingshu Implementation
 
-### Location: `crates/edgecrab-tools/src/registry.rs`
+### Location: `crates/lingshu-tools/src/registry.rs`
 
 Add a post-filter pass in `get_definitions()`:
 

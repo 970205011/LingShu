@@ -1,16 +1,16 @@
 ---
 title: SDK Examples
-description: Runnable code examples for the EdgeCrab SDKs across Rust, Python, Node.js, and WASM.
+description: Runnable code examples for the Lingshu SDKs across Rust, Python, Node.js, and WASM.
 sidebar:
   order: 5
 ---
 
 Examples now live in the per-SDK example folders in this repository:
 
-- Rust: [crates/edgecrab-sdk/examples](https://github.com/raphaelmansuy/edgecrab/tree/main/crates/edgecrab-sdk/examples)
-- Python: [sdks/python/examples](https://github.com/raphaelmansuy/edgecrab/tree/main/sdks/python/examples)
-- Node.js: [sdks/nodejs-native/examples](https://github.com/raphaelmansuy/edgecrab/tree/main/sdks/nodejs-native/examples)
-- WASM: [sdks/wasm/examples](https://github.com/raphaelmansuy/edgecrab/tree/main/sdks/wasm/examples)
+- Rust: [crates/lingshu-sdk/examples](https://github.com/970205011/lingshu/tree/main/crates/lingshu-sdk/examples)
+- Python: [sdks/python/examples](https://github.com/970205011/lingshu/tree/main/sdks/python/examples)
+- Node.js: [sdks/nodejs-native/examples](https://github.com/970205011/lingshu/tree/main/sdks/nodejs-native/examples)
+- WASM: [sdks/wasm/examples](https://github.com/970205011/lingshu/tree/main/sdks/wasm/examples)
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
@@ -22,12 +22,12 @@ The simplest possible agent — send one message, print the reply.
 <TabItem label="Rust">
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
     let agent = SdkAgent::new("openai/gpt-4o")?;
-    let reply = agent.chat("What is EdgeCrab? Answer in one sentence.").await?;
+    let reply = agent.chat("What is Lingshu? Answer in one sentence.").await?;
     println!("Agent: {reply}");
     Ok(())
 }
@@ -41,10 +41,10 @@ cargo run --example hello
 <TabItem label="Python">
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent("openai/gpt-4o", quiet_mode=True)
-reply = agent.chat_sync("What is EdgeCrab? Answer in one sentence.")
+reply = agent.chat_sync("What is Lingshu? Answer in one sentence.")
 print(f"Agent: {reply}")
 ```
 
@@ -63,7 +63,7 @@ Watch tokens arrive in real-time as the agent generates its response.
 <TabItem label="Rust">
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
@@ -88,7 +88,7 @@ async fn main() -> Result<(), SdkError> {
 <TabItem label="Python">
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent("copilot/gpt-5-mini", streaming=True, quiet_mode=True)
 events = agent.stream_sync("Write a haiku about Python.")
@@ -111,11 +111,11 @@ Register a custom tool that the agent can invoke.
 <TabItem label="Rust">
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 /// Get the current weather for a city.
-#[edgecrab_tool(name = "get_weather", toolset = "demo", emoji = "🌤️")]
-async fn get_weather(city: String) -> Result<String, edgecrab_types::ToolError> {
+#[lingshu_tool(name = "get_weather", toolset = "demo", emoji = "🌤️")]
+async fn get_weather(city: String) -> Result<String, lingshu_types::ToolError> {
     Ok(format!("The weather in {city} is sunny and 22°C."))
 }
 
@@ -143,7 +143,7 @@ Demonstrate all builder options.
 <TabItem label="Rust">
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
@@ -166,7 +166,7 @@ async fn main() -> Result<(), SdkError> {
 <TabItem label="Python">
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(
     "openai/gpt-4o",
@@ -192,9 +192,9 @@ List and search conversation sessions.
 <TabItem label="Python">
 
 ```python
-from edgecrab import Agent, Config, edgecrab_home
+from lingshu import Agent, Config, lingshu_home
 
-print(f"EdgeCrab home: {edgecrab_home()}")
+print(f"Lingshu home: {lingshu_home()}")
 
 config = Config.load()
 print(f"Default model: {config.default_model}")

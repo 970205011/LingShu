@@ -1,11 +1,11 @@
 ---
 title: Termux / Android
-description: Building and running EdgeCrab on Android via Termux. Grounded in crates/edgecrab-cli/Cargo.toml and crates/edgecrab-cli/src/app.rs.
+description: Building and running Lingshu on Android via Termux. Grounded in crates/lingshu-cli/Cargo.toml and crates/lingshu-cli/src/app.rs.
 sidebar:
   order: 8
 ---
 
-EdgeCrab can run on Android devices via [Termux](https://termux.dev/), the terminal emulator and Linux environment for Android.
+Lingshu can run on Android devices via [Termux](https://termux.dev/), the terminal emulator and Linux environment for Android.
 
 ---
 
@@ -53,8 +53,8 @@ pkg install openssl-dev   # for TLS
 # Set required API key
 export ANTHROPIC_API_KEY=sk-...
 
-# Run EdgeCrab
-./edgecrab
+# Run Lingshu
+./lingshu
 ```
 
 ---

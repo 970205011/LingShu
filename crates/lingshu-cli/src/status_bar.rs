@@ -69,9 +69,9 @@ pub struct StatusBarRenderParams<'a> {
     pub kaomoji_frame_idx: usize,
     pub last_terminal_width: u16,
     pub goal_flash_status: Option<&'a str>,
-    pub last_run_outcome: Option<&'a edgecrab_types::RunOutcome>,
+    pub last_run_outcome: Option<&'a lingshu_types::RunOutcome>,
     pub document_overlay: Option<StatusBarDocumentChip>,
-    pub goal_status_chip: Option<&'a edgecrab_core::GoalStatusChip>,
+    pub goal_status_chip: Option<&'a lingshu_core::GoalStatusChip>,
     pub model_name: &'a str,
     pub context_window: Option<u64>,
     pub total_tokens: u64,
@@ -261,7 +261,7 @@ pub fn render_status_bar(frame: &mut Frame, area: Rect, params: &StatusBarRender
                     let preview = detail
                         .as_deref()
                         .filter(|detail| !detail.trim().is_empty())
-                        .map(|detail| edgecrab_core::safe_truncate(detail.trim(), 60).to_string())
+                        .map(|detail| lingshu_core::safe_truncate(detail.trim(), 60).to_string())
                         .unwrap_or_else(|| {
                             // Use width-adaptive preview — status bar has more room on wide terminals.
                             let widths = DisplayWidths::from_terminal_width(
@@ -337,7 +337,7 @@ pub fn render_status_bar(frame: &mut Frame, area: Rect, params: &StatusBarRender
             DisplayState::WaitingForApproval { command, .. } => {
                 // Agent is waiting for a risk-graduated approval from the user.
                 let short = if command.len() > 30 {
-                    format!("{}…", edgecrab_core::safe_truncate(command, 27))
+                    format!("{}…", lingshu_core::safe_truncate(command, 27))
                 } else {
                     command.clone()
                 };
@@ -605,7 +605,7 @@ pub fn render_status_bar(frame: &mut Frame, area: Rect, params: &StatusBarRender
             .map(|c| (c * 100.0).clamp(0.0, 100.0));
         let reason = params
             .shadow_judge_intervention_text
-            .map(|text| edgecrab_core::safe_truncate(text, 42).to_string())
+            .map(|text| lingshu_core::safe_truncate(text, 42).to_string())
             .unwrap_or_else(|| "continuation requested".to_string());
         left_spans.push(Span::styled(
             " │ ",
@@ -834,7 +834,7 @@ fn render_compact_status_bar_inner(frame: &mut Frame, area: Rect, params: &Statu
             DisplayState::BgOp { frame, label, .. } => format!(
                 "{} {}",
                 compact_spinner_frame(*frame, glyphs),
-                edgecrab_core::safe_truncate(label, 18)
+                lingshu_core::safe_truncate(label, 18)
             ),
             DisplayState::WaitingForClarify => "reply needed".into(),
             DisplayState::WaitingForApproval { .. } => "approval needed".into(),
@@ -890,7 +890,7 @@ fn render_compact_status_bar_inner(frame: &mut Frame, area: Rect, params: &Statu
         state,
         goal_part,
         divider,
-        edgecrab_core::safe_truncate(params.model_name, 18),
+        lingshu_core::safe_truncate(params.model_name, 18),
         divider,
         token_display,
         divider,
@@ -926,7 +926,7 @@ fn render_compact_status_bar_inner(frame: &mut Frame, area: Rect, params: &Statu
     let bg = Style::default().bg(Color::Rgb(30, 30, 38));
     frame.render_widget(
         Paragraph::new(Span::styled(
-            edgecrab_core::safe_truncate(&left, left_area.width as usize),
+            lingshu_core::safe_truncate(&left, left_area.width as usize),
             bg.fg(Color::Rgb(200, 205, 215)),
         ))
         .style(bg),
@@ -934,7 +934,7 @@ fn render_compact_status_bar_inner(frame: &mut Frame, area: Rect, params: &Statu
     );
     frame.render_widget(
         Paragraph::new(Span::styled(
-            edgecrab_core::safe_truncate(&right, right_area.width as usize),
+            lingshu_core::safe_truncate(&right, right_area.width as usize),
             bg.fg(Color::Rgb(120, 130, 150)),
         ))
         .style(bg)

@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 
-use edgecrab_tools::AppConfigRef;
-use edgecrab_tools::path_utils::jail_write_path;
+use lingshu_tools::AppConfigRef;
+use lingshu_tools::path_utils::jail_write_path;
 use ratatui::{
     style::{Color, Modifier, Style},
     text::Span,
@@ -43,9 +43,9 @@ pub fn render_edit_diff_lines(
 }
 
 fn cli_preview_config() -> AppConfigRef {
-    let app_config = edgecrab_core::AppConfig::load().unwrap_or_default();
+    let app_config = lingshu_core::AppConfig::load().unwrap_or_default();
     AppConfigRef {
-        edgecrab_home: edgecrab_core::edgecrab_home(),
+        lingshu_home: lingshu_core::lingshu_home(),
         file_allowed_roots: app_config.tools.file.allowed_roots,
         path_restrictions: app_config.security.path_restrictions,
         ..Default::default()
@@ -473,9 +473,9 @@ mod tests {
     use super::*;
     use tempfile::TempDir;
 
-    fn preview_config(edgecrab_home: &Path) -> AppConfigRef {
+    fn preview_config(lingshu_home: &Path) -> AppConfigRef {
         AppConfigRef {
-            edgecrab_home: edgecrab_home.to_path_buf(),
+            lingshu_home: lingshu_home.to_path_buf(),
             ..Default::default()
         }
     }
@@ -483,7 +483,7 @@ mod tests {
     #[test]
     fn resolve_local_edit_paths_for_apply_patch_tracks_all_affected_files() {
         let cwd = TempDir::new().expect("cwd");
-        let edgecrab_home = TempDir::new().expect("edgecrab home");
+        let lingshu_home = TempDir::new().expect("lingshu home");
         let patch = "\
 *** Begin Patch
 *** Update File: src/main.rs
@@ -500,7 +500,7 @@ mod tests {
             "apply_patch",
             &serde_json::json!({ "patch": patch }).to_string(),
             cwd.path(),
-            &preview_config(edgecrab_home.path()),
+            &preview_config(lingshu_home.path()),
         );
 
         let rendered: Vec<String> = paths
@@ -522,19 +522,19 @@ mod tests {
     #[test]
     fn resolve_local_edit_paths_maps_tmp_through_file_tool_policy() {
         let cwd = TempDir::new().expect("cwd");
-        let edgecrab_home = TempDir::new().expect("edgecrab home");
+        let lingshu_home = TempDir::new().expect("lingshu home");
 
         let paths = resolve_local_edit_paths(
             "write_file",
             &serde_json::json!({ "path": "/tmp/report.md", "content": "hi" }).to_string(),
             cwd.path(),
-            &preview_config(edgecrab_home.path()),
+            &preview_config(lingshu_home.path()),
         );
 
         assert_eq!(paths.len(), 1);
         assert!(
             paths[0].ends_with("tmp/files/report.md"),
-            "tmp preview path should target EdgeCrab tmp/files mirror: {}",
+            "tmp preview path should target Lingshu tmp/files mirror: {}",
             paths[0].display()
         );
     }
@@ -542,7 +542,7 @@ mod tests {
     #[test]
     fn render_edit_diff_lines_emits_review_block_for_file_changes() {
         let cwd = TempDir::new().expect("cwd");
-        let edgecrab_home = TempDir::new().expect("edgecrab home");
+        let lingshu_home = TempDir::new().expect("lingshu home");
         let file_path = cwd.path().join("main.rs");
         std::fs::write(&file_path, "fn main() {\n    println!(\"old\");\n}\n").expect("seed file");
 
@@ -554,7 +554,7 @@ mod tests {
             })
             .to_string(),
             cwd.path(),
-            &preview_config(edgecrab_home.path()),
+            &preview_config(lingshu_home.path()),
         )
         .expect("snapshot");
 

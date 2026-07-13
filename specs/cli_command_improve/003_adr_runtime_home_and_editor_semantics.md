@@ -7,15 +7,15 @@ Status: accepted
 Before this change, binary commands had an inconsistency:
 
 - `load_runtime()` used the parent of `--config` as the effective home for config, `.env`, and `state.db`
-- some helper modules still consulted `LINGSHU_HOME` or `edgecrab_home()` independently
+- some helper modules still consulted `LINGSHU_HOME` or `lingshu_home()` independently
 - the process environment was not updated when `--config` was supplied
 
-Separately, `edgecrab config edit` launched `$EDITOR` as if it were a single executable path,
+Separately, `lingshu config edit` launched `$EDITOR` as if it were a single executable path,
 which is not how many users configure editors.
 
 ## Decision
 
-- When a runtime command uses `--config <path>`, EdgeCrab sets `LINGSHU_HOME` to the parent directory of that config file before command dispatch.
+- When a runtime command uses `--config <path>`, Lingshu sets `LINGSHU_HOME` to the parent directory of that config file before command dispatch.
 - `config edit` parses `$EDITOR` and `$VISUAL` with shell-style tokenization, then launches the program with its declared arguments.
 - `config env-path` resolves relative to the active config file’s directory.
 
@@ -36,6 +36,6 @@ It preserves one consistent rule:
 
 ## References
 
-- [`crates/edgecrab-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/main.rs)
-- [`crates/edgecrab-cli/src/runtime.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/runtime.rs)
-- [`crates/edgecrab-cli/src/plugins_cmd.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/plugins_cmd.rs)
+- [`crates/lingshu-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/main.rs)
+- [`crates/lingshu-cli/src/runtime.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/runtime.rs)
+- [`crates/lingshu-cli/src/plugins_cmd.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/plugins_cmd.rs)

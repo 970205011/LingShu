@@ -1,11 +1,11 @@
-# 026 — EdgeCrab Current State
+# 026 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Adapter trait | `crates/edgecrab-gateway/src/platforms/mod.rs` (`PlatformAdapter`) |
+| Adapter trait | `crates/lingshu-gateway/src/platforms/mod.rs` (`PlatformAdapter`) |
 | 17 adapters | telegram, discord, slack, whatsapp, signal, webhook, sms, matrix, mattermost, dingtalk, homeassistant, api_server, email, feishu, wecom, bluebubbles, weixin |
-| Delivery router | `crates/edgecrab-gateway/src/run.rs` |
-| Session manager | `crates/edgecrab-gateway/src/session.rs` |
+| Delivery router | `crates/lingshu-gateway/src/run.rs` |
+| Session manager | `crates/lingshu-gateway/src/session.rs` |
 
 ## What Is Missing
 

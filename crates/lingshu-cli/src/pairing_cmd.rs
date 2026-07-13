@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use anyhow::Context;
-use edgecrab_gateway::pairing::PairingStore;
+use lingshu_gateway::pairing::PairingStore;
 
 use crate::cli_args::PairingCommand;
 
@@ -50,8 +50,8 @@ fn list_pairings(
                 );
             }
             println!();
-            println!("  To approve: edgecrab pairing approve <platform> <code>");
-            println!("  To deny all: edgecrab pairing clear-pending [--platform <p>]");
+            println!("  To approve: lingshu pairing approve <platform> <code>");
+            println!("  To deny all: lingshu pairing clear-pending [--platform <p>]");
         }
     }
 
@@ -73,7 +73,7 @@ fn list_pairings(
                 println!("  {:<12} {:<24}  {}", pf, user_id, display_name(user_name));
             }
             println!();
-            println!("  To revoke: edgecrab pairing revoke <platform> <user_id>");
+            println!("  To revoke: lingshu pairing revoke <platform> <user_id>");
         }
     }
 
@@ -95,14 +95,14 @@ fn approve_pairing(store: &PairingStore, platform: &str, code: &str) -> anyhow::
                 platform
             );
             println!(
-                "  To revoke later: edgecrab pairing revoke {} {}",
+                "  To revoke later: lingshu pairing revoke {} {}",
                 platform, user_id
             );
             Ok(())
         }
         None => anyhow::bail!(
             "No pending pairing code '{}' for platform '{}'.  \
-             Use `edgecrab pairing list --pending` to see active requests.",
+             Use `lingshu pairing list --pending` to see active requests.",
             code,
             platform
         ),
@@ -117,7 +117,7 @@ fn revoke_pairing(store: &PairingStore, platform: &str, user_id: &str) -> anyhow
     } else {
         anyhow::bail!(
             "User '{}' is not currently paired on '{}'.  \
-             Use `edgecrab pairing list --approved` to see paired users.",
+             Use `lingshu pairing list --approved` to see paired users.",
             user_id,
             platform
         );
@@ -148,7 +148,7 @@ fn clear_pending(platform: Option<&str>) -> anyhow::Result<()> {
 }
 
 fn pending_files(platform: Option<&str>) -> anyhow::Result<Vec<PathBuf>> {
-    let dir = edgecrab_core::edgecrab_home().join("pairing");
+    let dir = lingshu_core::lingshu_home().join("pairing");
     if !dir.exists() {
         return Ok(Vec::new());
     }

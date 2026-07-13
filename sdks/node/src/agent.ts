@@ -1,5 +1,5 @@
 /**
- * High-level Agent abstraction for the EdgeCrab Node.js SDK.
+ * High-level Agent abstraction for the Lingshu Node.js SDK.
  *
  * Inspired by hermes-agent's AIAgent — provides a batteries-included Agent
  * object that manages conversation state, streaming, and session lifecycle.
@@ -7,8 +7,8 @@
 
 import { randomUUID } from 'node:crypto';
 import {
-  EdgeCrabClient,
-  EdgeCrabError,
+  LingshuClient,
+  LingshuError,
   InterruptedError,
   MaxTurnsExceededError,
 } from './client.js';
@@ -42,7 +42,7 @@ export class Agent {
   private messages: ChatMessage[] = [];
   private turnCount = 0;
   private totalUsage: UsageInfo = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
-  private client: EdgeCrabClient;
+  private client: LingshuClient;
   private interrupted = false;
 
   constructor(options: AgentOptions = {}) {
@@ -62,7 +62,7 @@ export class Agent {
     const baseUrl = options.baseUrl ?? process.env.LINGSHU_BASE_URL ?? 'http://127.0.0.1:8642';
     const apiKey = options.apiKey ?? process.env.LINGSHU_API_KEY;
 
-    this.client = new EdgeCrabClient({
+    this.client = new LingshuClient({
       baseUrl,
       apiKey,
       timeout: options.timeout ? options.timeout * 1000 : undefined,

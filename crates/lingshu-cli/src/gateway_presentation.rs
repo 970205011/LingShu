@@ -1,7 +1,7 @@
 use crate::gateway_catalog::{PlatformDiagnostic, PlatformState};
-use edgecrab_core::AppConfig;
+use lingshu_core::AppConfig;
 #[cfg(test)]
-use edgecrab_gateway::channel_directory::{ChannelDirectory, load_directory};
+use lingshu_gateway::channel_directory::{ChannelDirectory, load_directory};
 
 #[cfg(test)]
 pub type PendingPairingSummary = (String, String, String, String, u64);
@@ -20,49 +20,49 @@ pub fn render_gateway_home_channel_summary(config: &AppConfig) -> String {
         (
             "telegram",
             config.gateway.platform_enabled("telegram") || config.gateway.telegram.enabled,
-            edgecrab_core::resolve_gateway_home_channel(
+            lingshu_core::resolve_gateway_home_channel(
                 &config.gateway,
-                edgecrab_types::Platform::Telegram,
+                lingshu_types::Platform::Telegram,
             ),
         ),
         (
             "discord",
             config.gateway.platform_enabled("discord") || config.gateway.discord.enabled,
-            edgecrab_core::resolve_gateway_home_channel(
+            lingshu_core::resolve_gateway_home_channel(
                 &config.gateway,
-                edgecrab_types::Platform::Discord,
+                lingshu_types::Platform::Discord,
             ),
         ),
         (
             "slack",
             config.gateway.platform_enabled("slack") || config.gateway.slack.enabled,
-            edgecrab_core::resolve_gateway_home_channel(
+            lingshu_core::resolve_gateway_home_channel(
                 &config.gateway,
-                edgecrab_types::Platform::Slack,
+                lingshu_types::Platform::Slack,
             ),
         ),
         (
             "whatsapp",
             config.gateway.platform_enabled("whatsapp") || config.gateway.whatsapp.enabled,
-            edgecrab_core::resolve_gateway_home_channel(
+            lingshu_core::resolve_gateway_home_channel(
                 &config.gateway,
-                edgecrab_types::Platform::Whatsapp,
+                lingshu_types::Platform::Whatsapp,
             ),
         ),
         (
             "signal",
             config.gateway.platform_enabled("signal") || config.gateway.signal.enabled,
-            edgecrab_core::resolve_gateway_home_channel(
+            lingshu_core::resolve_gateway_home_channel(
                 &config.gateway,
-                edgecrab_types::Platform::Signal,
+                lingshu_types::Platform::Signal,
             ),
         ),
         (
             "matrix",
             config.gateway.platform_enabled("matrix"),
-            edgecrab_core::resolve_gateway_home_channel(
+            lingshu_core::resolve_gateway_home_channel(
                 &config.gateway,
-                edgecrab_types::Platform::Matrix,
+                lingshu_types::Platform::Matrix,
             ),
         ),
     ];
@@ -131,13 +131,13 @@ pub fn render_gateway_platforms_panel(
 
     text.push_str("\n\nNext steps\n");
     if gateway_status.is_some_and(|status| status.running) {
-        text.push_str("  edgecrab gateway restart     apply config changes cleanly\n");
-        text.push_str("  edgecrab gateway stop        stop the background gateway\n");
+        text.push_str("  lingshu gateway restart     apply config changes cleanly\n");
+        text.push_str("  lingshu gateway stop        stop the background gateway\n");
     } else {
-        text.push_str("  edgecrab gateway start       launch the background gateway\n");
+        text.push_str("  lingshu gateway start       launch the background gateway\n");
     }
-    text.push_str("  edgecrab gateway status      inspect runtime health and logs\n");
-    text.push_str("  edgecrab gateway configure   open the curated setup flow\n");
+    text.push_str("  lingshu gateway status      inspect runtime health and logs\n");
+    text.push_str("  lingshu gateway configure   open the curated setup flow\n");
     text.push_str("  /sethome <platform> <channel>  route proactive messages where they belong");
 
     text
@@ -169,7 +169,7 @@ fn format_gateway_runtime_summary(
     let log_path = gateway_status
         .map(|status| status.log_path.display().to_string())
         .unwrap_or_else(|| {
-            edgecrab_core::edgecrab_home()
+            lingshu_core::lingshu_home()
                 .join("logs")
                 .join("gateway.log")
                 .display()
@@ -272,14 +272,14 @@ pub(crate) fn gateway_platform_next_step(diagnostic: &PlatformDiagnostic) -> Opt
     match diagnostic.state {
         PlatformState::Incomplete => Some(match diagnostic.id {
             "whatsapp" => {
-                "Run `edgecrab whatsapp`, finish QR pairing, then restart the gateway.".into()
+                "Run `lingshu whatsapp`, finish QR pairing, then restart the gateway.".into()
             }
             "api_server" => "Set `API_SERVER_ENABLED=true` to activate the API surface.".into(),
             _ if !diagnostic.missing_required.is_empty() => format!(
-                "Set {} and rerun `edgecrab gateway configure`.",
+                "Set {} and rerun `lingshu gateway configure`.",
                 diagnostic.missing_required.join(", ")
             ),
-            _ => "Complete setup in `edgecrab gateway configure`.".into(),
+            _ => "Complete setup in `lingshu gateway configure`.".into(),
         }),
         PlatformState::Available => Some(match diagnostic.id {
             "telegram" | "discord" | "slack" => {

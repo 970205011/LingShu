@@ -354,7 +354,7 @@ pub fn render_agents_overlay(frame: &mut Frame, area: Rect, params: &AgentsRende
             params.history.turn_count()
         )
     } else {
-        let pause = edgecrab_tools::delegation_state::is_spawn_paused();
+        let pause = lingshu_tools::delegation_state::is_spawn_paused();
         format!(
             "{} live{}",
             params.rows.len(),
@@ -507,7 +507,7 @@ pub fn render_agents_overlay(frame: &mut Frame, area: Rect, params: &AgentsRende
         Span::styled("STOP  ", Style::default().fg(dim)),
     ];
     if params.overlay.history_index == 0 && !params.rows.is_empty() {
-        let pause = edgecrab_tools::delegation_state::is_spawn_paused();
+        let pause = lingshu_tools::delegation_state::is_spawn_paused();
         footer_spans.extend([
             Span::styled("x ", Style::default().fg(accent)),
             Span::styled("kill  ", Style::default().fg(dim)),
@@ -751,7 +751,7 @@ fn render_diff_turn_pane(
         lines.push(Line::from(vec![
             Span::styled(format!(" {glyph} "), Style::default().fg(accent)),
             Span::styled(
-                edgecrab_core::safe_truncate(&entry.goal, 42).to_string(),
+                lingshu_core::safe_truncate(&entry.goal, 42).to_string(),
                 Style::default().fg(dim),
             ),
             Span::styled(

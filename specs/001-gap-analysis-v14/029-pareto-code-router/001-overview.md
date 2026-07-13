@@ -13,10 +13,10 @@ cost-appropriate model.
 
 ## The Gap
 
-EdgeCrab always uses the configured model regardless of request
+Lingshu always uses the configured model regardless of request
 complexity. Smart-routing logic is absent.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 Every turn pays peak model cost. A power user with 200 turns/day on
 Opus could halve cost with no quality regression via routing.
@@ -24,6 +24,6 @@ Opus could halve cost with no quality regression via routing.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

@@ -1,10 +1,10 @@
-# 025 — EdgeCrab Current State
+# 025 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| English strings | hardcoded throughout `edgecrab-core`, `edgecrab-cli`, `edgecrab-tools` |
-| System prompt | `crates/edgecrab-core/src/prompt_builder.rs` — `DEFAULT_IDENTITY`, `MEMORY_GUIDANCE`, etc. constants |
-| Slash command help | `crates/edgecrab-cli/src/commands.rs` |
+| English strings | hardcoded throughout `lingshu-core`, `lingshu-cli`, `lingshu-tools` |
+| System prompt | `crates/lingshu-core/src/prompt_builder.rs` — `DEFAULT_IDENTITY`, `MEMORY_GUIDANCE`, etc. constants |
+| Slash command help | `crates/lingshu-cli/src/commands.rs` |
 | Error messages | scattered `ToolError` variants |
 
 ## What Is Missing

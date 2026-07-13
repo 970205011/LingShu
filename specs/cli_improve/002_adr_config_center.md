@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-Configuration in EdgeCrab spans:
+Configuration in Lingshu spans:
 
 - runtime display preferences
 - model routing
@@ -51,11 +51,11 @@ It gives the user:
 ## Consequences
 
 - The config center is an orchestration surface first, not yet a full editor.
-- It keeps EdgeCrab DRY by reusing existing handlers rather than introducing duplicate config mutation logic.
+- It keeps Lingshu DRY by reusing existing handlers rather than introducing duplicate config mutation logic.
 - It creates a clean path for future editable config forms.
 
 ## References
 
-- [`crates/edgecrab-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/app.rs)
-- [`crates/edgecrab-core/src/config.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-core/src/config.rs)
-- [`docs/feature-docs/04-config-tui.md`](/Users/raphaelmansuy/Github/03-working/edgecrab/docs/feature-docs/04-config-tui.md)
+- [`crates/lingshu-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/app.rs)
+- [`crates/lingshu-core/src/config.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-core/src/config.rs)
+- [`docs/feature-docs/04-config-tui.md`](/Users/raphaelmansuy/Github/03-working/lingshu/docs/feature-docs/04-config-tui.md)

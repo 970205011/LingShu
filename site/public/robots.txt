@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.edgecrab.com/sitemap-index.xml
+Sitemap: https://www.lingshu.com/sitemap-index.xml

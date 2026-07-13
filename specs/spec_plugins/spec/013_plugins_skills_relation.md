@@ -11,11 +11,11 @@
 
 ## 1. Executive Summary
 
-EdgeCrab has **two overlapping but distinct concepts**:
+Lingshu has **two overlapping but distinct concepts**:
 
 | Concept    | Where defined                | What it does                                   |
 |------------|------------------------------|------------------------------------------------|
-| **Standalone skill**  | `~/.edgecrab/skills/<name>/SKILL.md` | Injects curated text into the system prompt    |
+| **Standalone skill**  | `~/.lingshu/skills/<name>/SKILL.md` | Injects curated text into the system prompt    |
 | **Plugin** | `plugin.toml` or Hermes `plugin.yaml` + optional `SKILL.md` | Installable runtime bundle: may inject text AND/OR add tools |
 
 Standalone skills and plugins are **adjacent concepts, not identical ones**.
@@ -25,7 +25,7 @@ trust, quarantine, enable/disable, and runtime registration.
 A plugin can still include a bundled skill:
 
 - plugin-managed bundled skill: prompt guidance that ships with a plugin bundle
-- standalone skill: prompt guidance managed independently under `~/.edgecrab/skills/`
+- standalone skill: prompt guidance managed independently under `~/.lingshu/skills/`
 
 The SKILL.md format remains Hermes-compatible on the read side, so Hermes-style
 skill content can be consumed without rewriting the skill body.
@@ -33,7 +33,7 @@ skill content can be consumed without rewriting the skill body.
 The plugin system adds two new kinds that hermes-agent cannot express:
 
 ```
-         hermes-agent                        edgecrab
+         hermes-agent                        lingshu
          ─────────────                       ─────────────────────────────
          skill (SKILL.md only)    ────────►  StandaloneSkill
                                              Plugin(kind=skill, optional)
@@ -49,7 +49,7 @@ The plugin system adds two new kinds that hermes-agent cannot express:
 ### 2.1 Containment hierarchy
 
 ```
-EdgeCrab runtime
+Lingshu runtime
 ├── Standalone skill
 │     └── reads SKILL.md
 │           ├── YAML frontmatter   (metadata, filters, linked files)
@@ -75,7 +75,7 @@ EdgeCrab runtime
 ```
   Disk                   Skills loader            PromptBuilder          LLM
   ────                   ─────────────            ─────────────          ───
-  ~/.edgecrab/
+  ~/.lingshu/
   skills/my-skill/
     SKILL.md    ──────► parse_frontmatter()
                         platform_matches() ──►  summary in prompt ────►  system
@@ -90,7 +90,7 @@ EdgeCrab runtime
 ```
   Disk                   PluginRegistry           PromptBuilder          LLM
   ────                   ──────────────           ─────────────          ───
-  ~/.edgecrab/
+  ~/.lingshu/
   plugins/my-plugin/
     plugin.toml ──────► plugin.kind = Skill|ToolServer|Script|Hermes
     SKILL.md    ──────► bundled plugin skill metadata / prompt text
@@ -101,7 +101,7 @@ EdgeCrab runtime
 ```
   Disk                   PluginRegistry          ToolRegistry         LLM call
   ────                   ──────────────          ────────────         ────────
-  ~/.edgecrab/
+  ~/.lingshu/
   plugins/my-server/
     plugin.toml ──────► plugin.kind = ToolServer
     SKILL.md    ──────► (optional: add server descrp to prompt)
@@ -128,14 +128,14 @@ hermes-agent grew its "skill" system organically:
 4. **v0.4** — Skills Hub (GitHub-backed discovery), security scanning, tap registry.
 5. **Future** — skills cannot grow further without executable capability.
 
-EdgeCrab's plugin system is the clean-room design of what hermes-agent would have
+Lingshu's plugin system is the clean-room design of what hermes-agent would have
 built if it started today — separating the manifest (`plugin.toml`) from the prompt
 content (`SKILL.md`) and adding two new kinds for runtime tool registration.
 
 ### 3.2 The conceptual leap
 
 ```
-hermes-agent view:              edgecrab view:
+hermes-agent view:              lingshu view:
 
   skill = { metadata + body }     plugin = { manifest } + optional{ skill }
       ^                                          │
@@ -156,7 +156,7 @@ This separation means:
 Claude Code skill bundles fit the standalone-skill side of the model when they
 only provide prompt guidance plus helper files.
 
-Supported in EdgeCrab:
+Supported in Lingshu:
 
 - bundled `SKILL.md` directories
 - `${CLAUDE_SKILL_DIR}` substitution
@@ -308,10 +308,10 @@ platforms: [macos, linux] on Linux → True
 (absent)                 on any    → True
 ```
 
-EdgeCrab Rust equivalent:
+Lingshu Rust equivalent:
 
 ```rust
-// edgecrab-plugins/src/kinds/skill.rs
+// lingshu-plugins/src/kinds/skill.rs
 fn platform_matches(platforms: &[String]) -> bool {
     if platforms.is_empty() { return true; }
     let current = std::env::consts::OS; // "macos", "linux", "windows"
@@ -357,7 +357,7 @@ for each var in required_environment_variables:
 return AVAILABLE
 ```
 
-### 6.2 EdgeCrab Rust mapping
+### 6.2 Lingshu Rust mapping
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -436,7 +436,7 @@ Platform resolution order:
 2. Check `HERMES_SESSION_PLATFORM` env var
 3. Fall back to global `skills.disabled` list
 
-EdgeCrab equivalent (`config.yaml`):
+Lingshu equivalent (`config.yaml`):
 ```yaml
 plugins:
   disabled:
@@ -444,7 +444,7 @@ plugins:
   platform_disabled:
     telegram:
       - heavy-skill
-  external_dirs:          # additional search paths beyond ~/.edgecrab/plugins/
+  external_dirs:          # additional search paths beyond ~/.lingshu/plugins/
     - ~/my-shared-skills
     - /opt/company/skills
 ```
@@ -455,7 +455,7 @@ plugins:
 
 Source: `hermes-agent/agent/skill_utils.py get_external_skills_dirs()`
 
-Skills/plugins may live outside the main `~/.edgecrab/plugins/` directory:
+Skills/plugins may live outside the main `~/.lingshu/plugins/` directory:
 
 ```yaml
 # config.yaml
@@ -469,14 +469,14 @@ plugins:
 Rules (source-verified):
 - Each path is `os.path.expanduser()` + `os.path.expandvars()` + `Path.resolve()`
 - Only directories that exist at startup are included
-- The main `~/.edgecrab/plugins/` dir is silently de-duplicated
+- The main `~/.lingshu/plugins/` dir is silently de-duplicated
 - Duplicates are silently de-duplicated
 
 ---
 
 ## 10. Skills vs Plugins — Complete Comparison Table
 
-| Dimension | hermes-agent **Skill** | edgecrab **SkillPlugin** | edgecrab **ToolServerPlugin** | edgecrab **ScriptPlugin** |
+| Dimension | hermes-agent **Skill** | lingshu **SkillPlugin** | lingshu **ToolServerPlugin** | lingshu **ScriptPlugin** |
 |-----------|------------------------|--------------------------|-------------------------------|---------------------------|
 | Manifest | Entirely in SKILL.md frontmatter | `plugin.toml` + `SKILL.md` | `plugin.toml` (+ optional SKILL.md) | `plugin.toml` (+ optional SKILL.md) |
 | Prompt injection | YES | YES | Optional | Optional |
@@ -492,21 +492,21 @@ Rules (source-verified):
 
 ---
 
-## 11. Hermes Skill → EdgeCrab Plugin Migration
+## 11. Hermes Skill → Lingshu Plugin Migration
 
 ### 11.1 Zero-change migration (SkillPlugin)
 
 A hermes-agent skill is drop-in compatible:
 
 ```
-hermes-agent                          edgecrab
-~/.hermes/skills/                     ~/.edgecrab/plugins/
+hermes-agent                          lingshu
+~/.hermes/skills/                     ~/.lingshu/plugins/
     my-skill/                             my-skill/
         SKILL.md          ───────►            SKILL.md  (unchanged)
         references/       ───────►            references/ (unchanged)
 ```
 
-EdgeCrab will auto-detect `SKILL.md` and synthesize a `plugin.toml` with `kind = "skill"`.
+Lingshu will auto-detect `SKILL.md` and synthesize a `plugin.toml` with `kind = "skill"`.
 No manual migration step required.
 
 ### 11.2 Explicit `plugin.toml` (recommended for new plugins)
@@ -525,11 +525,11 @@ skill_md = "SKILL.md"     # default; can be omitted
 
 ### 11.3 Path translation
 
-| hermes-agent path | edgecrab equivalent |
+| hermes-agent path | lingshu equivalent |
 |-------------------|---------------------|
-| `~/.hermes/skills/` | `~/.edgecrab/plugins/` |
-| `~/.hermes/skills/.hub/` | `~/.edgecrab/plugins/.hub/` |
-| `~/.hermes/skills/.bundled_manifest` | `~/.edgecrab/plugins/.bundled_manifest` |
+| `~/.hermes/skills/` | `~/.lingshu/plugins/` |
+| `~/.hermes/skills/.hub/` | `~/.lingshu/plugins/.hub/` |
+| `~/.hermes/skills/.bundled_manifest` | `~/.lingshu/plugins/.bundled_manifest` |
 | `HERMES_HOME/.env` | `LINGSHU_HOME/.env` |
 | `skills.disabled` in config | `plugins.disabled` in config |
 | `skills.external_dirs` | `plugins.external_dirs` |
@@ -544,17 +544,17 @@ The hermes-agent security scanner contains a pattern that checks for `~/.hermes/
  "hermes_env_access", "critical", "exfiltration", ...)
 ```
 
-EdgeCrab MUST add a parallel pattern for `~/.edgecrab/.env`:
+Lingshu MUST add a parallel pattern for `~/.lingshu/.env`:
 
 ```rust
-// edgecrab-plugins/src/security/patterns.rs
-("edgecrab_env_access",
- r"(?:\$HOME|~)/\.edgecrab/\.env",
+// lingshu-plugins/src/security/patterns.rs
+("lingshu_env_access",
+ r"(?:\$HOME|~)/\.lingshu/\.env",
  Severity::Critical, Category::Exfiltration,
- "directly references EdgeCrab secrets file"),
+ "directly references Lingshu secrets file"),
 ```
 
-Both patterns should be active in EdgeCrab (skills from hermes-agent repos may
+Both patterns should be active in Lingshu (skills from hermes-agent repos may
 reference either path).
 
 ---
@@ -617,13 +617,13 @@ Additional categories present in the scanner:
 
 Source: `hermes-agent/tools/skills_sync.py`
 
-EdgeCrab ships bundled skills (in `skills/` repo directory) and syncs them to the user's
-`~/.edgecrab/plugins/` on first run and on `edgecrab update`.
+Lingshu ships bundled skills (in `skills/` repo directory) and syncs them to the user's
+`~/.lingshu/plugins/` on first run and on `lingshu update`.
 
 ### 13.1 Manifest format
 
 ```
-~/.edgecrab/plugins/.bundled_manifest   (v2 format)
+~/.lingshu/plugins/.bundled_manifest   (v2 format)
 
 rust-patterns:a3f8bc2d14...     ← name:md5_of_bundled_at_sync_time
 cargo-workspace:9e12dc7a...
@@ -652,7 +652,7 @@ For each skill in bundled skills/:
     remove from manifest (do not touch user dir)
 ```
 
-### 13.3 EdgeCrab env var override
+### 13.3 Lingshu env var override
 
 ```
 LINGSHU_BUNDLED_PLUGINS=/path/to/dir   (overrides repo-relative detection)
@@ -692,13 +692,13 @@ Priority 4: Unauthenticated                   (60 req/hr, public repos)
 ### 14.3 Index caching
 
 - Cache TTL: `INDEX_CACHE_TTL = 3600` seconds (1 hour)
-- Location: `~/.edgecrab/plugins/.hub/index-cache/<repo_path>.json`
+- Location: `~/.lingshu/plugins/.hub/index-cache/<repo_path>.json`
 - Cache is keyed on `repo_name + path` with `_` replacing `/`
 
 ### 14.4 SkillSource interface
 
 ```rust
-// edgecrab-plugins/src/hub/source.rs
+// lingshu-plugins/src/hub/source.rs
 pub trait SkillSource {
     fn source_id(&self) -> &str;
     fn trust_level_for(&self, identifier: &str) -> TrustLevel;
@@ -740,12 +740,12 @@ Use this section to verify correctness during code review.
 - [ ] Check for invisible/zero-width Unicode characters
 - [ ] Check for suspicious binary extensions (`.exe`, `.dll`, `.so`, ...)
 - [ ] Flag `hermes_env_access` (`~/.hermes/.env`)
-- [ ] Flag `edgecrab_env_access` (`~/.edgecrab/.env`)
+- [ ] Flag `lingshu_env_access` (`~/.lingshu/.env`)
 - [ ] Apply `INSTALL_POLICY[source]` to determine allow/block/ask
 - [ ] For `agent-created` + `ask`: allow install but surface findings to user
 - [ ] Gracefully degrade when guard crate unavailable
 
 ---
 
-*See also: [015_hermes_compatibility] for field-by-field Hermes↔EdgeCrab mapping and
+*See also: [015_hermes_compatibility] for field-by-field Hermes↔Lingshu mapping and
 [006_security] for the complete threat pattern catalogue.*

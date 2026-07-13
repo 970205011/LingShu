@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Context;
 use chrono::Utc;
-use edgecrab_plugins::{
+use lingshu_plugins::{
     InstallSourceKind, PluginAuditEntry, append_audit_entry, clear_hub_cache,
     ensure_installable_manifest, hub_source_names, install_shared_files, materialize_source_to_dir,
     parse_plugin_manifest, read_audit_entries, resolve_install_source, scan_plugin_bundle,
@@ -19,7 +19,7 @@ pub(crate) struct PluginActionOutcome {
 
 fn block_on_plugin_future<F, T>(future: F, runtime_context: &str) -> anyhow::Result<T>
 where
-    F: Future<Output = Result<T, edgecrab_plugins::PluginError>>,
+    F: Future<Output = Result<T, lingshu_plugins::PluginError>>,
 {
     let output = if let Ok(handle) = tokio::runtime::Handle::try_current() {
         tokio::task::block_in_place(|| handle.block_on(future))
@@ -660,7 +660,7 @@ fn search_plugin_hub(query: &str, source: Option<&str>) -> anyhow::Result<String
         ));
         text.push_str(&format!("  {}\n", result.plugin.description));
         text.push_str(&format!(
-            "  install: edgecrab plugins install {}\n",
+            "  install: lingshu plugins install {}\n",
             result.identifier
         ));
         text.push_str(&format!("  source url: {}\n", result.plugin.install_url));
@@ -686,8 +686,8 @@ fn browse_plugin_hub() -> anyhow::Result<String> {
     text.push_str("Examples:\n");
     text.push_str("  /plugins search github\n");
     text.push_str("  /plugins search --source hermes weather\n");
-    text.push_str("  edgecrab plugins search github\n");
-    text.push_str("  edgecrab plugins search --source hermes weather\n");
+    text.push_str("  lingshu plugins search github\n");
+    text.push_str("  lingshu plugins search --source hermes weather\n");
     Ok(text.trim_end().to_string())
 }
 
@@ -704,22 +704,22 @@ fn refresh_plugin_hub() -> anyhow::Result<String> {
     ))
 }
 
-fn load_config() -> anyhow::Result<(PathBuf, edgecrab_core::AppConfig)> {
+fn load_config() -> anyhow::Result<(PathBuf, lingshu_core::AppConfig)> {
     let home =
-        edgecrab_core::ensure_edgecrab_home().context("failed to initialize edgecrab home")?;
+        lingshu_core::ensure_lingshu_home().context("failed to initialize lingshu home")?;
     let config_path = home.join("config.yaml");
     let config = if config_path.is_file() {
-        edgecrab_core::AppConfig::load_from(&config_path)?
+        lingshu_core::AppConfig::load_from(&config_path)?
     } else {
-        edgecrab_core::AppConfig::default()
+        lingshu_core::AppConfig::default()
     };
     Ok((config_path, config))
 }
 
 fn user_plugins_dir() -> anyhow::Result<PathBuf> {
-    let home = edgecrab_core::edgecrab_home();
+    let home = lingshu_core::lingshu_home();
     if home.as_os_str().is_empty() {
-        anyhow::bail!("cannot resolve edgecrab home directory");
+        anyhow::bail!("cannot resolve lingshu home directory");
     }
     Ok(home.join("plugins"))
 }
@@ -731,7 +731,7 @@ fn safe_plugin_path(plugins_dir: &Path, name: &str) -> anyhow::Result<PathBuf> {
     Ok(plugins_dir.join(name))
 }
 
-fn resolved_trust_level(name: &str) -> edgecrab_plugins::TrustLevel {
+fn resolved_trust_level(name: &str) -> lingshu_plugins::TrustLevel {
     let mut manager = PluginManager::new();
     manager.discover_all();
     manager
@@ -739,11 +739,11 @@ fn resolved_trust_level(name: &str) -> edgecrab_plugins::TrustLevel {
         .iter()
         .find(|plugin| plugin.name == name)
         .map(|plugin| plugin.trust_level)
-        .unwrap_or(edgecrab_plugins::TrustLevel::Unverified)
+        .unwrap_or(lingshu_plugins::TrustLevel::Unverified)
 }
 
 fn update_plugin_from_source(
-    config: &edgecrab_plugins::PluginsConfig,
+    config: &lingshu_plugins::PluginsConfig,
     target: &Path,
     plugin_name: &str,
     source: &str,
@@ -880,7 +880,7 @@ fn parse_search_action(input: &str) -> PluginAction {
     PluginAction::Search { query, source }
 }
 
-fn render_scan_block(scan: &edgecrab_plugins::ScanResult) -> String {
+fn render_scan_block(scan: &lingshu_plugins::ScanResult) -> String {
     let mut text = format!(
         "Installation blocked. Security scan verdict: {:?}\n",
         scan.verdict
@@ -905,15 +905,15 @@ mod tests {
 
     #[test]
     fn render_scan_block_lists_findings() {
-        let scan = edgecrab_plugins::ScanResult {
+        let scan = lingshu_plugins::ScanResult {
             plugin_name: "demo".into(),
             source: "local".into(),
-            trust_level: edgecrab_plugins::TrustLevel::Unverified,
-            verdict: edgecrab_plugins::ScanVerdict::Dangerous,
-            findings: vec![edgecrab_plugins::ScanFinding {
+            trust_level: lingshu_plugins::TrustLevel::Unverified,
+            verdict: lingshu_plugins::ScanVerdict::Dangerous,
+            findings: vec![lingshu_plugins::ScanFinding {
                 pattern_id: "x".into(),
-                severity: edgecrab_plugins::Severity::High,
-                category: edgecrab_plugins::ThreatCategory::Execution,
+                severity: lingshu_plugins::Severity::High,
+                category: lingshu_plugins::ThreatCategory::Execution,
                 file: PathBuf::from("plugin.py"),
                 line: 4,
                 excerpt: "subprocess.run".into(),
@@ -943,13 +943,13 @@ mod tests {
             description: "GitHub issue management".into(),
             compatibility: Some("Requires gh CLI".into()),
             source: PluginSource::User,
-            kind: edgecrab_plugins::PluginKind::Skill,
-            status: edgecrab_plugins::PluginStatus::Available,
+            kind: lingshu_plugins::PluginKind::Skill,
+            status: lingshu_plugins::PluginStatus::Available,
             enabled: true,
             tools: vec![PluginTool {
                 name: "github_issue_create".into(),
             }],
-            trust_level: edgecrab_plugins::TrustLevel::Unverified,
+            trust_level: lingshu_plugins::TrustLevel::Unverified,
             install_source: None,
             missing_env: vec!["GITHUB_TOKEN".into()],
             related_skills: vec!["github-auth".into(), "github-pr-workflow".into()],

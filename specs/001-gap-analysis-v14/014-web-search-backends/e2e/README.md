@@ -10,17 +10,17 @@ Or step by step:
 
 ```bash
 # Unit tests (30+ cases — chain, parsers, config, SSRF, rate limit)
-cargo test -p edgecrab-tools --lib web::search -- --nocapture
+cargo test -p lingshu-tools --lib web::search -- --nocapture
 
 # Mock edge cases (Hermes parity — no network)
-cargo test -p edgecrab-tools --test web_search_e2e_edge -- --test-threads=1 --nocapture
+cargo test -p lingshu-tools --test web_search_e2e_edge -- --test-threads=1 --nocapture
 
 # Core integration + live backends
-cargo test -p edgecrab-tools --test web_search_e2e -- --test-threads=1 --nocapture
-cargo test -p edgecrab-tools --test web_search_e2e -- --include-ignored --test-threads=1 --nocapture
+cargo test -p lingshu-tools --test web_search_e2e -- --test-threads=1 --nocapture
+cargo test -p lingshu-tools --test web_search_e2e -- --include-ignored --test-threads=1 --nocapture
 
 # Agent + Copilot gpt-5-mini
-cargo test -p edgecrab-core --test web_search_e2e -- --include-ignored --nocapture
+cargo test -p lingshu-core --test web_search_e2e -- --include-ignored --nocapture
 ```
 
 ## Docker SearXNG (real backend, no public instance needed)
@@ -43,7 +43,7 @@ curl 'http://127.0.0.1:8888/search?q=test&format=json' | head
 export SEARXNG_URL=http://127.0.0.1:8888
 export LINGSHU_E2E_SSRF_ALLOW_LOCALHOST=1
 export LINGSHU_SEARXNG_DOCKER_E2E=1
-cargo test -p edgecrab-tools --test web_search_e2e e2e_searxng_docker_live_search \
+cargo test -p lingshu-tools --test web_search_e2e e2e_searxng_docker_live_search \
   -- --include-ignored --test-threads=1 --nocapture
 
 docker compose -f docker-compose.searxng.yml down
@@ -53,7 +53,7 @@ Keep the container running for debugging: `SEARXNG_E2E_LEAVE_RUNNING=1 ./run-sea
 
 ## Hermes parity matrix
 
-| Hermes scenario | EdgeCrab test |
+| Hermes scenario | Lingshu test |
 |-----------------|---------------|
 | Empty results = success | `e2e_empty_results_success_not_fallback`, `parse_empty_results_is_success_shape` |
 | 429 → fallback | `e2e_fallback_from_rate_limited_primary`, `chain_fallback_policy_end_to_end` |

@@ -1,4 +1,4 @@
-# EdgeCrab SDK — CLI/SDK Parity Analysis
+# Lingshu SDK — CLI/SDK Parity Analysis
 
 > **Cross-references:** [SPEC](02-SPEC.md) | [IMPL](06-IMPLEMENTATION.md) | [ROADMAP](ROADMAP-STATUS.md) | [ASSESSMENT](ASSESSMENT.md)
 > **Date:** 2026-04-16
@@ -8,11 +8,11 @@
 
 ## 1. Motivation
 
-The EdgeCrab CLI/TUI exposes **46 slash commands**, **30+ subcommands**, and **100+ configuration keys**. The SDK currently surfaces approximately 20% of the underlying capabilities. This document identifies every feature gap, applies First Principles / DRY / SOLID analysis to determine which gaps add value to the SDK, and produces an actionable design for closing them.
+The Lingshu CLI/TUI exposes **46 slash commands**, **30+ subcommands**, and **100+ configuration keys**. The SDK currently surfaces approximately 20% of the underlying capabilities. This document identifies every feature gap, applies First Principles / DRY / SOLID analysis to determine which gaps add value to the SDK, and produces an actionable design for closing them.
 
 ### 1.1 Design Filter (What Belongs in an SDK?)
 
-**First Principles:** SDK users are developers embedding EdgeCrab in their applications. They need programmatic access to agent capabilities — not TUI rendering, system administration, or device-specific features.
+**First Principles:** SDK users are developers embedding Lingshu in their applications. They need programmatic access to agent capabilities — not TUI rendering, system administration, or device-specific features.
 
 **SOLID applied:**
 - **S** — Each SDK module owns one concern (Agent, Config, Session, Catalog, Tools)
@@ -50,7 +50,7 @@ The EdgeCrab CLI/TUI exposes **46 slash commands**, **30+ subcommands**, and **1
 
 ### 2.2 Features in Rust Core But NOT Exposed to Python/Node.js
 
-These exist in `edgecrab-sdk-core` but are missing from the FFI bindings:
+These exist in `lingshu-sdk-core` but are missing from the FFI bindings:
 
 | Feature | Rust Core Method | Python | Node.js | Impact |
 |---------|-----------------|--------|---------|--------|
@@ -66,7 +66,7 @@ These exist in `edgecrab-sdk-core` but are missing from the FFI bindings:
 | chat_in_cwd | `SdkAgent::chat_in_cwd()` | ❌ | ✅ | Python can't set CWD per-chat |
 | session_snapshot | `SdkAgent::session_snapshot()` | ❌ | ❌ | No raw snapshot access |
 
-### 2.3 Features in edgecrab-core But NOT in SDK Core
+### 2.3 Features in lingshu-core But NOT in SDK Core
 
 These exist in the main runtime but have no SDK wrapper:
 
@@ -137,7 +137,7 @@ Applying the design filter, these are the features worth adding, grouped by phas
 
 ### Phase B — New SDK Core Capabilities
 
-**Principle:** Add capabilities that exist in `edgecrab-core` but not yet in `edgecrab-sdk-core`.
+**Principle:** Add capabilities that exist in `lingshu-core` but not yet in `lingshu-sdk-core`.
 
 | Item | Description | Core Method | Design |
 |------|------------|-------------|--------|
@@ -151,7 +151,7 @@ Applying the design filter, these are the features worth adding, grouped by phas
 
 ### Phase C — Differentiation Features
 
-**Principle:** Features that make EdgeCrab SDK uniquely powerful vs. competitors.
+**Principle:** Features that make Lingshu SDK uniquely powerful vs. competitors.
 
 | Item | Description | Design |
 |------|------------|--------|
@@ -176,7 +176,7 @@ config = Config.load()
 config.set_default_model("openai/gpt-4.1")
 config.set_max_iterations(120)
 config.set_temperature(0.7)
-config.save()  # Writes to ~/.edgecrab/config.yaml
+config.save()  # Writes to ~/.lingshu/config.yaml
 ```
 
 **Node.js:**
@@ -188,7 +188,7 @@ config.setTemperature(0.7);
 config.save();
 ```
 
-**Code evidence:** `SdkConfig` in `crates/edgecrab-sdk-core/src/config.rs` lines 66-98.
+**Code evidence:** `SdkConfig` in `crates/lingshu-sdk-core/src/config.rs` lines 66-98.
 
 ### 4.2 Session Management (Phase A + B)
 
@@ -196,10 +196,10 @@ Standalone `Session` class for querying session DB without an agent:
 
 **Python:**
 ```python
-from edgecrab import Session
+from lingshu import Session
 
 db = Session.open()  # Default path
-# or: db = Session.open("~/.edgecrab/sessions.db")
+# or: db = Session.open("~/.lingshu/sessions.db")
 
 sessions = db.list_sessions(limit=20)
 hits = db.search_sessions("auth refactor", limit=10)
@@ -209,13 +209,13 @@ db.rename("ses_abc123", "Auth Refactor Sprint")
 count = db.prune(older_than_days=90)
 ```
 
-**Code evidence:** `SdkSession` in `crates/edgecrab-sdk-core/src/session.rs` already has `open()`, `list_sessions()`, `search_sessions()`, `get_messages()`, `delete_session()`. Only `prune()` and `rename()` need core additions.
+**Code evidence:** `SdkSession` in `crates/lingshu-sdk-core/src/session.rs` already has `open()`, `list_sessions()`, `search_sessions()`, `get_messages()`, `delete_session()`. Only `prune()` and `rename()` need core additions.
 
 ### 4.3 ModelCatalog Completeness (Phase A)
 
 **Python:**
 ```python
-from edgecrab import ModelCatalog
+from lingshu import ModelCatalog
 
 catalog = ModelCatalog()
 
@@ -235,7 +235,7 @@ default = catalog.default_model_for("anthropic")
 # -> "claude-sonnet-4"
 ```
 
-**Code evidence:** `SdkModelCatalog` in `crates/edgecrab-sdk-core/src/types.rs` lines 37-53.
+**Code evidence:** `SdkModelCatalog` in `crates/lingshu-sdk-core/src/types.rs` lines 37-53.
 
 ### 4.4 Force Compress (Phase B)
 
@@ -252,7 +252,7 @@ await agent.compress()  # Triggers structural + LLM-based compression
 
 **Implementation:** Add `compress()` to `SdkAgent` that calls `self.inner.force_compress().await`.
 
-**Code evidence:** `Agent::force_compress()` in `crates/edgecrab-core/src/agent.rs` line 1049.
+**Code evidence:** `Agent::force_compress()` in `crates/lingshu-core/src/agent.rs` line 1049.
 
 ### 4.5 Approval Workflow (Phase B)
 
@@ -260,7 +260,7 @@ The most impactful missing feature. Without it, embedded agents can execute dang
 
 **Python:**
 ```python
-from edgecrab import Agent, ApprovalRequest, ApprovalChoice
+from lingshu import Agent, ApprovalRequest, ApprovalChoice
 
 def my_handler(request: ApprovalRequest) -> ApprovalChoice:
     print(f"Command: {request.command}")
@@ -280,23 +280,23 @@ agent = Agent(
 2. In `build()`, install a handler that intercepts `Approval` events
 3. Bridge the `oneshot::Sender` to a blocking call to the foreign function
 
-**Code evidence:** `StreamEvent::Approval` in `crates/edgecrab-core/src/agent.rs`, `ApprovalChoice` already exported from `edgecrab-sdk-core`.
+**Code evidence:** `StreamEvent::Approval` in `crates/lingshu-core/src/agent.rs`, `ApprovalChoice` already exported from `lingshu-sdk-core`.
 
 ### 4.6 Health Check (Phase B)
 
 **Python:**
 ```python
-from edgecrab import HealthCheck
+from lingshu import HealthCheck
 
 results = HealthCheck.run()
 for r in results:
     print(f"{r.name}: {'✅' if r.ok else '❌'} {r.message}")
-    # "config_exists: ✅ ~/.edgecrab/config.yaml found"
+    # "config_exists: ✅ ~/.lingshu/config.yaml found"
     # "anthropic_key: ✅ ANTHROPIC_API_KEY set"
     # "anthropic_ping: ✅ 142ms latency"
 ```
 
-**Implementation:** Extract the check logic from `crates/edgecrab-cli/src/doctor.rs` into a reusable `edgecrab-sdk-core` module. The doctor checks are currently CLI-coupled (they print Rich-style output); the SDK version returns structured data.
+**Implementation:** Extract the check logic from `crates/lingshu-cli/src/doctor.rs` into a reusable `lingshu-sdk-core` module. The doctor checks are currently CLI-coupled (they print Rich-style output); the SDK version returns structured data.
 
 ---
 
@@ -336,26 +336,26 @@ These features were explicitly evaluated and rejected:
 
 | CLI Command | SDK Equivalent | Status |
 |-------------|---------------|--------|
-| `edgecrab chat <prompt>` | `agent.chat(prompt)` | ✅ Implemented |
-| `edgecrab -q <prompt>` | `agent.chat(prompt)` | ✅ Implemented |
-| `edgecrab setup` | `Config.load()` + env vars | ✅ Implemented (different UX) |
-| `edgecrab doctor` | `HealthCheck.run()` | ❌ **Phase B.6** |
-| `edgecrab version` | `edgecrab::VERSION` | ✅ Available as const |
-| `edgecrab sessions list` | `Session.list_sessions()` | ⚠️ Rust only (Phase A.8) |
-| `edgecrab sessions browse` | `Session.search_sessions()` | ⚠️ Rust only (Phase A.8) |
-| `edgecrab sessions export` | `agent.export()` | ✅ Implemented |
-| `edgecrab sessions delete` | `Session.delete_session()` | ⚠️ Rust only (Phase A.9) |
-| `edgecrab sessions prune` | `Session.prune()` | ❌ **Phase B.3** |
-| `edgecrab sessions stats` | `Session.stats()` | ❌ **Phase B.5** |
-| `edgecrab model` | `agent.set_model()` | ❌ **Phase C.3** |
-| `edgecrab config show` | `Config.load()` | ✅ Implemented |
-| `edgecrab config set` | `Config.set_*()` | ⚠️ Rust only (Phase A.2-A.4) |
-| `edgecrab tools list` | `agent.tool_names()` | ✅ Implemented |
-| `edgecrab mcp list` | `Config.mcp_servers` | ✅ Via config |
-| `edgecrab plugins list` | — | ❌ Not planned (anti-target) |
-| `edgecrab skills list` | — | ❌ Not planned (anti-target) |
-| `edgecrab profile use` | `Config.load_profile()` | ✅ Implemented |
-| `edgecrab insights` | `Session.stats()` | ❌ **Phase B.5** |
+| `lingshu chat <prompt>` | `agent.chat(prompt)` | ✅ Implemented |
+| `lingshu -q <prompt>` | `agent.chat(prompt)` | ✅ Implemented |
+| `lingshu setup` | `Config.load()` + env vars | ✅ Implemented (different UX) |
+| `lingshu doctor` | `HealthCheck.run()` | ❌ **Phase B.6** |
+| `lingshu version` | `lingshu::VERSION` | ✅ Available as const |
+| `lingshu sessions list` | `Session.list_sessions()` | ⚠️ Rust only (Phase A.8) |
+| `lingshu sessions browse` | `Session.search_sessions()` | ⚠️ Rust only (Phase A.8) |
+| `lingshu sessions export` | `agent.export()` | ✅ Implemented |
+| `lingshu sessions delete` | `Session.delete_session()` | ⚠️ Rust only (Phase A.9) |
+| `lingshu sessions prune` | `Session.prune()` | ❌ **Phase B.3** |
+| `lingshu sessions stats` | `Session.stats()` | ❌ **Phase B.5** |
+| `lingshu model` | `agent.set_model()` | ❌ **Phase C.3** |
+| `lingshu config show` | `Config.load()` | ✅ Implemented |
+| `lingshu config set` | `Config.set_*()` | ⚠️ Rust only (Phase A.2-A.4) |
+| `lingshu tools list` | `agent.tool_names()` | ✅ Implemented |
+| `lingshu mcp list` | `Config.mcp_servers` | ✅ Via config |
+| `lingshu plugins list` | — | ❌ Not planned (anti-target) |
+| `lingshu skills list` | — | ❌ Not planned (anti-target) |
+| `lingshu profile use` | `Config.load_profile()` | ✅ Implemented |
+| `lingshu insights` | `Session.stats()` | ❌ **Phase B.5** |
 | `/model` | Constructor param | ✅ Implemented |
 | `/new` | `agent.new_session()` | ✅ Implemented |
 | `/retry` | `agent.chat(last_message)` | ✅ User-space |

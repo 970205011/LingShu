@@ -5,7 +5,7 @@
 
 > G15: Make 32 KiB write limit configurable.
 > G16: Reset read tracker after compression.
-> Cross-ref: Hermes `reset_file_dedup()`, edgecrab `edit_contract.rs`
+> Cross-ref: Hermes `reset_file_dedup()`, lingshu `edit_contract.rs`
 
 ---
 
@@ -48,11 +48,11 @@ But:
 
 | File | Change |
 |------|--------|
-| `edgecrab-core/src/config.rs` | Add `max_write_payload_kib: u32` to `AppConfig` with default 32 |
-| `edgecrab-tools/src/edit_contract.rs` | Change functions to accept `max_bytes: usize` parameter |
-| `edgecrab-tools/src/tools/file_write.rs` | Pass `ctx.config.max_write_payload_bytes()` to enforce fn |
-| `edgecrab-tools/src/tools/file_patch.rs` | Pass `ctx.config.max_write_payload_bytes()` to enforce fn |
-| `edgecrab-core/src/prompt_builder.rs` | Read limit from config instead of constant |
+| `lingshu-core/src/config.rs` | Add `max_write_payload_kib: u32` to `AppConfig` with default 32 |
+| `lingshu-tools/src/edit_contract.rs` | Change functions to accept `max_bytes: usize` parameter |
+| `lingshu-tools/src/tools/file_write.rs` | Pass `ctx.config.max_write_payload_bytes()` to enforce fn |
+| `lingshu-tools/src/tools/file_patch.rs` | Pass `ctx.config.max_write_payload_bytes()` to enforce fn |
+| `lingshu-core/src/prompt_builder.rs` | Read limit from config instead of constant |
 
 ### API Change
 

@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-EdgeCrab already had a strong `/model` selector, but adjacent routing controls were uneven:
+Lingshu already had a strong `/model` selector, but adjacent routing controls were uneven:
 
 - smart-routing `cheap_model` existed in config but lacked equivalent interactive UX
 - Mixture-of-Agents defaults were effectively hardcoded unless each tool call supplied overrides
@@ -14,7 +14,7 @@ That created a quality gap inside the same product area. Users could set the pri
 
 ## Decision
 
-EdgeCrab treats model-routing configuration as one coherent operator surface:
+Lingshu treats model-routing configuration as one coherent operator surface:
 
 - `/model` remains the primary-model selector
 - `/cheap_model` reuses the same full-screen selector pattern as `/model`
@@ -59,7 +59,7 @@ This follows first principles:
 
 ## References
 
-- [`crates/edgecrab-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/app.rs)
-- [`crates/edgecrab-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/commands.rs)
-- [`crates/edgecrab-core/src/config.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-core/src/config.rs)
-- [`crates/edgecrab-tools/src/tools/mixture_of_agents.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-tools/src/tools/mixture_of_agents.rs)
+- [`crates/lingshu-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/app.rs)
+- [`crates/lingshu-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/commands.rs)
+- [`crates/lingshu-core/src/config.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-core/src/config.rs)
+- [`crates/lingshu-tools/src/tools/mixture_of_agents.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-tools/src/tools/mixture_of_agents.rs)

@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/router/ (NEW module)                     │
+   │       lingshu-core/src/router/ (NEW module)                     │
    │                                                                  │
    │   mod.rs                                                         │
    │   classifier.rs    — signals → Tier enum                         │
@@ -24,7 +24,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/agent.rs                                  │
+   │       lingshu-core/src/agent.rs                                  │
    │                                                                  │
    │   before each provider.chat() call:                              │
    │     let model = router::route(latest_msg, &messages, &cfg);      │
@@ -37,10 +37,10 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-core/src/router/` |
+| **New module** | `crates/lingshu-core/src/router/` |
 | **Config** | `router.auto: true|false` (default false initially); `router.tiers.quick: "openai/gpt-5-mini"`, `router.tiers.default: "anthropic/claude-sonnet-4.6"`, `router.tiers.code: "anthropic/claude-opus-4.6"`, `router.tiers.vision: "google/gemini-2.5-flash"` |
 | **Per-turn override** | parse `^@(\w[\w/-]+)\s+` prefix from user message |
-| **Stats** | append per-turn record to `~/.edgecrab/router-stats.jsonl`; `/router stats` summarises last N days |
+| **Stats** | append per-turn record to `~/.lingshu/router-stats.jsonl`; `/router stats` summarises last N days |
 | **Slash command** | `/router auto on|off`, `/router stats`, `/router show` (current tier mapping) |
 | **Streaming** | if mid-stream, do NOT switch models (would break partial context); router decision happens at top of new turn only |
 | **Cost diff calc** | use `pricing.rs`; estimate input tokens via `tiktoken` (or heuristic 4 chars/token); compute `(price_default - price_chosen) * estimated_tokens` |

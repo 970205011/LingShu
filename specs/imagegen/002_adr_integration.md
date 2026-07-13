@@ -1,4 +1,4 @@
-# ADR-002: Integration with EdgeCrab Tool System
+# ADR-002: Integration with Lingshu Tool System
 
 **Spec ID:** IMAGEGEN-002  
 **Type:** Architecture Decision Record  
@@ -11,7 +11,7 @@
 ## Context
 
 The `ImageGenProvider` trait lives in `edgequake-llm`. The agent interacts with
-capabilities through **tools** registered in `edgecrab-tools`. We must decide:
+capabilities through **tools** registered in `lingshu-tools`. We must decide:
 
 1. How the tool accesses the provider (constructor injection vs env detection)
 2. How the tool is named and what schema it exposes
@@ -67,7 +67,7 @@ inline on each call.
 
 ## Option C — Separate image-gen tool binary / sub-process
 
-Call an external `edgecrab-imagegen` binary as a child process.
+Call an external `lingshu-imagegen` binary as a child process.
 
 ### Cons
 - Process spawn overhead (seconds for each image)
@@ -83,7 +83,7 @@ Call an external `edgecrab-imagegen` binary as a child process.
 ### ToolContext change
 
 ```rust
-// edgecrab-tools/src/registry.rs  (illustrative)
+// lingshu-tools/src/registry.rs  (illustrative)
 
 pub struct ToolContext {
     pub llm:       Arc<dyn LLMProvider>,
@@ -148,7 +148,7 @@ Output (returned to agent):
     "count":     1,
     "images": [
       {
-        "path":      "/home/user/.edgecrab/image_cache/abc123.jpeg",
+        "path":      "/home/user/.lingshu/image_cache/abc123.jpeg",
         "url":       "https://cdn.fal.ai/...",  // FAL only
         "width":     1024,
         "height":    768,
@@ -167,7 +167,7 @@ Output (returned to agent):
 
 ```
   File system layout:
-  ~/.edgecrab/
+  ~/.lingshu/
   └── image_cache/
       ├── fal/
       │   └── {sha256_of_request}.jpeg
@@ -207,7 +207,7 @@ forcing GCP credentials on users who only need text generation.
 ## Integration Diagram
 
 ```
-  +--[ edgecrab-cli / gateway ]--------------------------+
+  +--[ lingshu-cli / gateway ]--------------------------+
   |                                                      |
   |  ProviderFactory::from_env()          -- LLM         |
   |  ImageGenFactory::from_env()          -- ImageGen    |
@@ -218,7 +218,7 @@ forcing GCP credentials on users who only need text generation.
   +--------|---------------------------------------------+
            |
            v  (ToolHandler::handle)
-  +--[ edgecrab-tools ]----------------------------------+
+  +--[ lingshu-tools ]----------------------------------+
   |                                                      |
   |   generate_image tool                                |
   |      |                                               |

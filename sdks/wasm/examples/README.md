@@ -1,8 +1,8 @@
-# EdgeCrab WASM SDK Examples
+# Lingshu WASM SDK Examples
 
 ## WHY
 
-These examples show you how to use the EdgeCrab agent directly from JavaScript — through a compiled WASM package. Whether you are targeting a browser, an edge runtime, or Node.js, the same API applies.
+These examples show you how to use the Lingshu agent directly from JavaScript — through a compiled WASM package. Whether you are targeting a browser, an edge runtime, or Node.js, the same API applies.
 
 Start with the `basic_usage.mjs` to get your first working chat, then look at the E2E smoke test when you want proof that every API surface works.
 

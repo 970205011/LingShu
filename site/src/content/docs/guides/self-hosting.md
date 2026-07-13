@@ -1,11 +1,11 @@
 ---
 title: Self-Hosting with Docker
-description: Production-ready EdgeCrab gateway deployment with docker-compose, Nginx reverse proxy, TLS, health monitoring, and log management.
+description: Production-ready Lingshu gateway deployment with docker-compose, Nginx reverse proxy, TLS, health monitoring, and log management.
 sidebar:
   order: 3
 ---
 
-Deploy EdgeCrab as a persistent gateway service that your team or tooling can connect to over HTTP. This guide covers a production-ready setup with Nginx, TLS, health checks, and monitoring.
+Deploy Lingshu as a persistent gateway service that your team or tooling can connect to over HTTP. This guide covers a production-ready setup with Nginx, TLS, health checks, and monitoring.
 
 ---
 
@@ -16,7 +16,7 @@ Deploy EdgeCrab as a persistent gateway service that your team or tooling can co
                          │
                     Nginx (TLS)
                          │ :443 → :8642
-                    EdgeCrab Gateway
+                    Lingshu Gateway
                          │
                     LLM Providers
                    (OpenAI, Anthropic, …)
@@ -35,8 +35,8 @@ Deploy EdgeCrab as a persistent gateway service that your team or tooling can co
 ## Step 1 — Clone and Configure
 
 ```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
+git clone https://github.com/970205011/lingshu
+cd lingshu
 cp .env.example .env
 ```
 
@@ -60,14 +60,14 @@ LINGSHU_LOG_LEVEL=info
 version: '3.9'
 
 services:
-  edgecrab:
-    image: ghcr.io/raphaelmansuy/edgecrab:latest
+  lingshu:
+    image: ghcr.io/raphaelmansuy/lingshu:latest
     restart: unless-stopped
     env_file: .env
     ports:
       - "127.0.0.1:8642:8642"    # Bind to localhost only — Nginx handles external
     volumes:
-      - edgecrab-data:/root/.edgecrab
+      - lingshu-data:/root/.lingshu
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8642/health"]
       interval: 30s
@@ -81,7 +81,7 @@ services:
         max-file: "5"
 
 volumes:
-  edgecrab-data:
+  lingshu-data:
     driver: local
 ```
 
@@ -89,7 +89,7 @@ Start:
 
 ```bash
 docker compose up -d
-docker compose logs -f edgecrab
+docker compose logs -f lingshu
 ```
 
 Verify:
@@ -106,7 +106,7 @@ curl http://localhost:8642/health
 For TLS termination and a clean hostname:
 
 ```nginx
-# /etc/nginx/sites-available/edgecrab
+# /etc/nginx/sites-available/lingshu
 server {
     listen 443 ssl http2;
     server_name agent.yourdomain.com;
@@ -116,7 +116,7 @@ server {
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_session_cache   shared:SSL:10m;
 
-    # Proxy to EdgeCrab
+    # Proxy to Lingshu
     location / {
         proxy_pass         http://127.0.0.1:8642;
         proxy_http_version 1.1;
@@ -139,7 +139,7 @@ server {
 Enable and test:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/edgecrab /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/lingshu /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
 ```
@@ -156,14 +156,14 @@ sudo certbot --nginx -d agent.yourdomain.com
 
 ## Step 5 — Persistent Data
 
-The `edgecrab-data` volume stores all persistent state. Back it up regularly:
+The `lingshu-data` volume stores all persistent state. Back it up regularly:
 
 ```bash
 # Backup volume to a tar file
 docker run --rm \
-  -v edgecrab-data:/root/.edgecrab \
+  -v lingshu-data:/root/.lingshu \
   -v $(pwd):/backup \
-  alpine tar czf /backup/edgecrab-backup-$(date +%Y%m%d).tar.gz /root/.edgecrab
+  alpine tar czf /backup/lingshu-backup-$(date +%Y%m%d).tar.gz /root/.lingshu
 ```
 
 ---
@@ -183,7 +183,7 @@ Expected: 200 OK
 
 ```bash
 # Check how many times the container has restarted
-docker inspect edgecrab --format '{{.RestartCount}}'
+docker inspect lingshu --format '{{.RestartCount}}'
 ```
 
 ---
@@ -205,21 +205,21 @@ Rolling update with zero downtime requires a load balancer in front of multiple 
 - **Use `--bind 127.0.0.1:8642`** (the default) so the port is only accessible locally
 - **Store API keys in `.env`** — never bake them into the Docker image
 - **Rotate API keys regularly** and update `.env` + restart the container
-- **Review `security.md`** for EdgeCrab's built-in security layers
+- **Review `security.md`** for Lingshu's built-in security layers
 
 ---
 
-## Connecting from EdgeCrab CLI
+## Connecting from Lingshu CLI
 
-Point EdgeCrab's Python or Node.js SDK at your self-hosted instance:
+Point Lingshu's Python or Node.js SDK at your self-hosted instance:
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(
     model="openai/gpt-4o",
     base_url="https://agent.yourdomain.com/v1",
-    api_key="your-edgecrab-gateway-token",  # if you add auth middleware
+    api_key="your-lingshu-gateway-token",  # if you add auth middleware
 )
 ```
 
@@ -228,26 +228,26 @@ agent = Agent(
 ## Pro Tips
 
 - **Use `LINGSHU_MANAGED=1`** in production to prevent the agent from writing to its own config. This ensures your container config is the source of truth.
-- **Bind-mount `~/.edgecrab/skills/`** from a shared volume to give all gateway instances the same skills without rebuilding the image.
-- **Separate data and config volumes**: Use one volume for `~/.edgecrab/state.db` (session state) and another for `~/.edgecrab/skills/` (skills) so you can restore them independently.
+- **Bind-mount `~/.lingshu/skills/`** from a shared volume to give all gateway instances the same skills without rebuilding the image.
+- **Separate data and config volumes**: Use one volume for `~/.lingshu/state.db` (session state) and another for `~/.lingshu/skills/` (skills) so you can restore them independently.
 - **Health-check before rolling**: Wait for `/health` to return `200` before marking new containers healthy in your orchestrator.
-- **Log to stdout**: EdgeCrab writes structured JSON logs to stdout when `LINGSHU_LOG_LEVEL=info`. Use `docker compose logs -f` or ship to your logging stack.
+- **Log to stdout**: Lingshu writes structured JSON logs to stdout when `LINGSHU_LOG_LEVEL=info`. Use `docker compose logs -f` or ship to your logging stack.
 
 ---
 
 ## FAQ
 
 **What's the recommended minimum server spec?**
-For a team of 5–10: 2 vCPU, 2 GB RAM is sufficient for most workloads. EdgeCrab itself uses ~14 MB RSS; the rest is tool subprocess overhead.
+For a team of 5–10: 2 vCPU, 2 GB RAM is sufficient for most workloads. Lingshu itself uses ~14 MB RSS; the rest is tool subprocess overhead.
 
 **Does the Docker image include all dependencies (Node.js for WhatsApp, etc.)?**
-Yes. The official `ghcr.io/raphaelmansuy/edgecrab` image bundles all optional dependencies including Node.js (for the WhatsApp bridge) and Chromium (for browser tools).
+Yes. The official `ghcr.io/raphaelmansuy/lingshu` image bundles all optional dependencies including Node.js (for the WhatsApp bridge) and Chromium (for browser tools).
 
 **How do I rotate an API key without downtime?**
-Update `.env`, then run `docker compose up -d --no-deps edgecrab`. Docker Compose will restart only the EdgeCrab container with the new env, with minimal downtime.
+Update `.env`, then run `docker compose up -d --no-deps lingshu`. Docker Compose will restart only the Lingshu container with the new env, with minimal downtime.
 
 **Can I run multiple gateway instances behind a load balancer?**
-Yes, but session state is stored in `~/.edgecrab/state.db` (SQLite). For multi-instance setups, either use a shared NFS/EFS mount for the data directory, or use sticky sessions in your load balancer.
+Yes, but session state is stored in `~/.lingshu/state.db` (SQLite). For multi-instance setups, either use a shared NFS/EFS mount for the data directory, or use sticky sessions in your load balancer.
 
 **How do I enable HTTPS without a custom domain?**
 Use a self-signed cert with Nginx, or use Tailscale HTTPS which gives a `*.ts.net` certificate automatically.

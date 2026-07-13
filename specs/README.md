@@ -23,7 +23,7 @@
 ## Quick Reference
 
 ### File Stats
-- **Source:** `crates/edgecrab-core/src/agent.rs`
+- **Source:** `crates/lingshu-core/src/agent.rs`
 - **Lines:** 2,594
 - **Purpose:** Session orchestration, model hot-swap, dependency injection
 

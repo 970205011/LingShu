@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-state/src/last_session.rs (NEW)             │
+   │             lingshu-state/src/last_session.rs (NEW)             │
    │                                                                  │
    │   pub fn read_pointer() -> Option<Uuid>                          │
    │   pub fn write_pointer(id: Uuid) -> Result<()>                   │
@@ -13,7 +13,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-cli/src/setup.rs (extend)                   │
+   │             lingshu-cli/src/setup.rs (extend)                   │
    │                                                                  │
    │   fn decide_session(cfg: &Config, db: &SessionDb) -> Action {    │
    │       let mode = cfg.session.auto_resume;  // prompt|always|never│
@@ -39,14 +39,14 @@
 
 | Action | Path |
 |--------|------|
-| **Pointer module** | `crates/edgecrab-state/src/last_session.rs` |
-| **`get_session_meta` query** | new query in `crates/edgecrab-state/src/` returning `{updated_at, message_count, title}` |
-| **Launch decision** | `crates/edgecrab-cli/src/setup.rs` `decide_session` helper |
+| **Pointer module** | `crates/lingshu-state/src/last_session.rs` |
+| **`get_session_meta` query** | new query in `crates/lingshu-state/src/` returning `{updated_at, message_count, title}` |
+| **Launch decision** | `crates/lingshu-cli/src/setup.rs` `decide_session` helper |
 | **Prompt UI** | small ratatui inline prompt before main loop OR plain `dialoguer`-style stdin prompt in non-TUI launch |
 | **Update on activity** | hook in `App::push_message` or equivalent — after each user/assistant message, refresh pointer |
 | **Config** | `session.auto_resume: "prompt"` (default), `session.auto_resume_max_age_secs: 7200`, `session.auto_resume_max_messages: 200` (refuse to resume sessions over 200 msgs to avoid massive context reload — start fresh suggestion) |
 | **CLI flag overrides** | `--resume` (force resume even outside window), `--new` (force new) |
-| **Subcommand surface** | `edgecrab` (default), `edgecrab resume`, `edgecrab new` |
+| **Subcommand surface** | `lingshu` (default), `lingshu resume`, `lingshu new` |
 | **Tests** | unit tests on `decide_session` matrix; integration test creating a temp `LINGSHU_HOME` |
 
 ## Edge Cases
@@ -54,7 +54,7 @@
 - Pointer file references deleted session → ignore, start new, clear
   pointer.
 - Pointer file unreadable / corrupt → log warn, start new.
-- Multiple concurrent `edgecrab` launches → pointer file might race;
+- Multiple concurrent `lingshu` launches → pointer file might race;
   use atomic rename for write, last-writer-wins is acceptable.
 - ACP/gateway entrypoints do NOT use auto-resume (they manage their
   own session keys per platform user).

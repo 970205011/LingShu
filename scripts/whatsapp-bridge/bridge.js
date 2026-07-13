@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * EdgeCrab WhatsApp Bridge
+ * Lingshu WhatsApp Bridge
  *
  * Standalone Node.js process that connects to WhatsApp via Baileys
  * and exposes HTTP endpoints for the Rust gateway adapter.
@@ -15,7 +15,7 @@
  *   GET  /health         - Health check
  *
  * Usage:
- *   node bridge.js --port 3000 --session ~/.edgecrab/whatsapp/session
+ *   node bridge.js --port 3000 --session ~/.lingshu/whatsapp/session
  */
 
 import { makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys';
@@ -41,14 +41,14 @@ const WHATSAPP_DEBUG =
   ['1', 'true', 'yes', 'on'].includes(process.env.WHATSAPP_DEBUG.toLowerCase());
 
 const PORT = parseInt(getArg('port', '3000'), 10);
-const SESSION_DIR = getArg('session', path.join(process.env.HOME || '~', '.edgecrab', 'whatsapp', 'session'));
-const IMAGE_CACHE_DIR = path.join(process.env.HOME || '~', '.edgecrab', 'image_cache');
-const DOCUMENT_CACHE_DIR = path.join(process.env.HOME || '~', '.edgecrab', 'document_cache');
-const AUDIO_CACHE_DIR = path.join(process.env.HOME || '~', '.edgecrab', 'audio_cache');
+const SESSION_DIR = getArg('session', path.join(process.env.HOME || '~', '.lingshu', 'whatsapp', 'session'));
+const IMAGE_CACHE_DIR = path.join(process.env.HOME || '~', '.lingshu', 'image_cache');
+const DOCUMENT_CACHE_DIR = path.join(process.env.HOME || '~', '.lingshu', 'document_cache');
+const AUDIO_CACHE_DIR = path.join(process.env.HOME || '~', '.lingshu', 'audio_cache');
 const PAIR_ONLY = args.includes('--pair-only');
 const WHATSAPP_MODE = getArg('mode', process.env.WHATSAPP_MODE || 'self-chat'); // "bot" or "self-chat"
 const ALLOWED_USERS = (process.env.WHATSAPP_ALLOWED_USERS || '').split(',').map(s => s.trim()).filter(Boolean);
-const DEFAULT_REPLY_PREFIX = '\u2695 *EdgeCrab Agent*\n────────────\n';
+const DEFAULT_REPLY_PREFIX = '\u2695 *Lingshu Agent*\n────────────\n';
 const REPLY_PREFIX = process.env.WHATSAPP_REPLY_PREFIX === undefined
   ? DEFAULT_REPLY_PREFIX
   : process.env.WHATSAPP_REPLY_PREFIX.replace(/\\n/g, '\n');
@@ -177,7 +177,7 @@ async function startSocket() {
     auth: state,
     logger,
     printQRInTerminal: false,
-    browser: ['EdgeCrab Agent', 'Chrome', '120.0'],
+    browser: ['Lingshu Agent', 'Chrome', '120.0'],
     syncFullHistory: false,
     markOnlineOnConnect: false,
     // Required for Baileys 7.x: without this, incoming messages that need
@@ -272,10 +272,10 @@ async function startSocket() {
 
       // Filter messages from contacts (not sent by the user themselves).
       //
-      // Self-chat mode: EdgeCrab reacts only to the user's own messages typed in
+      // Self-chat mode: Lingshu reacts only to the user's own messages typed in
       // their "Saved Messages" / self-chat window (handled by the fromMe block above).
       // Any reply that arrives FROM a contact must be silently dropped — forwarding
-      // it would cause EdgeCrab to reply into a third-party conversation by mistake.
+      // it would cause Lingshu to reply into a third-party conversation by mistake.
       //
       // Bot mode: enforce the allowlist when one is configured; allow all contacts
       // when the list is empty (open-access bot).
@@ -369,7 +369,7 @@ async function startSocket() {
         body = `[${mediaType} received]`;
       }
 
-      // Ignore EdgeCrab's own reply messages in self-chat mode to avoid loops.
+      // Ignore Lingshu's own reply messages in self-chat mode to avoid loops.
       if (msg.key.fromMe && ((REPLY_PREFIX && body.startsWith(REPLY_PREFIX)) || recentlySentIds.has(msg.key.id))) {
         if (WHATSAPP_DEBUG) {
           try { console.log(JSON.stringify({ event: 'ignored', reason: 'agent_echo', chatId, messageId: msg.key.id })); } catch {}

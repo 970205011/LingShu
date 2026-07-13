@@ -1,4 +1,4 @@
-# EdgeCrab — Implementation Mission Plan
+# Lingshu — Implementation Mission Plan
 
 > Tracks progress across all phases. Checkboxes are updated as work completes.
 
@@ -12,7 +12,7 @@
 - [x] Add `#[deny(clippy::unwrap_used)]` to lib crates
 - [x] Verify `cargo build` compiles all crates
 
-### 0.2 Types Crate (`edgecrab-types`)
+### 0.2 Types Crate (`lingshu-types`)
 - [x] Define `Message`, `Role`, `Content`, `ContentPart`
 - [x] Define `ToolCall`, `FunctionCall`
 - [x] Define `Usage`, `Cost`
@@ -21,7 +21,7 @@
 - [x] Define constants (`DEFAULT_MODEL`, etc.)
 - [x] Write unit tests for serialization round-trips
 
-### 0.3 Error Handling (`edgecrab-types`)
+### 0.3 Error Handling (`lingshu-types`)
 - [x] Define `AgentError` enum
 - [x] Define `ToolError` enum with retry strategies
 - [x] Implement `Display`, `Error` via `thiserror`
@@ -43,7 +43,7 @@
 
 ## Phase 1 — Core Agent
 
-### 1.1 State Management (`edgecrab-state`)
+### 1.1 State Management (`lingshu-state`)
 - [x] Implement `SessionDb` with rusqlite (WAL mode)
 - [x] Write contention tuning (jitter retry, checkpoint)
 - [x] Session CRUD operations
@@ -53,15 +53,15 @@
 - [x] Session search with BM25 ranking
 - [x] Write tests: concurrent access, WAL correctness
 
-### 1.2 Config System (`edgecrab-core`)
+### 1.2 Config System (`lingshu-core`)
 - [x] Implement `AppConfig` with serde_yml deserialization
-- [x] Implement `edgecrab_home()` directory resolution
+- [x] Implement `lingshu_home()` directory resolution
 - [x] CLI arg merging over config file
 - [x] Environment variable override support
 - [x] Config validation with helpful error messages
 - [x] Write tests: default config, partial config, env overrides
 
-### 1.3 Security Crate (`edgecrab-security`)
+### 1.3 Security Crate (`lingshu-security`)
 - [x] Path traversal prevention (`resolve_safe_path`)
 - [x] URL safety (SSRF prevention)
 - [x] Command injection scanning (~30 patterns)
@@ -70,14 +70,14 @@
 - [x] Approval policy engine
 - [x] Write tests for each security check with bypass attempts
 
-### 1.4 Agent Struct & Builder (`edgecrab-core`)
+### 1.4 Agent Struct & Builder (`lingshu-core`)
 - [x] Implement `Agent` struct
 - [x] Implement `AgentBuilder` with type-safe builder pattern
 - [x] Implement `IterationBudget` with `AtomicU32`
 - [x] Implement `CancellationToken` interrupt handling
 - [x] Wire edgequake-llm provider into Agent
 
-### 1.5 Prompt Builder (`edgecrab-core`)
+### 1.5 Prompt Builder (`lingshu-core`)
 - [x] Implement `PromptBuilder`
 - [x] Context file discovery (SOUL.md, AGENTS.md)
 - [x] Platform-specific hints
@@ -85,7 +85,7 @@
 - [x] Skills section injection
 - [x] Write tests: prompt assembly
 
-### 1.6 Conversation Loop (`edgecrab-core`)
+### 1.6 Conversation Loop (`lingshu-core`)
 - [x] Implement `run_conversation()`
 - [x] API call with retry + exponential backoff
 - [x] Tool call extraction and dispatch
@@ -95,14 +95,14 @@
 - [x] Streaming response consumption
 - [x] Write integration tests: full loop with MockProvider
 
-### 1.7 Context Compression (`edgecrab-core`)
+### 1.7 Context Compression (`lingshu-core`)
 - [x] Implement `ContextCompressor`
 - [x] Token estimation
 - [x] Chunked summarization via cheaper model
 - [x] Preflight compression
 - [x] Write tests: compression ratio, protected messages
 
-### 1.8 Model Routing (`edgecrab-core`)
+### 1.8 Model Routing (`lingshu-core`)
 - [x] Implement `ModelRouter`
 - [x] Provider fallback chain
 - [x] API mode detection
@@ -118,7 +118,7 @@
 
 ## Phase 2 — CLI & Tools
 
-### 2.1 Tool Registry (`edgecrab-tools`)
+### 2.1 Tool Registry (`lingshu-tools`)
 - [x] Implement `ToolHandler` trait (async execute, schema, name, toolset)
 - [x] Implement `ToolSchema` struct
 - [x] Implement `ToolContext` struct
@@ -155,7 +155,7 @@
 - [x] Write tests: read empty, write+read roundtrip, skill listing, traversal blocked
 
 ### 2.5 Session & Search Tools
-- [x] `session_search` — FTS5 full-text search via edgecrab-state SessionDb
+- [x] `session_search` — FTS5 full-text search via lingshu-state SessionDb
 
 ### 2.6 Advanced Tools (stubs)
 - [x] `execute_code` — sandboxed code execution stub (unavailable)
@@ -164,7 +164,7 @@
 - [x] `send_message` — cross-platform messaging stub (unavailable)
 - [x] Macro-based stub_tool! for consistent registration
 
-### 2.8 CLI Application (`edgecrab-cli`)
+### 2.8 CLI Application (`lingshu-cli`)
 - [x] clap argument parsing with derive macros
 - [x] ratatui TUI layout (input, output, status bar)
 - [x] Event loop (crossterm events + agent async events)
@@ -186,7 +186,7 @@
 
 ## Phase 3 — Gateway
 
-### 3.1 Gateway Core (`edgecrab-gateway`)
+### 3.1 Gateway Core (`lingshu-gateway`)
 - [x] Implement `PlatformAdapter` trait (IncomingMessage, OutgoingMessage, MessageMetadata)
 - [x] Implement `SessionManager` with `DashMap` (resolve, remove, cleanup)
 - [x] Implement `DeliveryRouter` with message splitting (paragraph > newline > space > hard cut)
@@ -215,7 +215,7 @@
 
 ## Phase 4 — Advanced Features
 
-### 4.3 ACP Server (`edgecrab-acp`)
+### 4.3 ACP Server (`lingshu-acp`)
 - [x] Implement ACP protocol types (JSON-RPC 2.0 envelope, ACP request/response structs)
 - [x] Implement `SessionManager` with `DashMap` (create, get, remove, fork, list, update_cwd)
 - [x] Implement `AcpServer` with JSON-RPC stdio transport and method dispatch
@@ -225,7 +225,7 @@
 - [x] Full session lifecycle: new → prompt → fork → cancel → list
 - [x] Write tests: protocol, session, permission, server dispatch, slash commands (32 tests)
 
-### 4.5 Migration Tool (`edgecrab-migrate`)
+### 4.5 Migration Tool (`lingshu-migrate`)
 - [x] Implement `HermesMigrator` (config, memory, skills, env migration)
 - [x] Implement `MigrationReport` + `MigrationItem` + `MigrationStatus`
 - [x] Implement env var compatibility layer (`compat.rs`)
@@ -254,7 +254,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Process tool — `run_process` with tokio::process background spawning + ring buffer
 - [x] Web tools — DuckDuckGo Instant Answer API + reqwest HTML extraction with SSRF guard
 - [x] Context compression — LLM-powered summarization via `compress_with_llm()` (structural fallback)
-- [x] YAML skin engine — `~/.edgecrab/skin.yaml` → `SkinConfig` → `Theme::from_skin()` with hex colors
+- [x] YAML skin engine — `~/.lingshu/skin.yaml` → `SkinConfig` → `Theme::from_skin()` with hex colors
 - [x] Streaming token display — `Agent::chat_streaming()` + `StreamEvent` channel + TUI chunk append
 - [x] E2E tests with VsCodeCopilot — 3 `#[ignore]` tests (auto-skip if no IPC socket)
 - [x] `cargo clippy` — zero warnings
@@ -276,7 +276,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 
 ## Phase 6 — CLI Parity & Superior Onboarding
 
-> Gap analysis (2026-03-28): edgecrab CLI lacks subcommands, setup wizard, doctor,
+> Gap analysis (2026-03-28): lingshu CLI lacks subcommands, setup wizard, doctor,
 > and migrate wiring that hermes has. This phase brings CLI to parity and beyond.
 
 ### 6.1 Gap Analysis Results
@@ -284,8 +284,8 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] CLI has no subcommands — hermes has: `setup`, `doctor`, `migrate`, `acp`, `version`, `gateway`, `sessions browse`
 - [x] No first-run setup wizard (hermes: `hermes setup` → interactive provider/key config)
 - [x] `/doctor` slash command is a stub — hermes has deep diagnostics
-- [x] `edgecrab migrate` subcommand not wired (migrator crate exists but no CLI entry)
-- [x] `edgecrab acp` subcommand not wired (ACP server exists but no CLI entry)
+- [x] `lingshu migrate` subcommand not wired (migrator crate exists but no CLI entry)
+- [x] `lingshu acp` subcommand not wired (ACP server exists but no CLI entry)
 - [x] Initial prompt dispatch in TUI has TODO comment (not dispatched to agent)
 - [x] Web tools are stubs (DuckDuckGo + reqwest extract not wired)
 - [ ] `cargo doc` not verified
@@ -294,16 +294,16 @@ Known stub/deferred items requiring LLM provider connectivity:
 
 ### 6.2 CLI Subcommand Restructuring
 - [x] Convert flat CLI to clap subcommand structure
-- [x] Add `edgecrab` (default → interactive TUI)
-- [x] Add `edgecrab setup` → interactive first-run setup wizard
-- [x] Add `edgecrab doctor` → diagnostics (providers, config, connectivity)
-- [x] Add `edgecrab migrate` → invoke `HermesMigrator` from edgecrab-migrate
-- [x] Add `edgecrab acp` → start ACP stdio server (edgecrab-acp)
-- [x] Add `edgecrab version` → show version + provider list
+- [x] Add `lingshu` (default → interactive TUI)
+- [x] Add `lingshu setup` → interactive first-run setup wizard
+- [x] Add `lingshu doctor` → diagnostics (providers, config, connectivity)
+- [x] Add `lingshu migrate` → invoke `HermesMigrator` from lingshu-migrate
+- [x] Add `lingshu acp` → start ACP stdio server (lingshu-acp)
+- [x] Add `lingshu version` → show version + provider list
 - [x] Write tests for all subcommand arg parsing
 
 ### 6.3 First-Run Setup Wizard
-- [x] Detect first run (no `~/.edgecrab/config.yaml`)
+- [x] Detect first run (no `~/.lingshu/config.yaml`)
 - [x] Interactive provider selection (copilot, openai, anthropic, ollama, etc.)
 - [x] API key prompt with masked input + validation
 - [x] Write config.yaml on success
@@ -311,7 +311,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Write tests: skip if config exists, write valid config
 
 ### 6.4 Doctor Command
-- [x] Check `~/.edgecrab/config.yaml` exists + valid
+- [x] Check `~/.lingshu/config.yaml` exists + valid
 - [x] Check API key env vars set
 - [x] Ping LLM provider (test call with MockProvider fallback)
 - [x] Check SQLite state DB writable
@@ -326,13 +326,13 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [ ] Write integration test: migrate from temp hermes dir
 
 ### 6.6 ACP Subcommand
-- [x] Add `edgecrab acp` that calls `AcpServer::run()` on stdin/stdout
+- [x] Add `lingshu acp` that calls `AcpServer::run()` on stdin/stdout
 - [x] Thread through config (model, toolsets)
-- [ ] Write test: `edgecrab acp` exits gracefully on empty stdin
+- [ ] Write test: `lingshu acp` exits gracefully on empty stdin
 
 ### 6.7 Initial Prompt Dispatch Fix
 - [x] Remove TODO comment in main.rs — dispatch initial prompt to agent via channel
-- [ ] Test: `edgecrab -q "hello"` returns response and exits
+- [ ] Test: `lingshu -q "hello"` returns response and exits
 
 ### 6.8 Web Tools Real Implementation
 - [x] `web_search` — DuckDuckGo Instant Answer API (non-JS, no key required)
@@ -345,7 +345,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Quick-start section with single-command install
 - [x] Provider configuration table (all 13 providers)
 - [x] Slash command reference table
-- [x] Comparison table: edgecrab vs hermes-agent
+- [x] Comparison table: lingshu vs hermes-agent
 - [x] Screenshot/demo GIF placeholder
 - [x] Migration guide section
 
@@ -354,16 +354,16 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] `cargo test` — all tests pass (324 passing)
 - [x] `cargo clippy -- -D warnings` — zero warnings
 - [x] `cargo doc --no-deps` — zero errors
-- [ ] E2E: `edgecrab -q "hello"` with copilot/gpt-4.1-mini returns response
-- [x] E2E: `edgecrab setup` detects existing config and skips
-- [x] E2E: `edgecrab doctor` prints status report
-- [x] E2E: `edgecrab migrate --dry-run` from temp hermes home
+- [ ] E2E: `lingshu -q "hello"` with copilot/gpt-4.1-mini returns response
+- [x] E2E: `lingshu setup` detects existing config and skips
+- [x] E2E: `lingshu doctor` prints status report
+- [x] E2E: `lingshu migrate --dry-run` from temp hermes home
 - [ ] Commit Phase 6
 
 ### 6.11 Messaging Parity Closure
 - [x] Promote gateway config from flat platform list to host/port/webhook + platform-specific config
 - [x] Auto-enable gateway platforms from runtime env when credentials are present
-- [x] Add `edgecrab whatsapp` setup flow for bridge install, config persistence, and QR pairing
+- [x] Add `lingshu whatsapp` setup flow for bridge install, config persistence, and QR pairing
 - [x] Reuse Hermes WhatsApp Baileys bridge from Rust gateway instead of duplicating transport logic
 - [x] Normalize inbound WhatsApp media into message context with local attachment paths
 - [ ] Add Slack adapter parity
@@ -391,11 +391,11 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Write unit tests for structured summary format
 
 ### 7.2 @Context Reference Expansion
-- [x] Create `crates/edgecrab-core/src/context_references.rs`
+- [x] Create `crates/lingshu-core/src/context_references.rs`
 - [x] Regex patterns: `@file:path`, `@url:...`, `@diff`, `@staged`, `@folder:path`, `@git:ref`
 - [x] `expand_context_refs(text) -> (expanded_text, Vec<ContextRef>)` function
 - [x] SSRF/path security guard: block `.ssh`, `.aws`, absolute paths outside CWD
-- [x] Export from `crates/edgecrab-core/src/lib.rs`
+- [x] Export from `crates/lingshu-core/src/lib.rs`
 - [x] Unit tests: each reference type, security guard (12 tests)
 
 ### 7.3 Session Persistence Wiring
@@ -429,7 +429,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 
 ## Phase 8 — DRY/SOLID Fixes + Dead Code Wiring + Parity Closure
 
-> **Deep audit (2026-03-29):** Code-level comparison of edgecrab vs hermes-agent.
+> **Deep audit (2026-03-29):** Code-level comparison of lingshu vs hermes-agent.
 > Many Phase 8.1 items were already implemented but not checked off.
 > Critical findings: dead code (pricing never wired), DRY violations (12× agent guard,
 > 5× home-dir resolution, 2× ToolContext construction), SOLID violations (god App struct,
@@ -438,7 +438,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 
 ### 8.0 DRY Violation Fixes (code quality — do first)
 - [x] Extract `fn require_agent(&mut self) -> Option<Arc<Agent>>` helper in `app.rs` (eliminates 12 duplications)
-- [x] Extract `fn edgecrab_home() -> PathBuf` shared utility in `edgecrab-core` (eliminates 5 incompatible home-dir patterns)
+- [x] Extract `fn lingshu_home() -> PathBuf` shared utility in `lingshu-core` (eliminates 5 incompatible home-dir patterns)
 - [x] Extract `fn build_tool_context(...)` factory in `conversation.rs` (eliminates 2 subtly inconsistent ToolContext constructions)
 - [x] Extract `fn agent_snapshot(&self) -> SessionSnapshot` helper in `app.rs` (eliminates 4× block_on pattern)
 - [x] Merge `build_chat_messages` / `build_chat_messages_pub` into single `pub` function
@@ -448,7 +448,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Write tests for extracted helpers
 
 ### 8.0b SOLID Violation Fixes
-- [ ] Move `scan_for_injection` + security types from `prompt_builder.rs` to `edgecrab-security`
+- [ ] Move `scan_for_injection` + security types from `prompt_builder.rs` to `lingshu-security`
 - [x] Reduce `process_response` / `dispatch_single_tool` from 7 params to 1 `DispatchContext` struct (done Phase 11)
 - [ ] Add platform hint as associated `fn hint(&self) -> &str` on `Platform` enum (OCP fix)
 
@@ -479,7 +479,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] `/cron` — bridge to real `cron_cmd` module instead of returning "(none)"
 - [x] `/plugins` — bridge to real `plugins.rs` discovery instead of "deferred"
 - [x] `/platforms` — query real gateway adapter availability instead of stale hardcoded text
-- [x] `/personality` — read/switch SOUL.md files from `~/.edgecrab/personalities/`
+- [x] `/personality` — read/switch SOUL.md files from `~/.lingshu/personalities/`
 - [x] `/insights` — compute real stats from SessionDb (model distribution, avg tokens, tool freq)
 - [x] `/paste` — clipboard read via `arboard` crate
 - [x] `/queue` — fix drain: process prompt_queue after each agent turn completes — **verified DONE in check_responses() app.rs line 1018 (2026-03-29)**
@@ -522,16 +522,16 @@ Known stub/deferred items requiring LLM provider connectivity:
 
 ### 8.5 CLI Subcommand Parity — Status Update
 **Already REAL (verified 2026-03-29):**
-- [x] `edgecrab sessions list/browse/export/delete/stats`
-- [x] `edgecrab config show/set/path`
-- [x] `edgecrab gateway start/stop/status`
-- [x] `edgecrab tools list/enable/disable`
-- [x] `edgecrab mcp list/add/remove`
-- [x] `edgecrab plugins list/install/update/remove`
-- [x] `edgecrab cron list/create/edit/pause/resume/run/remove`
+- [x] `lingshu sessions list/browse/export/delete/stats`
+- [x] `lingshu config show/set/path`
+- [x] `lingshu gateway start/stop/status`
+- [x] `lingshu tools list/enable/disable`
+- [x] `lingshu mcp list/add/remove`
+- [x] `lingshu plugins list/install/update/remove`
+- [x] `lingshu cron list/create/edit/pause/resume/run/remove`
 
 **Fixed in Phase 11 (2026-03-29):**
-- [x] `edgecrab skills list/search/install/view/remove` — skill management from CLI
+- [x] `lingshu skills list/search/install/view/remove` — skill management from CLI
 
 ### 8.6 Conversation Loop Hardening
 - [x] Fallback model on API failure (call `fallback_route()` after primary fails)
@@ -550,8 +550,8 @@ Known stub/deferred items requiring LLM provider connectivity:
 
 ## Phase 9 — UX/UI Overhaul (OODA-Driven)
 
-> **OODA Cycle 1 (2026-03-29):** Deep comparison of edgecrab TUI vs edgecode
-> (https://github.com/raphaelmansuy/edgecode) + best Rust TUI tools.
+> **OODA Cycle 1 (2026-03-29):** Deep comparison of lingshu TUI vs edgecode
+> (https://github.com/970205011/lingshu/edgecode) + best Rust TUI tools.
 >
 > **Observations:**
 > - Input is a manual single-line `String` buffer with byte-level cursor math.
@@ -589,7 +589,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - Auto-update status bar after every `check_responses()` drain cycle
 
 ### 9.1 Input Overhaul — tui-textarea (P0)
-- [x] Add `tui-textarea = "0.7"` to edgecrab-cli Cargo.toml
+- [x] Add `tui-textarea = "0.7"` to lingshu-cli Cargo.toml
 - [x] Replace `self.input: String` + `self.cursor: usize` with `TextArea<'a>`
 - [x] Configure TextArea: Emacs key bindings, 3-line height, themed border
 - [x] Wire `TextArea::input(key_event)` into `handle_key_event()`
@@ -630,7 +630,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Write test: state transitions follow expected sequence
 
 ### 9.4 Markdown Rendering in Output (P1)
-- [x] Create `edgecrab-cli/src/markdown_render.rs` module
+- [x] Create `lingshu-cli/src/markdown_render.rs` module
 - [x] Parse lines into styled ratatui `Spans`:
   - `# Header` → Cyan + Bold
   - `**bold**` → Bold
@@ -755,7 +755,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Remove `Borders::ALL` from input area textarea Block
 - [x] Replace input Block with thin single-line bottom indicator
 - [x] Add left-margin padding (2 spaces) to output lines instead of borders
-- [x] Remove ` EdgeCrab ` title from output Block
+- [x] Remove ` Lingshu ` title from output Block
 - [x] Use horizontal `─` separator between output and status bar (1 char)
 
 ### 10.4 ACT — Compact Status Bar
@@ -781,7 +781,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 - [x] Test with `copilot/gpt-4.1-mini` model string
 
 ### 10.7 ACT — Polish
-- [x] Minimal single-line banner: `EdgeCrab v0.1.0 · copilot/gpt-4.1-mini`
+- [x] Minimal single-line banner: `Lingshu v0.1.0 · copilot/gpt-4.1-mini`
 - [x] Remove emoji from all box-drawing contexts
 - [x] User input echo: `> text` (not `❯ text`)
 - [x] Completion overlay: remove border, use background highlight only
@@ -829,7 +829,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 ### 11.2 Real Gap Fixes
 - [x] MCP subprocess env var passthrough — `spawn()` now takes `envs: &HashMap<String, String>`, applied via `.envs(envs)` to tokio Command; both `mcp_list_tools` and `mcp_call_tool` extract `env` field from server JSON config
 - [x] `skill_manage` tool — create/edit/delete skills in-conversation with path-traversal guard; 5 tests added; registered in CORE_TOOLS and ACP_TOOLS
-- [x] `edgecrab skills list/view/search/install/remove` CLI subcommand — full implementation with local path copy and `git clone --depth=1` support; 5 parser tests added
+- [x] `lingshu skills list/view/search/install/remove` CLI subcommand — full implementation with local path copy and `git clone --depth=1` support; 5 parser tests added
 
 ### 11.3 Code Quality (clippy zero-warnings)
 - [x] `DispatchContext<'a>` struct — reduces `process_response` + `dispatch_single_tool` from 8→3 params (was clippy too_many_arguments)
@@ -845,7 +845,7 @@ Known stub/deferred items requiring LLM provider connectivity:
 
 ## Phase 12 — Deep Audit: hermes-agent Parity & Pipeline Wiring (2025-07-15)
 
-> Comparative audit of hermes-agent (Python reference) vs edgecrab (Rust port).
+> Comparative audit of hermes-agent (Python reference) vs lingshu (Rust port).
 > Focus: tools, skills, prompts/soul/memory, and whether code is **actually wired**
 > into the runtime pipeline — not just present in the codebase.
 
@@ -909,12 +909,12 @@ fully implemented but never called in the actual conversation pipeline.
   chunking the final response into word tokens.
 
 - [x] **Wire memory loading at session start**: `conversation.rs` calls
-  `load_memory_sections(edgecrab_home)` which reads MEMORY.md and USER.md;
+  `load_memory_sections(lingshu_home)` which reads MEMORY.md and USER.md;
   result is passed to `PromptBuilder.build()`. Frozen snapshot pattern applies:
   mid-session `memory_write` updates disk but NOT the cached system prompt.
 
 - [x] **Wire skill prompt assembly**: `conversation.rs` calls
-  `load_skill_summary(edgecrab_home)` to scan `~/.config/edgecrab/skills/`
+  `load_skill_summary(lingshu_home)` to scan `~/.config/lingshu/skills/`
   with nested category support (see Phase 13). Result injected into system
   prompt under `## Available Skills`.
 
@@ -997,7 +997,7 @@ fully implemented but never called in the actual conversation pipeline.
 
 ### 12.3 P2 — Prompt & Context Engineering Parity
 
-- [ ] **Port hermes DEFAULT_AGENT_IDENTITY**: The current edgecrab
+- [ ] **Port hermes DEFAULT_AGENT_IDENTITY**: The current lingshu
   DEFAULT_IDENTITY is defined but never used (CRITICAL-1). Once wired,
   verify it matches hermes' Nous Research identity text quality: detailed
   personality traits, memory/skill usage instructions, code style
@@ -1011,7 +1011,7 @@ fully implemented but never called in the actual conversation pipeline.
 
 - [ ] **Context file priority order**: hermes walks up directory tree to
   git root looking for `.hermes.md`/`HERMES.md`, with specific priority:
-  HERMES.md > .hermes.md > .cursorrules. Verify edgecrab's implementation
+  HERMES.md > .hermes.md > .cursorrules. Verify lingshu's implementation
   matches this traversal and priority order.
 
 - [ ] **Frozen snapshot memory pattern**: System prompt gets memory
@@ -1022,18 +1022,18 @@ fully implemented but never called in the actual conversation pipeline.
 
 - [ ] **Context compression parity**: hermes has structured summary
   template with SUMMARY_PREFIX and tool output pruning in
-  `context_compressor.py`. Verify edgecrab's context compression
+  `context_compressor.py`. Verify lingshu's context compression
   (conversation.rs) matches the summary quality and preserves key
   information across compressions.
 
 - [ ] **@context references**: hermes supports @file, @url, @diff,
   @staged, @folder, @git inline references that expand at send time.
-  Verify edgecrab's implementation in conversation.rs matches all
+  Verify lingshu's implementation in conversation.rs matches all
   reference types and expansion behavior.
 
 - [ ] **Prompt caching strategy**: hermes implements Anthropic's
   `system_and_3` strategy in `prompt_caching.py` — system prompt + first
-  3 messages get cache_control breakpoints. Verify edgecrab's
+  3 messages get cache_control breakpoints. Verify lingshu's
   `CachePromptConfig` is actually effective (currently only used in
   chat_streaming path which bypasses tools).
 
@@ -1046,7 +1046,7 @@ fully implemented but never called in the actual conversation pipeline.
 
 - [ ] **Composable toolset includes**: hermes toolsets support an
   `includes` field for composition (e.g., `hermes-cli` includes `core`).
-  Verify edgecrab's alias system (`coding`, `research`, `debugging`,
+  Verify lingshu's alias system (`coding`, `research`, `debugging`,
   `safe`, `all`, `minimal`) provides equivalent flexibility.
 
 ### 12.5 Phase 12 Verification
@@ -1069,9 +1069,9 @@ fully implemented but never called in the actual conversation pipeline.
 Previously `dispatch_single_tool` passed `None` as the `sub_agent_runner` arg to every
 tool, making `delegate_task`'s `runner.run_task()` call unreachable dead code.
 
-- [x] **Create `crates/edgecrab-core/src/sub_agent_runner.rs`** — New file implementing
+- [x] **Create `crates/lingshu-core/src/sub_agent_runner.rs`** — New file implementing
   `CoreSubAgentRunner` struct that satisfies the `SubAgentRunner` trait (defined in
-  `edgecrab-tools` to avoid circular dependency):
+  `lingshu-tools` to avoid circular dependency):
   - `CoreSubAgentRunner { provider, tool_registry, platform, model }`
   - `impl SubAgentRunner::run_task()` — spawns child `AgentBuilder` with `quiet_mode`,
     overrides `enabled_toolsets`, disables nested delegation, runs full `execute_loop`

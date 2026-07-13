@@ -1,10 +1,10 @@
-# 028 — EdgeCrab Current State
+# 028 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Skills hub | `crates/edgecrab-tools/src/tools/skills_hub.rs` |
-| Skills guard | `crates/edgecrab-tools/src/tools/skills_guard.rs` (23 threat patterns) |
-| Skills sync | `crates/edgecrab-tools/src/tools/skills_sync.rs` |
+| Skills hub | `crates/lingshu-tools/src/tools/skills_hub.rs` |
+| Skills guard | `crates/lingshu-tools/src/tools/skills_guard.rs` (23 threat patterns) |
+| Skills sync | `crates/lingshu-tools/src/tools/skills_sync.rs` |
 | Install command | `/skills install owner/repo/path` |
 
 ## What Is Missing

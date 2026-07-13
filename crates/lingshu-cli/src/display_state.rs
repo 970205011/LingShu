@@ -120,43 +120,43 @@ pub fn format_voice_presence_badge(state: VoicePresenceState, frame_idx: usize) 
     }
 }
 
-pub fn run_outcome_badge_style(outcome: &edgecrab_types::RunOutcome) -> Style {
+pub fn run_outcome_badge_style(outcome: &lingshu_types::RunOutcome) -> Style {
     match outcome.state {
-        edgecrab_types::CompletionDecision::Completed => Style::default()
+        lingshu_types::CompletionDecision::Completed => Style::default()
             .fg(Color::Rgb(12, 28, 20))
             .bg(Color::Rgb(108, 220, 155))
             .add_modifier(Modifier::BOLD),
-        edgecrab_types::CompletionDecision::NeedsUserInput
-        | edgecrab_types::CompletionDecision::Blocked
-        | edgecrab_types::CompletionDecision::NeedsVerification => Style::default()
+        lingshu_types::CompletionDecision::NeedsUserInput
+        | lingshu_types::CompletionDecision::Blocked
+        | lingshu_types::CompletionDecision::NeedsVerification => Style::default()
             .fg(Color::Rgb(36, 24, 10))
             .bg(Color::Rgb(255, 204, 92))
             .add_modifier(Modifier::BOLD),
-        edgecrab_types::CompletionDecision::BudgetExhausted
-        | edgecrab_types::CompletionDecision::Incomplete => Style::default()
+        lingshu_types::CompletionDecision::BudgetExhausted
+        | lingshu_types::CompletionDecision::Incomplete => Style::default()
             .fg(Color::Rgb(40, 22, 8))
             .bg(Color::Rgb(255, 170, 90))
             .add_modifier(Modifier::BOLD),
-        edgecrab_types::CompletionDecision::Interrupted
-        | edgecrab_types::CompletionDecision::Failed => Style::default()
+        lingshu_types::CompletionDecision::Interrupted
+        | lingshu_types::CompletionDecision::Failed => Style::default()
             .fg(Color::Rgb(38, 12, 12))
             .bg(Color::Rgb(255, 120, 120))
             .add_modifier(Modifier::BOLD),
     }
 }
 
-pub fn goal_status_chip_style(status: edgecrab_core::GoalStatus) -> Style {
+pub fn goal_status_chip_style(status: lingshu_core::GoalStatus) -> Style {
     match status {
-        edgecrab_core::GoalStatus::Active => Style::default()
+        lingshu_core::GoalStatus::Active => Style::default()
             .fg(Color::Rgb(180, 230, 255))
             .add_modifier(Modifier::BOLD),
-        edgecrab_core::GoalStatus::Paused => Style::default()
+        lingshu_core::GoalStatus::Paused => Style::default()
             .fg(Color::Rgb(255, 210, 120))
             .add_modifier(Modifier::BOLD),
-        edgecrab_core::GoalStatus::Done => Style::default()
+        lingshu_core::GoalStatus::Done => Style::default()
             .fg(Color::Rgb(140, 255, 180))
             .add_modifier(Modifier::BOLD),
-        edgecrab_core::GoalStatus::Cleared => Style::default().fg(Color::Rgb(140, 140, 160)),
+        lingshu_core::GoalStatus::Cleared => Style::default().fg(Color::Rgb(140, 140, 160)),
     }
 }
 

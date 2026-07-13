@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-The `edgecrab` binary exposes a large command surface before the TUI even starts:
+The `lingshu` binary exposes a large command surface before the TUI even starts:
 
 - top-level entry flags such as `--help`, `--version`, `--config`, and `--profile`
 - top-level subcommands such as `status`, `config`, `mcp`, `gateway`, and `skills`
@@ -38,6 +38,6 @@ The audit found binary-specific risks that static parsing alone does not catch:
 
 ## References
 
-- [`crates/edgecrab-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/cli_args.rs)
-- [`crates/edgecrab-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/main.rs)
+- [`crates/lingshu-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/cli_args.rs)
+- [`crates/lingshu-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/main.rs)
 - [002_audit_matrix.md](./002_audit_matrix.md)

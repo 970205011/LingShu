@@ -14,11 +14,11 @@ start fresh.
 
 ## The Gap
 
-EdgeCrab always starts a new session. The user must `/session list`,
+Lingshu always starts a new session. The user must `/session list`,
 find the right id, `/session switch <id>`. Friction kills the
 behaviour.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 The session DB already has everything: timestamps, message history,
 title, FTS index. We just don't wire it to launch UX.
@@ -26,6 +26,6 @@ title, FTS index. We just don't wire it to launch UX.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

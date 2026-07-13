@@ -55,7 +55,7 @@ There are two distinct parallelism patterns. Pick the right one:
 ### Rust
 ```rust
 //! examples/parallel_research.rs
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 use std::time::Instant;
 
 #[tokio::main]
@@ -94,7 +94,7 @@ async fn main() -> Result<(), SdkError> {
 ```python
 # examples/parallel_research.py
 import asyncio, time
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 QUERIES = [
     "Summarize the Rust borrow checker in one sentence.",
@@ -123,7 +123,7 @@ if __name__ == "__main__":
 ### Node.js
 ```typescript
 // examples/parallel_research.mjs
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const QUERIES = [
   'Summarize the Rust borrow checker in one sentence.',

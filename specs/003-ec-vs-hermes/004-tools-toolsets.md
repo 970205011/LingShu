@@ -6,7 +6,7 @@ Feature-by-feature capability matrix. Counts are **built-in** unless noted.
 
 ## Toolset model
 
-| | Hermes (`toolsets.py`) | EdgeCrab (`toolsets.rs`) |
+| | Hermes (`toolsets.py`) | Lingshu (`toolsets.rs`) |
 |---|------------------------|--------------------------|
 | Toolset count | ~28 | ~20 literals + aliases |
 | Aliases | Platform presets | `core`, `coding`, `research`, `safe`, `minimal`, … |
@@ -17,7 +17,7 @@ Feature-by-feature capability matrix. Counts are **built-in** unless noted.
 
 ## Core tools matrix
 
-| Tool / area | Hermes | EdgeCrab | Verdict |
+| Tool / area | Hermes | Lingshu | Verdict |
 |-------------|--------|----------|---------|
 | **read_file** | Yes | Yes | Parity |
 | **write_file** | Yes | Yes | Parity |
@@ -65,7 +65,7 @@ Feature-by-feature capability matrix. Counts are **built-in** unless noted.
 
 Both support:
 
-| Backend | Hermes | EdgeCrab |
+| Backend | Hermes | Lingshu |
 |---------|--------|----------|
 | local | `tools/environments/local.py` | `tools/backends/local.rs` |
 | docker | Yes | Yes |
@@ -80,7 +80,7 @@ Both support:
 
 ## Web search backends
 
-| Backend | Hermes | EdgeCrab |
+| Backend | Hermes | Lingshu |
 |---------|--------|----------|
 | DDGS | plugin | built-in chain |
 | Brave | plugin | built-in |
@@ -92,13 +92,13 @@ Both support:
 | xAI | plugin | built-in |
 | Failover chain | Config | `web/search/chain.rs` |
 
-**Verdict:** **EdgeCrab leads integration** (compiled chain); **Hermes leads plug-in new backends without release**.
+**Verdict:** **Lingshu leads integration** (compiled chain); **Hermes leads plug-in new backends without release**.
 
 ---
 
 ## Browser backends
 
-| Backend | Hermes | EdgeCrab |
+| Backend | Hermes | Lingshu |
 |---------|--------|----------|
 | Local CDP | Yes | Yes |
 | Browserbase | plugin | Configurable |
@@ -112,16 +112,16 @@ Both support:
 
 ## Tool security (dispatch layer)
 
-| Guard | Hermes | EdgeCrab |
+| Guard | Hermes | Lingshu |
 |-------|--------|----------|
-| Path jail | Yes | `edgecrab-security` |
+| Path jail | Yes | `lingshu-security` |
 | SSRF | `url_safety.py` | `url_safety.rs` |
 | Command scan | `approval.py` | ~30 patterns |
 | Smart approval (LLM) | Yes | Yes (`approvals.mode=smart`) |
 | Edit contract limits | Partial | `edit_contract.rs` |
 | LSP post-write gate | Yes | Yes (spec 003) |
 
-**Verdict:** **Hermes leads approval UX**; **EdgeCrab leads static enforcement + LSP gate**.
+**Verdict:** **Hermes leads approval UX**; **Lingshu leads static enforcement + LSP gate**.
 
 ---
 
@@ -130,12 +130,12 @@ Both support:
 | Category | Winner |
 |----------|--------|
 | Coding agent core | **Parity** |
-| LSP / IDE coding | **EdgeCrab** |
-| Web crawl + search chain | **EdgeCrab** |
+| LSP / IDE coding | **Lingshu** |
+| Web crawl + search chain | **Lingshu** |
 | Video / x_search / Spotify | **Hermes** |
 | Multi-agent kanban | **Hermes** (dispatcher); EC MVP shipped |
 | Media (image/TTS/STT) | **Parity** |
 | Computer use | **Parity** |
 | MCP surface | **≠** (dynamic vs explicit) |
 
-**EdgeCrab open gaps:** 007 kanban Phase 4 (multi-board, task_runs, failure circuit), 012 video, 027 x-search — see [012-master-gap-matrix.md](012-master-gap-matrix.md).
+**Lingshu open gaps:** 007 kanban Phase 4 (multi-board, task_runs, failure circuit), 012 video, 027 x-search — see [012-master-gap-matrix.md](012-master-gap-matrix.md).

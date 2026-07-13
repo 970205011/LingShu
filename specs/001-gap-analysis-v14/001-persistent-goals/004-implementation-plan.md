@@ -4,7 +4,7 @@
 
 ```
                                 ┌──────────────────────────────┐
-                                │      edgecrab-core           │
+                                │      lingshu-core           │
                                 │                              │
    ┌────────────┐               │   ┌──────────────────────┐   │
    │  CLI       │  set/push     │   │  GoalStore trait     │   │
@@ -37,14 +37,14 @@
 
 | Action | Path |
 |--------|------|
-| **New trait** | `crates/edgecrab-core/src/goals/mod.rs` — `GoalStore`, `Goal`, `SubGoal` |
-| **New impl** | `crates/edgecrab-core/src/goals/sqlite.rs` — `SqliteGoalStore` (uses existing `edgecrab-state` connection) |
-| **State migration** | `crates/edgecrab-state/migrations/NNN_goals.sql` — `goals` + `subgoals` tables keyed by `session_id` |
-| **Loop integration** | `crates/edgecrab-core/src/conversation.rs` — call `inject_goals(messages, store)` right after compression check |
-| **Builder wiring** | `crates/edgecrab-core/src/agent.rs` — `AgentBuilder::goal_store(Arc<dyn GoalStore>)` |
-| **Slash commands (CLI)** | `crates/edgecrab-cli/src/commands.rs` — add `GoalSet`, `GoalShow`, `GoalClear`, `SubgoalPush`, `SubgoalDone` to `CommandResult` |
-| **Slash commands (gateway)** | `crates/edgecrab-gateway/src/run.rs` — dispatch same variants |
-| **Compression survival** | `crates/edgecrab-core/src/compression.rs` — goals are stored *outside* the message vec, so compression is naturally goal-safe |
+| **New trait** | `crates/lingshu-core/src/goals/mod.rs` — `GoalStore`, `Goal`, `SubGoal` |
+| **New impl** | `crates/lingshu-core/src/goals/sqlite.rs` — `SqliteGoalStore` (uses existing `lingshu-state` connection) |
+| **State migration** | `crates/lingshu-state/migrations/NNN_goals.sql` — `goals` + `subgoals` tables keyed by `session_id` |
+| **Loop integration** | `crates/lingshu-core/src/conversation.rs` — call `inject_goals(messages, store)` right after compression check |
+| **Builder wiring** | `crates/lingshu-core/src/agent.rs` — `AgentBuilder::goal_store(Arc<dyn GoalStore>)` |
+| **Slash commands (CLI)** | `crates/lingshu-cli/src/commands.rs` — add `GoalSet`, `GoalShow`, `GoalClear`, `SubgoalPush`, `SubgoalDone` to `CommandResult` |
+| **Slash commands (gateway)** | `crates/lingshu-gateway/src/run.rs` — dispatch same variants |
+| **Compression survival** | `crates/lingshu-core/src/compression.rs` — goals are stored *outside* the message vec, so compression is naturally goal-safe |
 
 ## DRY / SOLID Notes
 

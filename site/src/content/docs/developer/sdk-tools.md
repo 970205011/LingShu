@@ -1,27 +1,27 @@
 ---
 title: Custom Tools
-description: Build and register custom tools for EdgeCrab agents using the #[edgecrab_tool] macro (Rust) or native registration.
+description: Build and register custom tools for Lingshu agents using the #[lingshu_tool] macro (Rust) or native registration.
 sidebar:
   order: 4
 ---
 
-Custom tools extend what your agent can do. EdgeCrab supports registering
+Custom tools extend what your agent can do. Lingshu supports registering
 tools at compile time (Rust) or at runtime.
 
-## Rust — `#[edgecrab_tool]` Macro
+## Rust — `#[lingshu_tool]` Macro
 
-The `#[edgecrab_tool]` attribute macro is the easiest way to create custom
+The `#[lingshu_tool]` attribute macro is the easiest way to create custom
 tools. It generates all the boilerplate: struct definition, `ToolHandler`
 implementation, JSON schema, and auto-registration via `inventory`.
 
 ### Basic Tool
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 /// Get the current weather for a city.
-#[edgecrab_tool(name = "get_weather", toolset = "demo", emoji = "🌤️")]
-async fn get_weather(city: String) -> Result<String, edgecrab_types::ToolError> {
+#[lingshu_tool(name = "get_weather", toolset = "demo", emoji = "🌤️")]
+async fn get_weather(city: String) -> Result<String, lingshu_types::ToolError> {
     Ok(format!("The weather in {city} is sunny and 22°C."))
 }
 ```
@@ -36,12 +36,12 @@ This generates:
 
 ```rust
 /// Search for files matching a pattern.
-#[edgecrab_tool(name = "search_files", toolset = "filesystem")]
+#[lingshu_tool(name = "search_files", toolset = "filesystem")]
 async fn search_files(
     pattern: String,
     directory: Option<String>,
     max_results: Option<i64>,
-) -> Result<String, edgecrab_types::ToolError> {
+) -> Result<String, lingshu_types::ToolError> {
     let dir = directory.unwrap_or_else(|| ".".to_string());
     let limit = max_results.unwrap_or(10);
     Ok(format!("Found files matching '{pattern}' in {dir} (limit: {limit})"))
@@ -58,8 +58,8 @@ Tools can receive a `ToolContext` to access the agent's working directory
 and other runtime information:
 
 ```rust
-#[edgecrab_tool(name = "read_cwd", toolset = "fs")]
-async fn read_cwd(ctx: ToolContext) -> Result<String, edgecrab_types::ToolError> {
+#[lingshu_tool(name = "read_cwd", toolset = "fs")]
+async fn read_cwd(ctx: ToolContext) -> Result<String, lingshu_types::ToolError> {
     let cwd = ctx.working_directory.display();
     Ok(format!("Working directory: {cwd}"))
 }
@@ -91,8 +91,8 @@ the tool's parameter schema.
 For more control, implement `ToolHandler` directly:
 
 ```rust
-use edgecrab_sdk::prelude::*;
-use edgecrab_types::ToolError;
+use lingshu_sdk::prelude::*;
+use lingshu_types::ToolError;
 
 struct MyTool;
 

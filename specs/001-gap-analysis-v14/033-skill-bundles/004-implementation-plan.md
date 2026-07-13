@@ -41,11 +41,11 @@ skill storage, no duplication.
 
 | File | Change |
 |------|--------|
-| `~/.edgecrab/skills/bundles.yaml` | **NEW** user data — `name: [member skills]` |
-| [crates/edgecrab-core/src/prompt_builder.rs](../../../crates/edgecrab-core/src/prompt_builder.rs#L1926) | add `load_bundle(name)` — resolve members via `SkillsManifest`, reuse `load_skill_summary` body reader |
-| [crates/edgecrab-cli/src/plugins.rs](../../../crates/edgecrab-cli/src/plugins.rs) | `/skills bundle list/load/show`; register `/<bundle-name>` shortcut |
-| [crates/edgecrab-cli/src/commands.rs](../../../crates/edgecrab-cli/src/commands.rs) | `CommandResult::LoadSkillBundle(name)` variant + dispatch |
-| [crates/edgecrab-gateway/src/run.rs](../../../crates/edgecrab-gateway/src/run.rs) | mirror `/skills bundle load` for gateway parity |
+| `~/.lingshu/skills/bundles.yaml` | **NEW** user data — `name: [member skills]` |
+| [crates/lingshu-core/src/prompt_builder.rs](../../../crates/lingshu-core/src/prompt_builder.rs#L1926) | add `load_bundle(name)` — resolve members via `SkillsManifest`, reuse `load_skill_summary` body reader |
+| [crates/lingshu-cli/src/plugins.rs](../../../crates/lingshu-cli/src/plugins.rs) | `/skills bundle list/load/show`; register `/<bundle-name>` shortcut |
+| [crates/lingshu-cli/src/commands.rs](../../../crates/lingshu-cli/src/commands.rs) | `CommandResult::LoadSkillBundle(name)` variant + dispatch |
+| [crates/lingshu-gateway/src/run.rs](../../../crates/lingshu-gateway/src/run.rs) | mirror `/skills bundle load` for gateway parity |
 
 ## DRY / SOLID Notes
 
@@ -67,4 +67,4 @@ skill storage, no duplication.
 
 ## Cross-References
 
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)

@@ -5,12 +5,12 @@
 **Date:** 2026-04-09  
 **Cross-refs:** [009_discovery_hub], [010_cli_commands], [017_plugin_tui]
 
-**EdgeCrab source files (CODE IS LAW):**
-- `crates/edgecrab-cli/src/app.rs` — `RemotePluginEntry`, `RemotePluginAction`, `RemoteBrowserState<T>`, `open_remote_plugin_selector()`, `schedule_remote_plugin_search()`, `apply_remote_plugin_search_result()`, `run_remote_plugin_action()`, `render_remote_plugin_selector()`
-- `crates/edgecrab-cli/src/plugins_cmd.rs` — `/plugins search`, `/plugins browse`, `install_plugin_capture()`, `update_plugin_capture()`
-- `crates/edgecrab-cli/src/plugins.rs` — local discovery, including persisted `install_source`
-- `crates/edgecrab-plugins/src/hub.rs` — `search_hub_report()`, `PluginSearchReport`, `PluginSearchGroup`, `PluginMeta`, `hub_source_summaries()`
-- `crates/edgecrab-plugins/src/discovery.rs` — `DiscoveredPlugin.install_source`
+**Lingshu source files (CODE IS LAW):**
+- `crates/lingshu-cli/src/app.rs` — `RemotePluginEntry`, `RemotePluginAction`, `RemoteBrowserState<T>`, `open_remote_plugin_selector()`, `schedule_remote_plugin_search()`, `apply_remote_plugin_search_result()`, `run_remote_plugin_action()`, `render_remote_plugin_selector()`
+- `crates/lingshu-cli/src/plugins_cmd.rs` — `/plugins search`, `/plugins browse`, `install_plugin_capture()`, `update_plugin_capture()`
+- `crates/lingshu-cli/src/plugins.rs` — local discovery, including persisted `install_source`
+- `crates/lingshu-plugins/src/hub.rs` — `search_hub_report()`, `PluginSearchReport`, `PluginSearchGroup`, `PluginMeta`, `hub_source_summaries()`
+- `crates/lingshu-plugins/src/discovery.rs` — `DiscoveredPlugin.install_source`
 
 ## 1. Purpose
 

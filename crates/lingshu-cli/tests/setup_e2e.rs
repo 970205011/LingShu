@@ -15,8 +15,8 @@ use tempfile::tempdir;
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-fn edgecrab() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+fn lingshu() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_lingshu"))
 }
 
 fn clear_provider_envs(cmd: &mut Command) -> &mut Command {
@@ -56,24 +56,24 @@ fn clear_provider_envs(cmd: &mut Command) -> &mut Command {
 // Section validation
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// `edgecrab setup <unknown>` must exit non-zero and surface an error message.
+/// `lingshu setup <unknown>` must exit non-zero and surface an error message.
 #[test]
 fn setup_rejects_unknown_section() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     // Write a minimal valid config so the binary does not try fresh-setup.
     fs::write(&config_path, "provider: openai\nmodel: gpt-4o-mini\n").expect("config write");
 
-    let mut cmd = edgecrab();
+    let mut cmd = lingshu();
     clear_provider_envs(
         cmd.arg("--config")
             .arg(&config_path)
             .args(["setup", "not_a_real_section"])
             .env("HOME", home.path()),
     );
-    let out = cmd.output().expect("run edgecrab");
+    let out = cmd.output().expect("run lingshu");
 
     assert!(
         !out.status.success(),
@@ -96,12 +96,12 @@ fn setup_rejects_unknown_section() {
 // Doctor sanity after minimal config
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// After a minimal config file is written, `edgecrab doctor` must exit zero and
+/// After a minimal config file is written, `lingshu doctor` must exit zero and
 /// report the configured provider.
 #[test]
 fn doctor_passes_with_minimal_config() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -110,14 +110,14 @@ fn doctor_passes_with_minimal_config() {
     )
     .expect("config write");
 
-    let mut cmd = edgecrab();
+    let mut cmd = lingshu();
     clear_provider_envs(
         cmd.arg("--config")
             .arg(&config_path)
             .arg("doctor")
             .env("HOME", home.path()),
     );
-    let out = cmd.output().expect("run edgecrab doctor");
+    let out = cmd.output().expect("run lingshu doctor");
 
     // doctor should exit 0 (env key missing is a warning, not a fatal error)
     assert!(
@@ -147,7 +147,7 @@ fn setup_does_not_hang_without_tty() {
 
     use std::time::Duration;
 
-    let mut cmd = edgecrab();
+    let mut cmd = lingshu();
     clear_provider_envs(
         cmd.arg("--config")
             .arg(home.path().join("no-such.yaml"))
@@ -158,7 +158,7 @@ fn setup_does_not_hang_without_tty() {
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped()),
     );
-    let mut child = cmd.spawn().expect("spawn edgecrab");
+    let mut child = cmd.spawn().expect("spawn lingshu");
 
     // Give it at most 5 seconds.
     let timeout = Duration::from_secs(5);
@@ -172,7 +172,7 @@ fn setup_does_not_hang_without_tty() {
         if start.elapsed() > timeout {
             child.kill().ok();
             panic!(
-                "edgecrab setup hung for {timeout:?} without a TTY — dialoguer must detect non-TTY"
+                "lingshu setup hung for {timeout:?} without a TTY — dialoguer must detect non-TTY"
             );
         }
         std::thread::sleep(Duration::from_millis(100));
@@ -189,7 +189,7 @@ fn setup_does_not_hang_without_tty() {
 #[test]
 fn setup_gateway_section_surfaces_platform_table() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -207,8 +207,8 @@ gateway:
     )
     .expect("config write");
 
-    // `edgecrab gateway status` is non-interactive and shows the full platform table.
-    let mut cmd = edgecrab();
+    // `lingshu gateway status` is non-interactive and shows the full platform table.
+    let mut cmd = lingshu();
     clear_provider_envs(
         cmd.arg("--config")
             .arg(&config_path)
@@ -218,7 +218,7 @@ gateway:
             .env_remove("DISCORD_BOT_TOKEN")
             .env_remove("SLACK_BOT_TOKEN"),
     );
-    let out = cmd.output().expect("run edgecrab gateway status");
+    let out = cmd.output().expect("run lingshu gateway status");
 
     assert!(
         out.status.success(),

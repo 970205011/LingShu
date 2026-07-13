@@ -1,6 +1,6 @@
 # 010 — Delightful TUI Plan (First Principles + Hermes Best Ideas)
 
-**Goal:** Close the polish gap with Hermes while **keeping EdgeCrab’s liveness advantage** — an elegant, calm, delightful ratatui experience where users never feel stuck and rarely feel overwhelmed.
+**Goal:** Close the polish gap with Hermes while **keeping Lingshu’s liveness advantage** — an elegant, calm, delightful ratatui experience where users never feel stuck and rarely feel overwhelmed.
 
 **Inputs:** [005-honest-assessment.md](005-honest-assessment.md) · [009-hermes-comparison.md](009-hermes-comparison.md) · [007-implementation-roadmap.md](007-implementation-roadmap.md) (P0–P3b done)
 
@@ -26,9 +26,9 @@ An agent TUI is not a chat app with extras. It is a **real-time observability su
 > **Separate “what is live” from “what is history.”**  
 > Transcript = durable narrative. Activity shelf = ephemeral live state. Status bar = at-a-glance compass.
 
-Hermes implements this with Ink’s **thinking shelf** + turn controller. EdgeCrab today merges live state into scrollback placeholders — good for continuity, weak for **parallel work** and **reasoning + tools** in one glance.
+Hermes implements this with Ink’s **thinking shelf** + turn controller. Lingshu today merges live state into scrollback placeholders — good for continuity, weak for **parallel work** and **reasoning + tools** in one glance.
 
-### EdgeCrab invariant (do not violate)
+### Lingshu invariant (do not violate)
 
 > **Liveness beats lifecycle-only.**  
 > Foreground tool stdout tail (`ToolProgress`, last 3 lines @ ≤5/sec) stays. Hermes’s lifecycle-only model is explicitly *not* the target.
@@ -45,7 +45,7 @@ Hermes implements this with Ink’s **thinking shelf** + turn controller. EdgeCr
 │ …                                                                 │
 ├─ Activity Shelf (live, 0–4 lines) ────────────────────────────────│  ← NEW
 │ ⠹ thinking · planning next step (4s)                              │
-│   ├─ 💻 terminal  $ cargo build  · Compiling edgecrab… (18s)      │
+│   ├─ 💻 terminal  $ cargo build  · Compiling lingshu… (18s)      │
 │   └─ 📖 read_file  src/auth.rs  (done)                            │
 │ 📟 p-7 · npm run dev  · ready on :3000                            │
 ├─ Status bar ──────────────────────────────────────────────────────│
@@ -115,9 +115,9 @@ Tools → tool_progress_tail → ToolProgress → StreamEvent
 
 ---
 
-## 4. Hermes ideas → EdgeCrab adoption map
+## 4. Hermes ideas → Lingshu adoption map
 
-| Hermes idea | Adopt? | EdgeCrab interpretation |
+| Hermes idea | Adopt? | Lingshu interpretation |
 |-------------|--------|---------------------------|
 | Thinking shelf | **Yes** | `activity_shelf.rs` — 2–4 lines between output and status |
 | Active tools list | **Yes** | Shelf shows all in-flight tools, not only “latest” |

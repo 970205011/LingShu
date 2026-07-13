@@ -1,8 +1,8 @@
-# 004 — EdgeCrab Current State
+# 004 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| System prompt builder | `crates/edgecrab-core/src/prompt_builder.rs` |
+| System prompt builder | `crates/lingshu-core/src/prompt_builder.rs` |
 | Per-session prompt cache | `SessionState::cached_system_prompt` |
 | Anthropic provider | (provider crate; check `model_router.rs`) |
 
@@ -12,7 +12,7 @@
    stable identity bits + volatile date stamp live together.
 2. **No `cache_control: ttl: "1h"` attachment** in the Anthropic adapter.
 3. **No cross-process cache reuse signalling.** Even if the prefix were
-   stable, EdgeCrab doesn't currently emit cache breakpoint markers.
+   stable, Lingshu doesn't currently emit cache breakpoint markers.
 4. **No per-turn cost telemetry of `cache_read_input_tokens`** to *prove*
    the cache is working.
 

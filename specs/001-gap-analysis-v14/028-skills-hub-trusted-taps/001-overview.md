@@ -13,11 +13,11 @@ the tap publisher's GPG/Ed25519 key signs every manifest entry.
 
 ## The Gap
 
-EdgeCrab's skills hub (`skills_hub.rs`) installs from any GitHub URL
+Lingshu's skills hub (`skills_hub.rs`) installs from any GitHub URL
 after a content scan (`skills_guard.rs`). There is no concept of
 *publisher* identity or signature verification.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 A typosquatted GitHub repo with a malicious skill that *passes* the
 23-pattern scanner can ship to users. The scanner catches obvious
@@ -28,6 +28,6 @@ attacker domain).
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

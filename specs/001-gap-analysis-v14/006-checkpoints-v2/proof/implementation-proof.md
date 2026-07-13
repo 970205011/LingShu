@@ -7,20 +7,20 @@
 
 ## Summary
 
-Hermes v2 shared-git checkpoint store ported to Rust. All acceptance criteria met. Operational parity with Hermes achieved; EdgeCrab adds **pin** support Hermes lacks.
+Hermes v2 shared-git checkpoint store ported to Rust. All acceptance criteria met. Operational parity with Hermes achieved; Lingshu adds **pin** support Hermes lacks.
 
 ---
 
 ## Test Evidence (2026-05-24)
 
 ```bash
-cargo test -p edgecrab-tools checkpoint
+cargo test -p lingshu-tools checkpoint
 # test result: ok. 22 passed; 0 failed
 
-cargo test -p edgecrab-tools --lib tools::checkpoint::tests::rollback_handler_restore_by_number -- --exact
+cargo test -p lingshu-tools --lib tools::checkpoint::tests::rollback_handler_restore_by_number -- --exact
 # ok — full list → restore-by-N → file content verified → store_status shows 1 project
 
-cargo clippy -p edgecrab-tools -p edgecrab-cli -p edgecrab-gateway -- -D warnings
+cargo clippy -p lingshu-tools -p lingshu-cli -p lingshu-gateway -- -D warnings
 # clean
 
 cargo test --workspace
@@ -30,11 +30,11 @@ cargo test --workspace
 ### CLI smoke
 
 ```bash
-edgecrab checkpoints --help
+lingshu checkpoints --help
 # status | prune | clear | clear-legacy  (Hermes-equivalent subcommands)
 
-edgecrab checkpoints status
-# Checkpoint base: ~/.edgecrab/checkpoints
+lingshu checkpoints status
+# Checkpoint base: ~/.lingshu/checkpoints
 # Total size / store / legacy / project count
 ```
 
@@ -48,13 +48,13 @@ edgecrab checkpoints status
 | Global size cap | ✅ `enforce_size_cap` in `ref_ops.rs` |
 | Default excludes | ✅ `excludes_node_modules_from_snapshot` |
 | Git dedup shared store (not hard-link FS) | ✅ Hermes-aligned |
-| Pin survives eviction | ✅ `pin_survives_eviction` — **EdgeCrab ahead of Hermes** |
+| Pin survives eviction | ✅ `pin_survives_eviction` — **Lingshu ahead of Hermes** |
 | Restore + mutation footer | ✅ `restore_emits_mutation_records` |
 | Startup auto-prune | ✅ `main.rs` + `auto_prune_idempotent_marker` |
 | List shows disk usage | ✅ JSON `size_bytes` + `/rollback` overlay |
 | Direct `/rollback` (TUI) | ✅ `app.rs` → `handle_rollback_command` |
 | Direct `/rollback` (gateway) | ✅ `run.rs` → `handle_rollback_command` (no LLM) |
-| `edgecrab checkpoints` CLI | ✅ `status/prune/clear/clear-legacy` |
+| `lingshu checkpoints` CLI | ✅ `status/prune/clear/clear-legacy` |
 | End-to-end rollback flow | ✅ `rollback_handler_restore_by_number` |
 | ≥10 tests | ✅ **22** checkpoint tests |
 | SRP ≤300 lines/file | ⚠️ `git.rs` 390, `mod.rs` 379, `prune.rs` 331 — internal debt only |
@@ -64,10 +64,10 @@ edgecrab checkpoints status
 ## Architecture
 
 ```
-~/.edgecrab/checkpoints/
+~/.lingshu/checkpoints/
 ├── store/                    # single shared bare git repo
 │   ├── projects/<hash>.json  # workdir metadata
-│   └── refs/edgecrab/<hash>  # per-project commit chains
+│   └── refs/lingshu/<hash>  # per-project commit chains
 └── legacy-<hash>/            # migrated v1 shadow repos (prunable)
 ```
 
@@ -95,7 +95,7 @@ Wiring:
 | Git config isolation (no GPG/pinentry) | **Parity** |
 | Direct `/rollback` TUI + gateway | **Parity** |
 | `checkpoints status/prune/clear/clear-legacy` CLI | **Parity** |
-| Pin checkpoints | **EdgeCrab ahead** |
+| Pin checkpoints | **Lingshu ahead** |
 
 ### Remaining debt (non-blocking)
 

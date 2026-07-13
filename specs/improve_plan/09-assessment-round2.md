@@ -1,17 +1,17 @@
-# Round 2 — Brutal Honest Assessment: EdgeCrab vs Hermes Agent vs Claude Code
+# Round 2 — Brutal Honest Assessment: Lingshu vs Hermes Agent vs Claude Code
 
 ## Verdict
 
-EdgeCrab v0.7.0 (post-Round-1) is a **solid 6.5/10** agent. Round 1 fixed the
+Lingshu v0.7.0 (post-Round-1) is a **solid 6.5/10** agent. Round 1 fixed the
 loudest problems (tool count, error enrichment, failure escalation, suppression
 messages). But comparing to Hermes Agent 0.10 and Claude Code reveals **five
-critical gaps** where EdgeCrab silently degrades or crashes when it shouldn't.
+critical gaps** where Lingshu silently degrades or crashes when it shouldn't.
 
 ```
 +----------------------------------------------------------------------+
 |              COMPARATIVE GAP MATRIX (post Round 1)                   |
 +----------------------------------------------------------------------+
-| Dimension             | Hermes | Claude Code | EdgeCrab | Gap       |
+| Dimension             | Hermes | Claude Code | Lingshu | Gap       |
 |-----------------------|--------|-------------|----------|-----------|
 | Tool-name repair      |  YES   |    YES      |   NO     | CRITICAL  |
 | Arg type coercion     |  YES   |    YES      |   NO     | HIGH      |
@@ -43,7 +43,7 @@ critical gaps** where EdgeCrab silently degrades or crashes when it shouldn't.
 Zod schema validation with `z.coerce` for type mismatches; tool_use/tool_result
 pairing repair in `claude.ts` line 1298+.
 
-**What EdgeCrab does:**
+**What Lingshu does:**
 ```rust
 let args: serde_json::Value = match serde_json::from_str(args_json) {
     Ok(v) => v,
@@ -70,7 +70,7 @@ The cheapest fix is the one that never reaches the LLM.
 **What Claude Code does:**
 `z.coerce.boolean()`, `z.coerce.string()` patterns in Zod schemas.
 
-**What EdgeCrab does:**
+**What Lingshu does:**
 `serde_json::from_value::<MyArgs>(args)` — if the LLM sends `"42"` when the
 schema says integer, deserialization fails → `InvalidArgs` → wasted turn.
 
@@ -91,7 +91,7 @@ Credential rotation on auth errors.
 `withRetry()` generator with `FallbackTriggeredError`, `fallbackModel` param,
 `consecutive529Errors` tracking, exponential backoff.
 
-**What EdgeCrab does:**
+**What Lingshu does:**
 Simple retry loop with fixed backoff:
 ```rust
 const MAX_RETRIES: u32 = 3;
@@ -113,7 +113,7 @@ A single-provider agent is a single point of failure.
 - Path-scoped overlap detection (two tools targeting same file → sequential)
 - Parallel-safe whitelist
 
-**What EdgeCrab does:**
+**What Lingshu does:**
 `is_parallel_safe()` on ToolHandler trait — binary flag per tool type.
 No path-overlap detection. If the LLM calls `write_file("a.txt", ...)` and
 `write_file("b.txt", ...)`, both run in parallel (fine). But if both target
@@ -134,7 +134,7 @@ Wall-clock timer on last chunk received. If no data for configurable timeout
 `getNonstreamingFallbackTimeoutMs()` — configurable per-request timeout,
 non-streaming fallback on stream hang, analytics instrumentation.
 
-**What EdgeCrab does:**
+**What Lingshu does:**
 `STREAM_FIRST_CHUNK_TIMEOUT = 20s` — timeout only for first chunk. After
 that, no stale detection. A hung connection holds the loop forever.
 
@@ -147,8 +147,8 @@ Every network operation must have a bounded wall-clock timeout.
 
 | Pattern | Why Skip |
 |---------|----------|
-| Hermes `_LEGACY_TOOLSET_MAP` | Tech debt — EdgeCrab has no legacy users |
+| Hermes `_LEGACY_TOOLSET_MAP` | Tech debt — Lingshu has no legacy users |
 | Hermes `skill_nudge` interval | Edge already has SKILLS_GUIDANCE + reflection |
-| Claude Code `deferLoading` | Over-engineered for EdgeCrab's tool count |
+| Claude Code `deferLoading` | Over-engineered for Lingshu's tool count |
 | Claude Code `coordinatorMode` | Enterprise feature — scope creep |
 | Hermes `steer()` mechanism | Niche — interruptible loops cover this |

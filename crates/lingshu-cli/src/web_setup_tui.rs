@@ -25,7 +25,7 @@ pub struct WebSetupTui {
     pub active: bool,
     pub screen: WebSetupScreen,
     pub list_cursor: usize,
-    pub editor: edgecrab_tools::WebChainEditor,
+    pub editor: lingshu_tools::WebChainEditor,
     pub toast: Option<String>,
     config_path: PathBuf,
 }
@@ -36,14 +36,14 @@ impl WebSetupTui {
             active: false,
             screen: WebSetupScreen::Configure,
             list_cursor: 0,
-            editor: edgecrab_tools::WebChainEditor::load_from_disk(),
+            editor: lingshu_tools::WebChainEditor::load_from_disk(),
             toast: None,
             config_path,
         }
     }
 
     pub fn open(&mut self) {
-        let _ = edgecrab_tools::migrate_legacy_search_override(&self.config_path);
+        let _ = lingshu_tools::migrate_legacy_search_override(&self.config_path);
         self.reload();
         self.screen = WebSetupScreen::Configure;
         self.toast = None;
@@ -146,9 +146,9 @@ impl WebSetupTui {
                 WebSetupAction::Redraw
             }
             KeyCode::Enter | KeyCode::Char('y') | KeyCode::Char('Y') => {
-                self.toast = match edgecrab_tools::reset_web_to_auto(&self.config_path) {
+                self.toast = match lingshu_tools::reset_web_to_auto(&self.config_path) {
                     Ok(()) => {
-                        Some("Auto mode — EdgeCrab picks the best configured backends.".into())
+                        Some("Auto mode — Lingshu picks the best configured backends.".into())
                     }
                     Err(e) => Some(format!("Reset failed: {e}")),
                 };
@@ -256,7 +256,7 @@ impl WebSetupTui {
     }
 
     pub fn override_warning_line(&self) -> Option<Line<'static>> {
-        edgecrab_tools::search_override_warning().map(|w| {
+        lingshu_tools::search_override_warning().map(|w| {
             Line::from(Span::styled(
                 format!("  {w}"),
                 Style::default().fg(Color::Rgb(255, 200, 100)),
@@ -292,7 +292,7 @@ impl WebSetupTui {
     }
 
     pub fn status_line(&self) -> Line<'static> {
-        let report = edgecrab_tools::collect_web_diagnostics();
+        let report = lingshu_tools::collect_web_diagnostics();
         let badge = if report.search_ready {
             ("✓ Ready", Color::Rgb(120, 220, 140))
         } else {
@@ -424,10 +424,10 @@ impl WebSetupTui {
     }
 }
 
-fn detail_lines(editor: &edgecrab_tools::WebChainEditor, id: &str) -> Vec<Line<'static>> {
+fn detail_lines(editor: &lingshu_tools::WebChainEditor, id: &str) -> Vec<Line<'static>> {
     let row = editor.catalog.row_for(id);
     let mut lines = vec![Line::from("")];
-    for text in edgecrab_tools::provider_detail_lines(row, id) {
+    for text in lingshu_tools::provider_detail_lines(row, id) {
         if text.is_empty() {
             lines.push(Line::from(""));
         } else if text.starts_with("Add missing") {

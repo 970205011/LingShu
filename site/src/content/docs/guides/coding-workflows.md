@@ -1,11 +1,11 @@
 ---
 title: Autonomous Coding Workflows
-description: Practical patterns for using EdgeCrab as an autonomous coding agent — multi-step refactors, bug hunts, test generation, code reviews, and documentation runs.
+description: Practical patterns for using Lingshu as an autonomous coding agent — multi-step refactors, bug hunts, test generation, code reviews, and documentation runs.
 sidebar:
   order: 2
 ---
 
-This guide shows real-world EdgeCrab workflows that go beyond simple Q&A. Each pattern is a prompt strategy plus a set of skills that produces reliable results.
+This guide shows real-world Lingshu workflows that go beyond simple Q&A. Each pattern is a prompt strategy plus a set of skills that produces reliable results.
 
 ---
 
@@ -18,7 +18,7 @@ There's a regression where authenticated users are being logged out after 5 minu
 even though the session should last 24 hours. Find the root cause and fix it.
 ```
 
-What EdgeCrab does:
+What Lingshu does:
 1. Searches codebase for session-related code (`web_search`-free)
 2. Reads session configuration files
 3. Reads the authentication middleware
@@ -44,7 +44,7 @@ Run cargo check after each file to confirm no new errors. If cargo check fails,
 fix any type mismatches before moving on.
 ```
 
-What EdgeCrab does:
+What Lingshu does:
 1. Uses `lsp_find_references` or `lsp_workspace_symbols` to identify the symbol precisely
 2. Uses `lsp_rename` for a semantic cross-file rename when a server is available
 3. Falls back to `search_files` and file edits only if no LSP server covers the language
@@ -61,17 +61,17 @@ What EdgeCrab does:
 **Goal**: Write a comprehensive test suite for an under-tested module.
 
 ```
-The `edgecrab-security` crate has no tests for the SSRF guard. Write a comprehensive
+The `lingshu-security` crate has no tests for the SSRF guard. Write a comprehensive
 test suite covering: private IP ranges (IPv4 and IPv6), DNS-based bypasses, valid
 public URLs, and edge cases. Use Rust's built-in test framework.
 ```
 
-What EdgeCrab does:
-1. Reads the SSRF guard implementation (`edgecrab-security/src/ssrf.rs`)
+What Lingshu does:
+1. Reads the SSRF guard implementation (`lingshu-security/src/ssrf.rs`)
 2. Reads any existing tests for context
 3. Identifies the main code paths and edge cases
 4. Writes test functions covering all identified cases
-5. Runs `cargo test -p edgecrab-security` to verify they pass
+5. Runs `cargo test -p lingshu-security` to verify they pass
 
 ---
 
@@ -85,7 +85,7 @@ pull diagnostics for the file, apply the best code action if one exists, and onl
 patch code manually if needed. Run the relevant tests after the fix.
 ```
 
-What EdgeCrab does:
+What Lingshu does:
 1. Uses `lsp_goto_definition`, `lsp_find_references`, and `lsp_hover` for semantic context
 2. Uses `lsp_diagnostics_pull` or `lsp_workspace_type_errors` before making claims about type errors
 3. Tries `lsp_code_actions` / `lsp_select_and_apply_action` for server-suggested fixes
@@ -100,11 +100,11 @@ What EdgeCrab does:
 
 ```
 Add Rust doc comments (///) to every public function, struct, and enum in
-edgecrab-core/src/agent.rs. Comments should explain what the item does,
+lingshu-core/src/agent.rs. Comments should explain what the item does,
 not just restate the name. Add examples for the most important functions.
 ```
 
-What EdgeCrab does:
+What Lingshu does:
 1. Reads the file to understand the public API
 2. Writes documentation for each item
 3. Runs `cargo doc --no-deps` to verify it renders correctly
@@ -118,14 +118,14 @@ What EdgeCrab does:
 
 ```
 Perform a security audit of the file tool implementation in
-edgecrab-tools/src/tools/file.rs. Focus on path traversal, symlink attacks,
+lingshu-tools/src/tools/file.rs. Focus on path traversal, symlink attacks,
 and TOCTOU races. Cite specific line numbers for any issues found.
 ```
 
 **Even better with the `security-review` skill**:
 
 ```
-Use the security-review skill to audit edgecrab-tools/src/tools/file.rs.
+Use the security-review skill to audit lingshu-tools/src/tools/file.rs.
 ```
 
 ---
@@ -141,7 +141,7 @@ what the overall data flow is from a user prompt to a tool call. Draw an
 ASCII architecture diagram at the end.
 ```
 
-What EdgeCrab does:
+What Lingshu does:
 1. Reads `Cargo.toml` (workspace manifest)
 2. Reads each crate's `Cargo.toml` and `src/lib.rs` or `src/main.rs`
 3. Understands the dependency graph
@@ -162,7 +162,7 @@ Find the root cause, fix it, and make sure `cargo test` passes locally before
 you're done.
 ```
 
-What EdgeCrab does:
+What Lingshu does:
 1. Parses the error output
 2. Reads the relevant source files
 3. Identifies the root cause
@@ -173,7 +173,7 @@ What EdgeCrab does:
 
 ## Chaining Workflows
 
-For complex multi-step projects, give EdgeCrab an explicit plan:
+For complex multi-step projects, give Lingshu an explicit plan:
 
 ```
 We're going to refactor the auth module to use JWT. Here's the plan:
@@ -188,7 +188,7 @@ We're going to refactor the auth module to use JWT. Here's the plan:
 Start with step 1.
 ```
 
-The explicit numbered plan gives EdgeCrab a clear loop termination condition and lets you review the design before any code is written.
+The explicit numbered plan gives Lingshu a clear loop termination condition and lets you review the design before any code is written.
 
 ---
 
@@ -240,7 +240,7 @@ Yes: `Use the security-review skill on src/auth/, then use the test-generation s
 Use `/retry` to resend the last message, or start a new message with "Continue where you left off" if the session history is intact.
 
 **What is a session?**
-A session is the conversation history for a single `edgecrab run` context. Sessions are stored in `~/.edgecrab/state.db`.
+A session is the conversation history for a single `lingshu run` context. Sessions are stored in `~/.lingshu/state.db`.
 
 ---
 

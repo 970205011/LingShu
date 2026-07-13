@@ -6,7 +6,7 @@ See: site/src/content/docs/tutorials/01-cost-aware-review.md
 from __future__ import annotations
 import asyncio
 import re
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 DIFFS = [
     "Renamed `count` to `total_count` in stats.rs",

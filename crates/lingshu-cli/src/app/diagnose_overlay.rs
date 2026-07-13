@@ -64,8 +64,8 @@ pub fn colorize_diagnose_line<'a>(
     if raw.contains("WARN") {
         return Line::from(Span::styled(raw, Style::default().fg(warn_color)));
     }
-    // Quick-action command lines e.g. "  edgecrab gateway start"
-    if trimmed.starts_with("edgecrab ") {
+    // Quick-action command lines e.g. "  lingshu gateway start"
+    if trimmed.starts_with("lingshu ") {
         return Line::from(Span::styled(raw, Style::default().fg(accent)));
     }
     // Default: plain text, let the paragraph style apply

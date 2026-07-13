@@ -1,9 +1,9 @@
-# 011 — EdgeCrab Current State
+# 011 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| `vision` tool | `crates/edgecrab-tools/src/tools/vision.rs` (image analysis only) |
-| `browser` tool (CDP) | `crates/edgecrab-tools/src/tools/browser.rs` (headless Chrome only) |
+| `vision` tool | `crates/lingshu-tools/src/tools/vision.rs` (image analysis only) |
+| `browser` tool (CDP) | `crates/lingshu-tools/src/tools/browser.rs` (headless Chrome only) |
 | Image rendering in TUI | ratatui via kitty/iterm2 protocols |
 
 ## What Is Missing

@@ -1,19 +1,19 @@
 {
-  "name": "edgecrab-cli",
+  "name": "lingshu-cli",
   "version": "0.10.0",
-  "description": "EdgeCrab — Super Powerful Personal Assistant inspired by NousHermes and OpenClaw. Rust-native TUI, ReAct tool loop, multi-provider LLM.",
+  "description": "Lingshu — Super Powerful Personal Assistant inspired by NousHermes and OpenClaw. Rust-native TUI, ReAct tool loop, multi-provider LLM.",
   "license": "MIT",
-  "homepage": "https://www.edgecrab.com",
+  "homepage": "https://www.lingshu.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/raphaelmansuy/edgecrab.git",
+    "url": "git+https://github.com/970205011/lingshu.git",
     "directory": "sdks/npm-cli"
   },
   "keywords": [
     "ai",
     "agent",
     "llm",
-    "edgecrab",
+    "lingshu",
     "coding-agent",
     "personal-assistant",
     "cli",
@@ -25,7 +25,7 @@
     "node": ">=18"
   },
   "bin": {
-    "edgecrab": "./bin/edgecrab.js"
+    "lingshu": "./bin/lingshu.js"
   },
   "scripts": {
     "postinstall": "node scripts/install.js"

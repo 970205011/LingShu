@@ -1,15 +1,15 @@
-# 013 — EdgeCrab Current State
+# 013 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Cron crate | `crates/edgecrab-cron/` |
-| `cron` tool | `crates/edgecrab-tools/src/tools/cron.rs` |
-| `/cron` slash command | `crates/edgecrab-cli/src/commands.rs` |
-| Gateway lifecycle hooks | `crates/edgecrab-gateway/src/run.rs` |
+| Cron crate | `crates/lingshu-cron/` |
+| `cron` tool | `crates/lingshu-tools/src/tools/cron.rs` |
+| `/cron` slash command | `crates/lingshu-cli/src/commands.rs` |
+| Gateway lifecycle hooks | `crates/lingshu-gateway/src/run.rs` |
 
 ## What Is Missing
 
-1. No `edgecrab daemon` CLI subcommand.
+1. No `lingshu daemon` CLI subcommand.
 2. No daemon process model — current scheduler lives inside the TUI
    process.
 3. No launchd / systemd unit templates.
@@ -19,7 +19,7 @@
 
 ## Honest Assessment
 
-`edgecrab-cron` was built with the right structure (cron expr parser
+`lingshu-cron` was built with the right structure (cron expr parser
 + schedule store) but the **tick loop runs inside the TUI**. The fix
 is small in lines, large in implications: extract the tick loop into
 the daemon binary, have the TUI become a *read-only* consumer that

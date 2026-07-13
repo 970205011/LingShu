@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Full Specification
+# Lingshu SDK — Full Specification
 
 > **Cross-references:** [WHY](01-WHY.md) | [COMPARISON](03-COMPARISON.md) | [TUTORIAL](04-TUTORIAL.md) | [ADR](05-ADR.md) | [IMPL](06-IMPLEMENTATION.md)
 
@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-EdgeCrab SDK is the canonical quad-language SDK (Rust, Python, Node.js, WASM) that provides programmatic access to the EdgeCrab agent runtime. It surfaces the full capabilities of the EdgeCrab framework — agent creation, tool execution, streaming, session persistence, multi-provider routing, security, skills, profile-aware configuration, and prompt-context management — through ergonomic, type-safe APIs. Legacy HTTP-client SDKs are compatibility layers only and are no longer the primary surface.
+Lingshu SDK is the canonical quad-language SDK (Rust, Python, Node.js, WASM) that provides programmatic access to the Lingshu agent runtime. It surfaces the full capabilities of the Lingshu framework — agent creation, tool execution, streaming, session persistence, multi-provider routing, security, skills, profile-aware configuration, and prompt-context management — through ergonomic, type-safe APIs. Legacy HTTP-client SDKs are compatibility layers only and are no longer the primary surface.
 
 ### 1.1 Design Goals
 
@@ -16,7 +16,7 @@ EdgeCrab SDK is the canonical quad-language SDK (Rust, Python, Node.js, WASM) th
 | API surface parity | 100% feature parity across Rust/Python/Node.js |
 | Performance overhead | < 5% vs direct Rust calls for Python/Node.js |
 | Type coverage | 100% typed — no `Any` or `unknown` in public API |
-| Security by default | All tool operations inherit edgecrab-security |
+| Security by default | All tool operations inherit lingshu-security |
 | Profile awareness | Explicit selection of isolated homes/config via profile-aware config loading |
 | Context transparency | AGENTS.md, SOUL.md, memory, and skills are visible and controllable |
 
@@ -24,12 +24,12 @@ EdgeCrab SDK is the canonical quad-language SDK (Rust, Python, Node.js, WASM) th
 
 ```
 +----------------------------------------------------------------------+
-|                     EdgeCrab SDK v2 Architecture                      |
+|                     Lingshu SDK v2 Architecture                      |
 +----------------------------------------------------------------------+
 |                                                                      |
 |  +---------------+  +---------------+  +---------------+            |
 |  |  Python SDK   |  | Node.js SDK   |  |   Rust SDK    |            |
-|  |  (edgecrab)   |  | (edgecrab)    |  |  (edgecrab)   |            |
+|  |  (lingshu)   |  | (lingshu)    |  |  (lingshu)   |            |
 |  +-------+-------+  +-------+-------+  +-------+-------+            |
 |          |                  |                   |                     |
 |  +-------v-------+  +------v--------+          |                     |
@@ -39,19 +39,19 @@ EdgeCrab SDK is the canonical quad-language SDK (Rust, Python, Node.js, WASM) th
 |          +--------+--------+--------------------+                    |
 |                   |                                                  |
 |        +----------v-----------+                                      |
-|        |  edgecrab-sdk-core   |  <-- NEW CRATE                      |
+|        |  lingshu-sdk-core   |  <-- NEW CRATE                      |
 |        +----------+-----------+                                      |
 |                   |                                                  |
 |        +----------v-----------+                                      |
-|        |  edgecrab-core       |  Existing agent runtime              |
-|        |  edgecrab-tools      |  100+ tools                         |
-|        |  edgecrab-security   |  Security stack                      |
-|        |  edgecrab-state      |  Session persistence                 |
-|        |  edgecrab-plugins    |  Plugin system                       |
+|        |  lingshu-core       |  Existing agent runtime              |
+|        |  lingshu-tools      |  100+ tools                         |
+|        |  lingshu-security   |  Security stack                      |
+|        |  lingshu-state      |  Session persistence                 |
+|        |  lingshu-plugins    |  Plugin system                       |
 |        +----------------------+                                      |
 |                                                                      |
 |  +---------------------------------------------------------------+   |
-|  |  WASM SDK (Lite)  — @edgecrab/wasm                            |   |
+|  |  WASM SDK (Lite)  — @lingshu/wasm                            |   |
 |  |  +-------------+  +-----------+  +------------+               |   |
 |  |  | Agent Loop  |  | Custom    |  | Streaming  |               |   |
 |  |  | (ReAct)     |  | Tools (JS)|  | (callback) |               |   |
@@ -76,9 +76,9 @@ The SDK supports two operational modes:
 |  +--------------------------------------------+ |
 |  | SDK (PyO3/Napi)                             | |
 |  |   +--------------------------------------+ | |
-|  |   | edgecrab-sdk-core (Rust)              | | |
+|  |   | lingshu-sdk-core (Rust)              | | |
 |  |   |   +--------------------------------+ | | |
-|  |   |   | edgecrab-core (Agent runtime)   | | | |
+|  |   |   | lingshu-core (Agent runtime)   | | | |
 |  |   |   | tokio async runtime             | | | |
 |  |   |   +--------------------------------+ | | |
 |  |   +--------------------------------------+ | |
@@ -92,7 +92,7 @@ The SDK supports two operational modes:
 |          Mode 2: CLIENT (Fallback/Remote)        |
 +--------------------------------------------------+
 |                                                  |
-|  Python/Node.js process     EdgeCrab Server      |
+|  Python/Node.js process     Lingshu Server      |
 |  +------------------+      +------------------+ |
 |  | SDK Client       | HTTP | API Server       | |
 |  | (requests/fetch) |----->| (/v1/chat/...)   | |
@@ -194,8 +194,8 @@ interface Message {
 #### Rust
 
 ```rust
-// Re-exported from edgecrab-types
-pub use edgecrab_types::{Message, Role, Content, ContentPart};
+// Re-exported from lingshu-types
+pub use lingshu_types::{Message, Role, Content, ContentPart};
 ```
 
 ### 2.2 Agent
@@ -440,7 +440,7 @@ The SDK must expose the same runtime context controls used by the CLI and gatewa
 - **Profile selection** — via config loading from named profile homes or explicit config paths
 - **Skills / tools configuration** — via `toolsets`, `disabled_toolsets`, and `disabled_tools`
 - **AGENTS.md / SOUL.md / memory injection** — enabled by default and controllable with `skip_context_files` and `skip_memory`
-- **Home-directory awareness** — via `edgecrab_home()` / `ensure_edgecrab_home()` utilities and profile-specific config files
+- **Home-directory awareness** — via `lingshu_home()` / `ensure_lingshu_home()` utilities and profile-specific config files
 
 These are part of the public SDK surface, not hidden implementation details.
 
@@ -480,9 +480,9 @@ Beyond construction and simple chat, the SDK surfaces these agent lifecycle oper
 ```
 
 **Code evidence:**
-- `SdkAgent::chat_in_cwd()` — `crates/edgecrab-sdk-core/src/agent.rs`
-- `SdkAgent::session_snapshot()` — `crates/edgecrab-sdk-core/src/agent.rs`
-- `Agent::force_compress()` — `crates/edgecrab-core/src/agent.rs:1049`
+- `SdkAgent::chat_in_cwd()` — `crates/lingshu-sdk-core/src/agent.rs`
+- `SdkAgent::session_snapshot()` — `crates/lingshu-sdk-core/src/agent.rs`
+- `Agent::force_compress()` — `crates/lingshu-core/src/agent.rs:1049`
 
 ### 2.3 Tool
 
@@ -491,7 +491,7 @@ Custom tools are defined as decorated functions (Python/Node.js) or trait implem
 #### Python
 
 ```python
-from edgecrab import Tool, ToolContext
+from lingshu import Tool, ToolContext
 
 # Decorator style (recommended)
 @Tool("get_weather", description="Get weather for a city")
@@ -532,7 +532,7 @@ class DatabaseTool(ToolHandler):
 #### TypeScript
 
 ```typescript
-import { Tool, ToolContext } from "edgecrab";
+import { Tool, ToolContext } from "lingshu";
 
 // Decorator style
 const getWeather = Tool.create({
@@ -560,10 +560,10 @@ class DatabaseTool implements ToolHandler {
 #### Rust
 
 ```rust
-use edgecrab_sdk::{Tool, ToolHandler, ToolContext, ToolSchema, ToolError};
+use lingshu_sdk::{Tool, ToolHandler, ToolContext, ToolSchema, ToolError};
 
 // Macro style
-#[edgecrab::tool(name = "get_weather", description = "Get weather for a city")]
+#[lingshu::tool(name = "get_weather", description = "Get weather for a city")]
 async fn get_weather(city: String, units: Option<String>) -> Result<String, ToolError> {
     Ok(serde_json::json!({
         "city": city,
@@ -645,7 +645,7 @@ Returned by `agent.run()` and `agent.run_conversation()`.
 
 ```python
 class Config:
-    """EdgeCrab configuration. Loaded from ~/.edgecrab/config.yaml by default."""
+    """Lingshu configuration. Loaded from ~/.lingshu/config.yaml by default."""
 
     @staticmethod
     def load() -> "Config": ...
@@ -661,7 +661,7 @@ class Config:
 
     def save(self) -> None: ...
 
-    # --- Mutators (code evidence: SdkConfig in crates/edgecrab-sdk-core/src/config.rs:66-98) ---
+    # --- Mutators (code evidence: SdkConfig in crates/lingshu-sdk-core/src/config.rs:66-98) ---
     @property
     def default_model(self) -> str: ...
     def set_default_model(self, model: str) -> None: ...
@@ -706,7 +706,7 @@ class Config {
 }
 ```
 
-**Code evidence:** `SdkConfig` in `crates/edgecrab-sdk-core/src/config.rs` exposes `save()`, `set_default_model()`, `set_max_iterations()`, `set_temperature()` — all backed by `AppConfig::save()` which writes YAML to `~/.edgecrab/config.yaml`.
+**Code evidence:** `SdkConfig` in `crates/lingshu-sdk-core/src/config.rs` exposes `save()`, `set_default_model()`, `set_max_iterations()`, `set_temperature()` — all backed by `AppConfig::save()` which writes YAML to `~/.lingshu/config.yaml`.
 
 ### 2.7 Error Types
 
@@ -715,7 +715,7 @@ class Config {
 |                 Error Hierarchy                       |
 +------------------------------------------------------+
 |                                                      |
-|  EdgeCrabError (base)                                |
+|  LingshuError (base)                                |
 |  +-- AgentError                                      |
 |  |   +-- LlmError(message)                          |
 |  |   +-- ContextLimitError(used, limit)              |
@@ -744,7 +744,7 @@ class Config {
 ### 3.1 Multi-Agent Delegation
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 # Parent agent automatically delegates complex sub-tasks
 agent = Agent(
@@ -764,7 +764,7 @@ result = await agent.run("Refactor the auth module and update all tests")
 ### 3.2 MCP Integration
 
 ```python
-from edgecrab import Agent, McpServer
+from lingshu import Agent, McpServer
 
 # Connect to MCP servers
 agent = Agent(
@@ -821,7 +821,7 @@ await agent.chat("Refactor this module")  # -> sonnet (powerful)
 ### 3.5 Plugin System
 
 ```python
-from edgecrab import Agent, Plugin
+from lingshu import Agent, Plugin
 
 # Load plugins (Rhai scripts, Tool Servers, or Skills)
 agent = Agent(
@@ -836,7 +836,7 @@ agent = Agent(
 ### 3.6 Approval Workflow
 
 ```python
-from edgecrab import Agent, ApprovalRequest, ApprovalResponse
+from lingshu import Agent, ApprovalRequest, ApprovalResponse
 
 async def my_approval_handler(request: ApprovalRequest) -> ApprovalResponse:
     print(f"Agent wants to run: {request.command}")
@@ -853,7 +853,7 @@ agent = Agent(
 ### 3.7 Model Catalog
 
 ```python
-from edgecrab import ModelCatalog
+from lingshu import ModelCatalog
 
 catalog = ModelCatalog()
 
@@ -881,7 +881,7 @@ default = catalog.default_model_for("anthropic")  # "claude-sonnet-4"
 
 ```typescript
 // Node.js
-import { ModelCatalog } from "edgecrab";
+import { ModelCatalog } from "lingshu";
 
 const catalog = new ModelCatalog();
 const providers = catalog.providerIds();
@@ -890,15 +890,15 @@ const allModels = catalog.flatCatalog();
 const defaultModel = catalog.defaultModelFor("openai");
 ```
 
-**Code evidence:** `SdkModelCatalog` in `crates/edgecrab-sdk-core/src/types.rs` wraps `ModelCatalog` with all 6 methods: `provider_ids()`, `models_for_provider()`, `flat_catalog()`, `context_window()`, `pricing()`, `default_model_for()`. Note: the SDK method is `pricing()` (delegates internally to `ModelCatalog::pricing_for()`).
+**Code evidence:** `SdkModelCatalog` in `crates/lingshu-sdk-core/src/types.rs` wraps `ModelCatalog` with all 6 methods: `provider_ids()`, `models_for_provider()`, `flat_catalog()`, `context_window()`, `pricing()`, `default_model_for()`. Note: the SDK method is `pricing()` (delegates internally to `ModelCatalog::pricing_for()`).
 
 ### 3.8 Session Management
 
 ```python
-from edgecrab import Session
+from lingshu import Session
 
 # Standalone session access (no agent required)
-db = Session.open()  # Default ~/.edgecrab/sessions.db
+db = Session.open()  # Default ~/.lingshu/sessions.db
 # or: db = Session.open("/path/to/sessions.db")
 
 # List recent sessions
@@ -922,7 +922,7 @@ db.rename("ses_abc123", "Auth Refactor Sprint")
 
 ```typescript
 // Node.js
-import { Session } from "edgecrab";
+import { Session } from "lingshu";
 
 const db = Session.open();
 const sessions = db.listSessions(10);
@@ -931,14 +931,14 @@ const messages = db.getMessages("ses_abc123");
 db.deleteSession("ses_abc123");
 ```
 
-**Code evidence:** `SdkSession` in `crates/edgecrab-sdk-core/src/session.rs` wraps `SessionDb` with `open()`, `list_sessions()`, `search_sessions()`, `get_messages()`, `delete_session()`. Prune/rename delegate to `SessionDb::prune_sessions()` and `SessionDb::update_session_title()` in `crates/edgecrab-state/`.
+**Code evidence:** `SdkSession` in `crates/lingshu-sdk-core/src/session.rs` wraps `SessionDb` with `open()`, `list_sessions()`, `search_sessions()`, `get_messages()`, `delete_session()`. Prune/rename delegate to `SessionDb::prune_sessions()` and `SessionDb::update_session_title()` in `crates/lingshu-state/`.
 
 ### 3.9 Compression Control
 
 Context compression is automatic by default (triggered at 50% context window usage), but the SDK also exposes manual control for long-running conversations:
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent("anthropic/claude-sonnet-4")
 
@@ -954,14 +954,14 @@ await agent.compress()  # Structural pruning + LLM-based summarization
 await agent.compress();
 ```
 
-**Code evidence:** `Agent::force_compress()` in `crates/edgecrab-core/src/agent.rs:1049` — triggers `compress_with_llm()` on the current session messages. The `SdkAgent` wrapper adds `compress()` which delegates to this method.
+**Code evidence:** `Agent::force_compress()` in `crates/lingshu-core/src/agent.rs:1049` — triggers `compress_with_llm()` on the current session messages. The `SdkAgent` wrapper adds `compress()` which delegates to this method.
 
 ### 3.10 Health Check
 
 Programmatic diagnostics for monitoring embedded agents in production:
 
 ```python
-from edgecrab import HealthCheck
+from lingshu import HealthCheck
 
 results = HealthCheck.run()
 for r in results:
@@ -975,14 +975,14 @@ Returns structured results for:
 - Provider connectivity (ping with latency)
 - MCP server configuration
 
-**Code evidence:** `crates/edgecrab-cli/src/doctor.rs` implements these checks. SDK version extracts the logic into `edgecrab-sdk-core` returning structured `HealthResult` instead of CLI-formatted output.
+**Code evidence:** `crates/lingshu-cli/src/doctor.rs` implements these checks. SDK version extracts the logic into `lingshu-sdk-core` returning structured `HealthResult` instead of CLI-formatted output.
 
 ### 3.11 Cost Estimation
 
 Pre-flight cost estimation without making an API call:
 
 ```python
-from edgecrab import ModelCatalog
+from lingshu import ModelCatalog
 
 catalog = ModelCatalog()
 cost = catalog.estimate_cost("anthropic/claude-sonnet-4", input_tokens=1000, output_tokens=500)
@@ -998,8 +998,8 @@ cost = catalog.estimate_cost("anthropic/claude-sonnet-4", input_tokens=1000, out
 ### 4.1 Python
 
 ```
-Package: edgecrab
-Install: pip install edgecrab
+Package: lingshu
+Install: pip install lingshu
 Python:  3.10+
 Build:   maturin (PyO3 bindings)
 Wheels:  manylinux2014_x86_64, manylinux2014_aarch64,
@@ -1010,8 +1010,8 @@ Wheels:  manylinux2014_x86_64, manylinux2014_aarch64,
 ### 4.2 Node.js
 
 ```
-Package: edgecrab
-Install: npm install edgecrab
+Package: lingshu
+Install: npm install lingshu
 Node:    18+
 Build:   napi-rs bindings
 Targets: linux-x64-gnu, linux-arm64-gnu,
@@ -1022,16 +1022,16 @@ Targets: linux-x64-gnu, linux-arm64-gnu,
 ### 4.3 Rust
 
 ```
-Crate:   edgecrab-sdk
-Install: cargo add edgecrab-sdk
+Crate:   lingshu-sdk
+Install: cargo add lingshu-sdk
 MSRV:    1.86.0
 ```
 
 ### 4.4 WASM (Browser / Edge)
 
 ```
-Package: @edgecrab/wasm
-Install: npm install @edgecrab/wasm
+Package: @lingshu/wasm
+Install: npm install @lingshu/wasm
 Build:   wasm-pack (wasm-bindgen)
 Targets: wasm32-unknown-unknown (browser ESM),
          wasm32-wasi (edge runtimes)
@@ -1042,7 +1042,7 @@ Note:    Lite variant — agent core + custom tools only,
 
 **WASM SDK usage:**
 ```typescript
-import init, { Agent, Tool } from "@edgecrab/wasm";
+import init, { Agent, Tool } from "@lingshu/wasm";
 await init();
 
 const agent = new Agent("openai/gpt-4o", { apiKey: "sk-..." });
@@ -1069,10 +1069,10 @@ for await (const event of agent.stream("Analyze this data")) {
 For environments where native bindings cannot be installed:
 
 ```
-Package (Python): edgecrab-client
-Package (Node):   @edgecrab/client
+Package (Python): lingshu-client
+Package (Node):   @lingshu/client
 Protocol:         HTTP + SSE (OpenAI-compatible)
-Server:           edgecrab serve (starts API server)
+Server:           lingshu serve (starts API server)
 ```
 
 ---
@@ -1127,7 +1127,7 @@ JSON-RPC 2.0 over stdio for IDE integration:
 
 ### Weaknesses and Risks
 - **PyO3 wheel building for manylinux is complex** — need CI matrix for all platforms (see [ADR-003](05-ADR.md))
-- **Napi-RS binary size** — the full edgecrab runtime is ~30MB; Node.js devs expect tiny packages
+- **Napi-RS binary size** — the full lingshu runtime is ~30MB; Node.js devs expect tiny packages
 - **Tool schema inference from Python type hints** is fragile for complex types — need thorough testing
 - **Fallback HTTP mode creates two code paths** — potential for feature divergence
 

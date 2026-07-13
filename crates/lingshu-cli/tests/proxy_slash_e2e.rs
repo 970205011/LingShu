@@ -8,7 +8,7 @@ use tempfile::tempdir;
 #[test]
 fn slash_proxy_enable_grok_writes_config() {
     let home = tempdir().expect("home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -22,7 +22,7 @@ proxy:
     .expect("write");
 
     // Simulate slash handler path: `enable grok` via CLI mirror (same hub code as /proxy enable grok).
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["proxy", "enable", "grok"])

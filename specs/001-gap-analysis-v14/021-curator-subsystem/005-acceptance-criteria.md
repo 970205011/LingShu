@@ -5,7 +5,7 @@
 - [ ] After 20 memory writes, curator runs in background (verify with
       a fake "memory" file of 20+ bullets including duplicates).
 - [ ] Duplicates collapsed in rewritten MEMORY.md.
-- [ ] Archived entries land in `~/.edgecrab/memories/archive/`.
+- [ ] Archived entries land in `~/.lingshu/memories/archive/`.
 - [ ] `/curator status` shows last run, kept/merged/archived counts.
 - [ ] `/curator revert` restores previous MEMORY.md from diff log.
 - [ ] `/curator run` triggers an immediate run.

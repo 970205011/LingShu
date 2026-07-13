@@ -1,15 +1,15 @@
-//! # edgecrab – AI-native terminal agent
+//! # lingshu – AI-native terminal agent
 //!
 //! Binary entry-point. Routes to subcommands (setup, doctor, migrate, acp)
 //! or runs the interactive TUI / quiet mode when no subcommand is given.
 //!
 //! ```text
-//! edgecrab [OPTIONS] [PROMPT]  ← interactive TUI (default)
-//! edgecrab setup               ← first-run wizard
-//! edgecrab doctor              ← diagnostics
-//! edgecrab migrate [--dry-run] ← hermes → edgecrab
-//! edgecrab acp                 ← ACP stdio server for editors
-//! edgecrab version             ← detailed version info
+//! lingshu [OPTIONS] [PROMPT]  ← interactive TUI (default)
+//! lingshu setup               ← first-run wizard
+//! lingshu doctor              ← diagnostics
+//! lingshu migrate [--dry-run] ← hermes → lingshu
+//! lingshu acp                 ← ACP stdio server for editors
+//! lingshu version             ← detailed version info
 //! ```
 
 mod acp_setup;
@@ -108,7 +108,7 @@ use std::sync::Arc;
 use anyhow::{Context, anyhow};
 use async_trait::async_trait;
 use clap::{CommandFactory, Parser};
-use edgecrab_plugins::{discover_plugins, invoke_hermes_cli_command};
+use lingshu_plugins::{discover_plugins, invoke_hermes_cli_command};
 use edgequake_llm::{
     ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
 };
@@ -124,10 +124,10 @@ use cli_args::{
     PairingCommand, PluginsCommand, ProfileCommand, SessionCommand,
     SkillsCommand, ToolsCommand, WebhookCommand,
 };
-use edgecrab_core::config::McpServerConfig;
-use edgecrab_state::SessionDb;
-use edgecrab_tools::vision_models::normalize_provider_name;
-use edgecrab_tools::{ToolRegistry, create_provider_for_model, resolve_alias};
+use lingshu_core::config::McpServerConfig;
+use lingshu_state::SessionDb;
+use lingshu_tools::vision_models::normalize_provider_name;
+use lingshu_tools::{ToolRegistry, create_provider_for_model, resolve_alias};
 use runtime::{
     build_agent, build_tool_registry, build_tool_registry_with_mcp_discovery, default_export_path,
     load_runtime, open_state_db, render_markdown_export,
@@ -162,7 +162,7 @@ pub(crate) async fn create_provider_async(
         if matches!(provider_name, "super-grok" | "super_grok") {
             prepare_super_grok_oauth_env().await?;
         }
-        edgecrab_core::oauth::inject_subscription_oauth_env(provider_name)
+        lingshu_core::oauth::inject_subscription_oauth_env(provider_name)
             .await
             .map_err(anyhow::Error::msg)?;
         let canonical = normalize_provider_name(provider_name);
@@ -250,11 +250,11 @@ async fn prepare_super_grok_oauth_env() -> anyhow::Result<()> {
     {
         return Ok(());
     }
-    let auth_path = edgecrab_proxy::auth_path_for_provider(edgecrab_proxy::XAI_OAUTH_PROVIDER);
-    let (bearer, base_url) = edgecrab_proxy::resolve_xai_credentials_async(
+    let auth_path = lingshu_proxy::auth_path_for_provider(lingshu_proxy::XAI_OAUTH_PROVIDER);
+    let (bearer, base_url) = lingshu_proxy::resolve_xai_credentials_async(
         &auth_path,
-        edgecrab_proxy::XAI_OAUTH_PROVIDER,
-        edgecrab_proxy::DEFAULT_XAI_API,
+        lingshu_proxy::XAI_OAUTH_PROVIDER,
+        lingshu_proxy::DEFAULT_XAI_API,
         0,
         false,
     )
@@ -263,7 +263,7 @@ async fn prepare_super_grok_oauth_env() -> anyhow::Result<()> {
         anyhow!(
             "SuperGrok OAuth unavailable: {e}\n\
              Active profile likely uses super-grok. Fix one of:\n\
-               edgecrab auth add grok     # browser OAuth → ~/.edgecrab/auth.json\n\
+               lingshu auth add grok     # browser OAuth → ~/.lingshu/auth.json\n\
                /profile use default       # switch to ollama (or another profile)\n\
                export XAI_API_KEY=...     # static xAI API key"
         )
@@ -294,7 +294,7 @@ fn create_explicit_provider_raw(
     model_name: &str,
 ) -> anyhow::Result<Arc<dyn edgequake_llm::LLMProvider>> {
     if provider_name == "openai-codex" {
-        edgecrab_core::oauth::prepare_openai_codex_compatible_env();
+        lingshu_core::oauth::prepare_openai_codex_compatible_env();
         return edgequake_llm::ProviderFactory::create_llm_provider(
             "openai-compatible",
             model_name,
@@ -302,7 +302,7 @@ fn create_explicit_provider_raw(
         .map_err(|e| {
             anyhow::anyhow!(
                 "openai-codex (ChatGPT Pro) provider failed: {e}\n\
-                     Fix: edgecrab auth add chatgpt-pro"
+                     Fix: lingshu auth add chatgpt-pro"
             )
         });
     }
@@ -319,7 +319,7 @@ fn create_explicit_provider_raw(
                 "Fix:\n\
                  \x20  • gcloud auth application-default login\n\
                  \x20  • export GOOGLE_CLOUD_PROJECT=<your-project-id>\n\
-                 \x20  • edgecrab doctor"
+                 \x20  • lingshu doctor"
             }
             _ => {
                 "Refusing to fall back to a different provider because the model was selected explicitly.\n\
@@ -369,7 +369,7 @@ impl OAuthRefreshingProvider {
     async fn refresh_oauth_token(&self) -> Result<(), edgequake_llm::LlmError> {
         match self.provider_name.as_str() {
             "anthropic" => {
-                let token = edgecrab_core::oauth::refresh_anthropic_from_store()
+                let token = lingshu_core::oauth::refresh_anthropic_from_store()
                     .await
                     .map_err(|e| {
                         edgequake_llm::LlmError::AuthError(format!(
@@ -381,7 +381,7 @@ impl OAuthRefreshingProvider {
                 Ok(())
             }
             "openai-codex" => {
-                let token = edgecrab_core::oauth::refresh_codex_from_store()
+                let token = lingshu_core::oauth::refresh_codex_from_store()
                     .await
                     .map_err(|e| {
                         edgequake_llm::LlmError::AuthError(format!(
@@ -393,7 +393,7 @@ impl OAuthRefreshingProvider {
                     std::env::set_var("OPENAI_API_KEY", &token);
                     std::env::set_var("OPENAI_COMPATIBLE_API_KEY", &token);
                 }
-                edgecrab_core::oauth::prepare_openai_codex_compatible_env();
+                lingshu_core::oauth::prepare_openai_codex_compatible_env();
                 Ok(())
             }
             _ => Ok(()),
@@ -528,7 +528,7 @@ async fn main() -> anyhow::Result<()> {
         activate_runtime_home_from_config(args.config.as_deref())?;
     }
 
-    let logging_home = edgecrab_core::edgecrab_home();
+    let logging_home = lingshu_core::lingshu_home();
     let logging_mode = match subcommand.as_ref() {
         Some(Command::Gateway { .. }) => LoggingMode::Gateway,
         Some(Command::Acp { .. }) => LoggingMode::Acp,
@@ -545,14 +545,14 @@ async fn main() -> anyhow::Result<()> {
         command = ?subcommand,
         quiet = args.quiet,
         debug = args.debug,
-        edgecrab_home = %logging_home.display(),
-        "edgecrab startup"
+        lingshu_home = %logging_home.display(),
+        "lingshu startup"
     );
 
-    if let Ok(config) = edgecrab_core::AppConfig::load()
+    if let Ok(config) = lingshu_core::AppConfig::load()
         && config.checkpoints.auto_prune
     {
-        let _ = edgecrab_tools::maybe_auto_prune_checkpoints(
+        let _ = lingshu_tools::maybe_auto_prune_checkpoints(
             &logging_home,
             config.checkpoints.retention_days,
             config.checkpoints.min_interval_hours,
@@ -586,7 +586,7 @@ async fn main() -> anyhow::Result<()> {
     // When -w is set, create a disposable worktree under .worktrees/ in the
     // current repo root and cd into it. This mirrors `hermes -w`.
     let use_worktree = args.worktree
-        || edgecrab_core::AppConfig::load()
+        || lingshu_core::AppConfig::load()
             .map(|config| config.worktree)
             .unwrap_or(false);
     let _active_worktree = if use_worktree {
@@ -634,7 +634,7 @@ async fn main() -> anyhow::Result<()> {
         provider,
         state_db,
         tool_registry,
-        edgecrab_types::Platform::Cli,
+        lingshu_types::Platform::Cli,
         args.quiet,
         resolved_session.clone(),
     )
@@ -653,7 +653,7 @@ async fn main() -> anyhow::Result<()> {
             .try_session_snapshot()
             .and_then(|snap| snap.session_id)
     {
-        edgecrab_tools::approval_runtime::set_yolo_for_session(&session_id, true);
+        lingshu_tools::approval_runtime::set_yolo_for_session(&session_id, true);
     }
 
     // Quiet mode: send prompt, print response, exit
@@ -662,11 +662,11 @@ async fn main() -> anyhow::Result<()> {
             let response = agent.chat(&prompt).await?;
             println!("{}", response);
         } else {
-            eprintln!("edgecrab: no prompt provided in quiet mode. Use -q \"your prompt\"");
+            eprintln!("lingshu: no prompt provided in quiet mode. Use -q \"your prompt\"");
             std::process::exit(1);
         }
         agent.finalize_session().await;
-        let _ = edgecrab_tools::tools::terminal::cleanup_all_backends().await;
+        let _ = lingshu_tools::tools::terminal::cleanup_all_backends().await;
         return Ok(());
     }
 
@@ -696,7 +696,7 @@ async fn main() -> anyhow::Result<()> {
     // ── Background cron scheduler ─────────────────────────────────────
     // Tick due cron jobs while the TUI is open. Results are sent back to
     // the TUI chat via cron_tui_tx so the user sees output without having
-    // to check ~/.edgecrab/cron/output/ manually.
+    // to check ~/.lingshu/cron/output/ manually.
     //
     // Timing: first tick fires after 5 seconds (fast enough for jobs created
     // "just now"), then every 60 seconds thereafter.
@@ -733,7 +733,7 @@ async fn main() -> anyhow::Result<()> {
     // Stop the background cron scheduler when the TUI exits
     cron_stop.cancel();
     agent.finalize_session().await;
-    let _ = edgecrab_tools::tools::terminal::cleanup_all_backends().await;
+    let _ = lingshu_tools::tools::terminal::cleanup_all_backends().await;
 
     Ok(())
 }
@@ -794,9 +794,9 @@ async fn try_run_plugin_cli_command_from_argv() -> anyhow::Result<bool> {
         activate_runtime_home_from_config(Some(&config_path))?;
     }
 
-    let config = edgecrab_core::AppConfig::load().unwrap_or_default();
+    let config = lingshu_core::AppConfig::load().unwrap_or_default();
     let discovery =
-        discover_plugins(&config.plugins, edgecrab_types::Platform::Cli).unwrap_or_default();
+        discover_plugins(&config.plugins, lingshu_types::Platform::Cli).unwrap_or_default();
     let plugin = discovery.plugins.iter().find(|plugin| {
         plugin.enabled
             && plugin
@@ -863,24 +863,24 @@ fn builtin_cli_command_names() -> std::collections::HashSet<String> {
 
 fn forwarded_command_name(command: &Command) -> &'static str {
     match command {
-        Command::Model => "edgecrab model",
-        Command::New => "edgecrab new",
-        Command::Clear => "edgecrab clear",
-        Command::Retry => "edgecrab retry",
-        Command::Undo => "edgecrab undo",
-        Command::Btw { .. } => "edgecrab btw",
-        Command::Provider => "edgecrab provider",
-        Command::Prompt { .. } => "edgecrab prompt",
-        Command::Personality { .. } => "edgecrab personality",
-        Command::Reasoning { .. } => "edgecrab reasoning",
-        Command::Yolo { .. } => "edgecrab yolo",
-        Command::Verbose { .. } => "edgecrab verbose",
-        Command::Statusbar { .. } => "edgecrab statusbar",
-        Command::Voice { .. } => "edgecrab voice",
-        Command::Browser { .. } => "edgecrab browser",
-        Command::ReloadMcp => "edgecrab reload-mcp",
-        Command::Slash { .. } => "edgecrab slash",
-        _ => "edgecrab",
+        Command::Model => "lingshu model",
+        Command::New => "lingshu new",
+        Command::Clear => "lingshu clear",
+        Command::Retry => "lingshu retry",
+        Command::Undo => "lingshu undo",
+        Command::Btw { .. } => "lingshu btw",
+        Command::Provider => "lingshu provider",
+        Command::Prompt { .. } => "lingshu prompt",
+        Command::Personality { .. } => "lingshu personality",
+        Command::Reasoning { .. } => "lingshu reasoning",
+        Command::Yolo { .. } => "lingshu yolo",
+        Command::Verbose { .. } => "lingshu verbose",
+        Command::Statusbar { .. } => "lingshu statusbar",
+        Command::Voice { .. } => "lingshu voice",
+        Command::Browser { .. } => "lingshu browser",
+        Command::ReloadMcp => "lingshu reload-mcp",
+        Command::Slash { .. } => "lingshu slash",
+        _ => "lingshu",
     }
 }
 
@@ -967,7 +967,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
     if !matches!(
         &cmd,
         Command::Update { .. } | Command::Profile { .. } | Command::Completion { .. }
-    ) && let Ok(config) = edgecrab_core::AppConfig::load()
+    ) && let Ok(config) = lingshu_core::AppConfig::load()
     {
         update::print_cached_cli_notice(&config);
     }
@@ -1005,7 +1005,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         }
 
         Command::Update { check, no_snapshot } => {
-            let config = edgecrab_core::AppConfig::load()?;
+            let config = lingshu_core::AppConfig::load()?;
             update::run_update_command(&config, check, no_snapshot, &mut std::io::stdout()).await?;
         }
 
@@ -1197,7 +1197,7 @@ async fn run_webhook(command: WebhookCommand) -> anyhow::Result<()> {
     webhook_cmd::run(command).await
 }
 
-fn format_insights_report(report: &edgecrab_state::InsightsReport) -> String {
+fn format_insights_report(report: &lingshu_state::InsightsReport) -> String {
     let ov = &report.overview;
     let mut text = format!("Insights ({days} days)\n", days = report.days);
     text.push_str(&format!("Sessions:      {}\n", ov.total_sessions));
@@ -1251,7 +1251,7 @@ fn format_insights_report(report: &edgecrab_state::InsightsReport) -> String {
 
 /// Start the ACP stdio server for editor integration.
 async fn run_acp(args: &CliArgs) -> anyhow::Result<()> {
-    use edgecrab_acp::server::AcpServer;
+    use lingshu_acp::server::AcpServer;
 
     let runtime = load_runtime(
         args.config.as_deref(),
@@ -1267,7 +1267,7 @@ async fn run_acp(args: &CliArgs) -> anyhow::Result<()> {
         provider,
         state_db,
         tool_registry,
-        edgecrab_types::Platform::Acp,
+        lingshu_types::Platform::Acp,
         false,
         None,
     )
@@ -1309,7 +1309,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                 for result in results {
                     println!(
                         "{}  {}  score={:.3}",
-                        edgecrab_core::safe_truncate(&result.session.id, 12),
+                        lingshu_core::safe_truncate(&result.session.id, 12),
                         result.role,
                         result.score,
                     );
@@ -1333,7 +1333,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                 }
                 print_session_rich_list(&sessions);
                 println!(
-                    "Hint: use `edgecrab sessions browse --query <text>` to search message history."
+                    "Hint: use `lingshu sessions browse --query <text>` to search message history."
                 );
             }
         }
@@ -1347,15 +1347,15 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                         .map_err(|e| anyhow::anyhow!("JSON serialization failed: {e}"))?;
                     let out_path = output.map(PathBuf::from).unwrap_or_else(|| {
                         default_export_path(
-                            "edgecrab-session",
-                            edgecrab_core::safe_truncate(&session_id, 8),
+                            "lingshu-session",
+                            lingshu_core::safe_truncate(&session_id, 8),
                             "jsonl",
                         )
                     });
                     std::fs::write(&out_path, jsonl)?;
                     println!(
                         "Exported {} to {} (JSONL)",
-                        edgecrab_core::safe_truncate(&session_id, 12),
+                        lingshu_core::safe_truncate(&session_id, 12),
                         out_path.display()
                     );
                 }
@@ -1365,8 +1365,8 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                     let messages = rt.block_on(db.get_messages(&session_id))?;
                     let out_path = output.map(PathBuf::from).unwrap_or_else(|| {
                         default_export_path(
-                            "edgecrab-session",
-                            edgecrab_core::safe_truncate(&session_id, 8),
+                            "lingshu-session",
+                            lingshu_core::safe_truncate(&session_id, 8),
                             "md",
                         )
                     });
@@ -1399,7 +1399,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
             let session_id = rt.block_on(resolve_session_id_async(&db, &id))?;
             let new_title = title.join(" ");
             if new_title.is_empty() {
-                anyhow::bail!("Usage: edgecrab sessions rename <id> <new title>");
+                anyhow::bail!("Usage: lingshu sessions rename <id> <new title>");
             }
             rt.block_on(db.update_session_title(&session_id, &new_title))?;
             println!(
@@ -1450,7 +1450,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn print_session_rich_list(sessions: &[edgecrab_state::SessionRichSummary]) {
+fn print_session_rich_list(sessions: &[lingshu_state::SessionRichSummary]) {
     println!(
         "{:<22} {:<16} {:<10} {:<6} {:<14} Preview",
         "Title", "Model", "Source", "Msgs", "Last Active"
@@ -1460,14 +1460,14 @@ fn print_session_rich_list(sessions: &[edgecrab_state::SessionRichSummary]) {
         let title = session.title.as_deref().unwrap_or("—");
         println!(
             "{:<22} {:<16} {:<10} {:<6} {:<14} {}",
-            edgecrab_core::safe_truncate(title, 22),
-            edgecrab_core::safe_truncate(session.model.as_deref().unwrap_or("?"), 16),
-            edgecrab_core::safe_truncate(&session.source, 10),
+            lingshu_core::safe_truncate(title, 22),
+            lingshu_core::safe_truncate(session.model.as_deref().unwrap_or("?"), 16),
+            lingshu_core::safe_truncate(&session.source, 10),
             session.message_count,
-            edgecrab_core::safe_truncate(&format_timestamp(session.last_active), 14),
-            edgecrab_core::safe_truncate(&session.preview, 42),
+            lingshu_core::safe_truncate(&format_timestamp(session.last_active), 14),
+            lingshu_core::safe_truncate(&session.preview, 42),
         );
-        println!("  id={}", edgecrab_core::safe_truncate(&session.id, 12));
+        println!("  id={}", lingshu_core::safe_truncate(&session.id, 12));
     }
 }
 
@@ -1556,7 +1556,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
     let runtime = load_runtime(args.config.as_deref(), args.model.as_deref(), None)?;
     let mut config = runtime.config;
     match command {
-        McpCommand::List => match edgecrab_tools::tools::mcp_client::configured_servers() {
+        McpCommand::List => match lingshu_tools::tools::mcp_client::configured_servers() {
             Ok(servers) if !servers.is_empty() => {
                 for server in servers {
                     let transport = if let Some(url) = &server.url {
@@ -1639,7 +1639,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
                 );
             }
             println!(
-                "Run `edgecrab mcp doctor {}` to verify connectivity and config health.",
+                "Run `lingshu mcp doctor {}` to verify connectivity and config health.",
                 installed.name
             );
         }
@@ -1647,7 +1647,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
             let targets = if let Some(name) = name {
                 vec![name]
             } else {
-                edgecrab_tools::tools::mcp_client::configured_servers()
+                lingshu_tools::tools::mcp_client::configured_servers()
                     .map_err(|e| anyhow::anyhow!(e.to_string()))?
                     .into_iter()
                     .map(|server| server.name)
@@ -1660,7 +1660,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
             }
 
             for target in targets {
-                match edgecrab_tools::tools::mcp_client::probe_configured_server(&target).await {
+                match lingshu_tools::tools::mcp_client::probe_configured_server(&target).await {
                     Ok(result) => {
                         println!(
                             "{}  ok  transport={} tools={}",
@@ -1713,8 +1713,8 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
         McpCommand::Remove { name } => {
             if config.mcp_servers.remove(&name).is_some() {
                 config.save_to(&runtime.config_path)?;
-                edgecrab_tools::tools::mcp_client::remove_mcp_token(&name);
-                edgecrab_tools::tools::mcp_client::reload_mcp_connections();
+                lingshu_tools::tools::mcp_client::remove_mcp_token(&name);
+                lingshu_tools::tools::mcp_client::reload_mcp_connections();
                 println!("Removed MCP server '{}'", name);
             } else {
                 anyhow::bail!("unknown MCP server '{}'", name);
@@ -1799,12 +1799,12 @@ async fn run_gateway(command: GatewayCommand, args: &CliArgs) -> anyhow::Result<
     }
 }
 
-/// Manage skills from the CLI (`edgecrab skills list/view/search/install/remove`).
+/// Manage skills from the CLI (`lingshu skills list/view/search/install/remove`).
 ///
 /// WHY: Mirrors `hermes skills` subcommand. Allows installing and browsing
 /// skill prompts without entering the TUI.
 async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
-    let skills_dir = edgecrab_core::edgecrab_home().join("skills");
+    let skills_dir = lingshu_core::lingshu_home().join("skills");
 
     match command {
         SkillsCommand::List => {
@@ -1813,7 +1813,7 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
                     "No skills installed. Skills directory: {}",
                     skills_dir.display()
                 );
-                println!("Install with: edgecrab skills install <repo-or-path>");
+                println!("Install with: lingshu skills install <repo-or-path>");
                 return Ok(());
             }
             let skills = collect_installed_skills(&skills_dir)?;
@@ -1850,15 +1850,15 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
                 })
                 .collect();
 
-            let optional_root = edgecrab_tools::tools::skills_sync::optional_skills_dir()
-                .unwrap_or_else(|| edgecrab_core::edgecrab_home().join("optional-skills"));
+            let optional_root = lingshu_tools::tools::skills_sync::optional_skills_dir()
+                .unwrap_or_else(|| lingshu_core::lingshu_home().join("optional-skills"));
             let official_matches =
-                edgecrab_tools::tools::skills_hub::search_optional_skills(&optional_root, &query);
-            let remote_report = edgecrab_tools::tools::skills_hub::search_hub(
+                lingshu_tools::tools::skills_hub::search_optional_skills(&optional_root, &query);
+            let remote_report = lingshu_tools::tools::skills_hub::search_hub(
                 &query,
                 None,
                 8,
-                edgecrab_core::AppConfig::load()
+                lingshu_core::AppConfig::load()
                     .ok()
                     .and_then(|c| c.skills.hub_url)
                     .as_deref(),
@@ -1891,7 +1891,7 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
                 if has_remote_matches {
                     println!(
                         "\n{}",
-                        edgecrab_tools::tools::skills_hub::render_search_report(
+                        lingshu_tools::tools::skills_hub::render_search_report(
                             &query,
                             &remote_report
                         )
@@ -1905,53 +1905,53 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
             if source_path.exists() {
                 let bundle = build_local_skill_bundle(source_path, name.as_deref())?;
                 let skill_name = bundle.name.clone();
-                let message = edgecrab_tools::tools::skills_hub::install_skill(
+                let message = lingshu_tools::tools::skills_hub::install_skill(
                     &bundle,
                     &skills_dir,
-                    edgecrab_tools::tools::skills_hub::InstallGate::default(),
+                    lingshu_tools::tools::skills_hub::InstallGate::default(),
                 )
                 .map_err(|e| anyhow::anyhow!(e))?;
                 println!("{message}");
-                println!("Activate with: edgecrab skills view {skill_name}");
+                println!("Activate with: lingshu skills view {skill_name}");
                 return Ok(());
             }
 
-            let outcome = edgecrab_tools::tools::skills_hub::install_identifier(
+            let outcome = lingshu_tools::tools::skills_hub::install_identifier(
                 &source,
                 &skills_dir,
-                edgecrab_tools::tools::skills_sync::optional_skills_dir().as_deref(),
-                edgecrab_tools::tools::skills_hub::InstallGate::default(),
+                lingshu_tools::tools::skills_sync::optional_skills_dir().as_deref(),
+                lingshu_tools::tools::skills_hub::InstallGate::default(),
             )
             .await
             .map_err(|e| anyhow::anyhow!(e))?;
             println!("{}", outcome.message);
-            println!("Activate with: edgecrab skills view {}", outcome.skill_name);
+            println!("Activate with: lingshu skills view {}", outcome.skill_name);
         }
 
         SkillsCommand::Update { name } => {
-            let optional_dir = edgecrab_tools::tools::skills_sync::optional_skills_dir();
+            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
             if let Some(name) = name {
-                let outcome = edgecrab_tools::tools::skills_hub::update_installed_skill(
+                let outcome = lingshu_tools::tools::skills_hub::update_installed_skill(
                     &name,
                     &skills_dir,
                     optional_dir.as_deref(),
-                    edgecrab_tools::tools::skills_hub::InstallGate::default(),
+                    lingshu_tools::tools::skills_hub::InstallGate::default(),
                 )
                 .await
                 .map_err(|e| anyhow::anyhow!(e))?;
                 println!("{}", outcome.message);
-                println!("Activate with: edgecrab skills view {}", outcome.skill_name);
+                println!("Activate with: lingshu skills view {}", outcome.skill_name);
             } else {
-                let outcomes = edgecrab_tools::tools::skills_hub::update_all_installed_skills(
+                let outcomes = lingshu_tools::tools::skills_hub::update_all_installed_skills(
                     &skills_dir,
                     optional_dir.as_deref(),
-                    edgecrab_tools::tools::skills_hub::InstallGate::default(),
+                    lingshu_tools::tools::skills_hub::InstallGate::default(),
                 )
                 .await
                 .map_err(|e| anyhow::anyhow!(e))?;
                 println!(
                     "{}",
-                    edgecrab_tools::tools::skills_hub::render_update_outcomes(&outcomes)
+                    lingshu_tools::tools::skills_hub::render_update_outcomes(&outcomes)
                 );
             }
         }
@@ -2093,7 +2093,7 @@ fn extract_skill_description(content: &str) -> String {
 fn build_local_skill_bundle(
     source_path: &std::path::Path,
     name_override: Option<&str>,
-) -> anyhow::Result<edgecrab_tools::tools::skills_hub::SkillBundle> {
+) -> anyhow::Result<lingshu_tools::tools::skills_hub::SkillBundle> {
     let skill_name = name_override
         .map(str::to_string)
         .unwrap_or_else(|| derive_skill_name(source_path));
@@ -2121,7 +2121,7 @@ fn build_local_skill_bundle(
         collect_local_skill_files(source_path, source_path, &mut files)?;
     }
 
-    Ok(edgecrab_tools::tools::skills_hub::SkillBundle {
+    Ok(lingshu_tools::tools::skills_hub::SkillBundle {
         name: skill_name.clone(),
         files,
         source: "local".into(),
@@ -2171,7 +2171,7 @@ async fn run_cron(command: CronCommand, args: &CliArgs) -> anyhow::Result<()> {
     cron_cmd::run(command, args).await
 }
 
-/// Dispatch all `edgecrab profile <sub>` commands.
+/// Dispatch all `lingshu profile <sub>` commands.
 ///
 /// WHY separate fn: keeps run_subcommand() slim; ProfileManager owns all I/O.
 fn run_profile(command: ProfileCommand) -> anyhow::Result<()> {
@@ -2359,31 +2359,31 @@ fn render_version_report() -> String {
 
     let mut out = String::new();
     let version = env!("CARGO_PKG_VERSION");
-    let _ = writeln!(out, "EdgeCrab v{version}");
+    let _ = writeln!(out, "Lingshu v{version}");
     let _ = writeln!(out, "Rust {}", env!("CARGO_PKG_RUST_VERSION", "unknown"));
     let _ = writeln!(out);
     let _ = writeln!(out, "Supported providers (from model catalog):");
-    for provider in edgecrab_core::ModelCatalog::provider_ids() {
-        let label = edgecrab_core::ModelCatalog::provider_label(&provider);
+    for provider in lingshu_core::ModelCatalog::provider_ids() {
+        let label = lingshu_core::ModelCatalog::provider_label(&provider);
         let hint = provider_environment_hint(&provider);
         let _ = writeln!(out, "  {provider:<14} — {label} ({hint})");
     }
     let _ = writeln!(out);
-    let home = setup::edgecrab_home();
+    let home = setup::lingshu_home();
     let _ = writeln!(out, "Home:   {}", home.display());
     let _ = writeln!(out, "Config: {}", home.join("config.yaml").display());
     let _ = writeln!(out);
     let _ = writeln!(out, "Links:");
-    let _ = writeln!(out, "  Docs:    https://github.com/raphaelmansuy/edgecrab");
+    let _ = writeln!(out, "  Docs:    https://github.com/970205011/lingshu");
     let _ = writeln!(
         out,
-        "  Issues:  https://github.com/raphaelmansuy/edgecrab/issues"
+        "  Issues:  https://github.com/970205011/lingshu/issues"
     );
     out
 }
 
 fn set_config_value(
-    config: &mut edgecrab_core::AppConfig,
+    config: &mut lingshu_core::AppConfig,
     key: &str,
     value: &str,
 ) -> anyhow::Result<()> {
@@ -2443,7 +2443,7 @@ fn set_config_value(
     Ok(())
 }
 
-fn toolset_enabled(config: &edgecrab_core::AppConfig, toolset: &str) -> bool {
+fn toolset_enabled(config: &lingshu_core::AppConfig, toolset: &str) -> bool {
     let enabled = config.tools.enabled_toolsets.as_ref();
     let disabled = config.tools.disabled_toolsets.as_ref();
     let allowed = enabled
@@ -2456,7 +2456,7 @@ fn toolset_enabled(config: &edgecrab_core::AppConfig, toolset: &str) -> bool {
 }
 
 fn set_toolset_state(
-    config: &mut edgecrab_core::AppConfig,
+    config: &mut lingshu_core::AppConfig,
     registry: &ToolRegistry,
     name: &str,
     enabled: bool,
@@ -2507,7 +2507,7 @@ mod tests {
 
     #[test]
     fn set_config_value_supports_smart_routing_and_moa_keys() {
-        let mut config = edgecrab_core::AppConfig::default();
+        let mut config = lingshu_core::AppConfig::default();
 
         set_config_value(&mut config, "model.smart_routing.enabled", "true")
             .expect("enable smart routing");
@@ -2546,28 +2546,28 @@ mod tests {
 
     #[test]
     fn set_config_value_supports_status_bar_visibility() {
-        let mut config = edgecrab_core::AppConfig::default();
+        let mut config = lingshu_core::AppConfig::default();
         set_config_value(&mut config, "display.show_status_bar", "false").expect("set status bar");
         assert!(!config.display.show_status_bar);
     }
 
     #[test]
     fn runtime_home_for_config_override_uses_parent_directory() {
-        let home = runtime_home_for_config_override(Some("/tmp/edgecrab-custom/config.yaml"))
+        let home = runtime_home_for_config_override(Some("/tmp/lingshu-custom/config.yaml"))
             .expect("home from config");
-        assert_eq!(home, PathBuf::from("/tmp/edgecrab-custom"));
+        assert_eq!(home, PathBuf::from("/tmp/lingshu-custom"));
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
-    fn activate_runtime_home_from_config_sets_edgecrab_home() {
+    #[serial_test::serial(lingshu_home_env)]
+    fn activate_runtime_home_from_config_sets_lingshu_home() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let previous = std::env::var_os("LINGSHU_HOME");
-        activate_runtime_home_from_config(Some("/tmp/edgecrab-runtime/config.yaml"))
+        activate_runtime_home_from_config(Some("/tmp/lingshu-runtime/config.yaml"))
             .expect("activate runtime home");
         assert_eq!(
             std::env::var_os("LINGSHU_HOME"),
-            Some(OsString::from("/tmp/edgecrab-runtime"))
+            Some(OsString::from("/tmp/lingshu-runtime"))
         );
         #[allow(unsafe_code)]
         unsafe {
@@ -2626,15 +2626,15 @@ mod tests {
     #[test]
     fn detect_plugin_cli_candidate_ignores_builtin_wrappers() {
         assert_eq!(
-            detect_plugin_cli_candidate(&["edgecrab".into(), "btw".into(), "hello".into()]),
+            detect_plugin_cli_candidate(&["lingshu".into(), "btw".into(), "hello".into()]),
             None
         );
         assert_eq!(
-            detect_plugin_cli_candidate(&["edgecrab".into(), "reload-mcp".into()]),
+            detect_plugin_cli_candidate(&["lingshu".into(), "reload-mcp".into()]),
             None
         );
         assert_eq!(
-            detect_plugin_cli_candidate(&["edgecrab".into(), "custom-plugin".into()]),
+            detect_plugin_cli_candidate(&["lingshu".into(), "custom-plugin".into()]),
             Some((1, "custom-plugin".into()))
         );
     }
@@ -2671,13 +2671,13 @@ mod tests {
     #[test]
     fn version_report_covers_catalog_providers() {
         let report = render_version_report();
-        for provider in edgecrab_core::ModelCatalog::provider_ids() {
+        for provider in lingshu_core::ModelCatalog::provider_ids() {
             assert!(
                 report.contains(&provider),
                 "version report missing provider {provider}"
             );
         }
-        assert!(report.contains("EdgeCrab v"));
+        assert!(report.contains("Lingshu v"));
         assert!(report.contains("Supported providers (from model catalog):"));
     }
 

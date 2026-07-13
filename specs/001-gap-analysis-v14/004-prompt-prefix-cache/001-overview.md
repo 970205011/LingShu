@@ -17,7 +17,7 @@ prefix into 2.5k effective tokens across every session.
 
 ## The Gap
 
-EdgeCrab already caches the system prompt **per session** (good — see
+Lingshu already caches the system prompt **per session** (good — see
 `AGENTS.md` "Prompt caching policy"). It does NOT:
 
 1. Mark cache breakpoints with `cache_control: ttl: "1h"`.
@@ -25,7 +25,7 @@ EdgeCrab already caches the system prompt **per session** (good — see
    data leak into the cached region today).
 3. Reuse the cache across CLI process restarts.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 `prompt_builder.rs` injects the *current* date/time into source 3 of the
 system prompt. Every new session has a slightly different prefix → cache
@@ -33,6 +33,6 @@ miss → user pays full-input-token price on every cold start.
 
 ## Cross-References
 
-- [002-hermes-reference.md](002-hermes-reference.md) · [003-edgecrab-current-state.md](003-edgecrab-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
+- [002-hermes-reference.md](002-hermes-reference.md) · [003-lingshu-current-state.md](003-lingshu-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Related: [005-session-handoff/](../005-session-handoff/) (handoff preserves cached prefix)
 - Related: [001-persistent-goals/](../001-persistent-goals/) (goals must stay out of cached region)

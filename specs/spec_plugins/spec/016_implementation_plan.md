@@ -1,9 +1,9 @@
-# Implementation Plan — EdgeCrab Plugin System
+# Implementation Plan — Lingshu Plugin System
 
 **Status:** PROPOSED  
 **Version:** 0.1.0  
 **Date:** 2026-04-09  
-**Owner:** edgecrab-plugins crate  
+**Owner:** lingshu-plugins crate  
 **Cross-refs:** [000_overview], [001_adr_architecture], [002_adr_transport],
                [003_manifest], [004_plugin_types], [005_lifecycle],
                [006_security], [007_registry], [008_host_api],
@@ -11,15 +11,15 @@
                [012_crate_structure], [013_plugins_skills_relation],
                [014_edge_cases], [015_hermes_compatibility], [017_plugin_tui]
 
-**EdgeCrab source files (CODE IS LAW):**
-- `crates/edgecrab-cli/src/plugins.rs` — `PluginManager`, `Plugin`, `PluginSource`, `PluginHook`, `PluginManifest`
-- `crates/edgecrab-cli/src/plugins_cmd.rs` — `PluginAction`, existing `list_plugins()` / `install_plugin()`
-- `crates/edgecrab-cli/src/app.rs` — TUI `App` struct, key-event dispatch, render loop, `tool_manager` pattern
-- `crates/edgecrab-cli/src/commands.rs` — `CommandRegistry`, `CommandResult` enum
-- `crates/edgecrab-cli/src/fuzzy_selector.rs` — `FuzzySelector<T>`, `FuzzyItem` trait (no changes needed)
-- `crates/edgecrab-core/src/config.rs` — `AppConfig`, config persistence (`AppConfig::save()`)
-- `crates/edgecrab-tools/src/registry.rs` — `ToolRegistry`, `ToolSchema`, `ToolHandler`
-- `crates/edgecrab-tools/src/toolsets.rs` — `CORE_TOOLS`, toolset definitions
+**Lingshu source files (CODE IS LAW):**
+- `crates/lingshu-cli/src/plugins.rs` — `PluginManager`, `Plugin`, `PluginSource`, `PluginHook`, `PluginManifest`
+- `crates/lingshu-cli/src/plugins_cmd.rs` — `PluginAction`, existing `list_plugins()` / `install_plugin()`
+- `crates/lingshu-cli/src/app.rs` — TUI `App` struct, key-event dispatch, render loop, `tool_manager` pattern
+- `crates/lingshu-cli/src/commands.rs` — `CommandRegistry`, `CommandResult` enum
+- `crates/lingshu-cli/src/fuzzy_selector.rs` — `FuzzySelector<T>`, `FuzzyItem` trait (no changes needed)
+- `crates/lingshu-core/src/config.rs` — `AppConfig`, config persistence (`AppConfig::save()`)
+- `crates/lingshu-tools/src/registry.rs` — `ToolRegistry`, `ToolSchema`, `ToolHandler`
+- `crates/lingshu-tools/src/toolsets.rs` — `CORE_TOOLS`, toolset definitions
 
 **hermes-agent source files (CODE IS LAW — reference implementation):**
 - `hermes-agent/hermes_cli/skills_config.py` — skill enable/disable flow, `_is_skill_disabled()`, `save_disabled_skills()` (reference for Phase 1 SkillPlugin + Phase 1.5 TUI)
@@ -53,12 +53,12 @@ Total estimated:         ~15 days
 
 ## 2. Phase 0 — Scaffold
 
-**Goal:** Create the `edgecrab-plugins` crate with all stubs in place, wired into CI.
+**Goal:** Create the `lingshu-plugins` crate with all stubs in place, wired into CI.
 
 ### 2.1 Module Layout
 
 ```
-crates/edgecrab-plugins/
+crates/lingshu-plugins/
 ├── Cargo.toml
 └── src/
     ├── lib.rs              pub use re-exports + feature flags
@@ -94,7 +94,7 @@ crates/edgecrab-plugins/
     │   └── lock.rs         lock.json read/write
     └── guard/
         ├── mod.rs
-        ├── patterns.rs     ALL Hermes THREAT_PATTERNS + edgecrab_env_access
+        ├── patterns.rs     ALL Hermes THREAT_PATTERNS + lingshu_env_access
         ├── scanner.rs      scan_skill_bundle() → ScanResult
         ├── verdict.rs      should_allow_install(trust, scan) → VerdictResult
         └── limits.rs       structural size/count limits
@@ -115,7 +115,7 @@ full          = ["skill", "tool-server", "script", "hub", "guard"]
 
 ### 2.3 CI Wire-up
 
-Add `edgecrab-plugins` to workspace `Cargo.toml`. Clippy and test jobs in
+Add `lingshu-plugins` to workspace `Cargo.toml`. Clippy and test jobs in
 `.github/workflows/ci.yml` must cover it.
 
 ---
@@ -198,7 +198,7 @@ Format: one line per skill = "skill_name:md5hex"
 - [ ] `url` alias parsed in collect_secrets
 - [ ] `setup.help` fallback applied when entry has no per-entry help
 - [ ] `SkillReadinessStatus::Unsupported` when `HERMES_ENVIRONMENT=docker` + missing vars
-- [ ] `translate_hermes_paths()` replaces `~/.hermes/` with `~/.edgecrab/`
+- [ ] `translate_hermes_paths()` replaces `~/.hermes/` with `~/.lingshu/`
 - [ ] Bundled sync: 5-case matrix verified
 - [ ] `scan_skills_dir()`: nested layout detected at depth 2, not depth 3
 
@@ -217,56 +217,56 @@ Format: one line per skill = "skill_name:md5hex"
 
 | File | Change |
 |---|---|
-| `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW: `PluginToggleEntry`, `PluginCheckState`, `PluginScope`, token estimation |
-| `crates/edgecrab-cli/src/app.rs` | ADD: `plugin_toggle` FuzzySelector field + `plugin_toggle_scope` + helper methods |
-| `crates/edgecrab-cli/src/commands.rs` | ADD: `CommandResult::ShowPluginToggle { name, platform }` + handler |
-| `crates/edgecrab-core/src/config.rs` | ADD: `AppConfig::is_plugin_enabled(name, platform)` read helper |
+| `crates/lingshu-cli/src/plugin_toggle.rs` | NEW: `PluginToggleEntry`, `PluginCheckState`, `PluginScope`, token estimation |
+| `crates/lingshu-cli/src/app.rs` | ADD: `plugin_toggle` FuzzySelector field + `plugin_toggle_scope` + helper methods |
+| `crates/lingshu-cli/src/commands.rs` | ADD: `CommandResult::ShowPluginToggle { name, platform }` + handler |
+| `crates/lingshu-core/src/config.rs` | ADD: `AppConfig::is_plugin_enabled(name, platform)` read helper |
 
 ### Phase 1.5 — Step-by-Step
 
-**Step 1** (2h): Create `crates/edgecrab-cli/src/plugin_toggle.rs`
+**Step 1** (2h): Create `crates/lingshu-cli/src/plugin_toggle.rs`
 - hermes reference: `hermes-agent/hermes_cli/curses_ui.py` `curses_checklist()`, `hermes-agent/hermes_cli/skills_config.py` `_is_skill_disabled()`
 - Define `PluginCheckState` (On/Off, glyph `[x]`/`[ ]`, toggle())
 - Define `PluginScope` (Global | Platform(String))
-- Define `PluginToggleEntry` implementing `FuzzyItem` from `crates/edgecrab-cli/src/fuzzy_selector.rs` (primary=display_name, secondary=description, tag=kind)
+- Define `PluginToggleEntry` implementing `FuzzyItem` from `crates/lingshu-cli/src/fuzzy_selector.rs` (primary=display_name, secondary=description, tag=kind)
 - Implement `plugin_toggle_status_line(entries)` → `"Est. plugin context: ~Xk tokens"` (mirrors `status_fn` in `hermes-agent/hermes_cli/curses_ui.py`)
 - Implement `estimate_plugin_tokens(entry)` per kind (skill=body/4, tool-server=schema-sum, script=0) (mirrors `hermes-agent/hermes_cli/tools_config.py` token counter)
 - Implement `plugin_toggle_text_fallback(entries)` for non-TTY (mirrors `_numbered_fallback()` in `hermes-agent/hermes_cli/curses_ui.py`)
 
-**Step 2** (2h): Add `App` state fields and builder to `crates/edgecrab-cli/src/app.rs`
+**Step 2** (2h): Add `App` state fields and builder to `crates/lingshu-cli/src/app.rs`
 - hermes reference: `hermes-agent/hermes_cli/skills_config.py` `_select_platform()` (scope cycling), `_is_skill_disabled()` (disable algorithm)
 - Add `plugin_toggle: FuzzySelector<PluginToggleEntry>` to `App` struct (alongside `tool_manager` field, ~line 2959)
 - Add `plugin_toggle_scope: PluginScope` to `App` struct
 - Add `plugin_toggle_status_note: Option<String>` to `App` struct
-- Implement `build_plugin_toggle_entries(scope) -> Vec<PluginToggleEntry>` reading config + `PluginManager::discover()` from `crates/edgecrab-cli/src/plugins.rs`
+- Implement `build_plugin_toggle_entries(scope) -> Vec<PluginToggleEntry>` reading config + `PluginManager::discover()` from `crates/lingshu-cli/src/plugins.rs`
 - Implement `open_plugin_toggle(scope)`: set scope, build entries, set active=true (mirrors `open_tool_manager()` ~line 10088 in `app.rs`)
 - Implement `refresh_plugin_toggle_entries() -> bool`
 - Implement `cycle_plugin_toggle_scope()` (Tab key handler)
 
-**Step 3** (2h): Key event handling in `crates/edgecrab-cli/src/app.rs`
+**Step 3** (2h): Key event handling in `crates/lingshu-cli/src/app.rs`
 - In `App::handle_key_event()`: add `if self.plugin_toggle.active { … }` block adjacent to the `tool_manager` block (~line 7026 in `app.rs`)
-- Map: ↑/k, ↓/j, PgUp, PgDn → `FuzzySelector` nav methods from `crates/edgecrab-cli/src/fuzzy_selector.rs`
+- Map: ↑/k, ↓/j, PgUp, PgDn → `FuzzySelector` nav methods from `crates/lingshu-cli/src/fuzzy_selector.rs`
 - Map: SPACE → `toggle_plugin_selected()` (flip check_state)
 - Map: ENTER → `confirm_plugin_toggle()` (persist + close)
 - Map: Esc → discard snapshot, `plugin_toggle.active = false`
 - Map: Tab → `cycle_plugin_toggle_scope()`
 - Map: char/Backspace → `plugin_toggle.push_char()` / `pop_char()`
 
-**Step 4** (2h): Render in `crates/edgecrab-cli/src/app.rs`
+**Step 4** (2h): Render in `crates/lingshu-cli/src/app.rs`
 - Implement `render_plugin_toggle(frame, area)` (5-zone vertical layout, see [017_plugin_tui] §9)
 - Register in render dispatch alongside `if self.tool_manager.active { self.render_tool_manager(frame, frame.area()); }` (~line 18254)
 - Reuse `render_two_column_footer()` from `tool_manager` for help bar
-- Reuse `theme.overlay_selected` / `theme.overlay_title` from `crates/edgecrab-cli/src/theme.rs` — no hardcoded colors
+- Reuse `theme.overlay_selected` / `theme.overlay_title` from `crates/lingshu-cli/src/theme.rs` — no hardcoded colors
 
 **Step 5** (2h): Persist + CommandResult wiring
 - hermes reference: `hermes-agent/hermes_cli/skills_config.py` `save_disabled_skills()` (config write pattern)
-- Implement `persist_plugin_toggle_to_config(scope, disabled_names)` in `crates/edgecrab-cli/src/app.rs` writing `plugins.disabled` / `plugins.platform_disabled.*` in `crates/edgecrab-core/src/config.rs` (see [011_config_schema] §3 for canonical field names)
-- Add `CommandResult::ShowPluginToggle { name, platform }` to `crates/edgecrab-cli/src/commands.rs`
-- Wire in `App::handle_command_result()` in `crates/edgecrab-cli/src/app.rs`: open overlay OR non-interactive toggle
-- Add `AppConfig::is_plugin_enabled(name, platform)` read helper in `crates/edgecrab-core/src/config.rs` (mirrors `_is_skill_disabled()` in `hermes-agent/hermes_cli/skills_config.py`)
+- Implement `persist_plugin_toggle_to_config(scope, disabled_names)` in `crates/lingshu-cli/src/app.rs` writing `plugins.disabled` / `plugins.platform_disabled.*` in `crates/lingshu-core/src/config.rs` (see [011_config_schema] §3 for canonical field names)
+- Add `CommandResult::ShowPluginToggle { name, platform }` to `crates/lingshu-cli/src/commands.rs`
+- Wire in `App::handle_command_result()` in `crates/lingshu-cli/src/app.rs`: open overlay OR non-interactive toggle
+- Add `AppConfig::is_plugin_enabled(name, platform)` read helper in `crates/lingshu-core/src/config.rs` (mirrors `_is_skill_disabled()` in `hermes-agent/hermes_cli/skills_config.py`)
 
 **Step 6** (2h): Credential wizard + tests
-- Wire `CredentialPromptState` from `crates/edgecrab-cli/src/app.rs` for newly-enabled ToolServer plugins missing env vars (see [017_plugin_tui] §5)
+- Wire `CredentialPromptState` from `crates/lingshu-cli/src/app.rs` for newly-enabled ToolServer plugins missing env vars (see [017_plugin_tui] §5)
 - hermes reference: `hermes-agent/hermes_cli/tools_config.py` `_configure_toolset()` (credential prompting pattern)
 - Write unit tests for: `effective_check_state`, `cycle_plugin_toggle_scope`, `plugin_toggle_status_line`, `persist_plugin_toggle_to_config`, `plugin_toggle_text_fallback`
 
@@ -386,7 +386,7 @@ Hermes-compatible security scanner.
 
 | Module | Deliverable |
 |---|---|
-| `guard/patterns.rs` | ALL Hermes patterns + `edgecrab_env_access` (D-12) |
+| `guard/patterns.rs` | ALL Hermes patterns + `lingshu_env_access` (D-12) |
 | `guard/scanner.rs` | `scan_skill_bundle()` → `ScanResult` |
 | `guard/verdict.rs` | `should_allow_install(trust, scan)` → `VerdictResult` (Option<bool>) |
 | `guard/limits.rs` | `MAX_FILE_COUNT=50`, `MAX_TOTAL_SIZE_KB=1024`, `MAX_SINGLE_FILE_KB=256` |
@@ -454,9 +454,9 @@ Implement all commands from `010_cli_commands.md`:
 - [ ] Same skill in 2 taps: higher-trust tap wins (D-27)
 - [ ] `should_allow_install(community, safe)` → `Some(true)` (AUTO-ALLOW, not "ask")
 - [ ] `should_allow_install(agent_created, dangerous)` → `None` (allow+warn, not block)
-- [ ] `edgecrab_env_access` pattern fires on `~/.edgecrab/.env` reference
+- [ ] `lingshu_env_access` pattern fires on `~/.lingshu/.env` reference
 - [ ] Skill with 51 files → caution verdict
-- [ ] lock.json written by EdgeCrab parseable by Python fixture (COMPAT-3)
+- [ ] lock.json written by Lingshu parseable by Python fixture (COMPAT-3)
 
 ---
 
@@ -550,13 +550,13 @@ Acceptance criteria: loading 100 skills < 50ms; scanning 50-file bundle < 200ms.
 
 ## 9. Migration from Mock Implementations
 
-The `edgecrab-cli` crate currently has placeholder implementations for some plugin/skill
+The `lingshu-cli` crate currently has placeholder implementations for some plugin/skill
 commands. When Phase 1 ships:
 
-1. Remove placeholder `skills_list()` from `edgecrab-cli/src/commands/plugins.rs`
-2. Replace with call to `edgecrab_plugins::skill::loader::scan_skills_dir()`
+1. Remove placeholder `skills_list()` from `lingshu-cli/src/commands/plugins.rs`
+2. Replace with call to `lingshu_plugins::skill::loader::scan_skills_dir()`
 3. Remove stub `PluginRegistry::new_empty()` and replace with full registry
-4. Update `edgecrab-core/src/prompt_builder.rs` to call
+4. Update `lingshu-core/src/prompt_builder.rs` to call
    `plugin_registry.collect_skill_fragments()` instead of the hardcoded empty vec
 
 All these touchpoints must be covered by at least one test before merging Phase 1.
@@ -596,7 +596,7 @@ A phase is DONE when:
 
 | Q# | Question | Blocking |
 |---|---|---|
-| Q1 | Should `edgecrab-plugins` be a separate published crate or workspace-only? | Phase 0 |
+| Q1 | Should `lingshu-plugins` be a separate published crate or workspace-only? | Phase 0 |
 | Q2 | Keychain integration (macOS Keychain / GNOME Keyring) for collected secrets? | Phase 1 |
 | Q3 | Interactive credential wizard in TUI vs. plain stdin? **Resolved: reuse `CredentialPromptState` from MCP flow (see [017_plugin_tui] §5.2).** | Phase 1.5 |
 | Q4 | `ToolServerPlugin` — MCP vs. custom JSON-RPC 2.0? Are they the same wire protocol? | Phase 2 |

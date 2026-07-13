@@ -27,7 +27,7 @@
 | CLI exit on success | ✅ | `SessionHandoffDone` → `should_exit = true` |
 | 60s timeout | ✅ | Poll loop + `fail_session_handoff` |
 
-## Feature B: `/transfer-model` — EdgeCrab enhancement
+## Feature B: `/transfer-model` — Lingshu enhancement
 
 | Criterion | Status | Evidence |
 |-----------|--------|----------|
@@ -41,16 +41,16 @@
 ## Tests
 
 ```bash
-cargo test -p edgecrab-core --lib model_transfer     # 17 passed
-cargo test -p edgecrab-core --lib session_handoff    # 2 passed
-cargo test -p edgecrab-cli dispatch_transfer_model     # 1 passed
-cargo test -p edgecrab-cli dispatch_session_handoff  # 1 passed
-cargo clippy -p edgecrab-core -p edgecrab-state -p edgecrab-gateway -p edgecrab-cli -- -D warnings  # clean
+cargo test -p lingshu-core --lib model_transfer     # 17 passed
+cargo test -p lingshu-core --lib session_handoff    # 2 passed
+cargo test -p lingshu-cli dispatch_transfer_model     # 1 passed
+cargo test -p lingshu-cli dispatch_session_handoff  # 1 passed
+cargo clippy -p lingshu-core -p lingshu-state -p lingshu-gateway -p lingshu-cli -- -D warnings  # clean
 ```
 
 ## Brutal assessment vs Hermes
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | `/handoff <platform>` CLI→gateway | ✅ Reference | ✅ **Parity** (watcher + state machine + synthetic turn) |
 | Thread isolation per handoff | ✅ Telegram/Discord/Slack | ✅ **Parity** (`create_handoff_thread, Discord `thread_id` routing) |
@@ -58,7 +58,7 @@ cargo clippy -p edgecrab-core -p edgecrab-state -p edgecrab-gateway -p edgecrab-
 | `/model` = model transfer | N/A | ✅ Single `perform_model_transfer` pipeline |
 | Handoff audit in insights | ❌ | ✅ `model_transfers` table |
 
-**Verdict:** Hermes **`/handoff`** semantics are now implemented. The prior model-transfer work is correctly renamed to **`/transfer-model`** and remains an EdgeCrab advantage Hermes does not match as a named workflow.
+**Verdict:** Hermes **`/handoff`** semantics are now implemented. The prior model-transfer work is correctly renamed to **`/transfer-model`** and remains an Lingshu advantage Hermes does not match as a named workflow.
 
 ### Follow-ups
 

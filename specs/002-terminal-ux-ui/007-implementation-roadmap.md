@@ -50,11 +50,11 @@ P0–P3b delivered **liveness** (tail progress, bg monitor, verbose-off indicato
 
 | File | Change |
 |------|--------|
-| [terminal.rs](../../crates/edgecrab-tools/src/tools/terminal.rs) | Pass `ctx` into backend execute; throttle progress (e.g. 200ms / last 3 lines) |
-| [backends/local.rs](../../crates/edgecrab-tools/src/tools/backends/local.rs) | On each `read_line` before fence, `emit_progress` truncated tail |
-| [local_pty.rs](../../crates/edgecrab-tools/src/local_pty.rs) | Same on chunk drain |
-| [app.rs check_responses ToolProgress](../../crates/edgecrab-cli/src/app.rs) | Already handles in-place update — **no TUI change required** |
-| [tool_display.rs](../../crates/edgecrab-cli/src/tool_display.rs) | Optional: terminal-specific progress formatting (strip ANSI before display) |
+| [terminal.rs](../../crates/lingshu-tools/src/tools/terminal.rs) | Pass `ctx` into backend execute; throttle progress (e.g. 200ms / last 3 lines) |
+| [backends/local.rs](../../crates/lingshu-tools/src/tools/backends/local.rs) | On each `read_line` before fence, `emit_progress` truncated tail |
+| [local_pty.rs](../../crates/lingshu-tools/src/local_pty.rs) | Same on chunk drain |
+| [app.rs check_responses ToolProgress](../../crates/lingshu-cli/src/app.rs) | Already handles in-place update — **no TUI change required** |
+| [tool_display.rs](../../crates/lingshu-cli/src/tool_display.rs) | Optional: terminal-specific progress formatting (strip ANSI before display) |
 
 **Acceptance criteria:**
 
@@ -68,7 +68,7 @@ P0–P3b delivered **liveness** (tail progress, bg monitor, verbose-off indicato
 
 ## P0b — Parallel tool progress channel
 
-**Problem:** [conversation.rs L4371](../../crates/edgecrab-core/src/conversation.rs) drops `event_tx` for parallel tools.
+**Problem:** [conversation.rs L4371](../../crates/lingshu-core/src/conversation.rs) drops `event_tx` for parallel tools.
 
 **Approach:**
 
@@ -77,7 +77,7 @@ P0–P3b delivered **liveness** (tail progress, bg monitor, verbose-off indicato
 
 | File | Change |
 |------|--------|
-| [conversation.rs L4359–4386](../../crates/edgecrab-core/src/conversation.rs) | Add `tool_progress_tx: make_tool_progress_tx(...)` to parallel inner context |
+| [conversation.rs L4359–4386](../../crates/lingshu-core/src/conversation.rs) | Add `tool_progress_tx: make_tool_progress_tx(...)` to parallel inner context |
 
 **Effort:** Small (hours). **Risk:** Low.
 
@@ -91,8 +91,8 @@ P0–P3b delivered **liveness** (tail progress, bg monitor, verbose-off indicato
 
 | File | Change |
 |------|--------|
-| [conversation.rs build_tool_context L390](../../crates/edgecrab-core/src/conversation.rs) | Create channel; spawn forwarder → `StreamEvent::ToolProgress` or new `ProcessOutput` variant |
-| [app.rs forward_stream_event_to_tui](../../crates/edgecrab-cli/src/app.rs) | Handle new variant if added |
+| [conversation.rs build_tool_context L390](../../crates/lingshu-core/src/conversation.rs) | Create channel; spawn forwarder → `StreamEvent::ToolProgress` or new `ProcessOutput` variant |
+| [app.rs forward_stream_event_to_tui](../../crates/lingshu-cli/src/app.rs) | Handle new variant if added |
 
 **Approach B (richer):** Optional `/tail <process_id>` TUI panel reading ProcessTable directly (bypasses agent).
 
@@ -102,7 +102,7 @@ P0–P3b delivered **liveness** (tail progress, bg monitor, verbose-off indicato
 
 ## P1b — `wait_for_process` heartbeat
 
-**Problem:** [process.rs L947–988](../../crates/edgecrab-tools/src/tools/process.rs) blocks silently.
+**Problem:** [process.rs L947–988](../../crates/lingshu-tools/src/tools/process.rs) blocks silently.
 
 **Approach:** Every 2s inside loop, `ctx.emit_progress(format!("still running… last lines:\n{}", tail))`.
 
@@ -122,8 +122,8 @@ StreamEvent::Notice { kind: "compression_start" | "compression_done", detail }
 
 | File | Change |
 |------|--------|
-| [conversation.rs L1467–1570](../../crates/edgecrab-core/src/conversation.rs) | Emit before/after `compress_with_llm` |
-| [app.rs](../../crates/edgecrab-cli/src/app.rs) | Map to system line + BgOp spinner |
+| [conversation.rs L1467–1570](../../crates/lingshu-core/src/conversation.rs) | Emit before/after `compress_with_llm` |
+| [app.rs](../../crates/lingshu-cli/src/app.rs) | Map to system line + BgOp spinner |
 
 **Effort:** Small. **Risk:** Low.
 
@@ -135,8 +135,8 @@ StreamEvent::Notice { kind: "compression_start" | "compression_done", detail }
 
 | File | Change |
 |------|--------|
-| [steering.rs / conversation.rs](../../crates/edgecrab-core/src/steering.rs) | Emit `SteerPending { count }` on send |
-| [app.rs L748–752](../../crates/edgecrab-cli/src/app.rs) | Forward to status bar counter sync |
+| [steering.rs / conversation.rs](../../crates/lingshu-core/src/steering.rs) | Emit `SteerPending { count }` on send |
+| [app.rs L748–752](../../crates/lingshu-cli/src/app.rs) | Forward to status bar counter sync |
 
 **Effort:** Small. **Risk:** Low.
 
@@ -150,7 +150,7 @@ StreamEvent::Notice { kind: "compression_start" | "compression_done", detail }
 
 | File | Change |
 |------|--------|
-| [should_render_tool_call](../../crates/edgecrab-cli/src/app.rs) | Split “transcript detail” from “activity indicator” |
+| [should_render_tool_call](../../crates/lingshu-cli/src/app.rs) | Split “transcript detail” from “activity indicator” |
 
 **Effort:** Small. **Risk:** Low — UX policy decision.
 
@@ -158,14 +158,14 @@ StreamEvent::Notice { kind: "compression_start" | "compression_done", detail }
 
 ## P3b — Terminal output expand (progressive disclosure)
 
-**Problem:** One-line done preview insufficient — [tool_display.rs L1823](../../crates/edgecrab-cli/src/tool_display.rs).
+**Problem:** One-line done preview insufficient — [tool_display.rs L1823](../../crates/lingshu-cli/src/tool_display.rs).
 
 **Approach:** Ctrl+O / click to expand full tool result inline (per [05-improve-ux-tui.md](../05-improve-ux-tui.md) inspiration).
 
 | File | Change |
 |------|--------|
-| [app.rs](../../crates/edgecrab-cli/src/app.rs) | Expand state on OutputLine for Tool role |
-| [tool_display.rs](../../crates/edgecrab-cli/src/tool_display.rs) | Full terminal body renderer |
+| [app.rs](../../crates/lingshu-cli/src/app.rs) | Expand state on OutputLine for Tool role |
+| [tool_display.rs](../../crates/lingshu-cli/src/tool_display.rs) | Full terminal body renderer |
 
 **Effort:** Medium. **Risk:** Low.
 
@@ -214,7 +214,7 @@ Phase 4 (optional):  P4                 → only if ToolProgress overloaded
 
 ## Non-goals (honest)
 
-- **Full PTY mirror to user** — conflicts with agent-not-observing-screen design ([terminal.rs L156–157](../../crates/edgecrab-tools/src/tools/terminal.rs))
+- **Full PTY mirror to user** — conflicts with agent-not-observing-screen design ([terminal.rs L156–157](../../crates/lingshu-tools/src/tools/terminal.rs))
 - **Replacing LLM tool results with streamed UI-only channel** — two sources of truth hazard
 - **Gateway full log streaming** — platform message limits; tail summaries only
 

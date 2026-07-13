@@ -6,20 +6,20 @@
 
 ## Summary
 
-EdgeCrab ships macOS **computer_use** with Hermes v0.14 parity (cua-driver MCP, aux vision routing,
+Lingshu ships macOS **computer_use** with Hermes v0.14 parity (cua-driver MCP, aux vision routing,
 safety, screenshot pruning) plus a **polished operator UX**: structured readiness reports, TUI overlay
-panel, `/computer enable|open|help`, gateway parity, and `edgecrab doctor` integration.
+panel, `/computer enable|open|help`, gateway parity, and `lingshu doctor` integration.
 
 ## Test Evidence
 
 ```bash
-cargo test -p edgecrab-tools computer_use --lib   # 30 passed (+ 1 ignored manual e2e)
-cargo test -p edgecrab-core prune_computer_use    # 2 passed
+cargo test -p lingshu-tools computer_use --lib   # 30 passed (+ 1 ignored manual e2e)
+cargo test -p lingshu-core prune_computer_use    # 2 passed
 cargo test --workspace                            # all passed
 cargo clippy --workspace -- -D warnings           # clean
 
 # Manual live capture (macOS + cua-driver + permissions):
-cargo test -p edgecrab-tools manual_e2e -- --ignored --nocapture
+cargo test -p lingshu-tools manual_e2e -- --ignored --nocapture
 ```
 
 ## UX Deliverables
@@ -33,7 +33,7 @@ cargo test -p edgecrab-tools manual_e2e -- --ignored --nocapture
 | `/computer enable\|disable` | Persists `computer_use.enabled` + adds toolset; hot-updates live agent |
 | `/computer help` | Full subcommand reference |
 | Gateway `/computer` | Same text reports + enable/disable persist |
-| `edgecrab doctor` | Checks computer_use readiness when enabled in config |
+| `lingshu doctor` | Checks computer_use readiness when enabled in config |
 
 ## Architecture (SOLID / DRY)
 
@@ -51,7 +51,7 @@ Shared helpers: `analyze_local_image` (vision.rs), `format_computer_command` / `
 
 ## Brutal Assessment vs Hermes (2026-05-24 refresh)
 
-### What EdgeCrab does better
+### What Lingshu does better
 
 - **Operator UX**: `/computer setup|install|status|open`, TUI overlay, doctor — Hermes is CLI-string oriented.
 - **Rust MCP client**: Simpler than Hermes `_AsyncBridge` + daemon thread; native async.
@@ -77,7 +77,7 @@ Shared helpers: `analyze_local_image` (vision.rs), `format_computer_command` / `
 2. **z_index sort** — frontmost window selection matches Hermes.
 3. **`list_apps` text parsing** — Hermes-compatible regex.
 4. **Spill exempts `computer_use` multimodal** — images reach `tool_result_from_output`; preview uses `text_summary` only.
-5. **`edgecrab_types::multimodal`** — DRY parse helpers shared by message, spill, tools.
+5. **`lingshu_types::multimodal`** — DRY parse helpers shared by message, spill, tools.
 6. **`COMPUTER_USE_GUIDANCE`** — injected when `computer_use` tool active.
 
 ### Still not Hermes-parity (honest backlog)
@@ -98,7 +98,7 @@ Shared helpers: `analyze_local_image` (vision.rs), `format_computer_command` / `
 ## Quick Start
 
 ```yaml
-# ~/.edgecrab/config.yaml — or run /computer enable
+# ~/.lingshu/config.yaml — or run /computer enable
 computer_use:
   enabled: true
 enabled_toolsets:
@@ -109,5 +109,5 @@ enabled_toolsets:
 /computer status       # TUI overlay readiness report
 /computer open         # jump to privacy panes
 /computer enable       # persist + activate
-edgecrab doctor        # validates when enabled
+lingshu doctor        # validates when enabled
 ```

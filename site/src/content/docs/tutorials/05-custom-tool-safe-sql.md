@@ -52,7 +52,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::json;
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 const ALLOWED_TABLES: &[&str] = &["orders", "customers", "products"];
 
@@ -161,7 +161,7 @@ passing results to the agent for analysis.
 ```python
 # examples/safe_sql_agent.py
 import asyncio, sys
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 ALLOWED = {"orders", "customers", "products"}
 
@@ -200,7 +200,7 @@ asyncio.run(main())
 
 ```javascript
 // examples/safe_sql_agent.mjs
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const ALLOWED = new Set(['orders', 'customers', 'products']);
 

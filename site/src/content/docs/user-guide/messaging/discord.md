@@ -1,6 +1,6 @@
 ---
 title: Discord
-description: Connect EdgeCrab to Discord. Step-by-step bot setup, permissions, security, troubleshooting, and pro tips. Grounded in crates/edgecrab-gateway/src/discord.rs.
+description: Connect Lingshu to Discord. Step-by-step bot setup, permissions, security, troubleshooting, and pro tips. Grounded in crates/lingshu-gateway/src/discord.rs.
 sidebar:
   order: 2
 ---
@@ -20,7 +20,7 @@ sidebar:
 
 ```bash
 export DISCORD_BOT_TOKEN=OTY3...
-edgecrab gateway start
+lingshu gateway start
 ```
 
 ### config.yaml
@@ -47,7 +47,7 @@ Additional optional env vars:
 
 Mention the bot or send a DM to start a session. Each Discord channel or DM thread gets its own agent session.
 
-**Approval flow:** When a command requires approval, EdgeCrab adds ✅/❌ reaction buttons to its message.
+**Approval flow:** When a command requires approval, Lingshu adds ✅/❌ reaction buttons to its message.
 
 **Platform slash commands** (use as normal Discord slash commands if registered):
 
@@ -77,10 +77,10 @@ Mention the bot or send a DM to start a session. Each Discord channel or DM thre
 
 ## Pro Tips
 
-- **Restrict to a single channel:** Set `DISCORD_HOME_CHANNEL` and in your Discord server, create a dedicated `#edgecrab` channel. Share only that channel invite link.
+- **Restrict to a single channel:** Set `DISCORD_HOME_CHANNEL` and in your Discord server, create a dedicated `#lingshu` channel. Share only that channel invite link.
 - **Use a separate bot account for each environment** (dev/prod). Same token = same bot = same session store.
 - **Enable `allowed_users`** (use numeric Discord IDs, not usernames — IDs are stable when users rename themselves). Right-click a user in Discord → "Copy User ID" (enable Developer Mode in Settings first).
-- **Long responses:** Discord has a 2000-character message limit. EdgeCrab auto-chunks longer responses. If responses look incomplete, check gateway logs — chunked messages arrive as sequential posts.
+- **Long responses:** Discord has a 2000-character message limit. Lingshu auto-chunks longer responses. If responses look incomplete, check gateway logs — chunked messages arrive as sequential posts.
 - **Threads:** Replies in a thread automatically inherit the parent channel's session context.
 
 ---
@@ -112,17 +112,17 @@ curl -H "Authorization: Bot $DISCORD_BOT_TOKEN" https://discord.com/api/v10/user
 **Q: How do I find my numeric Discord user ID?**  
 Enable Developer Mode: *User Settings → App Settings → Advanced → Developer Mode*. Then right-click your username anywhere and select *Copy User ID*.
 
-**Q: Can I run multiple Discord bots with one EdgeCrab?**  
-Not in a single instance. Each EdgeCrab process supports one Discord bot token. Run multiple EdgeCrab gateway instances with separate configurations for multiple bots.
+**Q: Can I run multiple Discord bots with one Lingshu?**  
+Not in a single instance. Each Lingshu process supports one Discord bot token. Run multiple Lingshu gateway instances with separate configurations for multiple bots.
 
 **Q: The bot ignores me in a server but works in DMs (or vice versa).**  
 DMs and server channels are separate context sources. Check `DISCORD_ALLOWED_USERS` — an empty list allows everyone; a populated list restricts globally (DMs and servers).
 
-**Q: Does EdgeCrab work in Discord forums or threads?**  
+**Q: Does Lingshu work in Discord forums or threads?**  
 Forums/threads are treated as separate channels, so each thread gets its own independent session.
 
 **Q: How do I approve/deny a security confirmation?**  
-When EdgeCrab's security policy requires approval, it replies with two reaction buttons (✅ / ❌). Click the reaction in Discord to approve or deny.
+When Lingshu's security policy requires approval, it replies with two reaction buttons (✅ / ❌). Click the reaction in Discord to approve or deny.
 
 ---
 

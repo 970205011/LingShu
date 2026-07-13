@@ -1,6 +1,6 @@
-//! CLI cron commands — thin wrapper over `edgecrab-cron`.
+//! CLI cron commands — thin wrapper over `lingshu-cron`.
 //!
-//! All storage, scheduling, and security logic lives in the `edgecrab-cron` crate.
+//! All storage, scheduling, and security logic lives in the `lingshu-cron` crate.
 //! This module only handles CLI presentation and agent execution.
 //!
 //! ## Supported schedule formats (hermes-agent parity)
@@ -16,13 +16,13 @@
 
 use anyhow::Context;
 use chrono::Utc;
-use edgecrab_cron::{
+use lingshu_cron::{
     CronJob, CronJobBuilder, Deliver, JobState, Origin, SILENT_HINT, SILENT_MARKER, Schedule,
     TickLock, advance_next_run_past_now, advance_pre_exec, create_job, format_ts, load_store,
     mark_job_run, resolve_job_index, save_output, save_store, scan_cron_prompt, schedule_display,
 };
-use edgecrab_tools::registry::GatewaySender;
-use edgecrab_types::Platform;
+use lingshu_tools::registry::GatewaySender;
+use lingshu_types::Platform;
 use std::sync::Arc;
 use tokio::sync::mpsc;
 
@@ -158,7 +158,7 @@ pub async fn tick_due_jobs(
     // runs firing all at once after a gateway restart.
     //
     // Grace window scales with schedule period: daily → 2 h, hourly → 30 m,
-    // 10-min job → 5 m.  Defined in `edgecrab_cron::advance_next_run_past_now`.
+    // 10-min job → 5 m.  Defined in `lingshu_cron::advance_next_run_past_now`.
     let mut has_stale = false;
     let mut due_indices: Vec<usize> = Vec::new();
 
@@ -444,11 +444,11 @@ pub fn edit_job_text(
     let job = &mut store.jobs[idx];
 
     if let Some(sched) = schedule {
-        let parsed = edgecrab_cron::parse_schedule(sched)
+        let parsed = lingshu_cron::parse_schedule(sched)
             .with_context(|| format!("invalid schedule '{sched}'"))?;
         job.schedule_display = schedule_display(&parsed);
         if job.state != JobState::Paused {
-            job.next_run_at = edgecrab_cron::compute_next_run(&parsed, None);
+            job.next_run_at = lingshu_cron::compute_next_run(&parsed, None);
         }
         job.schedule = parsed;
     }
@@ -483,7 +483,7 @@ pub fn edit_job_text(
     }
 
     if job.enabled && job.state != JobState::Paused && job.next_run_at.is_none() {
-        job.next_run_at = edgecrab_cron::compute_next_run(&job.schedule, None);
+        job.next_run_at = lingshu_cron::compute_next_run(&job.schedule, None);
     }
 
     job.updated_at = Utc::now().to_rfc3339();
@@ -542,7 +542,7 @@ pub fn resume_job_text(id: &str) -> anyhow::Result<String> {
     job.state = JobState::Scheduled;
     job.paused_at = None;
     job.paused_reason = None;
-    job.next_run_at = edgecrab_cron::compute_next_run(&job.schedule, None);
+    job.next_run_at = lingshu_cron::compute_next_run(&job.schedule, None);
     job.updated_at = Utc::now().to_rfc3339();
     let next_rel = job
         .next_run_at
@@ -650,11 +650,11 @@ pub fn list_jobs_text(show_all: bool) -> anyhow::Result<String> {
         let hidden = store.jobs.len();
         if hidden > 0 && !show_all {
             return Ok(format!(
-                "No active jobs. ({hidden} paused/completed — run `edgecrab cron list --all` to show all)"
+                "No active jobs. ({hidden} paused/completed — run `lingshu cron list --all` to show all)"
             ));
         }
         return Ok(
-            "No scheduled jobs. Create one: edgecrab cron create <schedule> <prompt>".into(),
+            "No scheduled jobs. Create one: lingshu cron create <schedule> <prompt>".into(),
         );
     }
 
@@ -880,7 +880,7 @@ pub fn status_md() -> anyhow::Result<String> {
     let gw = if gateway.running {
         "✓ **running**".to_string()
     } else {
-        "✗ stopped  —  `edgecrab gateway start` to launch".to_string()
+        "✗ stopped  —  `lingshu gateway start` to launch".to_string()
     };
 
     Ok(format!(
@@ -922,7 +922,7 @@ pub fn cron_help_md() -> String {
      \n\
      | Target | Where output goes | Requires |\n\
      |---|---|---|\n\
-     | `local` | `~/.edgecrab/cron/output/` *(default)* | — |\n\
+     | `local` | `~/.lingshu/cron/output/` *(default)* | — |\n\
      | `origin` | Reply to the chat that created the job | — |\n\
      | `telegram` | Telegram home channel | `TELEGRAM_HOME_CHANNEL` env |\n\
      | `discord` | Discord home channel | `DISCORD_HOME_CHANNEL` env |\n\
@@ -1046,7 +1046,7 @@ fn skill_path(name: &str) -> std::path::PathBuf {
         .ok()
         .filter(|value| !value.trim().is_empty())
         .map(std::path::PathBuf::from)
-        .or_else(|| dirs::home_dir().map(|dir| dir.join(".edgecrab")))
+        .or_else(|| dirs::home_dir().map(|dir| dir.join(".lingshu")))
         .unwrap_or_default();
     home.join("skills").join(name).join("SKILL.md")
 }
@@ -1122,7 +1122,7 @@ fn format_delivery_response(
         };
         format!(
             "{}{}",
-            edgecrab_core::safe_truncate(content, TRUNCATED_VISIBLE),
+            lingshu_core::safe_truncate(content, TRUNCATED_VISIBLE),
             suffix
         )
     } else {

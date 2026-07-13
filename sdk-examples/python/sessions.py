@@ -4,11 +4,11 @@ Usage:
     python sessions.py
 """
 
-from edgecrab import Agent, Config, edgecrab_home
+from lingshu import Agent, Config, lingshu_home
 
 
 def main():
-    print(f"EdgeCrab home: {edgecrab_home()}")
+    print(f"Lingshu home: {lingshu_home()}")
 
     # Load config
     config = Config.load()

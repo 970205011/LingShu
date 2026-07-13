@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::fmt;
 
-use edgecrab_core::ShelfDetailsConfig;
+use lingshu_core::ShelfDetailsConfig;
 
 /// Visibility mode for a shelf section.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]

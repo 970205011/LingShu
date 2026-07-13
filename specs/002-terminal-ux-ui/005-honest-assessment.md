@@ -1,4 +1,4 @@
-# 005 — Honest Assessment (EdgeCrab TUI)
+# 005 — Honest Assessment (Lingshu TUI)
 
 **Last updated:** spawn diff + phase spinners (June 2026)
 
@@ -75,7 +75,7 @@ StreamEvent → stream_bridge (pure apply_* fns + tests)
 
 ## vs Hermes
 
-| Area | EdgeCrab | Hermes |
+| Area | Lingshu | Hermes |
 |------|----------|--------|
 | Live shell tail | **A−** | C |
 | `/agents` dashboard | **A−** | A (tree diff, pause) |
@@ -88,12 +88,12 @@ StreamEvent → stream_bridge (pure apply_* fns + tests)
 
 ## Verdict
 
-**Continue shipping.** EdgeCrab exceeds Hermes on liveness and matches shelf semantics. `/agents` closes the largest UX hole. Next blocker for “lead overall” is **`app.rs` extraction**, not more shelf polish.
+**Continue shipping.** Lingshu exceeds Hermes on liveness and matches shelf semantics. `/agents` closes the largest UX hole. Next blocker for “lead overall” is **`app.rs` extraction**, not more shelf polish.
 
 ---
 
 ## Cross-references
 
-- [../002-tui-hemes-vs-edgecrab/000-overview.md](../002-tui-hemes-vs-edgecrab/000-overview.md)
-- [../002-tui-hemes-vs-edgecrab/007-first-principles-lead-plan.md](../002-tui-hemes-vs-edgecrab/007-first-principles-lead-plan.md)
+- [../002-tui-hemes-vs-lingshu/000-overview.md](../002-tui-hemes-vs-lingshu/000-overview.md)
+- [../002-tui-hemes-vs-lingshu/007-first-principles-lead-plan.md](../002-tui-hemes-vs-lingshu/007-first-principles-lead-plan.md)
 - [010-delightful-tui-plan.md](010-delightful-tui-plan.md)

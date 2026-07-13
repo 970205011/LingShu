@@ -8,7 +8,7 @@
 
 Both products implement:
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Global disclosure | `details_mode`: hidden / collapsed / expanded | `ShelfDetailsMode` in YAML |
 | Per-section overrides | `details_mode.thinking`, `.tools`, … | `display.shelf_details.sections.*` |
@@ -25,7 +25,7 @@ Both products implement:
 
 ## Module mapping
 
-| Concern | Hermes | EdgeCrab |
+| Concern | Hermes | Lingshu |
 |---------|--------|----------|
 | Shelf renderer | `thinking.tsx` (1,224 lines) | `activity_shelf.rs` (768 lines) |
 | Turn state | `turnController.ts` (1,009 lines) | `turn_activity.rs` (776 lines) |
@@ -37,19 +37,19 @@ Both products implement:
 
 ## Where Hermes still feels better
 
-1. **Spinner variety** — per-phase braille sets (`THINK`, `TOOL` arrays) via `unicode-animations` (`thinking.tsx` L41–42). EdgeCrab uses one 10-frame braille cycle when `animate_status_indicators` is true; static `◦` when false (`activity_shelf.rs` L679–684).
+1. **Spinner variety** — per-phase braille sets (`THINK`, `TOOL` arrays) via `unicode-animations` (`thinking.tsx` L41–42). Lingshu uses one 10-frame braille cycle when `animate_status_indicators` is true; static `◦` when false (`activity_shelf.rs` L679–684).
 
-2. **Tree chrome** — `TreeRow`, `TreeNode`, box-drawing stems (`thinking.tsx` L60–150). EdgeCrab uses flat shelf lines with chevrons.
+2. **Tree chrome** — `TreeRow`, `TreeNode`, box-drawing stems (`thinking.tsx` L60–150). Lingshu uses flat shelf lines with chevrons.
 
-3. **Reasoning in shelf by default** — `reasoning.delta` feeds thinking section; CoT capped at `THINKING_COT_MAX = 160` (`limits.ts`). EdgeCrab: opt-in `/reasoning show`; ghost line when enabled.
+3. **Reasoning in shelf by default** — `reasoning.delta` feeds thinking section; CoT capped at `THINKING_COT_MAX = 160` (`limits.ts`). Lingshu: opt-in `/reasoning show`; ghost line when enabled.
 
-4. **Shelf merged into transcript trail** — `appendToolShelfMessage` (`liveProgress.ts`) keeps shelf state visible while scrolling history. EdgeCrab: shelf is a **fixed band** between transcript and status bar (cleaner layout, different scroll behavior).
+4. **Shelf merged into transcript trail** — `appendToolShelfMessage` (`liveProgress.ts`) keeps shelf state visible while scrolling history. Lingshu: shelf is a **fixed band** between transcript and status bar (cleaner layout, different scroll behavior).
 
-5. **`/agents` discovery** — shelf surfaces `(/agents to monitor)` when delegates appear (`thinking.tsx` ~L1076–1121). EdgeCrab: **no `/agents` command or overlay** (grep: zero matches in `edgecrab-cli`).
+5. **`/agents` discovery** — shelf surfaces `(/agents to monitor)` when delegates appear (`thinking.tsx` ~L1076–1121). Lingshu: **no `/agents` command or overlay** (grep: zero matches in `lingshu-cli`).
 
 ---
 
-## Where EdgeCrab is better
+## Where Lingshu is better
 
 1. **`/details` picker UX** — interactive overlay with live preview of effective vs default modes (`details_panel.rs`). Hermes persists via RPC from slash text (`slash/commands/core.ts`).
 
@@ -63,25 +63,25 @@ Both products implement:
 
 ---
 
-## EdgeCrab shelf limits
+## Lingshu shelf limits
 
-```24:39:../../crates/edgecrab-cli/src/turn_activity.rs
+```24:39:../../crates/lingshu-cli/src/turn_activity.rs
 pub const SHELF_MAX_TOOL_ROWS: usize = 3;
 pub const SHELF_BG_TAIL_CHARS: usize = 120;
 pub const SHELF_ACTIVITY_FEED_MAX: usize = 4;
 ```
 
-```24:24:../../crates/edgecrab-cli/src/activity_shelf.rs
+```24:24:../../crates/lingshu-cli/src/activity_shelf.rs
 const MAX_SHELF_LINES: u16 = 6;
 ```
 
-Hermes thinking panel scales with virtualized transcript; EdgeCrab hard-caps shelf height for calm layout.
+Hermes thinking panel scales with virtualized transcript; Lingshu hard-caps shelf height for calm layout.
 
 ---
 
 ## Progressive disclosure ladder (both)
 
-| Level | Surface | EdgeCrab trigger |
+| Level | Surface | Lingshu trigger |
 |-------|---------|------------------|
 | L0 | Status bar | always |
 | L1 | Activity shelf | `is_processing` + `display.activity_shelf` |
@@ -106,9 +106,9 @@ Documented in [../002-terminal-ux-ui/010-delightful-tui-plan.md](../002-terminal
 
 | Behavior | Path |
 |----------|------|
-| EC shelf render | `edgecrab-cli/src/activity_shelf.rs` — `render_activity_shelf` |
-| EC `/details` | `edgecrab-cli/src/details_panel.rs`, `commands.rs` L836–840 |
-| EC live caption | `edgecrab-cli/src/turn_activity.rs` — `live_caption` |
+| EC shelf render | `lingshu-cli/src/activity_shelf.rs` — `render_activity_shelf` |
+| EC `/details` | `lingshu-cli/src/details_panel.rs`, `commands.rs` L836–840 |
+| EC live caption | `lingshu-cli/src/turn_activity.rs` — `live_caption` |
 | Hermes thinking | `hermes-agent/ui-tui/src/components/thinking.tsx` |
 | Hermes details RPC | `hermes-agent/tui_gateway/server.py` ~L7147+ |
 | Hermes shelf merge | `hermes-agent/ui-tui/src/lib/liveProgress.ts` |

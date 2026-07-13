@@ -7,7 +7,7 @@
 const WebSocket = require('ws');
 const http = require('http');
 
-const EXT_PATH = '/Users/raphaelmansuy/Github/03-working/edgecrab/extension';
+const EXT_PATH = '/Users/raphaelmansuy/Github/03-working/lingshu/extension';
 
 async function getDebuggerUrl() {
   return new Promise((resolve, reject) => {

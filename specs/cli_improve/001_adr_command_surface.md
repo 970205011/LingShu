@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-EdgeCrab already has a rich command surface, but richness alone is not quality.
+Lingshu already has a rich command surface, but richness alone is not quality.
 
 The project exposes two operator-facing layers:
 
@@ -16,7 +16,7 @@ Those layers are user interface, not internal implementation detail. A command t
 
 ## Decision
 
-EdgeCrab will treat every documented command as a contract with four required properties:
+Lingshu will treat every documented command as a contract with four required properties:
 
 1. It must be discoverable.
 2. It must be correctly wired.
@@ -32,7 +32,7 @@ The audit found several command-surface failures that were not type-safety failu
 - `/approve` and `/deny` ignored the actual TUI approval state.
 - `/sethome` was not connected to the config system.
 - `/update` claimed the install was current without checking anything.
-- `/config` was underpowered relative to the central role of configuration in EdgeCrab.
+- `/config` was underpowered relative to the central role of configuration in Lingshu.
 
 ## Consequences
 
@@ -44,6 +44,6 @@ The audit found several command-surface failures that were not type-safety failu
 
 ## References
 
-- [`crates/edgecrab-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/commands.rs)
-- [`crates/edgecrab-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/app.rs)
+- [`crates/lingshu-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/commands.rs)
+- [`crates/lingshu-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/app.rs)
 - [003_audit_matrix.md](./003_audit_matrix.md)

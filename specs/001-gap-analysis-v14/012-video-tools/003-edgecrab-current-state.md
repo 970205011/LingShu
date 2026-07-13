@@ -1,10 +1,10 @@
-# 012 — EdgeCrab Current State
+# 012 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| `vision` tool | `crates/edgecrab-tools/src/tools/vision.rs` |
-| `transcribe` tool | `crates/edgecrab-tools/src/tools/transcribe.rs` |
-| `tts` tool | `crates/edgecrab-tools/src/tools/tts.rs` |
+| `vision` tool | `crates/lingshu-tools/src/tools/vision.rs` |
+| `transcribe` tool | `crates/lingshu-tools/src/tools/transcribe.rs` |
+| `tts` tool | `crates/lingshu-tools/src/tools/tts.rs` |
 
 ## What Is Missing
 

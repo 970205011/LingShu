@@ -18,16 +18,16 @@ human attention. Two distinct capabilities matter for agents:
    backends: Veo (Google), Sora (OpenAI), Runway, Pika, Kling, Hailuo.
    The interface is identical; the backend is configurable.
 
-Hermes v0.14 added both. EdgeCrab has neither.
+Hermes v0.14 added both. Lingshu has neither.
 
 ## The Gap
 
-EdgeCrab has `vision` (single image) and `transcribe` (audio). It has no
+Lingshu has `vision` (single image) and `transcribe` (audio). It has no
 video analysis primitive and no video generation primitive. As model
-providers ship video capabilities at an accelerating rate, EdgeCrab is
+providers ship video capabilities at an accelerating rate, Lingshu is
 falling behind on modality coverage.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 If a user pastes a YouTube link asking "summarise this", the agent has
 no tool. It might `web_extract` the page metadata, but it cannot see
@@ -37,6 +37,6 @@ agent to handle video the same way it handles images and audio.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

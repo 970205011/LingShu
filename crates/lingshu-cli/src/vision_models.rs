@@ -7,8 +7,8 @@
 
 use std::collections::BTreeSet;
 
-use edgecrab_core::ModelCatalog;
-use edgecrab_tools::vision_models::{
+use lingshu_core::ModelCatalog;
+use lingshu_tools::vision_models::{
     VisionSupportLevel, model_supports_vision, parse_provider_model_spec, vision_support_level,
 };
 use edgequake_llm::{ModelType, ModelsConfig};
@@ -32,7 +32,7 @@ pub fn display_provider(provider: &str) -> String {
 }
 
 pub fn canonical_provider(provider: &str) -> String {
-    edgecrab_tools::vision_models::normalize_provider_name(provider)
+    lingshu_tools::vision_models::normalize_provider_name(provider)
 }
 
 pub fn parse_selection_spec(spec: &str) -> Option<(String, String)> {

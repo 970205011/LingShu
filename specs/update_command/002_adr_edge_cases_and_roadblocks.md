@@ -16,7 +16,7 @@ Risk:
 Resolution:
 
 - startup notice says "new release available", not "upgrade guaranteed now"
-- `edgecrab update` surfaces channel-specific commands and any execution failure verbatim
+- `lingshu update` surfaces channel-specific commands and any execution failure verbatim
 
 ### Running inside a source checkout
 
@@ -33,7 +33,7 @@ Resolution:
 
 Risk:
 
-- EdgeCrab cannot know target location ownership or replacement permissions
+- Lingshu cannot know target location ownership or replacement permissions
 
 Resolution:
 
@@ -56,12 +56,12 @@ Resolution:
 
 Risk:
 
-- executable path may be `/opt/homebrew/bin/edgecrab` symlinked into Cellar
+- executable path may be `/opt/homebrew/bin/lingshu` symlinked into Cellar
 
 Resolution:
 
 - canonicalize the executable path before classification
-- treat any path containing `Cellar/edgecrab` or Homebrew prefix symlink target as `brew`
+- treat any path containing `Cellar/lingshu` or Homebrew prefix symlink target as `brew`
 
 ### CI, headless, or scripted invocations
 
@@ -72,7 +72,7 @@ Risk:
 Resolution:
 
 - suppress startup notices when stdout is not a TTY or when `--quiet` command output must remain clean
-- allow explicit `edgecrab update` to print full detail
+- allow explicit `lingshu update` to print full detail
 
 ### Rate limits and no network
 

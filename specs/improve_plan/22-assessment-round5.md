@@ -1,6 +1,6 @@
 # 22 — Round 5 Assessment: "Code Is Law" Live Evidence
 
-> EdgeCrab vs Hermes Agent vs Claude Code.
+> Lingshu vs Hermes Agent vs Claude Code.
 > Evidence: live screenshot session, gpt-5-nano, 66.5k/128k context, turn 1.
 > Date: 2026-04-21 | Branch: feat/agent-harness-next-release
 
@@ -81,7 +81,7 @@ Severity: **P0** — Run fails completely on first rate-limit hit. Budget wasted
 
 ```
 +-----+--------------------------------------------+----------+---------+----------+
-| #   | Pattern                                    | Hermes   | Claude  | EdgeCrab |
+| #   | Pattern                                    | Hermes   | Claude  | Lingshu |
 |     |                                            | Agent    | Code    |          |
 +-----+--------------------------------------------+----------+---------+----------+
 |     | === ALREADY IMPLEMENTED (Rounds 1-4) ===   |          |         |          |
@@ -128,7 +128,7 @@ Severity: **P0** — Run fails completely on first rate-limit hit. Budget wasted
 |  RESULT: TPM exhausted in < 1 minute of real-time                    |
 |                                                                      |
 |  Provider says: "please try again in 1.197s"                         |
-|  EdgeCrab does: 3 retries * 500ms backoff → FAIL after 1.5s          |
+|  Lingshu does: 3 retries * 500ms backoff → FAIL after 1.5s          |
 |  FIX: Parse "try again in X.Ys" → wait exactly that long             |
 |                                                                      |
 +----------------------------------------------------------------------+

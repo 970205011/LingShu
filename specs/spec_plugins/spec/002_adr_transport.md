@@ -30,7 +30,7 @@ No tooling for debugging (binary wire format). Completely incompatible with MCP 
 ### Option B — HTTP/REST over localhost TCP socket
 
 ```
-edgecrab → POST http://127.0.0.1:{plugin-port}/tools/call → plugin HTTP server
+lingshu → POST http://127.0.0.1:{plugin-port}/tools/call → plugin HTTP server
 ```
 
 **Pros:** Easy to debug with curl; standard HTTP tooling.  
@@ -88,7 +88,7 @@ Host → Plugin:
     "protocolVersion": "2024-11-05",
     "capabilities": {},
     "clientInfo": {
-      "name": "edgecrab",
+      "name": "lingshu",
       "version": "0.1.4"
     }
   }

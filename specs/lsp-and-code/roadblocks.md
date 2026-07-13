@@ -1,4 +1,4 @@
-# EdgeCrab LSP — Roadblocks and Mitigations
+# Lingshu LSP — Roadblocks and Mitigations
 
 A frank analysis of every significant obstacle in implementing the LSP spec. Each blocker
 includes: severity, root cause, concrete mitigation, and residual risk.
@@ -45,7 +45,7 @@ fn install_hint(cmd: &str) -> Option<&'static str> {
 When `ServerNotFound`, tools return structured JSON the agent can present to the user,
 not a panic.
 
-**Residual risk**: User may have the binary installed but not in EdgeCrab's PATH (e.g.,
+**Residual risk**: User may have the binary installed but not in Lingshu's PATH (e.g.,
 installed in a virtual env or via asdf). Mitigation: accept `command` as full absolute path
 in config.
 
@@ -177,7 +177,7 @@ increasing `version` integer. If the same file is closed and re-opened with vers
 some servers reject subsequent changes. Others silently discard them.
 
 **Mitigation**: `DocumentSyncLayer` uses a `DashMap<Url, AtomicI32>` for version counters.
-The counter is NEVER reset to zero — it persists for the `edgecrab` session lifetime.
+The counter is NEVER reset to zero — it persists for the `lingshu` session lifetime.
 Even if a file is closed and re-opened, the version continues from where it left off.
 
 ```rust
@@ -195,8 +195,8 @@ fn next_version(&self, uri: &Url) -> i32 {
 
 **Severity**: HIGH for users on remote backends
 
-**Problem**: EdgeCrab supports Docker, SSH, Modal, and Daytona as execution backends
-(via `edgecrab-tools/src/tools/terminal.rs` backend dispatch). Language servers run on
+**Problem**: Lingshu supports Docker, SSH, Modal, and Daytona as execution backends
+(via `lingshu-tools/src/tools/terminal.rs` backend dispatch). Language servers run on
 the LOCAL machine and access the LOCAL filesystem. When files exist only in a container
 or on a remote SSH host, the local language server cannot read them.
 
@@ -228,7 +228,7 @@ fn is_local_backend(ctx: &ToolContext) -> bool {
 **Severity**: MEDIUM for tools invoked mid-edit
 
 **Problem**: Claude Code has an in-memory buffer model: the IDE knows the unsaved state of
-every open file. EdgeCrab does not — all file access is via filesystem reads. If the agent
+every open file. Lingshu does not — all file access is via filesystem reads. If the agent
 writes to a file and immediately requests hover at a position in the new content, the
 position may not match if the file write is not yet flushed.
 
@@ -248,15 +248,15 @@ resort; do not add it speculatively.
 
 **Severity**: HIGH if server binaries are attacker-controlled
 
-**Problem**: Language servers run as child processes with the same permissions as EdgeCrab.
+**Problem**: Language servers run as child processes with the same permissions as Lingshu.
 If the model is tricked into specifying a malicious binary as the server command, it runs
 with full user access.
 
 **Mitigation** (see Architecture §7):
-1. Server commands are read from `~/.edgecrab/config.yaml` under `lsp.servers` only
+1. Server commands are read from `~/.lingshu/config.yaml` under `lsp.servers` only
 2. Model output (tool arguments) never specifies the server command — tools only receive
    `file`, `line`, `column`, etc.
-3. `edgecrab-security::path_safety::validate_path()` is called on all file arguments
+3. `lingshu-security::path_safety::validate_path()` is called on all file arguments
 4. The config file itself is scanned for prompt injection patterns (existing mechanism)
 
 **Residual risk**: A compromised config file (e.g., social-engineered edit) could inject
@@ -292,7 +292,7 @@ via `window.workDoneProgress`, but our current design waits for the final respon
 server only responds via partial results with no final result, add a handler:
 
 ```rust
-// In EdgeCrabClientHandler notifications
+// In LingshuClientHandler notifications
 fn work_done_progress_create(&mut self, params: WorkDoneProgressCreateParams) {
     self.in_progress.insert(params.token, vec![]);
 }

@@ -19,7 +19,7 @@ It has three layers:
   ┌────────────────────────────────────────────────┐
   │  1. CURATED SOURCES                            │
   │     Hardcoded trusted repos (Official level)   │
-  │     edgecrab-plugins, hermes-plugins, ...      │
+  │     lingshu-plugins, hermes-plugins, ...      │
   └──────────────┬─────────────────────────────────┘
                  │
   ┌──────────────▼─────────────────────────────────┐
@@ -45,14 +45,14 @@ installable plugins. User-configured community taps may still use JSON
 indices via `plugins.hub.sources`.
 
 ```rust
-// In edgecrab-plugins/src/hub.rs
+// In lingshu-plugins/src/hub.rs
 
 pub const CURATED_PLUGIN_SOURCES: &[CuratedSource] = &[
     CuratedSource {
-        name:        "edgecrab-official",
-        url:         "https://github.com/raphaelmansuy/edgecrab",
+        name:        "lingshu-official",
+        url:         "https://github.com/970205011/lingshu",
         trust_level: TrustLevel::Official,
-        description: "Official EdgeCrab plugin registry",
+        description: "Official Lingshu plugin registry",
     },
     CuratedSource {
         name:        "hermes-plugins",
@@ -87,7 +87,7 @@ remains supported for non-official sources and custom registries.
 {
   "version":       "1",
   "generated_at":  "2026-04-09T00:00:00Z",
-  "source_name":   "edgecrab-official",
+  "source_name":   "lingshu-official",
   "plugins": [
     {
       "name":        "github-tools",
@@ -95,10 +95,10 @@ remains supported for non-official sources and custom registries.
       "description": "Create issues, PRs, and search GitHub repositories",
       "kind":        "tool-server",
       "tags":        ["github", "vcs", "productivity"],
-      "author":      "EdgeCrab Team",
+      "author":      "Lingshu Team",
       "license":     "MIT",
-      "homepage":    "https://github.com/edgecrab/plugins/tree/main/github-tools",
-      "install_url": "github:edgecrab/plugins/github-tools",
+      "homepage":    "https://github.com/lingshu/plugins/tree/main/github-tools",
+      "install_url": "github:lingshu/plugins/github-tools",
       "checksum":    "sha256:abc123...",
       "tools":       ["create_github_issue", "search_github", "create_pr"],
       "requires_env":["GITHUB_TOKEN"],
@@ -282,21 +282,21 @@ The `install_url` field (and the argument to `/plugins install`) supports these 
 
 | Scheme | Example | Notes |
 |---|---|---|
-| `github:` | `github:edgecrab/plugins/github-tools` | Resolves via GitHub Contents API |
+| `github:` | `github:lingshu/plugins/github-tools` | Resolves via GitHub Contents API |
 | `https://` | `https://example.com/my-plugin.zip` | Direct archive download |
 | `local:` | `local:/path/to/plugin-dir` | Symlink-safe local copy |
 | bare path | `./my-plugin` | Resolved relative to cwd |
 
 ### 6.1 GitHub Resolution — File-by-File Protocol
 
-**There are no ZIP archives.** Hermes and EdgeCrab both use the GitHub Contents API to
-download individual files. EdgeCrab MUST implement the same protocol.
+**There are no ZIP archives.** Hermes and Lingshu both use the GitHub Contents API to
+download individual files. Lingshu MUST implement the same protocol.
 
 ```
-github:edgecrab/plugins/github-tools
+github:lingshu/plugins/github-tools
          │
          ▼
-GET https://api.github.com/repos/edgecrab/plugins/contents/github-tools
+GET https://api.github.com/repos/lingshu/plugins/contents/github-tools
 Header: Accept: application/vnd.github+json
 Header: Authorization: Bearer $GITHUB_TOKEN   (if set)
          │
@@ -317,7 +317,7 @@ SkillBundle {
     name:       "github-tools",
     files:      BTreeMap { "SKILL.md" => bytes, "templates/issue.md" => bytes, ... },
     source:     "github",
-    identifier: "edgecrab/plugins/github-tools",
+    identifier: "lingshu/plugins/github-tools",
     trust_level: TrustLevel::Community,
     metadata:   serde_json::Value::Null,
 }
@@ -339,7 +339,7 @@ Priority 3: GitHub App JWT                           (github-app method)
 Priority 4: Unauthenticated                          (60 req/h, public repos only)
 ```
 
-EdgeCrab MUST implement the same 4-level priority resolution. The `gh` CLI method is
+Lingshu MUST implement the same 4-level priority resolution. The `gh` CLI method is
 especially valuable in developer environments where `gh auth login` has already been run.
 
 **Excluded during download:** Any entry whose name is in
@@ -361,7 +361,7 @@ DEFAULT_TAPS = [
 Trust level is determined by `TRUSTED_REPOS = {"openai/skills", "anthropics/skills"}`.
 The VoltAgent and garrytan repos are community-level despite being default taps.
 
-EdgeCrab MUST seed its hub with the same 4 default taps for Hermes compatibility.
+Lingshu MUST seed its hub with the same 4 default taps for Hermes compatibility.
 
 ### 6.3 `inspect()` — Metadata-Only Preview
 
@@ -392,7 +392,7 @@ Users can add additional hub sources in `config.yaml`:
 plugins:
   hub:
     sources:
-      - url:  "https://mycompany.com/edgecrab-plugins/index.json"
+      - url:  "https://mycompany.com/lingshu-plugins/index.json"
         name: "corp-internal"
         trust_override: "community"   # max: community (cannot self-promote to official)
 ```
@@ -442,11 +442,11 @@ The checksum is also stored in the `plugins` DB table and re-verified on every `
 
 ## 10. Hub State Files (Hermes-Compatible)
 
-EdgeCrab persists hub state in a directory that mirrors Hermes exactly:
+Lingshu persists hub state in a directory that mirrors Hermes exactly:
 
 ```
-~/.edgecrab/skills/.hub/        (for skill-type plugins)
-~/.edgecrab/plugins/.hub/       (for tool-server / script plugins)
+~/.lingshu/skills/.hub/        (for skill-type plugins)
+~/.lingshu/plugins/.hub/       (for tool-server / script plugins)
 ├── lock.json                   # Installed plugin provenance
 ├── taps.json                   # User-added tap registry sources
 ├── quarantine/                 # Staging during install verification
@@ -477,7 +477,7 @@ The `.hub/` directory is excluded from skill scanning (see §10.3).
 }
 ```
 
-EdgeCrab MUST write `trust_level` values using Hermes alias names (`"trusted"`,
+Lingshu MUST write `trust_level` values using Hermes alias names (`"trusted"`,
 `"community"`, etc.) so that Hermes can read the lock file without modification.
 
 ### 10.2 taps.json (Hermes-Compatible)
@@ -492,7 +492,7 @@ EdgeCrab MUST write `trust_level` values using Hermes alias names (`"trusted"`,
 }
 ```
 
-EdgeCrab reads Hermes-written `taps.json` without modification.
+Lingshu reads Hermes-written `taps.json` without modification.
 Entries with `enabled: false` are excluded from search and install.
 
 ### 10.3 Excluded Directories
@@ -512,7 +512,7 @@ These are skipped at all levels during skill scanning.
 
 ### 10.5 Index Cache on Disk (ETag Conditional GET)
 
-Unlike earlier specs (which only used in-memory cache), EdgeCrab persists index files
+Unlike earlier specs (which only used in-memory cache), Lingshu persists index files
 to `index-cache/` for offline resilience:
 
 1. On first fetch: write `<source>.json` + store `ETag` response header in `<source>.json.etag`.

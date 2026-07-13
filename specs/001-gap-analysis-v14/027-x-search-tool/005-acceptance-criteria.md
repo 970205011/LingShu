@@ -2,7 +2,7 @@
 
 ## Functional
 
-- [ ] `x_search(query="edgecrab")` returns list of recent tweets with
+- [ ] `x_search(query="lingshu")` returns list of recent tweets with
       id, author, text, created_at, metrics, url.
 - [ ] Missing `X_BEARER_TOKEN` → clear error.
 - [ ] 429 response → backoff + retry (up to 3); final failure surfaces

@@ -33,7 +33,7 @@ Goal judge: verdict=continue continue=true msg=↻ Continuing toward goal (1/20)
 
 ## Hermes parity matrix (code is law)
 
-| Hermes capability | Hermes location | EdgeCrab | Test |
+| Hermes capability | Hermes location | Lingshu | Test |
 |-------------------|-----------------|----------|------|
 | Ralph loop judge + auto-continue | `evaluate_after_turn` | `loop_manager.rs` | 8 evaluate tests |
 | Slash-aware queue peek (no stall) | `cli.py _maybe_continue_goal_after_turn` | `prompt_queue_has_real_user_message` | `queue_peek_matches_hermes_*` |
@@ -41,7 +41,7 @@ Goal judge: verdict=continue continue=true msg=↻ Continuing toward goal (1/20)
 | Clear pending continuations on pause/clear | `_clear_goal_pending_continuations` | `drain_goal_continuations_from_queue` + gateway slot clear | unit tests |
 | Re-check goal active before continuation | `_goal_still_active_for_session` | `Agent::goal_is_active` | `goal_is_active_tracks_*` |
 | Per-ReAct iteration injection | ❌ Hermes | ✅ `conversation.rs` | `execute_loop_injects_goal_*` |
-| `/done` checklist subgoals | ❌ Hermes | ✅ EdgeCrab extra | `complete_subgoal_*` |
+| `/done` checklist subgoals | ❌ Hermes | ✅ Lingshu extra | `complete_subgoal_*` |
 
 **Verdict:** Core Ralph loop + control-plane edge cases now **match Hermes**.
 
@@ -81,7 +81,7 @@ Goal judge: verdict=continue continue=true msg=↻ Continuing toward goal (1/20)
 
 ### Gateway status ordering (code-is-law note)
 
-Hermes defers goal judge notices via `register_post_delivery_callback`. EdgeCrab runs `goal_evaluate_after_turn` **after** `dispatch_streaming_arc` returns (post-delivery). Status ordering is already correct — no extra deferral needed.
+Hermes defers goal judge notices via `register_post_delivery_callback`. Lingshu runs `goal_evaluate_after_turn` **after** `dispatch_streaming_arc` returns (post-delivery). Status ordering is already correct — no extra deferral needed.
 
 ### Remaining gaps (honest, low severity)
 

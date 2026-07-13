@@ -1,12 +1,12 @@
-# 010 — EdgeCrab Current State
+# 010 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| MCP client | `crates/edgecrab-tools/src/tools/mcp_client.rs` |
+| MCP client | `crates/lingshu-tools/src/tools/mcp_client.rs` |
 | Static Bearer | `read_mcp_token` / `write_mcp_token` / `remove_mcp_token` |
-| `/mcp-token` slash command | `crates/edgecrab-cli/src/commands.rs` |
+| `/mcp-token` slash command | `crates/lingshu-cli/src/commands.rs` |
 | `/reload-mcp` | Drops all connections |
-| Conversation tool dispatch (serial) | `crates/edgecrab-core/src/conversation.rs` |
+| Conversation tool dispatch (serial) | `crates/lingshu-core/src/conversation.rs` |
 
 ## What Is Missing
 

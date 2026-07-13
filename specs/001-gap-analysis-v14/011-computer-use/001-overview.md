@@ -20,18 +20,18 @@ single provider's wire format.
 
 ## The Gap
 
-EdgeCrab has:
+Lingshu has:
 - `vision` tool (image analysis only).
 - `browser` tool (CDP / headless Chrome) — useful but constrained to a
   browser.
 
-EdgeCrab does not have:
+Lingshu does not have:
 - A `computer_use` tool that screenshots the *desktop* and emits
   click/type/scroll primitives that translate to native OS actions.
 - A provider-agnostic abstraction; the closest equivalents (Anthropic's
   built-in computer-use beta, OpenAI's preview) are provider-coupled.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 For any task outside a browser — say, "fill the PDF form in Preview app
 and save it to the desktop" — there is no path. Users either drop to the
@@ -40,6 +40,6 @@ shell (limited) or open Claude Desktop directly.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

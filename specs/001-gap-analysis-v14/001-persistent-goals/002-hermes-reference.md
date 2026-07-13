@@ -3,7 +3,7 @@
 ## Where It Lives in Hermes
 
 Persistent goals are a **plugin** in Hermes, not a core module — which is
-itself a design choice EdgeCrab should consider mirroring (extensibility >
+itself a design choice Lingshu should consider mirroring (extensibility >
 core bloat).
 
 | Concern | Hermes file |

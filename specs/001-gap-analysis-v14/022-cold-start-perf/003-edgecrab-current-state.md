@@ -1,11 +1,11 @@
-# 022 — EdgeCrab Current State
+# 022 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
 | Tool registration | `inventory!` at module load — all schemas built eagerly |
-| Model catalog | `crates/edgecrab-core/src/model_catalog.rs` — `OnceLock` eager merge |
-| Skills summary | `crates/edgecrab-cli/src/` directory walk on every launch |
-| Context files | `crates/edgecrab-core/src/prompt_builder.rs` — read + scan every launch |
+| Model catalog | `crates/lingshu-core/src/model_catalog.rs` — `OnceLock` eager merge |
+| Skills summary | `crates/lingshu-cli/src/` directory walk on every launch |
+| Context files | `crates/lingshu-core/src/prompt_builder.rs` — read + scan every launch |
 
 ## What Is Missing
 

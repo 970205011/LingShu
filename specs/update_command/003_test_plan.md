@@ -22,24 +22,24 @@
 
 ## Integration Tests
 
-- `edgecrab update` prints a channel-aware report
-- `edgecrab update --apply` executes the expected command builder for `cargo`
-- `edgecrab update --apply` executes the expected command builder for `brew`
+- `lingshu update` prints a channel-aware report
+- `lingshu update --apply` executes the expected command builder for `cargo`
+- `lingshu update --apply` executes the expected command builder for `brew`
 - startup path does not block when network fetch hangs beyond timeout
 - TUI `/update` routes through the shared updater and emits the rendered result
 
 ## Manual Verification
 
-- install via npm and run `edgecrab update`
-- install via pip or pipx and run `edgecrab update`
-- install via cargo and run `edgecrab update`
-- install via brew and run `edgecrab update`
+- install via npm and run `lingshu update`
+- install via pip or pipx and run `lingshu update`
+- install via cargo and run `lingshu update`
+- install via brew and run `lingshu update`
 - run from a dirty git checkout and verify no destructive action is attempted
 - disconnect network and ensure startup remains fast
 
 ## Regression Checks
 
-- `edgecrab version` still prints the existing version information
+- `lingshu version` still prints the existing version information
 - `status` still works
 - `/update` in TUI no longer shells out to git for non-source installs
 - quiet mode does not print unsolicited update banners

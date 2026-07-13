@@ -67,7 +67,7 @@ git add \
   sdks/nodejs-native/package.json \
   sdks/nodejs-native/package-lock.json \
   sdks/npm-cli/package.json \
-  sdks/pypi-cli/edgecrab_cli/_version.py \
+  sdks/pypi-cli/lingshu_cli/_version.py \
   sdks/python/pyproject.toml
 
 git commit -m "chore: bump version to $VERSION"
@@ -80,8 +80,8 @@ echo "==> Done! Tag v$VERSION pushed."
 echo "    GitHub Actions will now build and publish:"
 echo "      • Native binaries (5 targets)"
 echo "      • Docker image (linux/amd64 + linux/arm64, no QEMU)"
-echo "      • npm package (edgecrab-cli@$VERSION)"
-echo "      • PyPI package (edgecrab-cli==$VERSION)"
+echo "      • npm package (lingshu-cli@$VERSION)"
+echo "      • PyPI package (lingshu-cli==$VERSION)"
 echo "      • Rust crate (crates.io)"
 echo ""
-echo "    Monitor at: https://github.com/raphaelmansuy/edgecrab/actions"
+echo "    Monitor at: https://github.com/970205011/lingshu/actions"

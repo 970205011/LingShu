@@ -98,13 +98,13 @@ impl BundledProfileSyncReport {
 }
 
 pub fn sync_bundled_profiles<F>(
-    edgecrab_home: &Path,
+    lingshu_home: &Path,
     mut bootstrap_profile_home: F,
 ) -> Result<BundledProfileSyncReport>
 where
     F: FnMut(&Path) -> Result<()>,
 {
-    let profiles_root = edgecrab_home.join("profiles");
+    let profiles_root = lingshu_home.join("profiles");
     fs::create_dir_all(&profiles_root)
         .with_context(|| format!("Creating {}", profiles_root.display()))?;
 

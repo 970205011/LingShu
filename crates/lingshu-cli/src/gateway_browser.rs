@@ -1,8 +1,8 @@
 use crate::fuzzy_selector::FuzzyItem;
 use crate::gateway_catalog::{PlatformDiagnostic, PlatformState};
 use crate::gateway_presentation::{format_gateway_delivery_line, gateway_platform_next_step};
-use edgecrab_core::AppConfig;
-use edgecrab_gateway::channel_directory::load_directory;
+use lingshu_core::AppConfig;
+use lingshu_gateway::channel_directory::load_directory;
 
 #[derive(Clone)]
 pub(crate) struct GatewayPlatformEntry {
@@ -124,12 +124,12 @@ pub(crate) fn supports_allowlist(platform_id: &str) -> bool {
 }
 
 pub(crate) fn supports_home_channel(platform_id: &str) -> bool {
-    edgecrab_core::handoff_platform_from_name(platform_id).is_some()
+    lingshu_core::handoff_platform_from_name(platform_id).is_some()
 }
 
 fn gateway_home_channel(config: &AppConfig, platform_id: &str) -> Option<String> {
-    edgecrab_core::handoff_platform_from_name(platform_id)
-        .and_then(|platform| edgecrab_core::resolve_gateway_home_channel(&config.gateway, platform))
+    lingshu_core::handoff_platform_from_name(platform_id)
+        .and_then(|platform| lingshu_core::resolve_gateway_home_channel(&config.gateway, platform))
 }
 
 fn state_glyph(state: PlatformState) -> &'static str {

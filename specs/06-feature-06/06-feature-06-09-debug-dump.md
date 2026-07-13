@@ -1,12 +1,12 @@
-# ADR-0609: `edgecrab dump` & `/debug` Slash Command
+# ADR-0609: `lingshu dump` & `/debug` Slash Command
 
 | Field       | Value                                                   |
 |-------------|---------------------------------------------------------|
 | Status      | Implemented                                             |
 | Date        | 2026-04-14                                              |
 | Implements  | hermes-agent `hermes dump` + NEW `/debug` slash command |
-| Crate       | `edgecrab-cli`                                          |
-| File        | `crates/edgecrab-cli/src/dump.rs` (NEW)                 |
+| Crate       | `lingshu-cli`                                          |
+| File        | `crates/lingshu-cli/src/dump.rs` (NEW)                 |
 
 ---
 
@@ -17,18 +17,18 @@ their configuration state. hermes-agent ships `hermes dump` via
 `hermes_cli/dump.py:run_dump()` — a compact, plain-text summary designed for
 copy-pasting into support channels.
 
-EdgeCrab already has `/doctor` (comprehensive diagnostics with auto-fix).
-`edgecrab dump` is a **complementary** feature: lightweight, non-interactive,
+Lingshu already has `/doctor` (comprehensive diagnostics with auto-fix).
+`lingshu dump` is a **complementary** feature: lightweight, non-interactive,
 copy-paste-friendly, designed for support threads.
 
-### Distinction: `/doctor` vs `/debug` vs `edgecrab dump`
+### Distinction: `/doctor` vs `/debug` vs `lingshu dump`
 
 ```
 +---------------------------------------------------------------+
-|  edgecrab doctor         Full diagnostics + --fix remediation  |
+|  lingshu doctor         Full diagnostics + --fix remediation  |
 |  /doctor                 Slash command → runs doctor inline    |
 |                                                                |
-|  edgecrab dump           Compact support summary (NEW)         |
+|  lingshu dump           Compact support summary (NEW)         |
 |  /debug                  Slash command → runs dump inline      |
 +---------------------------------------------------------------+
 ```
@@ -67,7 +67,7 @@ copy-paste-friendly, designed for support threads.
 |    |   version, git_commit, os, arch, rustc_version                |
 |    |                                                               |
 |    +-- Section 2: Configuration                                    |
-|    |   edgecrab_home, model, provider, terminal backend            |
+|    |   lingshu_home, model, provider, terminal backend            |
 |    |                                                               |
 |    +-- Section 3: API Keys                                         |
 |    |   22+ env vars: set/not-set (or redacted prefix)              |
@@ -82,7 +82,7 @@ copy-paste-friendly, designed for support threads.
 |    +-- Output: plain text block with --- markers ---               |
 +-------------------------------------------------------------------+
 |                                                                    |
-|  CLI entry:  edgecrab dump [--show-keys]                           |
+|  CLI entry:  lingshu dump [--show-keys]                           |
 |  TUI entry:  /debug → calls run_dump(false), prints to chat       |
 +-------------------------------------------------------------------+
 ```
@@ -94,12 +94,12 @@ copy-paste-friendly, designed for support threads.
 ### 4.1 Output Format
 
 ```text
---- edgecrab dump ---
+--- lingshu dump ---
 version:    0.6.0
 commit:     a1b2c3d4
 os:         macos aarch64
 rust:       1.83.0
-home:       ~/.edgecrab
+home:       ~/.lingshu
 model:      anthropic/claude-opus-4.6
 provider:   anthropic
 terminal:   local
@@ -132,7 +132,7 @@ config_overrides:
 
 ```rust
 /// Environment variables checked for API key status.
-/// Source: hermes-agent dump.py + edgecrab-specific additions.
+/// Source: hermes-agent dump.py + lingshu-specific additions.
 const API_KEY_VARS: &[&str] = &[
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
@@ -197,7 +197,7 @@ const INTERESTING_PATHS: &[&str] = &[
 
 ```
 USAGE:
-    edgecrab dump [OPTIONS]
+    lingshu dump [OPTIONS]
 
 OPTIONS:
     --show-keys     Show redacted API key prefixes (first/last 4 chars)
@@ -240,7 +240,7 @@ CommandDef {
 | 1  | API key value is very short (<8 chars) | Redact to `****` if len <= 12                        |
 | 2  | Config file missing                    | Show "config: missing" instead of panicking          |
 | 3  | Git not installed (no commit hash)     | Show "commit: unknown"                               |
-| 4  | LINGSHU_HOME override                 | Use resolved home path, not hardcoded `~/.edgecrab`  |
+| 4  | LINGSHU_HOME override                 | Use resolved home path, not hardcoded `~/.lingshu`  |
 | 5  | sessions.db locked/corrupt             | Skip session stats, show "sessions: unavailable"     |
 | 6  | MCP server config parse error          | Show "mcp_servers: parse error" instead of panic     |
 | 7  | Skills directory missing               | Show "skills: 0 installed"                           |
@@ -256,15 +256,15 @@ CommandDef {
 
 | File                                   | Purpose                              |
 |----------------------------------------|--------------------------------------|
-| `crates/edgecrab-cli/src/dump.rs`      | `run_dump()` and helpers             |
+| `crates/lingshu-cli/src/dump.rs`      | `run_dump()` and helpers             |
 
 ### 7.2 Files to Modify
 
 | File                                   | Change                               |
 |----------------------------------------|--------------------------------------|
-| `crates/edgecrab-cli/src/main.rs`      | Add `dump` subcommand                |
-| `crates/edgecrab-cli/src/commands.rs`  | Add `debug`/`dump` command def       |
-| `crates/edgecrab-cli/src/app.rs`       | Handle `/debug` slash command        |
+| `crates/lingshu-cli/src/main.rs`      | Add `dump` subcommand                |
+| `crates/lingshu-cli/src/commands.rs`  | Add `debug`/`dump` command def       |
+| `crates/lingshu-cli/src/app.rs`       | Handle `/debug` slash command        |
 
 ### 7.3 Dependencies
 
@@ -274,13 +274,13 @@ None — uses only `std::env`, existing `AppConfig`, `ModelCatalog`.
 
 | Test                                 | Validates                                     |
 |--------------------------------------|------------------------------------------------|
-| `test_dump_output_format`            | Output has `--- edgecrab dump ---` markers     |
+| `test_dump_output_format`            | Output has `--- lingshu dump ---` markers     |
 | `test_dump_no_full_keys`             | Full API key values never appear in output     |
 | `test_dump_redact_short_key`         | Keys ≤12 chars → `****`                        |
 | `test_dump_redact_normal_key`        | Keys >12 chars → `sk-a...xYzW` format         |
 | `test_dump_missing_config`           | Graceful output when config.yaml absent        |
 | `test_dump_missing_git`              | Shows "commit: unknown" when git unavailable   |
-| `test_dump_edgecrab_home_override`   | Respects LINGSHU_HOME env var                 |
+| `test_dump_lingshu_home_override`   | Respects LINGSHU_HOME env var                 |
 | `test_dump_show_keys_flag`           | `--show-keys` includes redacted prefixes       |
 | `test_dump_no_show_keys`             | Default mode shows only set/not-set            |
 
@@ -288,11 +288,11 @@ None — uses only `std::env`, existing `AppConfig`, `ModelCatalog`.
 
 ## 8. Acceptance Criteria
 
-- [ ] `edgecrab dump` outputs compact plain-text summary
+- [ ] `lingshu dump` outputs compact plain-text summary
 - [ ] API keys show set/not-set by default
 - [ ] `--show-keys` shows first 4 + last 4 chars, never full key
 - [ ] `/debug` slash command invokes `run_dump()` inline
 - [ ] Output is copy-paste friendly (no ANSI escape codes)
 - [ ] Handles missing config/git/sessions gracefully
 - [ ] Respects `LINGSHU_HOME` for profile-aware paths
-- [ ] All tests pass: `cargo test -p edgecrab-cli -- dump`
+- [ ] All tests pass: `cargo test -p lingshu-cli -- dump`

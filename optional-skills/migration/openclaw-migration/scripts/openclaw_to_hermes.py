@@ -73,11 +73,11 @@ MIGRATION_OPTION_METADATA: Dict[str, Dict[str, str]] = {
     },
     "skills": {
         "label": "User skills",
-        "description": "Copy OpenClaw skills into ~/.edgecrab/skills/openclaw-imports/.",
+        "description": "Copy OpenClaw skills into ~/.lingshu/skills/openclaw-imports/.",
     },
     "tts-assets": {
         "label": "TTS assets",
-        "description": "Copy compatible workspace TTS assets into ~/.edgecrab/tts/.",
+        "description": "Copy compatible workspace TTS assets into ~/.lingshu/tts/.",
     },
     "discord-settings": {
         "label": "Discord settings",
@@ -2321,7 +2321,7 @@ class Migrator:
             "- Run `hermes mcp list` to verify MCP servers were imported correctly",
             "- Run `hermes cron` to recreate scheduled tasks (see archive/cron-config.json)",
             "- Run `hermes gateway install` if you need the gateway service",
-            "- Review `~/.edgecrab/config.yaml` for any adjustments",
+            "- Review `~/.lingshu/config.yaml` for any adjustments",
             "",
         ])
 
@@ -2474,7 +2474,7 @@ def main() -> int:
     if args.execute:
         print()
         print("  Next steps:")
-        print("    1. Review ~/.edgecrab/config.yaml")
+        print("    1. Review ~/.lingshu/config.yaml")
         print("    2. Run: hermes mcp list")
         if any(i["kind"] == "cron-jobs" and i["status"] == "archived" for i in items):
             print("    3. Recreate cron jobs: hermes cron")

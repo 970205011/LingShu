@@ -1,4 +1,4 @@
-# cargo-audit configuration for edgecrab
+# cargo-audit configuration for lingshu
 # See: https://github.com/rustsec/rustsec/blob/main/cargo-audit/audit.toml.example
 
 [advisories]

@@ -30,11 +30,11 @@ Cons:
 - Cache must be invalidated on file write (handled by notify integration)
 - Race condition: agent reads cache before server has finished processing
 
-### EdgeCrab handler
+### Lingshu handler
 
 ```rust
-// In EdgeCrabClientHandler (the notification listener built into the MainLoop)
-impl LanguageClient for EdgeCrabClientHandler {
+// In LingshuClientHandler (the notification listener built into the MainLoop)
+impl LanguageClient for LingshuClientHandler {
     async fn publish_diagnostics(&mut self, params: PublishDiagnosticsParams)
         -> ControlFlow<async_lsp::Result<()>>
     {

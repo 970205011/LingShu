@@ -1,4 +1,4 @@
-# EdgeCrab MCP Roadblocks and Edge Cases
+# Lingshu MCP Roadblocks and Edge Cases
 
 This document tracks the real failure modes implied by the current code. See [architecture.md](./architecture.md) for the design boundary and [ADR-003](./adr-003-cross-platform-command-and-path-parsing.md) for the parsing decision.
 

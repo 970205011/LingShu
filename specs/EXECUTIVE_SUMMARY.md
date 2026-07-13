@@ -2,7 +2,7 @@
 
 ## What Was Documented
 
-Complete architecture documentation for `crates/edgecrab-core/src/agent.rs` (2,594 lines), the orchestration layer for EdgeCrab's multi-turn conversation system.
+Complete architecture documentation for `crates/lingshu-core/src/agent.rs` (2,594 lines), the orchestration layer for Lingshu's multi-turn conversation system.
 
 **Output:** 4 markdown files in `./specs/` with 55 KB of high-signal documentation
 

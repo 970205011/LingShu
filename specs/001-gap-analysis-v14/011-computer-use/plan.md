@@ -6,11 +6,11 @@
 ## Architecture
 
 Hermes v0.14 uses **`cua-driver mcp`** (stdio MCP) — not in-process CGEvent.
-EdgeCrab mirrors that: Rust `ComputerUseBackend` trait + `CuaDriverBackend`
+Lingshu mirrors that: Rust `ComputerUseBackend` trait + `CuaDriverBackend`
 (MCP client) + `NoopBackend` (CI/tests).
 
 ```
-edgecrab-tools/src/tools/computer_use/
+lingshu-tools/src/tools/computer_use/
 ├── mod.rs           ToolHandler + registration
 ├── backend.rs       trait + CaptureResult / ActionResult / UIElement
 ├── schema.rs        OpenAI function schema (matches Hermes enum/actions)
@@ -43,7 +43,7 @@ edgecrab-tools/src/tools/computer_use/
 
 1. **SOM/AX text** — element index list always in tool text (works text-only).
 2. **Vision routing** — implemented: `vision_routing.rs` + `aux_vision.rs` + shared `analyze_local_image`.
-3. **Vision main model** — store PNG under `~/.edgecrab/cache/computer_use/`; attach
+3. **Vision main model** — store PNG under `~/.lingshu/cache/computer_use/`; attach
    `Content::Parts` on `Message::tool_result`; `build_chat_messages` promotes image
    parts to `ChatMessage.images` on a synthetic follow-up user line tagged
    `[computer_use capture]` within the same tool-turn batch (documented in proof).

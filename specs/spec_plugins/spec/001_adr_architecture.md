@@ -9,7 +9,7 @@
 
 ## Context
 
-EdgeCrab needs a plugin system that:
+Lingshu needs a plugin system that:
 1. Allows runtime-extensible tools without recompiling the binary
 2. Isolates plugin failures so the agent cannot crash
 3. Is buildable without wrestling C FFI / LLVM backends on all target platforms
@@ -38,7 +38,7 @@ We evaluated four architectural alternatives.
 ### Option A — Native Shared Libraries (`.so` / `.dylib`)
 
 ```
-edgecrab binary
+lingshu binary
   └── dlopen("my-plugin.so")
         └── fn init_plugin(registry: *mut ToolRegistry)
 ```
@@ -57,7 +57,7 @@ edgecrab binary
 ### Option B — WebAssembly / WASI
 
 ```
-edgecrab binary
+lingshu binary
   └── wasmtime::Engine
         └── Module::from_file("plugin.wasm")
               └── host imports (read_file, http_get, ...)
@@ -80,7 +80,7 @@ future `PluginKind::Wasm` variant without breaking changes (see [004_plugin_type
 ### Option C — Embedded Scripting (Rhai only)
 
 ```
-edgecrab binary
+lingshu binary
   └── rhai::Engine
         └── eval_file("plugin.rhai")
               └── scope with exposed host functions
@@ -101,14 +101,14 @@ primary architecture for tool-server plugins that need I/O.
 ### Option D — Subprocess JSON-RPC 2.0 (CHOSEN)
 
 ```
-edgecrab binary                   plugin binary / script
+lingshu binary                   plugin binary / script
   │                                      │
   │    stdin ──[ JSON-RPC request ] ──▶  │
   │                                      │  execute tool
   │    stdout ◀─[ JSON-RPC response ]──  │
   │                                      │
   │    (on plugin crash → EOF on pipe)   │
-  │    (edgecrab catches BrokenPipe →    │
+  │    (lingshu catches BrokenPipe →    │
   │     returns ToolError::PluginCrashed)│
 ```
 
@@ -190,9 +190,9 @@ Compile-time `inventory!` tools are UNCHANGED — plugin tools layer ON TOP, not
 
 | Principle | How satisfied |
 |---|---|
-| SRP | `edgecrab-plugins` owns plugin lifecycle; `edgecrab-tools` owns built-in dispatch |
+| SRP | `lingshu-plugins` owns plugin lifecycle; `lingshu-tools` owns built-in dispatch |
 | OCP | New kinds added via new `PluginKind` variant + impl; no existing match arms change |
 | LSP | Every `PluginKind` variant implements the same `Plugin` trait fully |
 | ISP | `PluginRegistry` trait exposes only the needed surface to each consumer |
-| DIP | `edgecrab-core` depends on `PluginRegistry` trait, not the concrete impl |
+| DIP | `lingshu-core` depends on `PluginRegistry` trait, not the concrete impl |
 | DRY | Reuses `skills_guard.rs` scanning, `mcp_client.rs` transport, `skills_hub.rs` discovery |

@@ -1,6 +1,6 @@
 ---
-title: EdgeCrab — Your Super Powerful Personal Assistant
-description: EdgeCrab is a SuperAgent for personal assistance and coding, built as a native Rust binary with a ratatui TUI, ReAct tool loop, multi-provider LLM support, and messaging gateways. Install via npm, pip, cargo, Docker, or native binaries.
+title: Lingshu — Your Super Powerful Personal Assistant
+description: Lingshu is a SuperAgent for personal assistance and coding, built as a native Rust binary with a ratatui TUI, ReAct tool loop, multi-provider LLM support, and messaging gateways. Install via npm, pip, cargo, Docker, or native binaries.
 template: splash
 hero:
   title: |
@@ -12,7 +12,7 @@ hero:
       link: /getting-started/quick-start/
       icon: right-arrow
     - text: Star on GitHub
-      link: https://github.com/raphaelmansuy/edgecrab
+      link: https://github.com/970205011/lingshu
       icon: external
       variant: minimal
 ---
@@ -28,7 +28,7 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
 
 <FeatureGrid
   title="Two Great Traditions. One Rust Binary."
-  subtitle={`EdgeCrab synthesises Hermes Agent's ethos of autonomous learning, persistent memory, and user-first alignment with OpenClaw's vision of an always-on assistant living in your channels. Delivered as a native Rust binary: ${coreToolCount} core tools, ${providerCount} LLM providers, ${gatewayCount} messaging gateways, and no Python or Node runtime requirement for the agent itself.`}
+  subtitle={`Lingshu synthesises Hermes Agent's ethos of autonomous learning, persistent memory, and user-first alignment with OpenClaw's vision of an always-on assistant living in your channels. Delivered as a native Rust binary: ${coreToolCount} core tools, ${providerCount} LLM providers, ${gatewayCount} messaging gateways, and no Python or Node runtime requirement for the agent itself.`}
   features={[
     {
       icon: 'terminal',
@@ -103,7 +103,7 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
     {
       icon: 'zap',
       title: 'Profiles & Worktrees',
-      description: 'Switch contexts with edgecrab profile use work/homelab/research. Isolate risky experiments in git worktrees with -w. Each profile has its own keys, model, memory, and toolsets.',
+      description: 'Switch contexts with lingshu profile use work/homelab/research. Isolate risky experiments in git worktrees with -w. Each profile has its own keys, model, memory, and toolsets.',
     },
     {
       icon: 'shield',
@@ -116,13 +116,13 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
 <WhyRustSection
   eyebrow="The Origin Story"
   title="Same Soul. Same Dream. 100× Leaner."
-  subtitle="EdgeCrab doesn't replace hermes-agent or OpenClaw — it distils the best of both into a single Rust binary that removes the Python and Node runtime stack from the deployment story."
+  subtitle="Lingshu doesn't replace hermes-agent or OpenClaw — it distils the best of both into a single Rust binary that removes the Python and Node runtime stack from the deployment story."
   panels={[
     {
       tag: 'vs. hermes-agent',
       icon: 'brain',
       headline: 'Same soul, 50× lighter',
-      body: 'hermes-agent is brilliant — autonomous learning, persistent memory, Honcho user model, deep tool chains. It inspired EdgeCrab\'s entire architecture. The difference: hermes-agent ships through a Python runtime and uv-managed environment. EdgeCrab ships as compiled Rust: same memory system, same Honcho integration, same learning reflection — in one native executable.',
+      body: 'hermes-agent is brilliant — autonomous learning, persistent memory, Honcho user model, deep tool chains. It inspired Lingshu\'s entire architecture. The difference: hermes-agent ships through a Python runtime and uv-managed environment. Lingshu ships as compiled Rust: same memory system, same Honcho integration, same learning reflection — in one native executable.',
       wins: [
         'No Python runtime or uv bootstrap in the deployment path',
         'Single native binary with no Python or Node runtime dependency for the agent itself',
@@ -135,20 +135,20 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
       tag: 'vs. OpenClaw',
       icon: 'bolt',
       headline: 'Same reach, 100× leaner',
-      body: 'OpenClaw nailed the vision: an always-on personal assistant living in your channels. EdgeCrab took that vision and compressed it into a single native executable instead of a Node.js runtime stack.',
+      body: 'OpenClaw nailed the vision: an always-on personal assistant living in your channels. Lingshu took that vision and compressed it into a single native executable instead of a Node.js runtime stack.',
       wins: [
         `${gatewayCount} gateways with streaming delivery vs OpenClaw's excellent 24+ adapters`,
         'Native binary deployment instead of a Node.js runtime stack',
         'Built-in cron scheduler — no external crontab wrangling',
         'ReAct autonomous loop vs single-turn responses',
       ],
-      honest: `OpenClaw has 24+ channel adapters — more breadth than EdgeCrab's ${gatewayCount} gateways today. If you need SMS shortcodes or IRC bots out of the box, OpenClaw still leads there.`,
+      honest: `OpenClaw has 24+ channel adapters — more breadth than Lingshu's ${gatewayCount} gateways today. If you need SMS shortcodes or IRC bots out of the box, OpenClaw still leads there.`,
     },
     {
       tag: 'the synthesis',
       icon: 'merge',
       headline: 'One binary, both dream',
-      body: 'EdgeCrab is what you get when you take Hermes Agent\'s soul (autonomous learning, memory, user alignment, Honcho) and pair it with OpenClaw\'s vision (always-on channels, instant presence) — then forge the result in Rust. You keep 100% of the power, you shed 95% of the weight. No Python venv, no Node.js runtime, no 500 MB node_modules. Just one binary that runs your agent anywhere.',
+      body: 'Lingshu is what you get when you take Hermes Agent\'s soul (autonomous learning, memory, user alignment, Honcho) and pair it with OpenClaw\'s vision (always-on channels, instant presence) — then forge the result in Rust. You keep 100% of the power, you shed 95% of the weight. No Python venv, no Node.js runtime, no 500 MB node_modules. Just one binary that runs your agent anywhere.',
       wins: [
         `${coreToolCount} core tools + ${gatewayCount} gateways + memory + learning — in one download`,
         'Sub-agent delegation up to 3 parallel children, depth 2',
@@ -170,27 +170,27 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
       unit: 'count (source-derived)',
       lowerIsBetter: false,
       bars: [
-        { name: 'EdgeCrab', value: coreToolCount, max: 100, formatted: `${coreToolCount} core`, win: true },
+        { name: 'Lingshu', value: coreToolCount, max: 100, formatted: `${coreToolCount} core`, win: true },
       ],
-      note: 'Derived from `CORE_TOOLS` in `crates/edgecrab-tools/src/toolsets.rs`.',
+      note: 'Derived from `CORE_TOOLS` in `crates/lingshu-tools/src/toolsets.rs`.',
     },
     {
       label: 'LLM Providers',
       unit: 'count (source-derived)',
       lowerIsBetter: false,
       bars: [
-        { name: 'EdgeCrab', value: providerCount, max: providerCount, formatted: `${providerCount} built-in`, win: true },
+        { name: 'Lingshu', value: providerCount, max: providerCount, formatted: `${providerCount} built-in`, win: true },
       ],
-      note: 'Derived from `providers:` in `crates/edgecrab-core/src/model_catalog_default.yaml`.',
+      note: 'Derived from `providers:` in `crates/lingshu-core/src/model_catalog_default.yaml`.',
     },
     {
       label: 'Gateway Adapters',
       unit: 'count (source-derived)',
       lowerIsBetter: false,
       bars: [
-        { name: 'EdgeCrab', value: gatewayCount, max: gatewayCount, formatted: `${gatewayCount} adapters`, win: true },
+        { name: 'Lingshu', value: gatewayCount, max: gatewayCount, formatted: `${gatewayCount} adapters`, win: true },
       ],
-      note: 'Derived from the gateway modules exported in `crates/edgecrab-gateway/src/lib.rs`.',
+      note: 'Derived from the gateway modules exported in `crates/lingshu-gateway/src/lib.rs`.',
     },
   ]}
   caveatText={`<strong>Release note:</strong> the current workspace version is v${workspaceVersion}. Source-derived counts come directly from the current repository state.`}
@@ -199,16 +199,16 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
 <UseCasesSection
   eyebrow="What You'll Actually Do"
   title="Your SuperAgent in the Wild"
-  subtitle="EdgeCrab isn't a demo — it's daily infrastructure. These are the real workflows it enables, from a Telegram DM to a full autonomous coding session."
+  subtitle="Lingshu isn't a demo — it's daily infrastructure. These are the real workflows it enables, from a Telegram DM to a full autonomous coding session."
   cases={[
     {
       emoji: '📱',
       tag: 'Telegram + Cron',
       tagColor: 'orange',
       title: 'Morning standup summaries, automatically',
-      scenario: 'Every weekday at 9 am, EdgeCrab tails your git log, reads your open PRs, and sends a clean standup summary to your personal Telegram — without you lifting a finger.',
+      scenario: 'Every weekday at 9 am, Lingshu tails your git log, reads your open PRs, and sends a clean standup summary to your personal Telegram — without you lifting a finger.',
       steps: [
-        { icon: '⏰', text: 'edgecrab cron add "0 9 * * 1-5" "morning standup summary"' },
+        { icon: '⏰', text: 'lingshu cron add "0 9 * * 1-5" "morning standup summary"' },
         { icon: '🔍', text: 'Agent reads git log + open GitHub PRs via tool calls' },
         { icon: '📤', text: 'Formats and sends via Telegram gateway' },
       ],
@@ -218,7 +218,7 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
       tag: 'WhatsApp + Audio',
       tagColor: 'green',
       title: 'Voice message → code review',
-      scenario: 'Send a WhatsApp voice note describing a bug. EdgeCrab transcribes it with Whisper, locates the relevant files, runs the tests, and replies with a diagnosis and diff — all before you finish your coffee.',
+      scenario: 'Send a WhatsApp voice note describing a bug. Lingshu transcribes it with Whisper, locates the relevant files, runs the tests, and replies with a diagnosis and diff — all before you finish your coffee.',
       steps: [
         { icon: '🎤', text: 'Receive WhatsApp voice message via gateway' },
         { icon: '📝', text: 'transcribe_audio tool calls Whisper to get text' },
@@ -233,7 +233,7 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
       title: 'Risky refactor? Isolated worktree',
       scenario: 'Spin up an isolated git worktree for any experimental change. The agent works in a branch-isolated copy — if it goes sideways, just delete the worktree and nothing touches main.',
       steps: [
-        { icon: '🌿', text: 'edgecrab -w "refactor auth module to use sessions"' },
+        { icon: '🌿', text: 'lingshu -w "refactor auth module to use sessions"' },
         { icon: '🔀', text: 'Creates isolated git worktree automatically' },
         { icon: '🤖', text: 'Agent reads, edits, and tests inside worktree only' },
         { icon: '✅', text: 'Review diff, merge to main when satisfied' },
@@ -246,7 +246,7 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
       title: 'Hard problem? Throw 4 frontier models at it',
       scenario: 'Send the agent a genuinely hard architectural question. Mixture of Agents spawns Claude Opus 4.6, Gemini 2.5 Pro, GPT-4.1, and DeepSeek R1 in parallel — each reasons independently, then Claude aggregates the best answer.',
       steps: [
-        { icon: '🧠', text: 'edgecrab "Should we use event sourcing or CQRS for this?"' },
+        { icon: '🧠', text: 'lingshu "Should we use event sourcing or CQRS for this?"' },
         { icon: '⚡', text: 'MoA spawns 4 frontier model calls in parallel' },
         { icon: '🔀', text: 'Claude Opus 4.6 aggregates reasoning into synthesis' },
         { icon: '📋', text: 'Returns consensus answer with dissenting notes' },
@@ -257,7 +257,7 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
       tag: 'Home Assistant',
       tagColor: 'green',
       title: 'Smart home, natural language',
-      scenario: 'Ask EdgeCrab to "turn off everything that\'s been on for over 4 hours and set bedtime mode." It queries HA entity states, applies the logic, calls services, and confirms what it changed.',
+      scenario: 'Ask Lingshu to "turn off everything that\'s been on for over 4 hours and set bedtime mode." It queries HA entity states, applies the logic, calls services, and confirms what it changed.',
       steps: [
         { icon: '🔍', text: 'ha_list_entities → ha_get_state to check runtimes' },
         { icon: '🧮', text: 'Filters entities on for > 4 hours' },
@@ -289,84 +289,84 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
       label: 'npm',
       lang: 'bash',
       code: `# Install globally via npm — no Rust required
-npm install -g edgecrab-cli
+npm install -g lingshu-cli
 
 # Run setup wizard (detects API keys, writes config)
-edgecrab setup
+lingshu setup
 
 # Verify health (checks keys, provider ping, binary size)
-edgecrab doctor
+lingshu doctor
 
 # Start chatting
-edgecrab
-edgecrab "summarise the git log for today"
-edgecrab --model openai/gpt-5 "review this codebase"`,
+lingshu
+lingshu "summarise the git log for today"
+lingshu --model openai/gpt-5 "review this codebase"`,
     },
     {
       label: 'pip',
       lang: 'bash',
       code: `# Install via pip — no Rust required
 # Use pipx for an isolated install (recommended)
-pipx install edgecrab-cli
-# or: python -m pip install --upgrade edgecrab-cli
+pipx install lingshu-cli
+# or: python -m pip install --upgrade lingshu-cli
 
 # Run setup wizard
-edgecrab setup
+lingshu setup
 
 # Verify health
-edgecrab doctor
+lingshu doctor
 
 # Start chatting
-edgecrab
-edgecrab "count lines in src/**/*.rs"
-edgecrab --model ollama/llama3.3 "work completely offline"`,
+lingshu
+lingshu "count lines in src/**/*.rs"
+lingshu --model ollama/llama3.3 "work completely offline"`,
     },
     {
       label: 'Cargo',
       lang: 'bash',
       code: `# Compile and install from crates.io (requires Rust 1.86+)
-cargo install edgecrab-cli
+cargo install lingshu-cli
 
 # Run setup wizard
-edgecrab setup
+lingshu setup
 
 # Verify health
-edgecrab doctor
+lingshu doctor
 
 # Start chatting
-edgecrab
-edgecrab "review the architecture docs"
-edgecrab --model openai/gpt-5 "design a release checklist"`,
+lingshu
+lingshu "review the architecture docs"
+lingshu --model openai/gpt-5 "design a release checklist"`,
     },
     {
       label: 'Homebrew (macOS)',
       lang: 'bash',
       code: `# Homebrew support exists, but verify the tap is current
 brew tap raphaelmansuy/tap
-brew install edgecrab
-edgecrab --version
+brew install lingshu
+lingshu --version
 
 # Run setup wizard
-edgecrab setup
+lingshu setup
 
 # Verify health
-edgecrab doctor
+lingshu doctor
 
 # If brew still serves an older release, use npm, pip, cargo,
 # Docker, or the native GitHub Release binaries until the tap sync completes.
 
 # Start chatting
-edgecrab
-edgecrab "explain this codebase" --model openai/gpt-4o
-edgecrab -w "explore that risky refactor" # isolated git worktree
-edgecrab -S git-workflow "review this PR" # preload a skill`,
+lingshu
+lingshu "explain this codebase" --model openai/gpt-4o
+lingshu -w "explore that risky refactor" # isolated git worktree
+lingshu -S git-workflow "review this PR" # preload a skill`,
     },
     {
       label: 'Python SDK',
       lang: 'python',
-      code: `pip install edgecrab
+      code: `pip install lingshu
 
-from edgecrab import Agent
+from lingshu import Agent
 
 # Simple chat
 agent = Agent(model="openai/gpt-4o")
@@ -375,7 +375,7 @@ print(reply)
 
 # Async + streaming
 import asyncio
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 async def main():
     agent = AsyncAgent(model="copilot/gpt-5-mini")
@@ -387,9 +387,9 @@ asyncio.run(main())`,
     {
       label: 'Node SDK',
       lang: 'typescript',
-      code: `npm install edgecrab
+      code: `npm install lingshu
 
-import { Agent } from "edgecrab";
+import { Agent } from "lingshu";
 
 // Simple chat
 const agent = new Agent({ model: "openai/gpt-4o" });
@@ -402,21 +402,21 @@ for await (const token of agent.stream("Write a README")) {
 }
 
 // npx CLI
-// npx edgecrab-sdk chat "Hello!"
-// npx edgecrab-sdk models`,
+// npx lingshu-sdk chat "Hello!"
+// npx lingshu-sdk models`,
     },
     {
       label: 'Docker',
       lang: 'bash',
       code: `# Pull pre-built multi-arch image (linux/amd64 + linux/arm64)
-docker pull ghcr.io/raphaelmansuy/edgecrab:latest
+docker pull ghcr.io/raphaelmansuy/lingshu:latest
 
 # Run gateway server (15 messaging gateways)
 docker run -p 8642:8642 \\
   -e ANTHROPIC_API_KEY=sk-ant-... \\
   -e TELEGRAM_BOT_TOKEN=123456:... \\
-  -v "$HOME/.edgecrab:/root/.edgecrab" \\
-  ghcr.io/raphaelmansuy/edgecrab:latest
+  -v "$HOME/.lingshu:/root/.lingshu" \\
+  ghcr.io/raphaelmansuy/lingshu:latest
 
 # Or with docker-compose (full gateway stack)
 docker compose up -d
@@ -426,13 +426,13 @@ docker compose logs -f`,
 />
 
 <ComparisonSection
-  title="The DNA of EdgeCrab"
-  subtitle="EdgeCrab is not a fork of either project. It absorbs what made each great — Hermes Agent's soul of autonomous learning and OpenClaw's messaging vision — then reforges it in Rust as a single binary that runs anywhere."
+  title="The DNA of Lingshu"
+  subtitle="Lingshu is not a fork of either project. It absorbs what made each great — Hermes Agent's soul of autonomous learning and OpenClaw's messaging vision — then reforges it in Rust as a single binary that runs anywhere."
   eyebrow="Inspired By"
   columns={[
     { label: 'Hermes Agent 🧠' },
     { label: 'OpenClaw 🦞' },
-    { label: 'EdgeCrab 🦀', highlight: true },
+    { label: 'Lingshu 🦀', highlight: true },
   ]}
   rows={[
     {
@@ -568,10 +568,10 @@ docker compose logs -f`,
 
 <CtaSection
   title="From the Soul of Hermes to the Speed of Rust"
-  subtitle="EdgeCrab is open source, Apache 2.0. Your SuperAgent runs on macOS, Linux, Windows, and edge hardware. Use npm, pip, cargo, Docker, or native release binaries today; use Homebrew once the external tap has been synced."
-  installCmd="npm install -g edgecrab-cli"
+  subtitle="Lingshu is open source, Apache 2.0. Your SuperAgent runs on macOS, Linux, Windows, and edge hardware. Use npm, pip, cargo, Docker, or native release binaries today; use Homebrew once the external tap has been synced."
+  installCmd="npm install -g lingshu-cli"
   primaryHref="/getting-started/quick-start/"
   primaryText="Get Started Free"
-  secondaryHref="https://github.com/raphaelmansuy/edgecrab"
+  secondaryHref="https://github.com/970205011/lingshu"
   secondaryText="Star on GitHub"
 />

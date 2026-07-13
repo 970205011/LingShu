@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-tools/src/tools/video/                     │
+   │             lingshu-tools/src/tools/video/                     │
    │                                                                  │
    │   mod.rs                                                         │
    │   analyze.rs       (video_analyze tool — frame sampling)         │
@@ -22,7 +22,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │      edgecrab-core — multimodal piping (reuse from vision)      │
+   │      lingshu-core — multimodal piping (reuse from vision)      │
    └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -30,12 +30,12 @@
 
 | Action | Path |
 |--------|------|
-| **New tool** | `crates/edgecrab-tools/src/tools/video/analyze.rs` |
-| **New tool** | `crates/edgecrab-tools/src/tools/video/generate.rs` |
-| **New tool** | `crates/edgecrab-tools/src/tools/video/status.rs` (two ToolHandlers: status + download) |
-| **Trait** | `crates/edgecrab-tools/src/tools/video/backend.rs` — `async fn submit() -> JobId; async fn status(JobId) -> JobStatus; async fn download(JobId) -> Bytes;` |
-| **Backends** | `crates/edgecrab-tools/src/tools/video/backends/*.rs` — one per provider |
-| **FFmpeg wrapper** | `crates/edgecrab-tools/src/tools/video/ffmpeg.rs` — runs `ffmpeg` with **fully argv-quoted** args; never `sh -c`; validates input path via `edgecrab-security::path_safety` and URL via `is_safe_url` |
+| **New tool** | `crates/lingshu-tools/src/tools/video/analyze.rs` |
+| **New tool** | `crates/lingshu-tools/src/tools/video/generate.rs` |
+| **New tool** | `crates/lingshu-tools/src/tools/video/status.rs` (two ToolHandlers: status + download) |
+| **Trait** | `crates/lingshu-tools/src/tools/video/backend.rs` — `async fn submit() -> JobId; async fn status(JobId) -> JobStatus; async fn download(JobId) -> Bytes;` |
+| **Backends** | `crates/lingshu-tools/src/tools/video/backends/*.rs` — one per provider |
+| **FFmpeg wrapper** | `crates/lingshu-tools/src/tools/video/ffmpeg.rs` — runs `ffmpeg` with **fully argv-quoted** args; never `sh -c`; validates input path via `lingshu-security::path_safety` and URL via `is_safe_url` |
 | **Frame sampling** | helper functions: uniform sample of N frames; scene-change sample via ffmpeg `select='gt(scene,X)'` |
 | **Audio transcription** | reuse `transcribe` tool internals via direct function call (DRY) |
 | **Multimodal piping** | frames returned as `Vec<ImagePart>` consumed by next assistant turn (same code path as `vision`) |
@@ -47,8 +47,8 @@
 
 - `ffmpeg` invocation: **never** pass URL/path through a shell; always
   use `Command::arg`. Validate inputs:
-  - Path: `edgecrab-security::path_safety::validate_path`.
-  - URL: `edgecrab-security::ssrf::is_safe_url`.
+  - Path: `lingshu-security::path_safety::validate_path`.
+  - URL: `lingshu-security::ssrf::is_safe_url`.
 - Output frames written to a per-call temp dir; auto-cleaned on tool
   return (use `tempfile::TempDir`).
 - Set ffmpeg resource limits via cgroup/nice (Linux) or `nice` (macOS)

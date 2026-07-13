@@ -8,11 +8,11 @@
 
 | Component | Location |
 |-----------|----------|
-| `LspGate` trait + attach helper | `crates/edgecrab-tools/src/lsp_gate.rs` |
-| `LspWriteHook` (snapshot before / attach after) | `crates/edgecrab-tools/src/lsp_gate.rs` |
-| `EdgecrabLspGate` | `crates/edgecrab-lsp/src/gate.rs` |
-| Delta filter + diagnostic keys | `crates/edgecrab-lsp/src/delta.rs` |
-| Line-shift remap | `crates/edgecrab-lsp/src/range_shift.rs` |
+| `LspGate` trait + attach helper | `crates/lingshu-tools/src/lsp_gate.rs` |
+| `LspWriteHook` (snapshot before / attach after) | `crates/lingshu-tools/src/lsp_gate.rs` |
+| `EdgecrabLspGate` | `crates/lingshu-lsp/src/gate.rs` |
+| Delta filter + diagnostic keys | `crates/lingshu-lsp/src/delta.rs` |
+| Line-shift remap | `crates/lingshu-lsp/src/range_shift.rs` |
 | Per-session delta baselines | `LspRuntime.delta_baselines` in `manager.rs` |
 | Tool hooks | `file_write.rs`, `file_patch.rs` (`patch`, `apply_patch`) |
 | **Runtime toggle** | `/lsp on\|off\|status\|toggle` (CLI + gateway) |
@@ -29,13 +29,13 @@
 ## Tests Run
 
 ```bash
-cargo test -p edgecrab-tools --lib lsp_gate
-cargo test -p edgecrab-lsp --lib range_shift delta
-cargo test -p edgecrab-lsp --test lsp_tools_integration
-cargo test -p edgecrab-core --lib persist_lsp_enabled
-cargo test -p edgecrab-cli --bin edgecrab dispatch_lsp_toggle
+cargo test -p lingshu-tools --lib lsp_gate
+cargo test -p lingshu-lsp --lib range_shift delta
+cargo test -p lingshu-lsp --test lsp_tools_integration
+cargo test -p lingshu-core --lib persist_lsp_enabled
+cargo test -p lingshu-cli --bin lingshu dispatch_lsp_toggle
 cargo clippy --workspace -- -D warnings
-cargo test -p edgecrab-core --test e2e_copilot e2e_lsp_write_diagnostics_with_copilot_gpt5_mini -- --include-ignored
+cargo test -p lingshu-core --test e2e_copilot e2e_lsp_write_diagnostics_with_copilot_gpt5_mini -- --include-ignored
 ```
 
 | Test | Result |
@@ -52,21 +52,21 @@ cargo test -p edgecrab-core --test e2e_copilot e2e_lsp_write_diagnostics_with_co
 |--------|--------|
 | Default | `lsp.enabled: true` in `config.yaml` |
 | `/lsp status` | Shows enabled state, timeout, server count, post-write behaviour |
-| `/lsp on` / `/lsp off` | Session + `~/.edgecrab/config.yaml` |
+| `/lsp on` / `/lsp off` | Session + `~/.lingshu/config.yaml` |
 | `/lsp toggle` | Flip enabled bit |
 | `LINGSHU_LSP_ENABLED=0\|1` | Env override on load |
 | `lsp.enabled: false` in YAML | Hermes-equivalent static disable |
 
 ## Brutally Honest Hermes Parity Assessment
 
-| Capability | Hermes | EdgeCrab | Verdict |
+| Capability | Hermes | Lingshu | Verdict |
 |------------|--------|----------|---------|
 | Post-write LSP on write/patch | yes | yes | **Parity** |
 | Delta + line_shift | yes | yes | **Parity** |
 | `lsp_diagnostics` block + truncation | yes | yes | **Parity** |
 | `snapshot_baseline` | yes | yes | **Parity** |
 | Config `lsp.enabled: false` | yes | yes | **Parity** |
-| Runtime slash toggle | no dedicated command | **`/lsp`** CLI + gateway | **EdgeCrab ahead** |
+| Runtime slash toggle | no dedicated command | **`/lsp`** CLI + gateway | **Lingshu ahead** |
 | Syntax-tier gate before LSP | yes (lint) | no | **Minor gap** |
 | Multi-file patch LSP rollup | combined | first file only | **Minor gap** |
 

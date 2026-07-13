@@ -1,7 +1,7 @@
-# EdgeCrab ↔ Nous Hermes Agent — Gap Analysis (v0.13 + v0.14, refreshed against v0.15)
+# Lingshu ↔ Nous Hermes Agent — Gap Analysis (v0.13 + v0.14, refreshed against v0.15)
 
 > **Mission:** Identify the highest-value features that Nous Hermes Agent ships and that
-> EdgeCrab is **missing or only partially implementing**, then rank them so EdgeCrab can
+> Lingshu is **missing or only partially implementing**, then rank them so Lingshu can
 > reach feature + implementation parity.
 >
 > **Refresh (this pass):** statuses re-verified against the current codebase ("code is
@@ -34,18 +34,18 @@ Each DONE item was re-verified against the live Hermes checkout
 `827ce602d`) so the `002-hermes-reference.md` claims are themselves
 grounded ("code is law" on **both** sides).
 
-| # | EdgeCrab (Rust) | Hermes upstream proof | Verdict |
+| # | Lingshu (Rust) | Hermes upstream proof | Verdict |
 |---|-----------------|-----------------------|---------|
 | 001 | `goals/mod.rs` | `hermes_cli/goals.py` — Ralph loop, `DEFAULT_MAX_TURNS=20`, judge call, state keyed `goal:<session_id>`, no prompt mutation | ✅ matches |
-| 002 | `tools/mutations.rs` | `agent/conversation_loop.py` + `agent/tool_executor.py` — `_record_file_mutation_result`, `_turn_failed_file_mutations`, `_format_file_mutation_failure_footer` | ✅ matches (EdgeCrab adds a **success** footer Hermes lacks) |
+| 002 | `tools/mutations.rs` | `agent/conversation_loop.py` + `agent/tool_executor.py` — `_record_file_mutation_result`, `_turn_failed_file_mutations`, `_format_file_mutation_failure_footer` | ✅ matches (Lingshu adds a **success** footer Hermes lacks) |
 | 003 | LSP write diagnostics | `agent/lsp/` package | ✅ matches |
-| 004 | `prompt_builder.rs` cache | `agent/prompt_caching.py` — `system_and_3`, ephemeral `5m`/`1h` | ✅ matches (EdgeCrab default `1h` **cross-session**; Hermes default `5m` single-session) |
+| 004 | `prompt_builder.rs` cache | `agent/prompt_caching.py` — `system_and_3`, ephemeral `5m`/`1h` | ✅ matches (Lingshu default `1h` **cross-session**; Hermes default `5m` single-session) |
 | 005 | `session_handoff.rs` + `platform_handoff.rs` | `cli.py::_handle_handoff_command`, `gateway/run.py::_handoff_watcher`, `claim/complete/fail_handoff`, per-platform `create_handoff_thread` | ✅ matches |
 | 006 | `tools/checkpoint.rs` | `tools/checkpoint_manager.py` — single shared shadow-git store, `refs/hermes/<hash16>`, `prune_checkpoints`, `gc --prune=now`, size guard, `retention_days`, legacy migration | ✅ matches (true v2) |
-| 010 | `mcp_oauth.rs` + `JoinSet` dispatch | `tools/mcp_oauth.py` (OAuth 2.1 + PKCE), `tool_executor.py::execute_tool_calls_concurrent` (thread pool) | ✅ matches (EdgeCrab uses async `JoinSet` vs Hermes thread pool) |
+| 010 | `mcp_oauth.rs` + `JoinSet` dispatch | `tools/mcp_oauth.py` (OAuth 2.1 + PKCE), `tool_executor.py::execute_tool_calls_concurrent` (thread pool) | ✅ matches (Lingshu uses async `JoinSet` vs Hermes thread pool) |
 | 011 | `tools/computer_use/` | `tools/computer_use/` — `cua_backend.py`, `vision_routing.py`, `schema.py`, `tool.py` | ✅ matches |
 
-**Divergences worth noting (EdgeCrab ≥ Hermes):** 002 emits both
+**Divergences worth noting (Lingshu ≥ Hermes):** 002 emits both
 success+failure footers (Hermes failure-only); 004 defaults to a 1h
 *cross-session* prefix cache (Hermes 5m, single-session); 010 uses async
 `JoinSet` rather than a thread pool. No DONE item was found to be weaker
@@ -94,7 +94,7 @@ DIFFICULTY    ├────────────┼────────
 ## 3. Ranked Feature Index
 
 Each row links to a feature folder containing 5 cross-referenced documents:
-`001-overview.md`, `002-hermes-reference.md`, `003-edgecrab-current-state.md`,
+`001-overview.md`, `002-hermes-reference.md`, `003-lingshu-current-state.md`,
 `004-implementation-plan.md`, `005-acceptance-criteria.md`.
 
 ### TIER S — Do First (high impact, low/medium difficulty)
@@ -113,7 +113,7 @@ Each row links to a feature folder containing 5 cross-referenced documents:
 | # | Feature | Primitive moved | Status | Folder |
 |---|---------|----------------|--------|--------|
 | 007 | Multi-agent Kanban (durable board + workers) | Reliability | ○ OPEN | [007-multi-agent-kanban/](007-multi-agent-kanban/) |
-| 008 | OpenAI-compatible local proxy (`edgecrab proxy`) | Cost | ○ OPEN | [008-openai-compat-proxy/](008-openai-compat-proxy/) |
+| 008 | OpenAI-compatible local proxy (`lingshu proxy`) | Cost | ○ OPEN | [008-openai-compat-proxy/](008-openai-compat-proxy/) |
 | 009 | Pluggable `ProviderProfile` + plugin `tool_override` + `ctx.llm` | Reliability | ○ OPEN | [009-pluggable-providers-plugins/](009-pluggable-providers-plugins/) |
 | 010 | MCP SSE transport + OAuth forwarding + parallel tool calls | Cost + Trust | ✅ DONE | [010-mcp-sse-oauth-parallel/](010-mcp-sse-oauth-parallel/) |
 | 011 | `computer_use` tool (cua-driver, provider-agnostic) | Reliability | ✅ DONE | [011-computer-use/](011-computer-use/) |
@@ -162,25 +162,25 @@ Each row links to a feature folder containing 5 cross-referenced documents:
 
 ---
 
-## 4. What EdgeCrab Already Matches (no action needed)
+## 4. What Lingshu Already Matches (no action needed)
 
-To avoid wasted work, the following Hermes v0.13–v0.15 features have *equivalent* EdgeCrab
+To avoid wasted work, the following Hermes v0.13–v0.15 features have *equivalent* Lingshu
 implementations and are **out of scope**:
 
-| Hermes feature | EdgeCrab equivalent |
+| Hermes feature | Lingshu equivalent |
 |---------------|---------------------|
-| Persistent goals / Ralph loop        | `crates/edgecrab-core/src/goals/mod.rs` — **shipped** (see 001 proof) |
+| Persistent goals / Ralph loop        | `crates/lingshu-core/src/goals/mod.rs` — **shipped** (see 001 proof) |
 | MCP SSE transport + OAuth + parallel tool calls | `mcp_oauth.rs` + `JoinSet` dispatch in `conversation.rs` — **shipped** (010) |
-| `computer_use` (cua-driver)          | `crates/edgecrab-tools/src/tools/computer_use/` — **shipped** (011) |
+| `computer_use` (cua-driver)          | `crates/lingshu-tools/src/tools/computer_use/` — **shipped** (011) |
 | Deliverable mode (auto-attach output)| `MEDIA://` protocol in `DeliveryRouter` (gateway) |
 | `hermes send` one-shot CLI           | `send_message` tool + gateway `DeliveryRouter` |
-| `/steer` (mid-turn steering)         | `Agent::steer_sender()` + `SteeringEvent` (`crates/edgecrab-core/src/agent.rs`) |
+| `/steer` (mid-turn steering)         | `Agent::steer_sender()` + `SteeringEvent` (`crates/lingshu-core/src/agent.rs`) |
 | `/queue` (next-turn enqueue)         | `gateway.second_message_mode: queue` |
-| Sessions DB (FTS search)             | `edgecrab-state` SQLite WAL + FTS5 |
-| Structural + LLM compression         | `crates/edgecrab-core/src/compression.rs` |
-| Skills sync from manifest            | `crates/edgecrab-tools/src/tools/skills_sync.rs` |
-| ACP adapter (VS Code)                | `crates/edgecrab-acp/` |
-| Honcho (long-term memory)            | `crates/edgecrab-tools/src/tools/honcho.rs` (analogous to Hindsight) |
+| Sessions DB (FTS search)             | `lingshu-state` SQLite WAL + FTS5 |
+| Structural + LLM compression         | `crates/lingshu-core/src/compression.rs` |
+| Skills sync from manifest            | `crates/lingshu-tools/src/tools/skills_sync.rs` |
+| ACP adapter (VS Code)                | `crates/lingshu-acp/` |
+| Honcho (long-term memory)            | `crates/lingshu-tools/src/tools/honcho.rs` (analogous to Hindsight) |
 | Skills hub + skills guard            | `skills_hub.rs` + `skills_guard.rs` |
 | Mission Steering (HINT/REDIRECT/STOP)| `SteeringKind` enum |
 | Termux/Android compact UI            | `IS_TERMUX` + `BasicCompat` UI profile |

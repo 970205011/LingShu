@@ -1,14 +1,14 @@
-# edgecrab-sdk
+# lingshu-sdk
 
-[![npm](https://img.shields.io/npm/v/edgecrab-sdk.svg)](https://www.npmjs.com/package/edgecrab-sdk)
+[![npm](https://img.shields.io/npm/v/lingshu-sdk.svg)](https://www.npmjs.com/package/lingshu-sdk)
 [![Node](https://img.shields.io/badge/node-18%2B-green.svg)](https://nodejs.org)
 
-Node.js SDK for **EdgeCrab** — a Rust-native autonomous coding agent.
+Node.js SDK for **Lingshu** — a Rust-native autonomous coding agent.
 
 ## Install
 
 ```bash
-npm install edgecrab-sdk
+npm install lingshu-sdk
 ```
 
 ## Quick Start
@@ -16,7 +16,7 @@ npm install edgecrab-sdk
 ### Agent API (recommended)
 
 ```typescript
-import { Agent } from 'edgecrab-sdk';
+import { Agent } from 'lingshu-sdk';
 
 const agent = new Agent({
   model: 'anthropic/claude-sonnet-4-20250514',
@@ -52,9 +52,9 @@ for await (const token of agent.stream('Write a haiku about Rust')) {
 ### Low-level client
 
 ```typescript
-import { EdgeCrabClient } from 'edgecrab-sdk';
+import { LingshuClient } from 'lingshu-sdk';
 
-const client = new EdgeCrabClient({
+const client = new LingshuClient({
   baseUrl: 'http://127.0.0.1:8642',
   apiKey: 'your-key',
 });
@@ -69,11 +69,11 @@ console.log(resp.choices[0].message.content);
 ## CLI
 
 ```bash
-edgecrab chat "What is the meaning of life?"
-edgecrab chat --model gpt-4 --system "Be concise" "Explain monads"
-edgecrab chat --stream "Tell me a story"
-edgecrab models
-edgecrab health
+lingshu chat "What is the meaning of life?"
+lingshu chat --model gpt-4 --system "Be concise" "Explain monads"
+lingshu chat --stream "Tell me a story"
+lingshu models
+lingshu health
 ```
 
 ### Environment Variables
@@ -100,12 +100,12 @@ edgecrab health
 | `listModels()` | List available models |
 | `health()` | Check server health |
 
-### `EdgeCrabClient`
+### `LingshuClient`
 
 Lower-level HTTP client with `chat()`, `createCompletion()`, `streamCompletion()`, `listModels()`, `health()`.
 
 ## Links
 
-- [GitHub](https://github.com/raphaelmansuy/edgecrab)
-- [Python SDK](https://github.com/raphaelmansuy/edgecrab/tree/main/sdks/python)
-- [EdgeCrab Documentation](https://github.com/raphaelmansuy/edgecrab/tree/main/docs)
+- [GitHub](https://github.com/970205011/lingshu)
+- [Python SDK](https://github.com/970205011/lingshu/tree/main/sdks/python)
+- [Lingshu Documentation](https://github.com/970205011/lingshu/tree/main/docs)

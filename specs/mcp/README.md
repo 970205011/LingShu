@@ -1,6 +1,6 @@
-# EdgeCrab MCP Specification
+# Lingshu MCP Specification
 
-> Goal: make EdgeCrab's MCP support operationally stronger than Claude Code's and more integrated than nous-hermes-agent's by treating MCP as a first-class transport, discovery, and operator UX plane across CLI, TUI, ACP, and tool discovery.
+> Goal: make Lingshu's MCP support operationally stronger than Claude Code's and more integrated than nous-hermes-agent's by treating MCP as a first-class transport, discovery, and operator UX plane across CLI, TUI, ACP, and tool discovery.
 
 ## Code Is Law
 
@@ -8,25 +8,25 @@ This specification is grounded in the current implementation, not an imagined gr
 
 Current code anchors:
 
-- `crates/edgecrab-tools/src/tools/mcp_client.rs`
-- `crates/edgecrab-cli/src/app.rs`
-- `crates/edgecrab-cli/src/main.rs`
-- `crates/edgecrab-cli/src/mcp_catalog.rs`
-- `crates/edgecrab-cli/src/doctor.rs`
-- `crates/edgecrab-cli/src/runtime.rs`
-- `crates/edgecrab-core/src/config.rs`
+- `crates/lingshu-tools/src/tools/mcp_client.rs`
+- `crates/lingshu-cli/src/app.rs`
+- `crates/lingshu-cli/src/main.rs`
+- `crates/lingshu-cli/src/mcp_catalog.rs`
+- `crates/lingshu-cli/src/doctor.rs`
+- `crates/lingshu-cli/src/runtime.rs`
+- `crates/lingshu-core/src/config.rs`
 
 The spec therefore distinguishes:
 
-1. What EdgeCrab already does.
+1. What Lingshu already does.
 2. Where the current code leaves operator-visible gaps.
 3. What must be implemented next without violating DRY, SOLID, or the current crate boundaries.
 
-## Why EdgeCrab Can Exceed Claude Code and Hermes
+## Why Lingshu Can Exceed Claude Code and Hermes
 
 ### Claude Code baseline
 
-Claude Code is strong at coding ergonomics, but its MCP story is not the product's center of gravity. The EdgeCrab codebase already has structural advantages:
+Claude Code is strong at coding ergonomics, but its MCP story is not the product's center of gravity. The Lingshu codebase already has structural advantages:
 
 - Runtime MCP tool discovery and dynamic registration via `discover_and_register_mcp_tools()`.
 - Both stdio and HTTP JSON-RPC transports in one client.
@@ -36,7 +36,7 @@ Claude Code is strong at coding ergonomics, but its MCP story is not the product
 
 ### Hermes baseline
 
-Hermes-agent is the spiritual predecessor, but EdgeCrab is already beyond it in MCP operationalization:
+Hermes-agent is the spiritual predecessor, but Lingshu is already beyond it in MCP operationalization:
 
 - Rust-native concurrency and process control.
 - Centralized config model in `AppConfig.mcp_servers`.
@@ -44,11 +44,11 @@ Hermes-agent is the spiritual predecessor, but EdgeCrab is already beyond it in 
 - TUI overlay support instead of text-only command management.
 - Direct integration with the broader tool registry and slash-command shell.
 
-### EdgeCrab target advantage
+### Lingshu target advantage
 
-EdgeCrab should win on three axes:
+Lingshu should win on three axes:
 
-| Axis | Claude Code | Hermes | EdgeCrab target |
+| Axis | Claude Code | Hermes | Lingshu target |
 |------|-------------|--------|-----------------|
 | Transport coverage | partial / product-dependent | historically stdio-centric | one transport plane for stdio + HTTP with shared diagnostics |
 | Operator UX | editor-centric | terminal-text-centric | exceptional TUI + CLI + doctor flow |
@@ -64,7 +64,7 @@ EdgeCrab should win on three axes:
 
 ## Current State Summary
 
-EdgeCrab already has:
+Lingshu already has:
 
 - Stdio MCP subprocess support.
 - HTTP MCP server support with bearer token storage.
@@ -74,13 +74,13 @@ EdgeCrab already has:
 - TUI selector overlay for configured servers and official entries.
 - Native remote `/mcp search` browser with per-source labels and install/view actions.
 - Slash commands: `/mcp`, `/reload-mcp`, `/mcp-token`.
-- CLI commands: `edgecrab mcp list|refresh|search|view|install|test|doctor|auth|login|add|remove`.
+- CLI commands: `lingshu mcp list|refresh|search|view|install|test|doctor|auth|login|add|remove`.
 
 The remaining gaps are now narrower and mostly around breadth rather than control-plane depth:
 
-- Registry discovery is broader than install support. EdgeCrab currently auto-installs only streamable HTTP, npm stdio, and PyPI stdio registry entries; other registry transports remain view-only.
-- Browser-loopback OAuth depends on provider compatibility with standard loopback redirect behavior; EdgeCrab now supports fixed-port and dynamic-port loopback redirects, but cannot normalize every provider-specific deviation.
-- EdgeCrab still relies on the system browser instead of an embedded webview for consent screens.
+- Registry discovery is broader than install support. Lingshu currently auto-installs only streamable HTTP, npm stdio, and PyPI stdio registry entries; other registry transports remain view-only.
+- Browser-loopback OAuth depends on provider compatibility with standard loopback redirect behavior; Lingshu now supports fixed-port and dynamic-port loopback redirects, but cannot normalize every provider-specific deviation.
+- Lingshu still relies on the system browser instead of an embedded webview for consent screens.
 
 ## Document Map
 

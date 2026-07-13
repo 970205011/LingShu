@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-security/src/sudo_guard.rs (NEW)            │
+   │             lingshu-security/src/sudo_guard.rs (NEW)            │
    │                                                                  │
    │   pub enum SudoMode { Block, Confirm, Allow }                    │
    │                                                                  │
@@ -28,7 +28,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-tools/src/tools/terminal.rs (hook)          │
+   │             lingshu-tools/src/tools/terminal.rs (hook)          │
    │                                                                  │
    │   let decision = sudo_guard.evaluate(&argv, stdin.as_deref());   │
    │   match decision {                                               │
@@ -46,8 +46,8 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-security/src/sudo_guard.rs` |
-| **Hook** | `crates/edgecrab-tools/src/tools/terminal.rs` — call `sudo_guard.evaluate` before spawn |
+| **New module** | `crates/lingshu-security/src/sudo_guard.rs` |
+| **Hook** | `crates/lingshu-tools/src/tools/terminal.rs` — call `sudo_guard.evaluate` before spawn |
 | **User confirm channel** | add `ToolContext::user_confirm: Option<Arc<dyn UserConfirm>>` trait; TUI provides modal, gateway uses platform-native clarify (folder 015), ACP uses RPC request |
 | **Counter** | shared `Arc<AtomicU32>` per `Agent` instance; reset on `agent.interrupt()` and at session start |
 | **`sudo -S` stdin scanner** | refuse stdin that is non-empty AND contains no newline AND length ≤ 64 → very high prior for "password attempt" |

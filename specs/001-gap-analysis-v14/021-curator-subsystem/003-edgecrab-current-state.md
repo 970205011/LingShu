@@ -1,10 +1,10 @@
-# 021 — EdgeCrab Current State
+# 021 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Memory tool | `crates/edgecrab-tools/src/tools/memory.rs` |
-| Memory files | `~/.edgecrab/memories/{MEMORY.md, USER.md}` |
-| Sub-agent runner | `crates/edgecrab-core/src/sub_agent_runner.rs` |
+| Memory tool | `crates/lingshu-tools/src/tools/memory.rs` |
+| Memory files | `~/.lingshu/memories/{MEMORY.md, USER.md}` |
+| Sub-agent runner | `crates/lingshu-core/src/sub_agent_runner.rs` |
 
 ## What Is Missing
 

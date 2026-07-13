@@ -1,11 +1,11 @@
 ---
 title: Migrating from Hermes Agent And OpenClaw
-description: Import Hermes Agent state directly, or import the EdgeCrab-native subset of an OpenClaw home and archive the unsupported remainder for manual review.
+description: Import Hermes Agent state directly, or import the Lingshu-native subset of an OpenClaw home and archive the unsupported remainder for manual review.
 sidebar:
   order: 6
 ---
 
-If you're moving from [Hermes Agent](https://github.com/NousResearch/hermes-agent), EdgeCrab imports the directly compatible state in one step. If you're moving from OpenClaw, EdgeCrab imports the native subset and archives the rest under `~/.edgecrab/migration/openclaw/` instead of guessing.
+If you're moving from [Hermes Agent](https://github.com/NousResearch/hermes-agent), Lingshu imports the directly compatible state in one step. If you're moving from OpenClaw, Lingshu imports the native subset and archives the rest under `~/.lingshu/migration/openclaw/` instead of guessing.
 
 ---
 
@@ -13,10 +13,10 @@ If you're moving from [Hermes Agent](https://github.com/NousResearch/hermes-agen
 
 | Asset | Source | Destination |
 |-------|--------|-------------|
-| Configuration | `~/.hermes/config.yaml` | `~/.edgecrab/config.yaml` |
-| Memories | `~/.hermes/memories/` | `~/.edgecrab/memories/` |
-| Skills | `~/.hermes/skills/` | `~/.edgecrab/skills/` |
-| Environment file | `~/.hermes/.env` | `~/.edgecrab/.env` |
+| Configuration | `~/.hermes/config.yaml` | `~/.lingshu/config.yaml` |
+| Memories | `~/.hermes/memories/` | `~/.lingshu/memories/` |
+| Skills | `~/.hermes/skills/` | `~/.lingshu/skills/` |
+| Environment file | `~/.hermes/.env` | `~/.lingshu/.env` |
 
 Hermes session history in `state.db` is imported when the source DB exists and the target session IDs do not already exist.
 
@@ -27,25 +27,25 @@ Hermes session history in `state.db` is imported when the source DB exists and t
 Always run the dry-run first to see exactly what will happen:
 
 ```bash
-edgecrab migrate --dry-run
-edgecrab migrate --source /path/to/.hermes
+lingshu migrate --dry-run
+lingshu migrate --source /path/to/.hermes
 ```
 
 ```
-EdgeCrab Migration (dry-run) — no files will be written
+Lingshu Migration (dry-run) — no files will be written
 ────────────────────────────────────────────────────────────────
 Source: ~/.hermes/
 
-  Config:   ~/.hermes/config.yaml  →  ~/.edgecrab/config.yaml
+  Config:   ~/.hermes/config.yaml  →  ~/.lingshu/config.yaml
             (provider: openai, model: gpt-4o)
-  Memories: 7 files                →  ~/.edgecrab/memories/
-  Skills:   12 files               →  ~/.edgecrab/skills/
-  Env:      ~/.hermes/.env         →  ~/.edgecrab/.env
+  Memories: 7 files                →  ~/.lingshu/memories/
+  Skills:   12 files               →  ~/.lingshu/skills/
+  Env:      ~/.hermes/.env         →  ~/.lingshu/.env
               (4 keys detected, will be merged)
 
 No conflicts detected.
 
-Run `edgecrab migrate` (without --dry-run) to execute.
+Run `lingshu migrate` (without --dry-run) to execute.
 ────────────────────────────────────────────────────────────────
 ```
 
@@ -54,63 +54,63 @@ Run `edgecrab migrate` (without --dry-run) to execute.
 ## Hermes Execute
 
 ```bash
-edgecrab migrate
+lingshu migrate
 ```
 
 ```
-EdgeCrab Migration
+Lingshu Migration
 ────────────────────────────────────────────────────────────────
-✓  Config written         ~/.edgecrab/config.yaml
+✓  Config written         ~/.lingshu/config.yaml
 ✓  Memories copied        7/7 files
 ✓  Skills copied          12/12 files
-✓  Env merged             ~/.edgecrab/.env
+✓  Env merged             ~/.lingshu/.env
 ────────────────────────────────────────────────────────────────
-Migration complete. Run `edgecrab doctor` to verify.
+Migration complete. Run `lingshu doctor` to verify.
 ```
 
 ---
 
 ## OpenClaw Import
 
-OpenClaw uses a different data model. EdgeCrab therefore splits the import into:
+OpenClaw uses a different data model. Lingshu therefore splits the import into:
 
-- direct import for the parts that map cleanly into EdgeCrab
+- direct import for the parts that map cleanly into Lingshu
 - archival for the parts that do not
 
 Run it with:
 
 ```bash
-edgecrab claw migrate --dry-run
-edgecrab claw migrate
-edgecrab claw migrate --preset user-data
-edgecrab claw migrate --preset full
-edgecrab claw migrate --migrate-secrets
-edgecrab claw migrate --workspace-target /absolute/workspace
-edgecrab claw migrate --skill-conflict rename
+lingshu claw migrate --dry-run
+lingshu claw migrate
+lingshu claw migrate --preset user-data
+lingshu claw migrate --preset full
+lingshu claw migrate --migrate-secrets
+lingshu claw migrate --workspace-target /absolute/workspace
+lingshu claw migrate --skill-conflict rename
 ```
 
 OpenClaw items imported directly:
 
 | Asset | Source | Destination |
 |-------|--------|-------------|
-| Persona | `workspace/SOUL.md` | `~/.edgecrab/SOUL.md` |
-| Memory | `workspace/MEMORY.md`, `workspace/USER.md`, `workspace/memory/*.md` | `~/.edgecrab/memories/` |
-| Skills | `workspace/skills/`, shared skill directories | `~/.edgecrab/skills/openclaw-imports/` |
-| Command allowlist | `exec-approvals.json` | `~/.edgecrab/command_allowlist.json` |
-| Messaging/env | OpenClaw config and credentials files | `~/.edgecrab/.env` |
-| Selected config | model, tts, MCP servers, terminal timeout, timezone, reasoning effort | `~/.edgecrab/config.yaml` |
+| Persona | `workspace/SOUL.md` | `~/.lingshu/SOUL.md` |
+| Memory | `workspace/MEMORY.md`, `workspace/USER.md`, `workspace/memory/*.md` | `~/.lingshu/memories/` |
+| Skills | `workspace/skills/`, shared skill directories | `~/.lingshu/skills/openclaw-imports/` |
+| Command allowlist | `exec-approvals.json` | `~/.lingshu/command_allowlist.json` |
+| Messaging/env | OpenClaw config and credentials files | `~/.lingshu/.env` |
+| Selected config | model, tts, MCP servers, terminal timeout, timezone, reasoning effort | `~/.lingshu/config.yaml` |
 
 OpenClaw items archived instead of force-mapped:
 
 - gateway/session/browser/approval/skills-registry/ui/logging config
 - supplemental workspace docs such as `IDENTITY.md`, `TOOLS.md`, `HEARTBEAT.md`, `BOOTSTRAP.md`
 
-Archive output lands under `~/.edgecrab/migration/openclaw/<timestamp>/`.
+Archive output lands under `~/.lingshu/migration/openclaw/<timestamp>/`.
 
 ## Verify
 
 ```bash
-edgecrab doctor
+lingshu doctor
 ```
 
 If everything is configured correctly, all checks should pass.
@@ -119,34 +119,34 @@ If everything is configured correctly, all checks should pass.
 
 ## Handling Conflicts
 
-If `~/.edgecrab/` already exists (e.g., you ran `edgecrab setup` first), the migration will skip files that already exist:
+If `~/.lingshu/` already exists (e.g., you ran `lingshu setup` first), the migration will skip files that already exist:
 
 ```
-  Skills:   12 files               →  ~/.edgecrab/skills/
+  Skills:   12 files               →  ~/.lingshu/skills/
               ⚠ 3 files already exist — skipping (use --overwrite to replace)
 ```
 
 Hermes import is intentionally conservative. It does not overwrite existing
-EdgeCrab files. If you want a clean re-import, move or remove the specific
+Lingshu files. If you want a clean re-import, move or remove the specific
 target files first, then rerun:
 
 ```bash
-mv ~/.edgecrab/config.yaml ~/.edgecrab/config.yaml.backup
-edgecrab migrate
+mv ~/.lingshu/config.yaml ~/.lingshu/config.yaml.backup
+lingshu migrate
 ```
 
 For OpenClaw conflicts, use:
 
 ```bash
-edgecrab claw migrate --overwrite
-edgecrab claw migrate --skill-conflict rename
+lingshu claw migrate --overwrite
+lingshu claw migrate --skill-conflict rename
 ```
 
 Or inspect the dry-run manually:
 
 ```bash
-edgecrab migrate --dry-run > /tmp/migration-plan.txt
-edgecrab claw migrate --dry-run > /tmp/openclaw-plan.txt
+lingshu migrate --dry-run > /tmp/migration-plan.txt
+lingshu claw migrate --dry-run > /tmp/openclaw-plan.txt
 # Review and selectively copy files
 ```
 
@@ -154,9 +154,9 @@ edgecrab claw migrate --dry-run > /tmp/openclaw-plan.txt
 
 ## Configuration Mapping
 
-EdgeCrab uses the same provider names as Hermes. Your existing `config.yaml` provider settings will work directly. A few key differences:
+Lingshu uses the same provider names as Hermes. Your existing `config.yaml` provider settings will work directly. A few key differences:
 
-| Hermes config key | EdgeCrab config key |
+| Hermes config key | Lingshu config key |
 |-------------------|---------------------|
 | `llm.provider` | `provider` |
 | `llm.model` | `model` |
@@ -168,28 +168,28 @@ EdgeCrab uses the same provider names as Hermes. Your existing `config.yaml` pro
 
 ## Skills Compatibility
 
-EdgeCrab skills use the same Markdown format as Hermes Agent skills. All skills migrated from Hermes will work as-is.
+Lingshu skills use the same Markdown format as Hermes Agent skills. All skills migrated from Hermes will work as-is.
 
-The only difference: EdgeCrab's skills system adds a `capabilities` frontmatter field for faster lookup. EdgeCrab will automatically upgrade skills to the new format the first time they are used.
+The only difference: Lingshu's skills system adds a `capabilities` frontmatter field for faster lookup. Lingshu will automatically upgrade skills to the new format the first time they are used.
 
 ---
 
 ## Keeping Both Agents
 
-You can run Hermes Agent and EdgeCrab side-by-side without conflict — they use different state directories (`~/.hermes` vs `~/.edgecrab`). If you update memories in one, run the migration again to sync to the other.
+You can run Hermes Agent and Lingshu side-by-side without conflict — they use different state directories (`~/.hermes` vs `~/.lingshu`). If you update memories in one, run the migration again to sync to the other.
 
 ---
 
 ## Reverting
 
-If you want to undo the migration, simply delete `~/.edgecrab/` (back it up first):
+If you want to undo the migration, simply delete `~/.lingshu/` (back it up first):
 
 ```bash
-cp -r ~/.edgecrab ~/.edgecrab.pre-migration
-rm -rf ~/.edgecrab
+cp -r ~/.lingshu ~/.lingshu.pre-migration
+rm -rf ~/.lingshu
 ```
 
-Your Hermes Agent installation is never modified by `edgecrab migrate`.
+Your Hermes Agent installation is never modified by `lingshu migrate`.
 
 ---
 
@@ -197,9 +197,9 @@ Your Hermes Agent installation is never modified by `edgecrab migrate`.
 
 **Always run `--dry-run` first.** It shows exactly what will be copied and flags any conflicts without making changes. Review it before committing.
 
-**Migrate incrementally.** If you make improvements to your Hermes memories or skills after migration, re-run `edgecrab migrate` — it skips files that already exist (unless you use `--overwrite`).
+**Migrate incrementally.** If you make improvements to your Hermes memories or skills after migration, re-run `lingshu migrate` — it skips files that already exist (unless you use `--overwrite`).
 
-**After migration, use EdgeCrab for a week before removing Hermes.** This ensures you're comfortable before losing the fallback. Both can coexist indefinitely.
+**After migration, use Lingshu for a week before removing Hermes.** This ensures you're comfortable before losing the fallback. Both can coexist indefinitely.
 
 ---
 
@@ -207,29 +207,29 @@ Your Hermes Agent installation is never modified by `edgecrab migrate`.
 
 **Q: Why does OpenClaw migration archive some files instead of importing them?**
 
-Because EdgeCrab does not share OpenClaw's config model. Archiving is safer than pretending a field maps cleanly when it does not.
+Because Lingshu does not share OpenClaw's config model. Archiving is safer than pretending a field maps cleanly when it does not.
 
 **Q: Some of my Hermes config keys aren't recognized. What do I do?**
 
-EdgeCrab has a superset of Hermes config but some keys changed names (see the mapping table above). Run `edgecrab doctor` after migration — it highlights unrecognized config keys. Then update them using `edgecrab config set <new-key> <value>`.
+Lingshu has a superset of Hermes config but some keys changed names (see the mapping table above). Run `lingshu doctor` after migration — it highlights unrecognized config keys. Then update them using `lingshu config set <new-key> <value>`.
 
 **Q: I use Hermes profiles. Are those migrated?**
 
-Profiles from `~/.hermes/profiles/` are migrated to `~/.edgecrab/profiles/`. Each profile's config, memories, and skills are migrated independently.
+Profiles from `~/.hermes/profiles/` are migrated to `~/.lingshu/profiles/`. Each profile's config, memories, and skills are migrated independently.
 
-**Q: Will `edgecrab migrate` break my Hermes installation?**
+**Q: Will `lingshu migrate` break my Hermes installation?**
 
-Never. `edgecrab migrate` is read-only on the Hermes side — it only reads from `~/.hermes/` and writes to `~/.edgecrab/`. Your Hermes setup is completely untouched.
+Never. `lingshu migrate` is read-only on the Hermes side — it only reads from `~/.hermes/` and writes to `~/.lingshu/`. Your Hermes setup is completely untouched.
 
 **Q: I want to keep Hermes as a fallback. Is that safe?**
 
-Yes. Both agents coexist. Just be aware that changes to `~/.edgecrab/memories/` are not automatically synced back to `~/.hermes/memories/`. Run `edgecrab migrate --overwrite` periodically to freshen your EdgeCrab data from Hermes, or manage them independently.
+Yes. Both agents coexist. Just be aware that changes to `~/.lingshu/memories/` are not automatically synced back to `~/.hermes/memories/`. Run `lingshu migrate --overwrite` periodically to freshen your Lingshu data from Hermes, or manage them independently.
 
 ---
 
 ## See Also
 
-- [Installation](/getting-started/installation/) — Install EdgeCrab first
+- [Installation](/getting-started/installation/) — Install Lingshu first
 - [Quick Start](/getting-started/quick-start/) — Get running after migration
 - [Configuration](/user-guide/configuration/) — Review migrated config
-- [CLI Commands](/reference/cli-commands/) — `edgecrab migrate` flags
+- [CLI Commands](/reference/cli-commands/) — `lingshu migrate` flags

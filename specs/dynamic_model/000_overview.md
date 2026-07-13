@@ -1,6 +1,6 @@
 # Dynamic Model Discovery Overview
 
-This spec set defines how EdgeCrab should discover live model inventories from
+This spec set defines how Lingshu should discover live model inventories from
 providers without weakening the existing static catalog guarantees.
 
 ## Goals
@@ -49,7 +49,7 @@ providers without weakening the existing static catalog guarantees.
 
 ## Why this split
 
-The deciding criterion is not popularity. It is whether EdgeCrab can obtain a
+The deciding criterion is not popularity. It is whether Lingshu can obtain a
 provider-scoped model list through a stable API or SDK contract without
 guessing which returned models are usable as chat LLMs.
 

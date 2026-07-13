@@ -47,7 +47,7 @@ TARGET BEHAVIOR (with escalation):
 
 ## Implementation
 
-### File: `crates/edgecrab-core/src/conversation.rs`
+### File: `crates/lingshu-core/src/conversation.rs`
 
 Add a `ConsecutiveFailureTracker` struct:
 

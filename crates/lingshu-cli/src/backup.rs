@@ -1,6 +1,6 @@
-//! # Backup & Import — `edgecrab backup` / `edgecrab import`
+//! # Backup & Import — `lingshu backup` / `lingshu import`
 //!
-//! Creates and restores tar.gz archives of `~/.edgecrab/` state.
+//! Creates and restores tar.gz archives of `~/.lingshu/` state.
 //! Credentials (`.env`, `mcp-tokens/`) are always excluded for security.
 //! Path traversal and symlink attacks are blocked during import.
 
@@ -21,21 +21,21 @@ const BACKUP_EXCLUDE: &[&str] = &[
     "logs",
 ];
 
-/// Create a backup archive of the EdgeCrab home directory.
+/// Create a backup archive of the Lingshu home directory.
 pub fn create_backup(
     output_path: Option<&Path>,
     include_sessions: bool,
 ) -> Result<std::path::PathBuf> {
-    let home = edgecrab_core::edgecrab_home();
+    let home = lingshu_core::lingshu_home();
     if !home.exists() {
-        bail!("EdgeCrab home directory does not exist: {}", home.display());
+        bail!("Lingshu home directory does not exist: {}", home.display());
     }
 
     let out = match output_path {
         Some(p) => p.to_path_buf(),
         None => {
             let date = chrono::Local::now().format("%Y-%m-%d");
-            std::env::current_dir()?.join(format!("edgecrab-backup-{date}.tar.gz"))
+            std::env::current_dir()?.join(format!("lingshu-backup-{date}.tar.gz"))
         }
     };
 
@@ -94,7 +94,7 @@ fn walk_and_add(
             continue;
         }
 
-        let archive_path = Path::new("edgecrab").join(rel);
+        let archive_path = Path::new("lingshu").join(rel);
 
         if meta.is_dir() {
             archive.append_dir(&archive_path, &path)?;
@@ -135,7 +135,7 @@ pub fn import_backup(
 
     let target_dir = target
         .map(|p| p.to_path_buf())
-        .unwrap_or_else(edgecrab_core::edgecrab_home);
+        .unwrap_or_else(lingshu_core::lingshu_home);
 
     let file = std::fs::File::open(archive_path)
         .with_context(|| format!("Cannot open archive: {}", archive_path.display()))?;
@@ -144,7 +144,7 @@ pub fn import_backup(
 
     // Atomic: extract to temp dir first, then copy to target
     let temp_dir = tempfile::Builder::new()
-        .prefix(".edgecrab-import-")
+        .prefix(".lingshu-import-")
         .tempdir_in(target_dir.parent().unwrap_or(Path::new("/tmp")))
         .with_context(|| "Cannot create temp directory for import")?;
     let temp_path = temp_dir.path().to_path_buf();
@@ -182,7 +182,7 @@ pub fn import_backup(
         // Skip credential files if they leaked into the archive
         let first_component = raw_path
             .components()
-            .nth(1) // skip the "edgecrab/" prefix
+            .nth(1) // skip the "lingshu/" prefix
             .and_then(|c| match c {
                 Component::Normal(s) => s.to_str(),
                 _ => None,
@@ -194,8 +194,8 @@ pub fn import_backup(
             continue;
         }
 
-        // Strip the "edgecrab/" prefix for extraction
-        let stripped = raw_path.strip_prefix("edgecrab").unwrap_or(&raw_path);
+        // Strip the "lingshu/" prefix for extraction
+        let stripped = raw_path.strip_prefix("lingshu").unwrap_or(&raw_path);
 
         let dest = temp_path.join(stripped);
 
@@ -291,7 +291,7 @@ fn validate_tar_member(member_name: &str) -> Result<(), &'static str> {
     Ok(())
 }
 
-/// CLI entry point for `edgecrab backup`.
+/// CLI entry point for `lingshu backup`.
 pub fn run_backup(output: Option<&str>, include_sessions: bool) -> Result<()> {
     let out = output.map(Path::new);
     let path = create_backup(out, include_sessions)?;
@@ -299,7 +299,7 @@ pub fn run_backup(output: Option<&str>, include_sessions: bool) -> Result<()> {
     Ok(())
 }
 
-/// CLI entry point for `edgecrab import`.
+/// CLI entry point for `lingshu import`.
 pub fn run_import(archive: &str, target: Option<&str>, dry_run: bool, force: bool) -> Result<()> {
     let archive_path = Path::new(archive);
     let target_path = target.map(Path::new);
@@ -330,7 +330,7 @@ mod tests {
 
     #[test]
     fn validate_tar_member_normal_path() {
-        assert!(validate_tar_member("edgecrab/config.yaml").is_ok());
+        assert!(validate_tar_member("lingshu/config.yaml").is_ok());
     }
 
     #[test]
@@ -377,11 +377,11 @@ mod tests {
 
     /// Roundtrip: backup → import → files match.
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn backup_restore_roundtrip() {
         let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let fake_home = setup_fake_home();
-        // Point edgecrab home at the fake dir
+        // Point lingshu home at the fake dir
         unsafe { std::env::set_var("LINGSHU_HOME", fake_home.path()) };
 
         let archive_dir = TempDir::new().unwrap();
@@ -406,7 +406,7 @@ mod tests {
 
     /// Dry-run import must not write any files.
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn import_dry_run_no_writes() {
         let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let fake_home = setup_fake_home();
@@ -432,7 +432,7 @@ mod tests {
 
     /// Import without --force skips existing files.
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn import_conflict_skip_default() {
         let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let fake_home = setup_fake_home();
@@ -458,7 +458,7 @@ mod tests {
 
     /// Import with --force overwrites existing files.
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn import_conflict_force_overwrites() {
         let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let fake_home = setup_fake_home();
@@ -501,7 +501,7 @@ mod tests {
             header.set_entry_type(tar::EntryType::Regular);
             header.set_cksum();
             builder
-                .append_data(&mut header, "edgecrab/good.txt", &data[..])
+                .append_data(&mut header, "lingshu/good.txt", &data[..])
                 .unwrap();
 
             // Add a symlink entry
@@ -511,7 +511,7 @@ mod tests {
             sym_header.set_mode(0o777);
             sym_header.set_cksum();
             builder
-                .append_link(&mut sym_header, "edgecrab/evil", "/etc/passwd")
+                .append_link(&mut sym_header, "lingshu/evil", "/etc/passwd")
                 .unwrap();
 
             builder.finish().unwrap();

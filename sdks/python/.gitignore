@@ -6,10 +6,10 @@ dist/
 # ── Compiled native module ────────────────────────────────────────────────────
 # The .so/.dylib/.pyd file is built by `maturin develop` and should NOT be committed.
 # It is platform-specific and generated during development/CI.
-python/edgecrab/_native*.so
-python/edgecrab/_native*.dylib
-python/edgecrab/_native*.pyd
-python/edgecrab/*.abi3.so
+python/lingshu/_native*.so
+python/lingshu/_native*.dylib
+python/lingshu/_native*.pyd
+python/lingshu/*.abi3.so
 
 # ── Python cache ──────────────────────────────────────────────────────────────
 __pycache__/

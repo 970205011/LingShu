@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Developer Documentation
+# Lingshu SDK — Developer Documentation
 
 > **Cross-references:** [SPEC](02-SPEC.md) | [TUTORIAL](04-TUTORIAL.md) | [ADR](05-ADR.md)
 
@@ -77,7 +77,7 @@ Agent(
 | `approval_handler` | `Callable` | `None` | Called before dangerous commands. See [Security](#10-security). |
 | `platform` | `Platform` | `CLI` | Affects system prompt hints: `CLI`, `TELEGRAM`, `DISCORD`, etc. |
 | `config` | `Config` | `None` | Full configuration object. Overrides config file. |
-| `config_path` | `str` | `None` | Path to config.yaml. Overrides default `~/.edgecrab/config.yaml`. |
+| `config_path` | `str` | `None` | Path to config.yaml. Overrides default `~/.lingshu/config.yaml`. |
 | `state_dir` | `str` | `None` | Directory for sessions, memories, skills. Overrides `LINGSHU_HOME`. |
 | `mcp_servers` | `dict` | `None` | MCP server configurations. See [MCP Integration](#9-mcp-integration). |
 | `delegation` | `DelegationConfig` | `None` | Sub-agent delegation settings. |
@@ -194,7 +194,7 @@ Start a fresh conversation. Previous history is saved to SessionDb.
 ### Decorator Pattern (Recommended)
 
 ```python
-from edgecrab import Tool, ToolContext
+from lingshu import Tool, ToolContext
 
 @Tool("tool_name", description="What this tool does")
 async def my_tool(
@@ -376,9 +376,9 @@ class Platform(Enum):
 ### Loading Configuration
 
 ```python
-from edgecrab import Config
+from lingshu import Config
 
-# Default: ~/.edgecrab/config.yaml
+# Default: ~/.lingshu/config.yaml
 config = Config.load()
 
 # Custom path
@@ -393,7 +393,7 @@ config.agent.streaming = True
 ### Configuration Structure
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 model: anthropic/claude-sonnet-4-20250514
 max_iterations: 90
 streaming: true
@@ -424,9 +424,9 @@ mcp_servers:
 ### SessionDb
 
 ```python
-from edgecrab import SessionDb
+from lingshu import SessionDb
 
-db = SessionDb.open()  # Default: ~/.edgecrab/sessions.db
+db = SessionDb.open()  # Default: ~/.lingshu/sessions.db
 # or
 db = SessionDb.open("/custom/path/sessions.db")
 ```
@@ -485,7 +485,7 @@ memories = await agent.memory.list()
 ## 6. Model Catalog
 
 ```python
-from edgecrab import ModelCatalog
+from lingshu import ModelCatalog
 
 catalog = ModelCatalog.get()  # Singleton, thread-safe
 ```
@@ -717,7 +717,7 @@ Build a visual timeline showing each tool call, its duration, success/failure, a
 
 ```typescript
 // React component for tool execution timeline
-import { Agent } from "@edgecrab/wasm";       // or Python/Node.js SDK
+import { Agent } from "@lingshu/wasm";       // or Python/Node.js SDK
 import { useState, useCallback } from "react";
 
 interface ToolExecution {
@@ -936,7 +936,7 @@ A complete Web UI that combines all patterns:
 
 ```typescript
 // dashboard.tsx — Full agent observability dashboard
-import init, { Agent, Tool } from "@edgecrab/wasm";
+import init, { Agent, Tool } from "@lingshu/wasm";
 import { useReducer, useEffect } from "react";
 
 // ── State machine for the entire dashboard ──────────────────
@@ -1159,7 +1159,7 @@ agent = Agent("model",
 
 ```typescript
 // TypeScript / WASM — event grouping for batched UI updates
-import { batchEvents } from "@edgecrab/wasm/utils";
+import { batchEvents } from "@lingshu/wasm/utils";
 
 // Batch token events into 50ms windows to reduce React re-renders
 const batched = batchEvents(agent.stream(message), {
@@ -1189,7 +1189,7 @@ The event system integrates with standard observability stacks:
 # OpenTelemetry integration via hook events
 import opentelemetry.trace as trace
 
-tracer = trace.get_tracer("edgecrab-agent")
+tracer = trace.get_tracer("lingshu-agent")
 
 async def trace_agent(agent: Agent, message: str):
     with tracer.start_as_current_span("agent.chat") as span:
@@ -1220,9 +1220,9 @@ async def trace_agent(agent: Agent, message: str):
 ### Exception Hierarchy
 
 ```python
-class EdgeCrabError(Exception): ...
+class LingshuError(Exception): ...
 
-class AgentError(EdgeCrabError):
+class AgentError(LingshuError):
     class LlmError(AgentError): ...
     class ContextLimitError(AgentError):
         used: int
@@ -1238,7 +1238,7 @@ class AgentError(EdgeCrabError):
     class CompressionFailedError(AgentError): ...
     class ApiRefusalError(AgentError): ...
 
-class ToolError(EdgeCrabError):
+class ToolError(LingshuError):
     class ToolNotFoundError(ToolError): ...
     class InvalidArgsError(ToolError):
         tool: str
@@ -1252,14 +1252,14 @@ class ToolError(EdgeCrabError):
     class ExecutionFailedError(ToolError):
         tool: str
 
-class ConnectionError(EdgeCrabError): ...
-class AuthenticationError(EdgeCrabError): ...
+class ConnectionError(LingshuError): ...
+class AuthenticationError(LingshuError): ...
 ```
 
 ### Error Handling Patterns
 
 ```python
-from edgecrab import Agent, AgentError
+from lingshu import Agent, AgentError
 
 try:
     result = await agent.run("complex task")
@@ -1281,7 +1281,7 @@ except AgentError as e:
 ### McpServer Configuration
 
 ```python
-from edgecrab import McpServer
+from lingshu import McpServer
 
 # Stdio transport (subprocess)
 server = McpServer(
@@ -1316,7 +1316,7 @@ MCP tools are discovered automatically on first use and added to the agent's too
 
 ### Built-in Security Stack
 
-EdgeCrab SDK inherits the full security stack from the runtime:
+Lingshu SDK inherits the full security stack from the runtime:
 
 ```
 +----------------------------------------------------------+
@@ -1356,7 +1356,7 @@ EdgeCrab SDK inherits the full security stack from the runtime:
 ### Approval Handler
 
 ```python
-from edgecrab import ApprovalRequest, ApprovalResponse
+from lingshu import ApprovalRequest, ApprovalResponse
 
 @dataclass
 class ApprovalRequest:
@@ -1408,7 +1408,7 @@ async with Agent("claude-sonnet-4") as agent:
 
 ```python
 import asyncio
-from edgecrab import Agent
+from lingshu import Agent
 
 async def process_batch(items: list[str]) -> list[str]:
     agent = Agent("claude-haiku-3")

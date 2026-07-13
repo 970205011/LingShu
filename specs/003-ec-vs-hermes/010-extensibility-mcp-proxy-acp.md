@@ -6,35 +6,35 @@ How third parties extend each runtime without forking core.
 
 ## MCP (Model Context Protocol)
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Client transports | stdio + HTTP | stdio + HTTP |
 | Tool naming | Dynamic `mcp_<server>_<tool>` | Explicit `mcp_list_tools`, `mcp_call_tool`, … |
 | Resource/prompt tools | Via MCP | `mcp_list/read_resources`, `mcp_list/get_prompts` |
 | OAuth refresh (HTTP) | Yes | Yes (spec 010 shipped) |
 | Parallel MCP calls | Yes | Yes |
-| Token store | Config + files | `~/.edgecrab/mcp-tokens/` |
+| Token store | Config + files | `~/.lingshu/mcp-tokens/` |
 | Catalog/install | `optional-mcps/`, `hermes mcp install` | `mcp_catalog.rs`, config yaml |
 | Reload | `/reload-mcp` | `/reload-mcp` |
 | **Hermes as MCP server** | `hermes mcp` exposes tools | No first-class equivalent |
 | Codex callback MCP | Yes | No |
 
-**Verdict:** **Hermes leads ecosystem** (server mode + dynamic tools); **EdgeCrab leads explicit tool surface** for LLM schema stability.
+**Verdict:** **Hermes leads ecosystem** (server mode + dynamic tools); **Lingshu leads explicit tool surface** for LLM schema stability.
 
 ---
 
 ## ACP (Agent Communication Protocol)
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Transport | JSON-RPC stdio | JSON-RPC stdio |
-| Crate/module | `acp_adapter/` | `edgecrab-acp/` |
-| Launch | `hermes acp` | `edgecrab acp` |
-| Workspace init | Manual | `edgecrab acp init` |
+| Crate/module | `acp_adapter/` | `lingshu-acp/` |
+| Launch | `hermes acp` | `lingshu acp` |
+| Workspace init | Manual | `lingshu acp init` |
 | Tool subset | Coding-focused | `ACP_TOOLS` (core − media − clarify + LSP) |
 | VS Code integration | Yes | Yes |
 
-**Verdict:** **Parity (A)** — EdgeCrab adds init automation.
+**Verdict:** **Parity (A)** — Lingshu adds init automation.
 
 ---
 
@@ -63,11 +63,11 @@ Both: local OpenAI-compatible server for driving external clients with subscript
 
 **Strength:** Add provider/platform/tool **without recompiling Hermes**.
 
-### EdgeCrab: compile-time + ADR subprocess
+### Lingshu: compile-time + ADR subprocess
 
 | Aspect | Detail |
 |--------|--------|
-| Crate | `edgecrab-plugins/` |
+| Crate | `lingshu-plugins/` |
 | ADR | Subprocess JSON-RPC (WASM deferred per spec_plugins) |
 | Kinds | Skill, ToolServer, Script, **Hermes** compat |
 | Hermes hooks | `invoke_hermes_hook`, `extract_pre_llm_context` |
@@ -78,19 +78,19 @@ Both: local OpenAI-compatible server for driving external clients with subscript
 
 **Weakness:** Provider plugins (gap **009**) not at Hermes parity — new providers need Rust/catalog edits or proxy forward.
 
-**Verdict:** **Hermes A vs EdgeCrab C+** on extensibility today.
+**Verdict:** **Hermes A vs Lingshu C+** on extensibility today.
 
 ---
 
 ## Context engine plugins
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Default | `"compressor"` | Built-in compression |
 | Alternatives | `"lcm"` lossless plugin | `ContextEngine` trait (pluggable) |
 | Config | `context.engine` | `context.engine` in config |
 
-**Verdict:** **Hermes leads shipped alternatives**; EdgeCrab has hook point.
+**Verdict:** **Hermes leads shipped alternatives**; Lingshu has hook point.
 
 ---
 
@@ -98,10 +98,10 @@ Both: local OpenAI-compatible server for driving external clients with subscript
 
 Both: config-defined shell/Python/JS hooks on gateway lifecycle events.
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Module | `gateway/hooks.py` | `gateway/hooks.rs` |
-| User dir | config paths | `~/.edgecrab/hooks/` |
+| User dir | config paths | `~/.lingshu/hooks/` |
 | CLI | `hermes hooks` | `/hooks` |
 
 **Verdict:** **Parity**.
@@ -110,19 +110,19 @@ Both: config-defined shell/Python/JS hooks on gateway lifecycle events.
 
 ## SDK / programmatic use
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
-| Python API | Import `AIAgent` | `edgecrab-sdk` + PyO3 (`sdks/python/`) |
+| Python API | Import `AIAgent` | `lingshu-sdk` + PyO3 (`sdks/python/`) |
 | Node API | Limited | `sdks/nodejs-native/` |
-| Stable facade | Informal | `edgecrab-sdk-core` |
+| Stable facade | Informal | `lingshu-sdk-core` |
 
-**Verdict:** **EdgeCrab leads** first-class SDK story.
+**Verdict:** **Lingshu leads** first-class SDK story.
 
 ---
 
 ## Grades
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | MCP client | A | A |
 | MCP server | A | D |

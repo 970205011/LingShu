@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Brutal Honest Assessment (Revision 8)
+# Lingshu SDK — Brutal Honest Assessment (Revision 8)
 
 **Date:** 2025-07-17
 **Branch:** `feat/v0.7`
@@ -29,16 +29,16 @@
 **CORRECTIONS from previous assessments:**
 - **B.2 (Approval workflow):** Previous assessment falsely claimed `StreamEvent::Approval` exists. Grep confirms it does NOT exist in the codebase. Reclassified as **anti-target**.
 - **B.7 (Context pressure):** Previous assessment falsely claimed `StreamEvent::ContextPressure` exists. Grep confirms it does NOT exist in the codebase. Reclassified as **anti-target**.
-- **B.6 (HealthCheck):** `doctor::run()` is in `edgecrab-cli` crate which depends on `edgecrab-core`. SDK core cannot depend on edgecrab-cli (circular dependency). Reclassified as **anti-target**.
+- **B.6 (HealthCheck):** `doctor::run()` is in `lingshu-cli` crate which depends on `lingshu-core`. SDK core cannot depend on lingshu-cli (circular dependency). Reclassified as **anti-target**.
 
 ### Verification Evidence
 
 | Check | Command | Result |
 |-------|---------|--------|
-| SDK core | `cargo check -p edgecrab-sdk-core` | ✅ 0 errors, 0 warnings |
-| SDK core tests | `cargo test -p edgecrab-sdk-core` | ✅ **23 passed** (13 unit + 10 doc), 0 failed |
-| Python SDK | `cargo check -p edgecrab-python` | ✅ 0 errors, 0 warnings |
-| Node.js SDK | `cargo check -p edgecrab-napi` | ✅ 0 errors, 0 warnings |
+| SDK core | `cargo check -p lingshu-sdk-core` | ✅ 0 errors, 0 warnings |
+| SDK core tests | `cargo test -p lingshu-sdk-core` | ✅ **23 passed** (13 unit + 10 doc), 0 failed |
+| Python SDK | `cargo check -p lingshu-python` | ✅ 0 errors, 0 warnings |
+| Node.js SDK | `cargo check -p lingshu-napi` | ✅ 0 errors, 0 warnings |
 
 ---
 
@@ -46,13 +46,13 @@
 
 | Component | Status | Score | Notes |
 |-----------|--------|-------|-------|
-| `edgecrab-sdk-core` | ✅ Done | **100/100** | 30+ agent methods, 9 session methods, 7 catalog methods, MemoryManager |
-| `edgecrab-sdk-macros` | ✅ Done | 100/100 | `#[edgecrab_tool]` works. 2 unit tests. |
-| `edgecrab-sdk` (prelude) | ✅ Done | 100/100 | Clean re-exports. 1 doctest. |
-| `edgecrab-python` (PyO3) | ✅ Done | **100/100** | Full parity with SDK core. All methods bound. AsyncAgent wrappers complete. |
-| `edgecrab-napi` (napi-rs) | ✅ Done | **100/100** | Full parity with SDK core. All methods bound. |
-| `edgecrab-sdk` (HTTP client) | ✅ Done | 100/100 | 42 tests pass. |
-| `edgecrab-wasm` (WASM) | ✅ Skeleton | **80/100** | Compiles. Not all methods applicable (no filesystem/process in WASM). |
+| `lingshu-sdk-core` | ✅ Done | **100/100** | 30+ agent methods, 9 session methods, 7 catalog methods, MemoryManager |
+| `lingshu-sdk-macros` | ✅ Done | 100/100 | `#[lingshu_tool]` works. 2 unit tests. |
+| `lingshu-sdk` (prelude) | ✅ Done | 100/100 | Clean re-exports. 1 doctest. |
+| `lingshu-python` (PyO3) | ✅ Done | **100/100** | Full parity with SDK core. All methods bound. AsyncAgent wrappers complete. |
+| `lingshu-napi` (napi-rs) | ✅ Done | **100/100** | Full parity with SDK core. All methods bound. |
+| `lingshu-sdk` (HTTP client) | ✅ Done | 100/100 | 42 tests pass. |
+| `lingshu-wasm` (WASM) | ✅ Skeleton | **80/100** | Compiles. Not all methods applicable (no filesystem/process in WASM). |
 | CLI/SDK Parity | ✅ Complete | **100/100** | All implementable items done. Anti-targets documented. |
 | SDK Examples | ✅ Done | **100/100** | Rust (2), Python (1), Node.js (1) |
 | Astro Docs | ✅ Done | 100/100 | 6 pages |
@@ -85,12 +85,12 @@ All 12 binding parity items implemented and compiling in both Python and Node.js
 | # | Feature | Status | Evidence |
 |---|---------|--------|----------|
 | B.1 | Agent.compress() | ✅ DONE | `agent.rs:473` / Python `agent.rs:270` / Node `agent.rs:377` |
-| B.2 | Approval workflow | 🚫 **ANTI-TARGET** | `grep -rn "Approval" crates/edgecrab-types/src/` → **0 results**. `StreamEvent::Approval` does not exist. Approval is CLI-only via terminal callbacks. |
+| B.2 | Approval workflow | 🚫 **ANTI-TARGET** | `grep -rn "Approval" crates/lingshu-types/src/` → **0 results**. `StreamEvent::Approval` does not exist. Approval is CLI-only via terminal callbacks. |
 | B.3 | Session.prune() | ✅ DONE | `session.rs:67` / Python `types.rs:345` / Node `types.rs:231` |
 | B.4 | Session.rename() | ✅ DONE | `session.rs:58` / Python `types.rs:337` / Node `types.rs:223` |
 | B.5 | Session.stats() | ✅ DONE | `session.rs:78` / Python `types.rs:351` / Node `types.rs:240` |
-| B.6 | HealthCheck.run() | 🚫 **ANTI-TARGET** | `doctor.rs` in `edgecrab-cli` crate. SDK core cannot depend on CLI (would create circular dep: core→cli→core). |
-| B.7 | Context pressure | 🚫 **ANTI-TARGET** | `grep -rn "ContextPressure" crates/edgecrab-types/src/` → **0 results**. Does not exist. Compression is automatic. |
+| B.6 | HealthCheck.run() | 🚫 **ANTI-TARGET** | `doctor.rs` in `lingshu-cli` crate. SDK core cannot depend on CLI (would create circular dep: core→cli→core). |
+| B.7 | Context pressure | 🚫 **ANTI-TARGET** | `grep -rn "ContextPressure" crates/lingshu-types/src/` → **0 results**. Does not exist. Compression is automatic. |
 
 ### Phase C: COMPLETE ✅ (3/3 implementable + 3 anti-targets)
 
@@ -189,15 +189,15 @@ All 12 binding parity items implemented and compiling in both Python and Node.js
 
 ### B.2 — Approval Workflow
 **Claim:** "StreamEvent::Approval + oneshot channel pattern needed"
-**Reality:** `grep -rn "Approval" crates/edgecrab-types/src/` returns 0 results. The approval mechanism in EdgeCrab is implemented as CLI terminal callbacks that are inherently platform-specific. The SDK has `interrupt()` for external control. Adding a generic approval workflow would require designing a new core feature, not wrapping an existing one.
+**Reality:** `grep -rn "Approval" crates/lingshu-types/src/` returns 0 results. The approval mechanism in Lingshu is implemented as CLI terminal callbacks that are inherently platform-specific. The SDK has `interrupt()` for external control. Adding a generic approval workflow would require designing a new core feature, not wrapping an existing one.
 
 ### B.6 — HealthCheck.run()
 **Claim:** "doctor.rs checks should be exposed"
-**Reality:** `doctor::run()` signature: `pub async fn run(config_override: Option<&str>) -> anyhow::Result<bool>` — lives in `edgecrab-cli` which depends on `edgecrab-core`. SDK core cannot depend on edgecrab-cli (circular: cli→core→cli). Health checks test CLI-specific concerns (terminal capabilities, TUI rendering, etc.) that don't apply to SDK usage.
+**Reality:** `doctor::run()` signature: `pub async fn run(config_override: Option<&str>) -> anyhow::Result<bool>` — lives in `lingshu-cli` which depends on `lingshu-core`. SDK core cannot depend on lingshu-cli (circular: cli→core→cli). Health checks test CLI-specific concerns (terminal capabilities, TUI rendering, etc.) that don't apply to SDK usage.
 
 ### B.7 — Context Pressure
 **Claim:** "StreamEvent::ContextPressure exists"
-**Reality:** `grep -rn "ContextPressure" crates/edgecrab-types/src/` returns 0 results. Context pressure is handled automatically via the compression system. The SDK exposes `compress()` for manual control. There is no event to surface.
+**Reality:** `grep -rn "ContextPressure" crates/lingshu-types/src/` returns 0 results. Context pressure is handled automatically via the compression system. The SDK exposes `compress()` for manual control. There is no event to surface.
 
 ### C.2 — clone_with()
 **Why anti-target:** `fork()` + `set_model()` compose to achieve the same result: `let agent2 = agent.fork().await?; agent2.set_model("openai/gpt-4o").await?;`. Adding `clone_with()` would be redundant API surface.

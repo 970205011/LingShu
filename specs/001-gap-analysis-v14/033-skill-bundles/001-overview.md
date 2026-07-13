@@ -20,12 +20,12 @@ mid-task.
 
 ## The Gap
 
-EdgeCrab has a rich *per-skill* system — discovery, summary injection,
+Lingshu has a rich *per-skill* system — discovery, summary injection,
 install, security scan — but no concept of a **named group** that loads
 multiple skills with one invocation. The closest thing,
 `read_bundle_install_metadata`, is **install-time packaging**, not a
 runtime session-priming command (see
-[003-edgecrab-current-state.md](003-edgecrab-current-state.md)).
+[003-lingshu-current-state.md](003-lingshu-current-state.md)).
 
 ## What "Good" Looks Like
 
@@ -38,5 +38,5 @@ runtime session-priming command (see
 
 ## Cross-References
 
-- [002-hermes-reference.md](002-hermes-reference.md) · [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [002-hermes-reference.md](002-hermes-reference.md) · [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)

@@ -1,11 +1,11 @@
 //! # theme — ratatui style definitions + YAML skin engine
 //!
 //! WHY skin engine: Different users prefer different color schemes.
-//! Driven by a YAML config (~/.edgecrab/skin.yaml) so themes can be
+//! Driven by a YAML config (~/.lingshu/skin.yaml) so themes can be
 //! shared, diffed, and version-controlled without recompiling.
 //!
 //! ```text
-//!   ~/.edgecrab/skin.yaml
+//!   ~/.lingshu/skin.yaml
 //!     prompt_color: "#CD7F32"    ← copper
 //!     assistant_color: "#4DD0E1" ← cyan
 //!     error_color: "#EF5350"     ← red
@@ -23,7 +23,7 @@ use std::collections::HashMap;
 
 // ─── SkinConfig ────────────────────────────────────────────────
 
-/// YAML-serializable skin configuration loaded from `~/.edgecrab/skin.yaml`.
+/// YAML-serializable skin configuration loaded from `~/.lingshu/skin.yaml`.
 ///
 /// All fields are optional — missing fields fall back to defaults.
 ///
@@ -31,7 +31,7 @@ use std::collections::HashMap;
 /// ```yaml
 /// prompt_color: "#CD7F32"
 /// assistant_color: "#4DD0E1"
-/// agent_name: "EdgeCrab"
+/// agent_name: "Lingshu"
 /// welcome_msg: "Hello! Ask me anything."
 /// goodbye_msg: "Goodbye! 🦀"
 /// thinking_verbs:
@@ -71,7 +71,7 @@ pub struct SkinConfig {
     pub tool_prefix: Option<String>,
 
     // ── Branding ─────────────────────────────────────────────────────
-    /// Agent display name shown in banner (default: "EdgeCrab")
+    /// Agent display name shown in banner (default: "Lingshu")
     pub agent_name: Option<String>,
     /// Message shown on startup (default: built-in hint line)
     pub welcome_msg: Option<String>,
@@ -117,10 +117,10 @@ pub struct SkinConfig {
 }
 
 impl SkinConfig {
-    /// Load from `~/.edgecrab/skin.yaml`. Returns default config on any error.
+    /// Load from `~/.lingshu/skin.yaml`. Returns default config on any error.
     pub fn load() -> Self {
         let path = match dirs::home_dir() {
-            Some(home) => home.join(".edgecrab").join("skin.yaml"),
+            Some(home) => home.join(".lingshu").join("skin.yaml"),
             None => return Self::default(),
         };
 
@@ -176,7 +176,7 @@ pub struct Theme {
     pub tool_prefix: String,
 
     // ── Branding ─────────────────────────────────────────────────────
-    /// Agent display name shown in the banner (e.g. "EdgeCrab")
+    /// Agent display name shown in the banner (e.g. "Lingshu")
     pub agent_name: String,
     /// Welcome message shown at startup
     pub welcome_msg: String,
@@ -600,7 +600,7 @@ impl Theme {
             agent_name: skin
                 .agent_name
                 .clone()
-                .unwrap_or_else(|| "EdgeCrab".to_string()),
+                .unwrap_or_else(|| "Lingshu".to_string()),
             welcome_msg: skin.welcome_msg.clone().unwrap_or_else(|| {
                 "/help  commands    /model  switch model    Ctrl+C  cancel/exit".to_string()
             }),
@@ -895,7 +895,7 @@ mod tests {
         const CRAB_W: usize = 3; // "🦀 " = 2+1
         const NAME_COLS: usize = 20;
 
-        let agent_name = "EdgeCrab"; // ASCII, display_w = char_count
+        let agent_name = "Lingshu"; // ASCII, display_w = char_count
         // Simulate unicode_pad_right
         let name_w = agent_name.width();
         let pad = NAME_COLS.saturating_sub(name_w);

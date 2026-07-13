@@ -1,7 +1,7 @@
 //! # banner — ASCII art banner for the CLI
 //!
 //! WHY banner: Visual identity when starting the agent. Matches
-//! hermes-agent's branding style but with EdgeCrab identity.
+//! hermes-agent's branding style but with Lingshu identity.
 //! Uses pure box-drawing + block characters — no emoji (avoids
 //! terminal-width alignment issues in raw stdout mode).
 
@@ -34,7 +34,7 @@ pub const BANNER: &str = concat!(
 /// Short one-line banner for minimal/pipe mode.
 #[allow(dead_code)]
 pub const BANNER_SHORT: &str = concat!(
-    "EdgeCrab v",
+    "Lingshu v",
     env!("CARGO_PKG_VERSION"),
     " | AI-native terminal agent"
 );
@@ -60,7 +60,7 @@ mod tests {
         assert!(!BANNER.is_empty());
         assert!(
             BANNER.contains("EDGECR")
-                || BANNER.contains("EdgeCrab")
+                || BANNER.contains("Lingshu")
                 || BANNER.contains("terminal agent")
         );
     }

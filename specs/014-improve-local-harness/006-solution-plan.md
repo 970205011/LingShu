@@ -135,7 +135,7 @@ Override: `LINGSHU_LOCAL_STRUCTURAL_COMPRESS_RATIO`.
 **WHY (two constraints):**
 
 1. `mode:replace` and `mode:patch` require different fields — flat `required` caused InvalidArgs loops on homelab outline fix.
-2. LM Studio / OpenAI-compatible validators require top-level `type: "object"`. A top-level `oneOf` is rejected **before inference** (`invalid_union_discriminator` → **GEN stays 0** while EdgeCrab waits on HTTP).
+2. LM Studio / OpenAI-compatible validators require top-level `type: "object"`. A top-level `oneOf` is rejected **before inference** (`invalid_union_discriminator` → **GEN stays 0** while Lingshu waits on HTTP).
 
 **First-principles fix:** flat nullable object on the wire; mode-specific requirements enforced in Rust only.
 
@@ -265,7 +265,7 @@ These violate admission rules or official transport semantics. Do not re-propose
 |----------|--------------|
 | Failure-count adaptive `max_tokens` | Non-deterministic; flaky across models |
 | Auto `/compress` every N length failures | Side-effect heuristic |
-| Transport retry on local timeout | Duplicate LM Studio GEN ([P0 LH-03](../../crates/edgecrab-core/src/local_provider_policy.rs)) |
+| Transport retry on local timeout | Duplicate LM Studio GEN ([P0 LH-03](../../crates/lingshu-core/src/local_provider_policy.rs)) |
 | Unbounded `max_tokens` increase | Longer stalls; does not fit 15kB arg in one completion ([002 § Layer 2](./002-first-principles-why.md)) |
 | Default streaming tool turns on LM Studio | Chunk assembly failures ([LM Studio tools](https://lmstudio.ai/docs/developer/openai-compat/tools)) |
 | **Scaffold / research-phase detection** (e.g. “if read_file .py then steer execute_code”) | Session heuristic; model-dependent |
@@ -279,7 +279,7 @@ These violate admission rules or official transport semantics. Do not re-propose
 
 ```text
   DONE     P0  ── cargo test LH-01..05, LH-10
-  DONE     P1a ── cargo test -p edgecrab-core --test local_prefill_prune_e2e (LH-06..09)
+  DONE     P1a ── cargo test -p lingshu-core --test local_prefill_prune_e2e (LH-06..09)
   DONE     P1b ── LH-11 in local_prefill_prune_e2e.rs
   DONE     P2  ── LH-20 length_without_tools_recovery_message
   DONE     P3  ── LH-32/33 mid-band structural compress
@@ -295,11 +295,11 @@ These violate admission rules or official transport semantics. Do not re-propose
 **CI command (verified plan regression):**
 
 ```bash
-cargo test -p edgecrab-core --test local_prefill_prune_e2e
-cargo test -p edgecrab-core --test local_harness_geometry_e2e
-cargo test -p edgecrab-core prefill structural_prefill lh60 lh61 lh62 lh63
-cargo test -p edgecrab-tools mutation_turn lh20_length local_prefill
-cargo clippy -p edgecrab-core -p edgecrab-tools -- -D warnings
+cargo test -p lingshu-core --test local_prefill_prune_e2e
+cargo test -p lingshu-core --test local_harness_geometry_e2e
+cargo test -p lingshu-core prefill structural_prefill lh60 lh61 lh62 lh63
+cargo test -p lingshu-tools mutation_turn lh20_length local_prefill
+cargo clippy -p lingshu-core -p lingshu-tools -- -D warnings
 ```
 
 ---

@@ -4,7 +4,7 @@
 // context so the agent resolves issues faster using org memory.
 // See: site/src/content/docs/tutorials/04-session-aware-support.md
 
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const userMessage = 'My K8s pods keep OOMKilling under load.';
 

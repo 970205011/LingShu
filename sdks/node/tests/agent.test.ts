@@ -6,7 +6,7 @@ import {
   AuthenticationError,
   RateLimitError,
   ServerError,
-  EdgeCrabError,
+  LingshuError,
 } from '../src/client.js';
 
 const MOCK_COMPLETION = {
@@ -17,7 +17,7 @@ const MOCK_COMPLETION = {
   choices: [
     {
       index: 0,
-      message: { role: 'assistant' as const, content: "Hello! I'm EdgeCrab." },
+      message: { role: 'assistant' as const, content: "Hello! I'm Lingshu." },
       finish_reason: 'stop',
     },
   ],
@@ -75,7 +75,7 @@ describe('Agent', () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_COMPLETION));
       const agent = new Agent();
       const reply = await agent.chat('Hello');
-      expect(reply).toBe("Hello! I'm EdgeCrab.");
+      expect(reply).toBe("Hello! I'm Lingshu.");
     });
 
     it('maintains conversation history', async () => {
@@ -118,7 +118,7 @@ describe('Agent', () => {
       const agent = new Agent();
       const result = await agent.run('Hello');
 
-      expect(result.response).toBe("Hello! I'm EdgeCrab.");
+      expect(result.response).toBe("Hello! I'm Lingshu.");
       expect(result.turnsUsed).toBe(1);
       expect(result.finishedNaturally).toBe(true);
       expect(result.interrupted).toBe(false);
@@ -320,21 +320,21 @@ describe('Agent', () => {
   });
 
   describe('error hierarchy', () => {
-    it('AuthenticationError inherits from EdgeCrabError', () => {
+    it('AuthenticationError inherits from LingshuError', () => {
       const err = new AuthenticationError('test', 401);
-      expect(err).toBeInstanceOf(EdgeCrabError);
+      expect(err).toBeInstanceOf(LingshuError);
       expect(err.statusCode).toBe(401);
     });
 
     it('RateLimitError has retryAfter', () => {
       const err = new RateLimitError('test', 30);
-      expect(err).toBeInstanceOf(EdgeCrabError);
+      expect(err).toBeInstanceOf(LingshuError);
       expect(err.retryAfter).toBe(30);
     });
 
-    it('ServerError inherits from EdgeCrabError', () => {
+    it('ServerError inherits from LingshuError', () => {
       const err = new ServerError('test', 500);
-      expect(err).toBeInstanceOf(EdgeCrabError);
+      expect(err).toBeInstanceOf(LingshuError);
     });
   });
 });

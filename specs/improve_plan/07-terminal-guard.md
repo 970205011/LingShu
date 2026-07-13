@@ -29,7 +29,7 @@ TARGET BEHAVIOR:
 
 ## Implementation
 
-### File: `crates/edgecrab-tools/src/tools/terminal.rs`
+### File: `crates/lingshu-tools/src/tools/terminal.rs`
 
 Add `detect_file_io_antipattern()` function:
 

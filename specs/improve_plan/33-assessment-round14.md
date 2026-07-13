@@ -56,7 +56,7 @@ about it. FP55 closes that loop.
 
 ### J1 — Schema contract (unchanged)
 
-| Property                              | Hermes | Claude Code | EdgeCrab R13 | EdgeCrab R14 |
+| Property                              | Hermes | Claude Code | Lingshu R13 | Lingshu R14 |
 |---------------------------------------|:------:|:-----------:|:------------:|:------------:|
 | `additionalProperties: false`         |   ✗    |     ✓       |      ✓       |      ✓       |
 | `strict` flag forwarded               |   ✗    |     ✓       |      ✓       |      ✓       |
@@ -77,7 +77,7 @@ here so future rounds can pick it up without re-discovering it.
 
 ### J3 — Validation as recovery (improved)
 
-| Property                                                 | Hermes | Claude Code | EdgeCrab R13 | EdgeCrab R14 |
+| Property                                                 | Hermes | Claude Code | Lingshu R13 | Lingshu R14 |
 |----------------------------------------------------------|:------:|:-----------:|:------------:|:------------:|
 | Stable error envelope                                    |   ✓    |     ✓       |      ✓       |      ✓       |
 | Numeric / categorised codes                              |   ✗    |     ✓       |    partial   |    partial   |
@@ -88,9 +88,9 @@ here so future rounds can pick it up without re-discovering it.
 | Cheap-probe alternative (no preview, no snapshot)        |   ✗    |     ✗       |      ✗       |    **✓**     |
 | **Total**                                                |  1/6   |    3/6      |     4/6      |    **6/7**   |
 
-EdgeCrab is now the **only** harness in the comparison where a
+Lingshu is now the **only** harness in the comparison where a
 rejected mutation prepares the ground for the immediate retry. Claude
-Code re-stats inside `call`; Hermes warns then proceeds; EdgeCrab now
+Code re-stats inside `call`; Hermes warns then proceeds; Lingshu now
 *teaches the loop the truth* in the same turn it refused the write.
 
 ### J5 — Result shaping (unchanged, debt acknowledged)
@@ -100,7 +100,7 @@ Still strings. See "Known debt" above. Score remains 1/3 (Claude Code
 
 ### J6 — Failure recovery (unchanged)
 
-EdgeCrab keeps its R13 lead: tool-call repair (FP7), provider fallback
+Lingshu keeps its R13 lead: tool-call repair (FP7), provider fallback
 (FP8), consecutive failure escalation (FP6), inter-chunk timeout
 (FP10), suppression dedup. 4/4.
 
@@ -119,7 +119,7 @@ expected cost-per-error term. No score change; budget caps unchanged.
 |                  HARNESS AGGREGATE (R14)                    |
 +-------------------------------------------------------------+
 |                                                             |
-|  Job              Hermes    Claude Code    EdgeCrab         |
+|  Job              Hermes    Claude Code    Lingshu         |
 |  ---              ------    -----------    --------         |
 |  J1 Schema         0/6        6/6           4/6  (+1)       |
 |  J2 Dispatch       2/3        3/3           3/3             |
@@ -133,7 +133,7 @@ expected cost-per-error term. No score change; budget caps unchanged.
 +-------------------------------------------------------------+
 ```
 
-EdgeCrab moves from 29 → **30/40**, decisively past Claude Code on
+Lingshu moves from 29 → **30/40**, decisively past Claude Code on
 total but with a remaining structural gap on J5 (output schemas) that
 Claude Code still wins outright.
 
@@ -148,7 +148,7 @@ Claude Code still wins outright.
    the window small, but Claude Code's validate-then-call pattern is
    still strictly safer.
 3. **No UNC NTLM-leak guard.** Linux/macOS only target → low priority,
-   but it is a Code-Is-Law gap if EdgeCrab ever ships on Windows.
+   but it is a Code-Is-Law gap if Lingshu ever ships on Windows.
 4. **Numeric error codes still missing.** `ToolError` enum variants
    are categorical but not numeric; downstream branching is
    string-match.
@@ -161,7 +161,7 @@ Claude Code still wins outright.
 ## 4. What FP55 actually proves (Code Is Law)
 
 The *contract* enforced by tests in
-`crates/edgecrab-tools/src/tools/file_write.rs`:
+`crates/lingshu-tools/src/tools/file_write.rs`:
 
 - `fp55_overwrite_rejection_records_snapshot_so_immediate_retry_succeeds`
   — proves the snapshot side-effect of the error path.
@@ -179,8 +179,8 @@ The *contract* enforced by tests in
   closed (not stringly-typed).
 
 23/23 file_write tests pass. Full workspace lib suite: 1823 tests, 0
-failures. (Pre-existing clippy warnings in `edgecrab-sdk-macros` and
-`edgecrab-state` are unrelated to this round.)
+failures. (Pre-existing clippy warnings in `lingshu-sdk-macros` and
+`lingshu-state` are unrelated to this round.)
 
 ---
 
@@ -213,7 +213,7 @@ doesn't get re-asked next round without context.
 +-----------------------------------------------------------------+
 ```
 
-EdgeCrab's [`ToolSchema`](../../crates/edgecrab-types/src/tool.rs#L65-L72)
+Lingshu's [`ToolSchema`](../../crates/lingshu-types/src/tool.rs#L65-L72)
 serialises `{ name, description, parameters, strict }`. Adding
 `output_schema: Option<Value>` is mechanically trivial — and produces
 **zero model-visible value** because the field is stripped before
@@ -235,10 +235,10 @@ After:   {"ok":true,"bytes":11,"path":"foo.md",
 
 This is per-tool, no schema change required. **But:** the CLI display
 layer at
-[`tool_display.rs`](../../crates/edgecrab-cli/src/tool_display.rs#L2053-L2057)
+[`tool_display.rs`](../../crates/lingshu-cli/src/tool_display.rs#L2053-L2057)
 pattern-matches on `"Wrote N bytes to 'path'"` to render the
 `write_file` badge in the TUI. The gateway tests at
-[`event_processor.rs:985`](../../crates/edgecrab-gateway/src/event_processor.rs#L985)
+[`event_processor.rs:985`](../../crates/lingshu-gateway/src/event_processor.rs#L985)
 also depend on the prose form. Switching to JSON means:
 
 1. Update `format_tool_result()` to JSON-aware parsing (or accept

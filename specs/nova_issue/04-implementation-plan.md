@@ -4,8 +4,8 @@ Cross-ref: [03-adr-completion-gate.md](03-adr-completion-gate.md), [05-verificat
 
 ## Files
 
-- `crates/edgecrab-core/src/completion_assessor.rs`
-- optionally `crates/edgecrab-core/src/conversation.rs` if follow-up wording needs tightening
+- `crates/lingshu-core/src/completion_assessor.rs`
+- optionally `crates/lingshu-core/src/conversation.rs` if follow-up wording needs tightening
 
 ## Planned changes
 

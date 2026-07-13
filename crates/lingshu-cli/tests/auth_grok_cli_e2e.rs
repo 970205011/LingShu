@@ -1,18 +1,18 @@
-//! E2E: `edgecrab auth` CLI for Grok / xAI OAuth (non-interactive).
+//! E2E: `lingshu auth` CLI for Grok / xAI OAuth (non-interactive).
 
 use std::fs;
 use std::process::Command;
 
 use tempfile::tempdir;
 
-fn edgecrab(home: &std::path::Path) -> Command {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_edgecrab"));
+fn lingshu(home: &std::path::Path) -> Command {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_lingshu"));
     cmd.env("HOME", home);
     cmd
 }
 
 fn write_xai_oauth_auth(home: &std::path::Path) {
-    let path = home.join(".edgecrab").join("auth.json");
+    let path = home.join(".lingshu").join("auth.json");
     fs::create_dir_all(path.parent().expect("parent")).expect("dir");
     let doc = serde_json::json!({
         "providers": {
@@ -34,9 +34,9 @@ fn write_xai_oauth_auth(home: &std::path::Path) {
 #[test]
 fn auth_list_includes_grok_line() {
     let home = tempdir().expect("home");
-    fs::create_dir_all(home.path().join(".edgecrab")).expect("dir");
+    fs::create_dir_all(home.path().join(".lingshu")).expect("dir");
 
-    let output = edgecrab(home.path())
+    let output = lingshu(home.path())
         .args(["auth", "list"])
         .output()
         .expect("run");
@@ -56,9 +56,9 @@ fn auth_list_includes_grok_line() {
 #[test]
 fn auth_status_grok_without_credentials() {
     let home = tempdir().expect("home");
-    fs::create_dir_all(home.path().join(".edgecrab")).expect("dir");
+    fs::create_dir_all(home.path().join(".lingshu")).expect("dir");
 
-    let output = edgecrab(home.path())
+    let output = lingshu(home.path())
         .args(["auth", "status", "grok"])
         .output()
         .expect("run");
@@ -70,7 +70,7 @@ fn auth_status_grok_without_credentials() {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("grok") || stdout.contains("xai"));
-    assert!(stdout.contains("edgecrab auth add grok"));
+    assert!(stdout.contains("lingshu auth add grok"));
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn auth_status_grok_with_mock_auth_json() {
     let home = tempdir().expect("home");
     write_xai_oauth_auth(home.path());
 
-    let output = edgecrab(home.path())
+    let output = lingshu(home.path())
         .args(["auth", "status", "grok"])
         .output()
         .expect("run");
@@ -98,9 +98,9 @@ fn auth_status_grok_with_mock_auth_json() {
 #[test]
 fn auth_add_grok_rejects_static_token() {
     let home = tempdir().expect("home");
-    fs::create_dir_all(home.path().join(".edgecrab")).expect("dir");
+    fs::create_dir_all(home.path().join(".lingshu")).expect("dir");
 
-    let output = edgecrab(home.path())
+    let output = lingshu(home.path())
         .args(["auth", "add", "grok", "--token", "not-valid"])
         .output()
         .expect("run");

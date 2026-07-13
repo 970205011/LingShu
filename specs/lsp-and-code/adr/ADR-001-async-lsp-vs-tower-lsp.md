@@ -2,13 +2,13 @@
 
 **Status**: Accepted  
 **Date**: 2025  
-**Deciders**: EdgeCrab architecture team
+**Deciders**: Lingshu architecture team
 
 ---
 
 ## Context
 
-EdgeCrab needs an LSP **client** library (not a server — it connects *to* language servers).
+Lingshu needs an LSP **client** library (not a server — it connects *to* language servers).
 Three realistic choices exist:
 
 1. `async-lsp` v0.2.3 (oxalica, MIT/Apache-2.0)
@@ -28,7 +28,7 @@ Three realistic choices exist:
                            ├──────────────┤
                            │  Tracing     │
                            ├──────────────┤
-  ServerSocket ──►        │ Concurrency  │   ──► handler (EdgeCrabClientHandler)
+  ServerSocket ──►        │ Concurrency  │   ──► handler (LingshuClientHandler)
   (send requests)         ├──────────────┤
                            │  Lifecycle   │
                            └──────────────┘
@@ -68,7 +68,7 @@ Key properties:
 
 Rationale:
 1. Only library with correct client-side API for sending arbitrary LSP requests
-2. Tower layer model aligns with EdgeCrab's principle of composable middleware
+2. Tower layer model aligns with Lingshu's principle of composable middleware
 3. `&mut self` eliminates the Arc<Mutex<>> cognitive overhead seen in tower-lsp
 4. Correct notification ordering is critical for document sync (didChange before hover)
 5. 460K downloads indicate real-world validation

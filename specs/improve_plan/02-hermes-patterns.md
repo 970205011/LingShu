@@ -1,6 +1,6 @@
 # 02 — Hermes Agent Patterns to Adopt
 
-Cross-reference: patterns from hermes-agent that EdgeCrab should adopt.
+Cross-reference: patterns from hermes-agent that Lingshu should adopt.
 
 ## Pattern 1: Flat Core Tools List (~36 tools)
 
@@ -31,11 +31,11 @@ Hermes _HERMES_CORE_TOOLS (36 tools):
 +------------------+--------------------------------------+
 ```
 
-**EdgeCrab equivalent**: Should reduce CORE_TOOLS from 173 to ~45
+**Lingshu equivalent**: Should reduce CORE_TOOLS from 173 to ~45
 by moving specialized tools to on-demand toolsets.
 
 ```
-EdgeCrab target CORE_TOOLS (~45 tools):
+Lingshu target CORE_TOOLS (~45 tools):
 +------------------+--------------------------------------+
 | Category         | Tools                                |
 +------------------+--------------------------------------+
@@ -95,10 +95,10 @@ MOVED TO ON-DEMAND TOOLSETS:
 ```
 
 ```rust
-// EdgeCrab BEFORE:
+// Lingshu BEFORE:
 "content": {"type": ["string", "null"], ...}
 
-// EdgeCrab AFTER (adopt Hermes pattern):
+// Lingshu AFTER (adopt Hermes pattern):
 "content": {"type": "string", ...}
 ```
 
@@ -112,7 +112,7 @@ If the LLM needs an empty file, it must explicitly write `""`.
 Hermes defines the ACP (editor integration) toolset as an explicit
 list that excludes clarify, send_message, TTS, image generation.
 
-EdgeCrab should do the same — define ACP_TOOLS as CORE_TOOLS minus
+Lingshu should do the same — define ACP_TOOLS as CORE_TOOLS minus
 an exclusion list (DRY principle).
 
 ```rust
@@ -140,7 +140,7 @@ When `web_search` is not available, Hermes strips the cross-reference
 from `browser_navigate`'s description. This prevents the LLM from
 hallucinating calls to unavailable tools.
 
-EdgeCrab should adopt this pattern for any tool schema that references
+Lingshu should adopt this pattern for any tool schema that references
 other tools by name.
 
 ## Pattern 5: Argument Type Coercion
@@ -149,4 +149,4 @@ other tools by name.
 
 LLMs frequently return numbers as strings ("42" instead of 42).
 Hermes coerces arguments to match their schema types before dispatch.
-EdgeCrab should adopt this to reduce InvalidArgs errors.
+Lingshu should adopt this to reduce InvalidArgs errors.

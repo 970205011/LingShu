@@ -4,11 +4,11 @@
 
 ```
    ┌────────────────────────────────────────────────────────────────┐
-   │              edgecrab-tools/checkpoint                         │
+   │              lingshu-tools/checkpoint                         │
    │                                                                │
    │   ┌──────────────────────────┐   ┌──────────────────────┐      │
    │   │ CheckpointStore (trait)  │──►│ FsCheckpointStore     │      │
-   │   │  - save(workspace)       │   │  ~/.edgecrab/         │      │
+   │   │  - save(workspace)       │   │  ~/.lingshu/         │      │
    │   │  - list(session)         │   │   checkpoints/<sid>/  │      │
    │   │  - restore(ckpt_id)      │   │  - hard-link Δ        │      │
    │   │  - prune()               │   │  - exclude rules      │      │
@@ -28,10 +28,10 @@
 
 | Action | Path |
 |--------|------|
-| **Refactor** | `crates/edgecrab-tools/src/tools/checkpoint.rs` — split into module: `mod.rs`, `store.rs`, `fs_store.rs`, `index.rs`, `excludes.rs` |
+| **Refactor** | `crates/lingshu-tools/src/tools/checkpoint.rs` — split into module: `mod.rs`, `store.rs`, `fs_store.rs`, `index.rs`, `excludes.rs` |
 | **New trait** | `CheckpointStore { save, list, restore, prune }` |
 | **Default impl** | `FsCheckpointStore` with hard-link Δ semantics (`std::fs::hard_link`) |
-| **Index** | `CheckpointIndex` using the existing `edgecrab-state` SQLite connection (new migration) |
+| **Index** | `CheckpointIndex` using the existing `lingshu-state` SQLite connection (new migration) |
 | **Excludes** | Default deny list: `target/`, `node_modules/`, `.git/`, `.venv/`, `__pycache__/`, `dist/`, `build/`, `*.lock` plus `.gitignore` honour |
 | **Config** | `checkpoint.max_per_session: 20`, `checkpoint.max_mb_per_session: 200`, `checkpoint.excludes: [...]` |
 | **Mutation footer integration** | Restore emits a `MutationRecord` per changed file → composes with feature 002 |

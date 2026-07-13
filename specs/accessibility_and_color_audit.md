@@ -1,4 +1,4 @@
-# EdgeCrab TUI — Accessibility & Colour Contrast Audit
+# Lingshu TUI — Accessibility & Colour Contrast Audit
 
 > **Standard:** WCAG 2.1 SC 1.4.3 (text: 4.5:1 AA, 7:1 AAA) and SC 1.4.11 (non-text UI: 3:1).  
 > **Background assumption:** dark terminal, luminance ≈ 0 (black = worst case).  
@@ -11,12 +11,12 @@
 
 | File | Role |
 |------|------|
-| `crates/edgecrab-cli/src/theme.rs` | Central `Theme` + new `TuiPalette` |
-| `crates/edgecrab-cli/src/tool_display.rs` | Tool-call spans (done/running/verbose) |
-| `crates/edgecrab-cli/src/markdown_render.rs` | Markdown → ratatui Lines |
-| `crates/edgecrab-cli/src/app.rs` | Banner, status bar, overlays |
-| `crates/edgecrab-cli/src/skin_engine.rs` | Built-in skin palettes |
-| `crates/edgecrab-cli/src/banner.rs` | Static banner (pre-TUI stdout) |
+| `crates/lingshu-cli/src/theme.rs` | Central `Theme` + new `TuiPalette` |
+| `crates/lingshu-cli/src/tool_display.rs` | Tool-call spans (done/running/verbose) |
+| `crates/lingshu-cli/src/markdown_render.rs` | Markdown → ratatui Lines |
+| `crates/lingshu-cli/src/app.rs` | Banner, status bar, overlays |
+| `crates/lingshu-cli/src/skin_engine.rs` | Built-in skin palettes |
+| `crates/lingshu-cli/src/banner.rs` | Static banner (pre-TUI stdout) |
 
 ---
 
@@ -187,7 +187,7 @@ To preserve the visual hierarchy ("primary > secondary > tertiary") without DIM:
 
 ### 4.3 DRY — single `TuiPalette` in `theme.rs`
 
-All WCAG-certified colour constants are declared **once** in `crates/edgecrab-cli/src/theme.rs`
+All WCAG-certified colour constants are declared **once** in `crates/lingshu-cli/src/theme.rs`
 as `pub mod palette`.  Downstream modules (`tool_display.rs`, `markdown_render.rs`,
 `app.rs`) import via `use crate::theme::palette as P;`.
 
@@ -203,7 +203,7 @@ extension**.
 
 ---
 
-## 5. Fixed Palette (`crates/edgecrab-cli/src/theme.rs` — `pub mod palette`)
+## 5. Fixed Palette (`crates/lingshu-cli/src/theme.rs` — `pub mod palette`)
 
 ```rust
 // ── Primary  (≥ 9 : 1 vs black, WCAG AAA) ──────────────────────────
@@ -301,7 +301,7 @@ asserts contrast ≥ 4.5 for every non-decorative palette constant.
 | Case | Handling |
 |------|---------|
 | Custom skin overrides to a failing colour | `SkinConfig::validate_contrast()` logs `tracing::warn!` but does not panic — users control their skin |
-| Light-background terminal | Not supported; EdgeCrab is designed for dark terminals. Banner + tool palette assume dark bg. |
+| Light-background terminal | Not supported; Lingshu is designed for dark terminals. Banner + tool palette assume dark bg. |
 | High-contrast OS mode | No specific handling — OS high-contrast typically overrides all terminal colours anyway |
 | Terminal with DIM disabled | DIM was removed from semantic text; no regression |
 | `Modifier::ITALIC` | No luminance effect; does not affect contrast compliance |

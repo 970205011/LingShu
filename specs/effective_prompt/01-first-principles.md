@@ -1,7 +1,7 @@
 # First Principles of Effective Agent Prompt Engineering
 
-> **From**: Analysis of Hermes Agent, Claude Code, and EdgeCrab architectures
-> **For**: Engineers building or modifying EdgeCrab's prompt builder
+> **From**: Analysis of Hermes Agent, Claude Code, and Lingshu architectures
+> **For**: Engineers building or modifying Lingshu's prompt builder
 
 ---
 
@@ -54,7 +54,7 @@ Every prompt engineering decision trades off between three axes:
   The **date/time** is near position 4 out of ~10 — every byte from position 4 onward
   is never cached because timestamps change every second.
 
-- *EdgeCrab* (before this fix) mirrored Hermes' ordering: timestamp at position 3/18.
+- *Lingshu* (before this fix) mirrored Hermes' ordering: timestamp at position 3/18.
   After the fix (see doc 07), timestamp moves to position 6/18, after all static guidance.
 
 **Quantified impact** (Anthropic prompt caching costs as of 2025):
@@ -91,7 +91,7 @@ All three codebases implement this:
 - *Hermes*: `if "memory_write" in tool_names: inject MEMORY_GUIDANCE`
 - *Claude Code*: `feature('KAIROS')` gates certain sections; `mcp_instructions` only
   injected when MCP servers are connected
-- *EdgeCrab*: `has_tool("memory_write")`, `has_tool("session_search")`, etc.
+- *Lingshu*: `has_tool("memory_write")`, `has_tool("session_search")`, etc.
 
 **Rule**: Every guidance constant must have a corresponding `has_tool()` guard unless it
 is a universal behavioral directive (identity, platform, tool enforcement).
@@ -134,9 +134,9 @@ Observed failure modes and their mitigations:
 ```
 
 Injection surfaces:
-1. **Context files** (AGENTS.md, .edgecrab.md, SOUL.md) — scanned by `scan_for_injection()`
-2. **Memory files** (~/.edgecrab/memories/) — written by the agent itself, should be re-scanned
-3. **Skills** (~/.edgecrab/skills/) — scanned by `skills_guard::scan_skill()` at install time
+1. **Context files** (AGENTS.md, .lingshu.md, SOUL.md) — scanned by `scan_for_injection()`
+2. **Memory files** (~/.lingshu/memories/) — written by the agent itself, should be re-scanned
+3. **Skills** (~/.lingshu/skills/) — scanned by `skills_guard::scan_skill()` at install time
 4. **MCP server outputs** — treated as untrusted; never injected into system prompt directly
 
 See doc [05-injection-security.md](05-injection-security.md) for the full threat model.
@@ -156,7 +156,7 @@ See doc [05-injection-security.md](05-injection-security.md) for the full threat
 *Claude Code* explicitly documents: "The system prompt is assembled once per session and
 cached in `STATE.systemPromptSectionCache`. Do NOT rebuild or mutate it mid-conversation."
 
-*EdgeCrab* follows the same contract: `session.cached_system_prompt` is immutable after the
+*Lingshu* follows the same contract: `session.cached_system_prompt` is immutable after the
 first turn. The only exception is FP33 (appending a compression note), which is
 a targeted append, not a full rebuild.
 
@@ -188,7 +188,7 @@ a targeted append, not a full rebuild.
 2. BUILD_DYNAMIC_SECTION:
    f. Date/time stamp + session ID + model name
    g. Execution environment (cwd, allowed paths — changes per session)
-   h. Context files (AGENTS.md, .edgecrab.md — changes with project)
+   h. Context files (AGENTS.md, .lingshu.md — changes with project)
    i. Memory sections (user memories — grows over time)
    j. Skills prompt (installed skills — changes after skill install/remove)
 
@@ -198,5 +198,5 @@ a targeted append, not a full rebuild.
    - NEVER rebuild stable_prefix mid-conversation
 ```
 
-This algorithm is implemented in EdgeCrab via `PromptBuilder::build_blocks()` — see
+This algorithm is implemented in Lingshu via `PromptBuilder::build_blocks()` — see
 [07-implementation.md](07-implementation.md) for the Rust code.

@@ -258,11 +258,11 @@ knows it will get what it needs without an extra read_file).
 |--------|------|
 | FP48 | Manual: run write_file → status bar should show amber |
 | FP48 | Manual: run terminal → status bar should show orange |
-| FP48 | Automated: `cargo test -p edgecrab-cli` |
+| FP48 | Automated: `cargo test -p lingshu-cli` |
 | FP49 | Manual: trigger 5s+ tool (web_extract) → running line shows `···  5s` |
 | FP50 | Manual: trigger 6s tool → status bar shifts to amber |
 | FP50 | Manual: trigger 16s tool → status bar shifts to orange |
-| FP51 | `cargo test -p edgecrab-tools -- write_file` (existing tests + new) |
+| FP51 | `cargo test -p lingshu-tools -- write_file` (existing tests + new) |
 | FP51 | New test: `write_file_error_includes_existing_content` |
 | FP52 | Schema string test: description contains "ONLY use for NEW files" |
 

@@ -2,15 +2,15 @@
 
 **Status:** Accepted  
 **Date:** 2026-04-12  
-**Authors:** EdgeCrab Team  
+**Authors:** Lingshu Team  
 
 ---
 
 ## Context
 
-The EdgeCrab gateway connects an AI agent to 15 messaging platforms (Telegram, Discord, Slack, WhatsApp, Signal, Email, SMS, Matrix, Mattermost, Feishu, WeCom, DingTalk, Home Assistant, Webhook, API Server). Misconfiguration can expose the agent to unauthorized users, leak conversations to unintended groups, or silently fail in ways that leave operators unaware.
+The Lingshu gateway connects an AI agent to 15 messaging platforms (Telegram, Discord, Slack, WhatsApp, Signal, Email, SMS, Matrix, Mattermost, Feishu, WeCom, DingTalk, Home Assistant, Webhook, API Server). Misconfiguration can expose the agent to unauthorized users, leak conversations to unintended groups, or silently fail in ways that leave operators unaware.
 
-A deep audit of both the EdgeCrab (`crates/edgecrab-gateway/`, `crates/edgecrab-cli/src/gateway_setup.rs`, `crates/edgecrab-cli/src/gateway_catalog.rs`) and hermes-agent (`gateway/run.py`, `gateway/pairing.py`, `hermes_cli/config.py`) codebases revealed **10 critical gaps** that this ADR addresses.
+A deep audit of both the Lingshu (`crates/lingshu-gateway/`, `crates/lingshu-cli/src/gateway_setup.rs`, `crates/lingshu-cli/src/gateway_catalog.rs`) and hermes-agent (`gateway/run.py`, `gateway/pairing.py`, `hermes_cli/config.py`) codebases revealed **10 critical gaps** that this ADR addresses.
 
 ---
 
@@ -35,7 +35,7 @@ A **message router** that accepts inbound messages from external platforms, disp
 
 ### Finding 1: Default-Open Gateway (CRITICAL)
 
-**Current behavior** (edgecrab `run.rs:1495`):
+**Current behavior** (lingshu `run.rs:1495`):
 ```rust
 // 4. If no allowlist is configured → open gateway
 if global_list.trim().is_empty() && platform_list.trim().is_empty() {
@@ -56,7 +56,7 @@ if not platform_allowlist and not global_allowlist:
 
 ### Finding 2: No Group Policy Controls (HIGH)
 
-**Current behavior**: EdgeCrab has no group chat policy system. All messages from groups are processed identically to DMs. There is no:
+**Current behavior**: Lingshu has no group chat policy system. All messages from groups are processed identically to DMs. There is no:
 - Enable/disable group ingress per platform
 - Require @mention in groups
 - Separate group allowlists
@@ -83,7 +83,7 @@ if self.pairing_store.is_approved(platform_name, user_id):
 
 ### Finding 4: No Unauthorized DM Behavior Policy (MEDIUM)
 
-**Current behavior**: When an unauthorized user sends a message, edgecrab always sends `"⛔ Unauthorized. Contact the bot administrator."` — there is no pairing flow trigger, no platform-configurable behavior.
+**Current behavior**: When an unauthorized user sends a message, lingshu always sends `"⛔ Unauthorized. Contact the bot administrator."` — there is no pairing flow trigger, no platform-configurable behavior.
 
 **hermes-agent comparison**: Hermes supports `unauthorized_dm_behavior: "pair" | "ignore"`:
 - `pair`: Generates a pairing code and sends instructions
@@ -99,7 +99,7 @@ if self.pairing_store.is_approved(platform_name, user_id):
 - Whether groups are enabled and what the policy is
 - Total approved pairing users
 
-**hermes-agent comparison**: Hermes logs a startup warning when no allowlists are configured but also lacks a comprehensive review screen. EdgeCrab can leapfrog here.
+**hermes-agent comparison**: Hermes logs a startup warning when no allowlists are configured but also lacks a comprehensive review screen. Lingshu can leapfrog here.
 
 **Fix**: Add a `SecurityPosture` analysis that computes and displays a per-platform security assessment with color-coded warnings.
 
@@ -186,7 +186,7 @@ A new `SecurityPosture` struct analyzes the current config and produces a summar
 │ Email      │ ✓ list │ n/a       │ 3 allowed          │
 └────────────┴────────┴───────────┴────────────────────┘
   ⚠ WARNING: Discord has no access restrictions!
-    Run: edgecrab gateway configure discord
+    Run: lingshu gateway configure discord
 ```
 
 ### D3: Group Policy per Platform
@@ -217,8 +217,8 @@ fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
 ### Phase 1: Security Core (auth hardening)
 
 **Files changed:**
-- `crates/edgecrab-gateway/src/run.rs`
-- `crates/edgecrab-core/src/config.rs`
+- `crates/lingshu-gateway/src/run.rs`
+- `crates/lingshu-core/src/config.rs`
 
 **Tasks:**
 1. Add `GroupPolicy` enum and `group_policy` field to per-platform configs
@@ -235,8 +235,8 @@ fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
 ### Phase 2: Security Review UX
 
 **Files changed:**
-- `crates/edgecrab-cli/src/gateway_catalog.rs`
-- `crates/edgecrab-cli/src/gateway_setup.rs`
+- `crates/lingshu-cli/src/gateway_catalog.rs`
+- `crates/lingshu-cli/src/gateway_setup.rs`
 
 **Tasks:**
 1. Add `SecurityPosture` struct with per-platform analysis
@@ -248,7 +248,7 @@ fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
 ### Phase 3: Allowlist Editor & Group Config UX
 
 **Files changed:**
-- `crates/edgecrab-cli/src/gateway_setup.rs`
+- `crates/lingshu-cli/src/gateway_setup.rs`
 
 **Tasks:**
 1. Interactive allowlist editor (list, add, remove, validate)
@@ -266,7 +266,7 @@ fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
 **Risk**: Existing users who upgrade without configuring allowlists will be locked out.
 **Mitigation**: 
 - Startup log prints explicit remediation steps
-- `edgecrab gateway configure` re-prompts for allowlists
+- `lingshu gateway configure` re-prompts for allowlists
 - `GATEWAY_ALLOW_ALL_USERS=true` is a one-line escape hatch
 
 ### WhatsApp Self-Chat + Groups

@@ -28,10 +28,10 @@
 
 use std::collections::HashMap;
 
-use edgecrab_command_catalog::{
+use lingshu_command_catalog::{
     SlashCommandSpec, SlashSurface, grouped_slash_commands_for_surface, slash_commands_for_surface,
 };
-use edgecrab_core::{DiscoveryAvailability, live_discovery_availability};
+use lingshu_core::{DiscoveryAvailability, live_discovery_availability};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ToolManagerMode {
@@ -257,7 +257,7 @@ pub enum CommandResult {
     /// Toggle the Shadow Judge completion oracle (on/off/toggle/status).
     SetShadowJudge(String),
     /// Resolve the current approval prompt from a slash command.
-    ApprovalChoice(edgecrab_core::ApprovalChoice),
+    ApprovalChoice(lingshu_core::ApprovalChoice),
     /// macOS permission diagnostics and bootstrap workflow.
     #[cfg(target_os = "macos")]
     MacosPermissions(String),
@@ -513,7 +513,7 @@ impl CommandRegistry {
         self.register(Command {
             name: "quit",
             aliases: &["exit", "q"],
-            description: "Exit EdgeCrab",
+            description: "Exit Lingshu",
             handler: |_| CommandResult::Exit,
         });
 
@@ -530,11 +530,11 @@ impl CommandRegistry {
             description: "Show version and build info",
             handler: |_| {
                 CommandResult::Output(format!(
-                    "EdgeCrab v{}\n\
+                    "Lingshu v{}\n\
                      Build: Rust {}\n\
                      Default model: copilot/gpt-4.1-mini\n\
-                     Crates: edgecrab-core, edgecrab-cli, edgecrab-tools, \
-                     edgecrab-state, edgecrab-acp, edgecrab-migrate",
+                     Crates: lingshu-core, lingshu-cli, lingshu-tools, \
+                     lingshu-state, lingshu-acp, lingshu-migrate",
                     env!("CARGO_PKG_VERSION"),
                     env!("CARGO_PKG_RUST_VERSION", "stable"),
                 ))
@@ -574,7 +574,7 @@ impl CommandRegistry {
             handler: |args| {
                 let trimmed = args.trim();
                 if trimmed.is_empty() {
-                    CommandResult::Output(edgecrab_core::MODEL_TRANSFER_USAGE.into())
+                    CommandResult::Output(lingshu_core::MODEL_TRANSFER_USAGE.into())
                 } else {
                     CommandResult::TransferModel(trimmed.to_string())
                 }
@@ -588,7 +588,7 @@ impl CommandRegistry {
             handler: |args| {
                 let trimmed = args.trim();
                 if trimmed.is_empty() {
-                    CommandResult::Output(edgecrab_core::SESSION_HANDOFF_USAGE.into())
+                    CommandResult::Output(lingshu_core::SESSION_HANDOFF_USAGE.into())
                 } else {
                     CommandResult::SessionHandoff(trimmed.to_string())
                 }
@@ -932,7 +932,7 @@ impl CommandRegistry {
                     return CommandResult::ShowMemory(trimmed.to_string());
                 }
                 let home =
-                    std::env::var("LINGSHU_HOME").unwrap_or_else(|_| "~/.edgecrab".to_string());
+                    std::env::var("LINGSHU_HOME").unwrap_or_else(|_| "~/.lingshu".to_string());
                 CommandResult::Output(format!(
                     "Memory store: {home}/memories/\n\
                      Format: §-delimited entries (MEMORY.md + USER.md)\n\
@@ -1023,21 +1023,21 @@ impl CommandRegistry {
                 {
                     "✓ API key: detected"
                 } else {
-                    "⚠ API key: none detected (run `edgecrab setup` to configure)"
+                    "⚠ API key: none detected (run `lingshu setup` to configure)"
                 };
 
                 let home =
-                    std::env::var("LINGSHU_HOME").unwrap_or_else(|_| "~/.edgecrab".to_string());
+                    std::env::var("LINGSHU_HOME").unwrap_or_else(|_| "~/.lingshu".to_string());
 
                 CommandResult::Output(format!(
-                    "EdgeCrab in-session diagnostics:\n\
+                    "Lingshu in-session diagnostics:\n\
                      ✓ Agent: running\n\
                      ✓ SQLite state: ok\n\
                      ✓ Tool registry: loaded\n\
                      {api_key_status}\n\
                      ✓ Config dir: {home}\n\
                      Skin: {home}/skin.yaml (use /skin reload to refresh)\n\
-                     \nFor full diagnostics run: edgecrab doctor"
+                     \nFor full diagnostics run: lingshu doctor"
                 ))
             },
         });
@@ -1084,7 +1084,7 @@ impl CommandRegistry {
         self.register(Command {
             name: "auth",
             aliases: &[],
-            description: "Inspect or mutate EdgeCrab-managed auth state",
+            description: "Inspect or mutate Lingshu-managed auth state",
             handler: |args| match crate::auth_cmd::command_from_slash_args(args) {
                 Ok(command) => CommandResult::AuthCommand(command),
                 Err(err) => CommandResult::Output(err),
@@ -1121,7 +1121,7 @@ impl CommandRegistry {
         self.register(Command {
             name: "uninstall",
             aliases: &[],
-            description: "Preview or execute EdgeCrab uninstall actions",
+            description: "Preview or execute Lingshu uninstall actions",
             handler: |args| match crate::uninstall_cmd::options_from_slash_args(args) {
                 Ok(options) => CommandResult::UninstallCommand(options),
                 Err(err) => CommandResult::Output(err),
@@ -1425,9 +1425,9 @@ impl CommandRegistry {
             description: "Approve the current prompt: /approve [once|session|always]",
             handler: |args| {
                 let choice = match args.trim().to_ascii_lowercase().as_str() {
-                    "" | "once" => edgecrab_core::ApprovalChoice::Once,
-                    "session" => edgecrab_core::ApprovalChoice::Session,
-                    "always" => edgecrab_core::ApprovalChoice::Always,
+                    "" | "once" => lingshu_core::ApprovalChoice::Once,
+                    "session" => lingshu_core::ApprovalChoice::Session,
+                    "always" => lingshu_core::ApprovalChoice::Always,
                     other => {
                         return CommandResult::Output(format!(
                             "Unknown approve scope '{other}'. Use: /approve [once|session|always]"
@@ -1442,7 +1442,7 @@ impl CommandRegistry {
             name: "deny",
             aliases: &["no"],
             description: "Deny the current approval or clarify prompt",
-            handler: |_| CommandResult::ApprovalChoice(edgecrab_core::ApprovalChoice::Deny),
+            handler: |_| CommandResult::ApprovalChoice(lingshu_core::ApprovalChoice::Deny),
         });
 
         self.register(Command {
@@ -1543,7 +1543,7 @@ impl CommandRegistry {
         self.register(Command {
             name: "reload-skills",
             aliases: &["reload_skills", "reloadskills"],
-            description: "Rescan ~/.edgecrab/skills and refresh slash commands",
+            description: "Rescan ~/.lingshu/skills and refresh slash commands",
             handler: |_| CommandResult::ReloadSkills,
         });
 
@@ -1671,7 +1671,7 @@ fn format_help_section(commands: &[&SlashCommandSpec]) -> String {
 }
 
 fn help_text() -> String {
-    let mut text = String::from("EdgeCrab slash commands:\n\n");
+    let mut text = String::from("Lingshu slash commands:\n\n");
     for (category, commands) in grouped_slash_commands_for_surface(SlashSurface::Cli) {
         text.push_str(category);
         text.push_str(":\n");
@@ -2106,7 +2106,7 @@ mod tests {
     fn dispatch_version_shows_version() {
         let reg = CommandRegistry::new();
         match reg.dispatch("/version") {
-            Some(CommandResult::Output(s)) => assert!(s.contains("EdgeCrab")),
+            Some(CommandResult::Output(s)) => assert!(s.contains("Lingshu")),
             _ => panic!("expected output"),
         }
     }
@@ -2280,19 +2280,19 @@ mod tests {
         assert!(matches!(
             reg.dispatch("/approve"),
             Some(CommandResult::ApprovalChoice(
-                edgecrab_core::ApprovalChoice::Once
+                lingshu_core::ApprovalChoice::Once
             ))
         ));
         assert!(matches!(
             reg.dispatch("/approve session"),
             Some(CommandResult::ApprovalChoice(
-                edgecrab_core::ApprovalChoice::Session
+                lingshu_core::ApprovalChoice::Session
             ))
         ));
         assert!(matches!(
             reg.dispatch("/deny"),
             Some(CommandResult::ApprovalChoice(
-                edgecrab_core::ApprovalChoice::Deny
+                lingshu_core::ApprovalChoice::Deny
             ))
         ));
     }

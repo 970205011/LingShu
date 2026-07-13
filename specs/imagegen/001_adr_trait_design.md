@@ -103,7 +103,7 @@ Full separate crate.
 ### Cons
 - Workspace overhead
 - Versioning complexity (must bump two crates)
-- Circular dependency risk: `edgecrab-tools` already depends on `edgequake-llm`
+- Circular dependency risk: `lingshu-tools` already depends on `edgequake-llm`
 - No benefit given edgequake-llm already has sub-modules per domain
 
 **Decision: REJECTED** (premature crate split; revisit if trait surface >3 impls)

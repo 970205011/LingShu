@@ -1,12 +1,12 @@
 # Spec 13: Parallel Tool Path-Overlap Detection
 
 **Priority:** P2 — Medium
-**Crate:** `edgecrab-tools` (registry.rs)
+**Crate:** `lingshu-tools` (registry.rs)
 **Cross-ref:** [09-assessment-round2.md](09-assessment-round2.md) Gap 4
 
 ## Problem
 
-EdgeCrab uses a binary `is_parallel_safe()` flag per tool type. Tools like
+Lingshu uses a binary `is_parallel_safe()` flag per tool type. Tools like
 `read_file` are parallel-safe (two reads never conflict). But `write_file`
 is marked sequential — even when writing to different files.
 
@@ -62,10 +62,10 @@ runs tools in parallel if no two tools share a common path.
 
 ## Implementation
 
-**File:** `crates/edgecrab-tools/src/registry.rs`
+**File:** `crates/lingshu-tools/src/registry.rs`
 **Change:** Add `fn path_arguments(&self) -> &[&str]` to `ToolHandler` trait.
 
-**File:** `crates/edgecrab-core/src/conversation.rs`
+**File:** `crates/lingshu-core/src/conversation.rs`
 **Change:** In `process_response`, replace the simple `is_parallel_safe()`
 check with path-overlap detection:
 

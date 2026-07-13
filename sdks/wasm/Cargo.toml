@@ -1,12 +1,12 @@
 [package]
-name = "edgecrab-wasm"
+name = "lingshu-wasm"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95.0"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/raphaelmansuy/edgecrab"
+repository = "https://github.com/970205011/lingshu"
 authors = ["Raphael Mansuy"]
-description = "WASM bindings for the EdgeCrab AI agent SDK — browser & edge runtime"
+description = "WASM bindings for the Lingshu AI agent SDK — browser & edge runtime"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Implementation Plan
+# Lingshu SDK — Implementation Plan
 
 > **Cross-references:** [SPEC](02-SPEC.md) | [ADR](05-ADR.md) | [ROADBLOCKS](07-ROADBLOCKS.md)
 
@@ -38,12 +38,12 @@ Shipping a tri-language SDK with native bindings, 90+ tools, and full API parity
 ## Phase 0: Foundation (Weeks 1–2)
 
 ### Goal
-Create `edgecrab-sdk-core` crate — the stable facade between the runtime and all bindings.
+Create `lingshu-sdk-core` crate — the stable facade between the runtime and all bindings.
 
 ### Deliverables
 
 ```
-crates/edgecrab-sdk-core/
+crates/lingshu-sdk-core/
   Cargo.toml
   src/
     lib.rs           # Re-exports
@@ -59,7 +59,7 @@ crates/edgecrab-sdk-core/
 
 ### Tasks
 
-- [ ] Create `crates/edgecrab-sdk-core/Cargo.toml` with deps on edgecrab-core, tools, state, security
+- [ ] Create `crates/lingshu-sdk-core/Cargo.toml` with deps on lingshu-core, tools, state, security
 - [ ] Define `SdkAgent` struct wrapping `Agent` with stable public methods
 - [ ] Define `SdkConfig` with builder pattern for all configuration
 - [ ] Define `SdkError` enum mirroring `AgentError` + `ToolError` variants
@@ -71,31 +71,31 @@ crates/edgecrab-sdk-core/
 - [ ] Write integration test: create agent → chat → verify result
 - [ ] Write integration test: create agent → stream → collect events
 - [ ] Write integration test: register custom tool → chat → tool executes
-- [ ] Add `edgecrab-sdk-core` to workspace `Cargo.toml`
+- [ ] Add `lingshu-sdk-core` to workspace `Cargo.toml`
 
 ### Exit Criteria
-- `cargo test -p edgecrab-sdk-core` passes
+- `cargo test -p lingshu-sdk-core` passes
 - All public types have `#[doc]` comments
-- `cargo doc -p edgecrab-sdk-core --no-deps` renders clean
+- `cargo doc -p lingshu-sdk-core --no-deps` renders clean
 
 ---
 
 ## Phase 1: Rust SDK (Weeks 3–5)
 
 ### Goal
-Publish `edgecrab-sdk` crate to crates.io — the Rust-native SDK.
+Publish `lingshu-sdk` crate to crates.io — the Rust-native SDK.
 
 ### Deliverables
 
 ```
-crates/edgecrab-sdk/
+crates/lingshu-sdk/
   Cargo.toml
   src/
     lib.rs           # Public API re-exports
-    prelude.rs       # use edgecrab_sdk::prelude::*;
-    macros.rs        # #[edgecrab::tool] proc macro (separate crate)
+    prelude.rs       # use lingshu_sdk::prelude::*;
+    macros.rs        # #[lingshu::tool] proc macro (separate crate)
 
-crates/edgecrab-sdk-macros/
+crates/lingshu-sdk-macros/
   Cargo.toml
   src/
     lib.rs           # Proc macro for @tool decorator
@@ -103,10 +103,10 @@ crates/edgecrab-sdk-macros/
 
 ### Tasks
 
-- [ ] Create `crates/edgecrab-sdk/Cargo.toml` re-exporting edgecrab-sdk-core
+- [ ] Create `crates/lingshu-sdk/Cargo.toml` re-exporting lingshu-sdk-core
 - [ ] Define `prelude` module with common imports
-- [ ] Create `edgecrab-sdk-macros` proc macro crate
-- [ ] Implement `#[edgecrab::tool]` macro that generates ToolHandler impl
+- [ ] Create `lingshu-sdk-macros` proc macro crate
+- [ ] Implement `#[lingshu::tool]` macro that generates ToolHandler impl
 - [ ] Write `examples/hello.rs` — minimal agent
 - [ ] Write `examples/streaming.rs` — streaming agent
 - [ ] Write `examples/custom_tool.rs` — custom tool with proc macro
@@ -118,7 +118,7 @@ crates/edgecrab-sdk-macros/
 - [ ] Publish v0.1.0 to crates.io
 
 ### Exit Criteria
-- `cargo add edgecrab-sdk` works
+- `cargo add lingshu-sdk` works
 - All 5 examples compile and run
 - `cargo doc` shows clean API documentation
 - CI pipeline green
@@ -128,7 +128,7 @@ crates/edgecrab-sdk-macros/
 ## Phase 2: Python SDK (Weeks 6–9)
 
 ### Goal
-Publish `edgecrab` Python package to PyPI with native bindings.
+Publish `lingshu` Python package to PyPI with native bindings.
 
 ### Deliverables
 
@@ -147,7 +147,7 @@ sdks/python/
     catalog.rs        # PyModelCatalog
     error.rs          # Python exception classes
   python/
-    edgecrab/
+    lingshu/
       __init__.py     # Top-level exports
       _native.pyi     # Type stubs for native module
       py.typed        # PEP 561 marker
@@ -180,7 +180,7 @@ sdks/python/
 - [ ] Publish v0.1.0 to PyPI
 
 ### Exit Criteria
-- `pip install edgecrab` works on all target platforms
+- `pip install lingshu` works on all target platforms
 - All examples run
 - Type stubs provide full autocomplete in VS Code
 - pytest suite passes
@@ -191,7 +191,7 @@ sdks/python/
 ## Phase 3: Node.js SDK (Weeks 10–12)
 
 ### Goal
-Publish `edgecrab` npm package with native bindings.
+Publish `lingshu` npm package with native bindings.
 
 ### Deliverables
 
@@ -239,7 +239,7 @@ sdks/node-v2/
 - [ ] Publish v0.1.0 to npm
 
 ### Exit Criteria
-- `npm install edgecrab` works on all target platforms
+- `npm install lingshu` works on all target platforms
 - All examples run
 - TypeScript types provide full autocomplete
 - Test suite passes
@@ -255,7 +255,7 @@ Documentation, examples, benchmarks, and CI hardening.
 ### Tasks
 
 - [ ] Write comprehensive documentation site (mdbook or similar)
-- [ ] Write migration guide from edgecrab-sdk v1 (HTTP client)
+- [ ] Write migration guide from lingshu-sdk v1 (HTTP client)
 - [ ] Write migration guide from competing SDKs (Claude, OpenAI, Pydantic AI)
 - [ ] Write cookbook with 10 real-world recipes
 - [ ] Run benchmarks: latency, memory, binary size vs competitors
@@ -283,11 +283,11 @@ Documentation, examples, benchmarks, and CI hardening.
 +--------------------------------------------------------------------+
 |                                                                    |
 |  Week 1-2:                                                         |
-|  edgecrab-sdk-core ─────────────────────────────────┐              |
+|  lingshu-sdk-core ─────────────────────────────────┐              |
 |       |                                              |              |
 |  Week 3-5:                                           |              |
-|  edgecrab-sdk (Rust) ──────┐                         |              |
-|  edgecrab-sdk-macros ──────┤                         |              |
+|  lingshu-sdk (Rust) ──────┐                         |              |
+|  lingshu-sdk-macros ──────┤                         |              |
 |       |                    |                         |              |
 |  Week 6-9:                 |                         |              |
 |  sdks/python ───────────┤ (depends on sdk-core)   |              |
@@ -300,7 +300,7 @@ Documentation, examples, benchmarks, and CI hardening.
 +--------------------------------------------------------------------+
 |                                                                    |
 |  PARALLEL TRACKS (can start in Phase 1):                           |
-|  - HTTP fallback client (edgecrab-client / @edgecrab/client)       |
+|  - HTTP fallback client (lingshu-client / @lingshu/client)       |
 |  - Documentation site scaffolding                                  |
 |  - CI pipeline for wheel/npm builds                                |
 +--------------------------------------------------------------------+

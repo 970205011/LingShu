@@ -6,11 +6,11 @@ Status: accepted
 
 Cross-reference sources:
 
-- CLI parsing: [`crates/edgecrab-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/cli_args.rs)
-- CLI dispatch: [`crates/edgecrab-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/main.rs)
-- Slash registry: [`crates/edgecrab-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/commands.rs)
-- TUI handlers: [`crates/edgecrab-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/app.rs)
-- User-facing docs: [`docs/005_cli/001_cli_architecture.md`](/Users/raphaelmansuy/Github/03-working/edgecrab/docs/005_cli/001_cli_architecture.md), [`docs/feature-docs/04-config-tui.md`](/Users/raphaelmansuy/Github/03-working/edgecrab/docs/feature-docs/04-config-tui.md)
+- CLI parsing: [`crates/lingshu-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/cli_args.rs)
+- CLI dispatch: [`crates/lingshu-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/main.rs)
+- Slash registry: [`crates/lingshu-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/commands.rs)
+- TUI handlers: [`crates/lingshu-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/app.rs)
+- User-facing docs: [`docs/005_cli/001_cli_architecture.md`](/Users/raphaelmansuy/Github/03-working/lingshu/docs/005_cli/001_cli_architecture.md), [`docs/feature-docs/04-config-tui.md`](/Users/raphaelmansuy/Github/03-working/lingshu/docs/feature-docs/04-config-tui.md)
 
 Legend:
 
@@ -31,10 +31,10 @@ Legend:
 
 | Surface | Status | Notes |
 |---|---|---|
-| `edgecrab --help` | green | Observed against the built binary; top-level subcommands and global flags match the clap tree in `cli_args.rs`. |
-| `edgecrab --version` and `edgecrab version` | green | Two different but coherent contracts: clap short version and richer runtime/provider report. |
-| `edgecrab status` | green | Observed against the built binary; reports live profile, config path, DB, model, gateway, and cron state. |
-| `edgecrab <top-level-subcommand> --help` | green | Observed for every documented top-level terminal command: `profile`, `completion`, `setup`, `doctor`, `migrate`, `acp`, `version`, `whatsapp`, `status`, `sessions`, `config`, `tools`, `mcp`, `plugins`, `cron`, `gateway`, `skills`. |
+| `lingshu --help` | green | Observed against the built binary; top-level subcommands and global flags match the clap tree in `cli_args.rs`. |
+| `lingshu --version` and `lingshu version` | green | Two different but coherent contracts: clap short version and richer runtime/provider report. |
+| `lingshu status` | green | Observed against the built binary; reports live profile, config path, DB, model, gateway, and cron state. |
+| `lingshu <top-level-subcommand> --help` | green | Observed for every documented top-level terminal command: `profile`, `completion`, `setup`, `doctor`, `migrate`, `acp`, `version`, `whatsapp`, `status`, `sessions`, `config`, `tools`, `mcp`, `plugins`, `cron`, `gateway`, `skills`. |
 | Global runtime flags: `--model`, `--toolset`, `--session`, `--continue`, `--resume`, `--quiet`, `--config`, `--debug`, `--no-banner`, `--profile` | green | Parsed centrally and fed into startup or subcommand routing with explicit conflict handling for `--profile` + `--config`. |
 | Session/bootstrap flags: `--worktree`, `--skill` | green | Genuinely implemented rather than decorative; worktree is best-effort and degrades with an explicit warning instead of aborting startup. |
 

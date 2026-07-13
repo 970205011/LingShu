@@ -13,20 +13,20 @@ path = "src/main.rs"
 
 [features]
 default = ["bedrock-model-discovery"]
-bedrock-model-discovery = ["edgecrab-core/bedrock-model-discovery"]
+bedrock-model-discovery = ["lingshu-core/bedrock-model-discovery"]
 termux = []
 
 [dependencies]
-edgecrab-command-catalog = { workspace = true }
-edgecrab-core = { workspace = true }
-edgecrab-plugins = { workspace = true }
-edgecrab-types = { workspace = true }
-edgecrab-state = { workspace = true }
-edgecrab-tools = { workspace = true }
-edgecrab-cron = { workspace = true }
-edgecrab-acp = { workspace = true }
-edgecrab-gateway = { workspace = true }
-edgecrab-proxy = { workspace = true }
+lingshu-command-catalog = { workspace = true }
+lingshu-core = { workspace = true }
+lingshu-plugins = { workspace = true }
+lingshu-types = { workspace = true }
+lingshu-state = { workspace = true }
+lingshu-tools = { workspace = true }
+lingshu-cron = { workspace = true }
+lingshu-acp = { workspace = true }
+lingshu-gateway = { workspace = true }
+lingshu-proxy = { workspace = true }
 edgequake-llm = { workspace = true }
 clap = { workspace = true }
 ratatui = { workspace = true }

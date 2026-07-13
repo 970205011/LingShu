@@ -21,30 +21,30 @@ parallel investments here:
    directly, so a plugin can do its own reasoning, summarisation, or
    classification calls without re-implementing provider auth.
 
-EdgeCrab today has the WASM/Lua plugin crate (`edgecrab-plugins`) but
+Lingshu today has the WASM/Lua plugin crate (`lingshu-plugins`) but
 none of the three hooks. This is the difference between a closed
 product and a platform.
 
 ## The Gap
 
-| Hermes capability | EdgeCrab status |
+| Hermes capability | Lingshu status |
 |-------------------|-----------------|
 | Subclass-able provider profile | No public trait stable for external impls; `LLMProvider` exists internally but not exposed via SDK |
 | Override built-in tool from plugin | No; plugin can add tools, not replace |
 | Plugin handle on the live LLM (`ctx.llm`) | No; plugin sandbox cannot call the provider |
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
-`edgecrab-plugins` is documented in `AGENTS.md` but the only extension
+`lingshu-plugins` is documented in `AGENTS.md` but the only extension
 point is "add a new tool via inventory!" — which is **compile-time** and
-requires recompiling EdgeCrab. Hermes' Python hooks are runtime and
-distributable via `pip install hermes-plugin-mycorp`. EdgeCrab needs a
+requires recompiling Lingshu. Hermes' Python hooks are runtime and
+distributable via `pip install hermes-plugin-mycorp`. Lingshu needs a
 similar runtime-loadable plugin surface with three explicit hooks.
 
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Related: [030-transform-llm-output-hook/](../030-transform-llm-output-hook/) (sibling plugin hook)

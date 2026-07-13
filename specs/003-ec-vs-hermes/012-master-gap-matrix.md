@@ -8,7 +8,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Core harness
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | ReAct loop | ✅ | ✅ | Parity | — |
 | Streaming | ✅ | ✅ | Parity | — |
@@ -30,7 +30,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Tools
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | File/terminal/web/browser core | ✅ | ✅ | Parity | — |
 | web_crawl | ❌ | ✅ | EC only | EC |
@@ -50,7 +50,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Gateway
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | Telegram/Discord/Slack/… core | ✅ | ✅ | Parity | — |
 | Teams/Google Chat/LINE | ✅ plugin | ❌ | Hermes | Hermes |
@@ -68,7 +68,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Models & auth
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | Provider count | 30+ | 19 | Hermes | Hermes |
 | OAuth subscriptions (big 4) | ✅ | ✅ | Parity | — |
@@ -84,7 +84,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Memory & skills
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | MEMORY.md / USER.md | ✅ | ✅ | Parity | — |
 | Memory write approval | ✅ | ✅ | Parity | — |
@@ -98,7 +98,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Security
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | Path/SSRF/command guards | ✅ | ✅ | Parity | — |
 | Smart approval (LLM) | ✅ | ✅ | Parity | — |
@@ -111,7 +111,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## UX & surfaces
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | Modern TUI | ✅ React | ✅ ratatui | ≠ | H component / EC perf |
 | Desktop Electron | ✅ | ❌ | Hermes | Hermes |
@@ -126,7 +126,7 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Extensibility
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | Python plugins | ✅ 100+ | ❌ | Hermes | Hermes |
 | Provider plugins | ✅ | ❌ gap 009 | Hermes | Hermes |
@@ -140,18 +140,18 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 
 ## Engineering
 
-| Feature | Hermes | EdgeCrab | Status | Leader |
+| Feature | Hermes | Lingshu | Status | Leader |
 |---------|--------|----------|--------|--------|
 | Test count | ~25k | ~650+ | Hermes | Hermes |
 | Clippy/type safety | N/A | ✅ strict | EC | EC |
-| `edgecrab migrate` | N/A | ✅ | EC | EC |
+| `lingshu migrate` | N/A | ✅ | EC | EC |
 | Monolith hotspot | tui_gateway | app.rs | Both debt | — |
 
 ---
 
 ## Score summary (rough)
 
-| Category | Hermes wins | EdgeCrab wins | Parity |
+| Category | Hermes wins | Lingshu wins | Parity |
 |----------|-------------|---------------|--------|
 | Core harness | 1 | 4 | 9 |
 | Tools | 8 | 4 | 6 |
@@ -163,11 +163,11 @@ Single cross-reference table. Status from code inspection + [001-gap-analysis-v1
 | Extensibility | 4 | 2 | 2 |
 | Engineering | 1 | 3 | 1 |
 
-**Interpretation:** Hermes wins **breadth** (plugins, platforms, providers, ops features). EdgeCrab wins **depth** on coding-agent integrity (LSP, shadow judge, steering, mutation footer) and **deployability** (binary, SDK, migration).
+**Interpretation:** Hermes wins **breadth** (plugins, platforms, providers, ops features). Lingshu wins **depth** on coding-agent integrity (LSP, shadow judge, steering, mutation footer) and **deployability** (binary, SDK, migration).
 
 ---
 
-## Open EdgeCrab gaps (from roadmap)
+## Open Lingshu gaps (from roadmap)
 
 Priority items still **not** at Hermes parity:
 

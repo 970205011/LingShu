@@ -1,4 +1,4 @@
-# 000 — EdgeCrab vs Hermes Agent: Assessment Index
+# 000 — Lingshu vs Hermes Agent: Assessment Index
 
 **Status:** Draft (June 2026)  
 **Scope:** Brutal, first-principles, feature-by-feature comparison of two agent runtimes  
@@ -6,15 +6,15 @@
 
 | Agent | Path | Language | Role |
 |-------|------|----------|------|
-| **EdgeCrab (EC)** | `/Users/raphaelmansuy/Github/03-working/edgecrab` | Rust 2024 | Spiritual successor; Hermes-parity + Rust-native bets |
+| **Lingshu (EC)** | `/Users/raphaelmansuy/Github/03-working/lingshu` | Rust 2024 | Spiritual successor; Hermes-parity + Rust-native bets |
 | **Hermes / NousHermes** | `/Users/raphaelmansuy/Github/03-working/hermes-agent` | Python 3.11+ | Reference implementation; broad ecosystem, plugin-first |
 
 ---
 
 ## Why this folder exists
 
-`specs/001-gap-analysis-v14/` tracks **Hermes → EdgeCrab porting gaps** (30 numbered features).  
-`specs/002-tui-hemes-vs-edgecrab/` tracks **TUI parity only**.
+`specs/001-gap-analysis-v14/` tracks **Hermes → Lingshu porting gaps** (30 numbered features).  
+`specs/002-tui-hemes-vs-lingshu/` tracks **TUI parity only**.
 
 This folder (`003-ec-vs-hermes`) is the **neutral cross-ref**: what each agent *is*, what each *does better*, and where parity claims are honest vs marketing.
 
@@ -51,23 +51,23 @@ This folder (`003-ec-vs-hermes`) is the **neutral cross-ref**: what each agent *
 
 ## Headline numbers (verified June 2026)
 
-| Metric | EdgeCrab | Hermes |
+| Metric | Lingshu | Hermes |
 |--------|----------|--------|
 | Workspace crates / top-level modules | 20 Rust crates | Monolith + `hermes_cli/`, `tools/`, `gateway/`, `plugins/` |
-| Built-in slash commands (catalog) | 84 (`edgecrab-command-catalog`) | 75 (`hermes_cli/commands.py`) |
+| Built-in slash commands (catalog) | 84 (`lingshu-command-catalog`) | 75 (`hermes_cli/commands.py`) |
 | Core tool handlers (approx.) | ~75 core + 25 LSP + MCP ext | ~71 built-in + plugin-gated |
-| Gateway platform adapters (built-in) | 17 (`edgecrab-gateway/src/*.rs`) | ~20 built-in + ~10 plugin platforms |
+| Gateway platform adapters (built-in) | 17 (`lingshu-gateway/src/*.rs`) | ~20 built-in + ~10 plugin platforms |
 | Model providers (catalog/registry) | 19 YAML providers | 30+ registry + auto-extended plugins |
 | Test suite (order of magnitude) | ~650+ Rust tests | ~25k pytest tests (~1.25k files) |
-| Default agent home | `~/.edgecrab/` | `~/.hermes/` |
-| Migration path | `edgecrab migrate` from Hermes | `hermes claw migrate` from OpenClaw |
+| Default agent home | `~/.lingshu/` | `~/.hermes/` |
+| Migration path | `lingshu migrate` from Hermes | `hermes claw migrate` from OpenClaw |
 
 ---
 
 ## Related specs (do not duplicate)
 
 - Gap backlog: [specs/001-gap-analysis-v14/999-roadmap.md](../001-gap-analysis-v14/999-roadmap.md)
-- TUI deep-dive: [specs/002-tui-hemes-vs-edgecrab/](../002-tui-hemes-vs-edgecrab/)
+- TUI deep-dive: [specs/002-tui-hemes-vs-lingshu/](../002-tui-hemes-vs-lingshu/)
 - EC dev guide: [AGENTS.md](../../AGENTS.md)
 
 ---

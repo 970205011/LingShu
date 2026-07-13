@@ -5,7 +5,7 @@ use crate::plugins::PluginManager;
 use crate::runtime::build_tool_registry;
 
 /// Environment variables checked for API key status.
-/// Source: hermes-agent `dump.py` + edgecrab-specific additions.
+/// Source: hermes-agent `dump.py` + lingshu-specific additions.
 const API_KEY_VARS: &[&str] = &[
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
@@ -49,7 +49,7 @@ pub fn redact_key(key: &str) -> String {
 /// Output is intentionally ANSI-free for copy-paste into Discord/GitHub.
 pub fn run_dump(show_keys: bool) -> String {
     let mut out = String::new();
-    out.push_str("--- edgecrab dump ---\n");
+    out.push_str("--- lingshu dump ---\n");
 
     // Section 1: Environment
     out.push_str(&format!("version:    {}\n", env!("CARGO_PKG_VERSION")));
@@ -70,7 +70,7 @@ pub fn run_dump(show_keys: bool) -> String {
     ));
 
     // Section 2: Configuration
-    let home = edgecrab_core::edgecrab_home();
+    let home = lingshu_core::lingshu_home();
     out.push_str(&format!("home:       {}\n", home.display()));
 
     let config_path = home.join("config.yaml");
@@ -368,7 +368,7 @@ mod tests {
     #[test]
     fn dump_output_has_markers() {
         let output = run_dump(false);
-        assert!(output.starts_with("--- edgecrab dump ---\n"));
+        assert!(output.starts_with("--- lingshu dump ---\n"));
         assert!(output.ends_with("--- end dump ---\n"));
     }
 

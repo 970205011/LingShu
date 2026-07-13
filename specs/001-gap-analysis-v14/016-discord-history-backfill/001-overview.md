@@ -14,9 +14,9 @@ context. The agent now has memory of what came before it.
 
 ## The Gap
 
-EdgeCrab's Discord adapter starts every conversation cold.
+Lingshu's Discord adapter starts every conversation cold.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 User in a long-running Discord channel says "remember when we agreed
 on the postgres schema?" — the agent has nothing to reference and must
@@ -25,6 +25,6 @@ ask. Bad first impression. Easy fix.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

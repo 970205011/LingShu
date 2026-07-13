@@ -13,15 +13,15 @@
 - [018_remote_plugin_search_tui] — remote plugin search/browser overlay
 - [016_implementation_plan] — Phase 1.5 step-by-step implementation sequencing
 
-**EdgeCrab source files (CODE IS LAW):**
-- `crates/edgecrab-cli/src/app.rs` — `App` struct, overlay state fields, key-event dispatch, render loop
-- `crates/edgecrab-cli/src/fuzzy_selector.rs` — `FuzzySelector<T>`, `FuzzyItem` trait
-- `crates/edgecrab-cli/src/commands.rs` — `CommandRegistry`, `CommandResult` enum
-- `crates/edgecrab-cli/src/plugins.rs` — `PluginManager`, `Plugin`, `PluginSource`, `PluginHook`
-- `crates/edgecrab-cli/src/plugins_cmd.rs` — `PluginAction`, `run()`, `list_plugins()`
-- `crates/edgecrab-cli/src/theme.rs` — `Theme` struct and color constants
-- `crates/edgecrab-cli/src/mcp_catalog.rs` — MCP overlay pattern (reference for provider picker)
-- `crates/edgecrab-core/src/config.rs` — `AppConfig`, `McpServerConfig`, config persistence
+**Lingshu source files (CODE IS LAW):**
+- `crates/lingshu-cli/src/app.rs` — `App` struct, overlay state fields, key-event dispatch, render loop
+- `crates/lingshu-cli/src/fuzzy_selector.rs` — `FuzzySelector<T>`, `FuzzyItem` trait
+- `crates/lingshu-cli/src/commands.rs` — `CommandRegistry`, `CommandResult` enum
+- `crates/lingshu-cli/src/plugins.rs` — `PluginManager`, `Plugin`, `PluginSource`, `PluginHook`
+- `crates/lingshu-cli/src/plugins_cmd.rs` — `PluginAction`, `run()`, `list_plugins()`
+- `crates/lingshu-cli/src/theme.rs` — `Theme` struct and color constants
+- `crates/lingshu-cli/src/mcp_catalog.rs` — MCP overlay pattern (reference for provider picker)
+- `crates/lingshu-core/src/config.rs` — `AppConfig`, `McpServerConfig`, config persistence
 
 **hermes-agent source files (CODE IS LAW — reference implementation):**
 - `hermes-agent/hermes_cli/skills_config.py` — `skills_command()`, `_select_platform()`, `save_disabled_skills()`
@@ -43,7 +43,7 @@
 **First-Principles Design Rules** (derived from the above):
 
 1. Toggle MUST be instant — no restart required (plugins are loaded per-agent-turn, not at startup).
-2. Toggle state MUST persist to `~/.edgecrab/config.yaml` immediately on confirm.
+2. Toggle state MUST persist to `~/.lingshu/config.yaml` immediately on confirm.
 3. The UI MUST provide a live token-cost estimate that updates as items are toggled.
 4. Disabling a plugin MUST NOT delete it — a disabled plugin stays on disk, invisible to the LLM.
 5. Platform-scoped toggles MUST fall back gracefully to the global state when no platform-specific rule exists.
@@ -52,9 +52,9 @@
 
 ## 1. Scope and Relationship to Existing Overlays
 
-### 1.1 Existing Overlay Inventory (CODE IS LAW — `crates/edgecrab-cli/src/app.rs`)
+### 1.1 Existing Overlay Inventory (CODE IS LAW — `crates/lingshu-cli/src/app.rs`)
 
-EdgeCrab already ships these ratatui overlays (verified by reading `App` struct fields at lines ~2923–2989 of `app.rs`):
+Lingshu already ships these ratatui overlays (verified by reading `App` struct fields at lines ~2923–2989 of `app.rs`):
 
 | Overlay State Field | Triggered By | Widget type | Key source lines |
 |---|---|---|---|
@@ -72,13 +72,13 @@ FuzzySelector<PluginToggleEntry>   →   plugin_toggle overlay
 ```
 
 **WHY reuse FuzzySelector rather than a separate multi-select widget?**  
-`FuzzySelector<T>` (defined in `crates/edgecrab-cli/src/fuzzy_selector.rs`) already provides: scrolling, fuzzy search, j/k navigation, page up/down, and `current()` selection. To support multi-check we store the checked state inside the item (like `ToolManagerCheckState` in `app.rs`) and handle SPACE to toggle it. This is identical to how `tool_manager` works (see `toggle_tool_manager_selected()` at ~10138 in `app.rs`) — zero new TUI infrastructure needed.
+`FuzzySelector<T>` (defined in `crates/lingshu-cli/src/fuzzy_selector.rs`) already provides: scrolling, fuzzy search, j/k navigation, page up/down, and `current()` selection. To support multi-check we store the checked state inside the item (like `ToolManagerCheckState` in `app.rs`) and handle SPACE to toggle it. This is identical to how `tool_manager` works (see `toggle_tool_manager_selected()` at ~10138 in `app.rs`) — zero new TUI infrastructure needed.
 
 ### 1.2 Plugin Kinds and Their Toggle Flows
 
 | Plugin Kind | Defined In | Toggle Flow | Provider Wizard? |
 |---|---|---|---|
-| **SkillPlugin** | `.edgecrab/plugins/<n>/SKILL.md` | Global or per-platform toggle | No |
+| **SkillPlugin** | `.lingshu/plugins/<n>/SKILL.md` | Global or per-platform toggle | No |
 | **ToolServerPlugin** | `plugin.toml` with `tools` entries | Global or per-platform toggle | Yes (env vars) |
 | **ScriptPlugin** | `plugin.toml` with `hooks` entries | Global toggle | No |
 | **McpPlugin** | `mcp_servers:` config | Handled by existing `/mcp` overlay | Out of scope |
@@ -104,9 +104,9 @@ Dependency Inversion:   App.open_*()         depends on FuzzySelector<T>, not co
 ### 2.2 New Types Required
 
 ```rust
-// NEW FILE: crates/edgecrab-cli/src/plugin_toggle.rs
-// Pattern source: crates/edgecrab-cli/src/app.rs (ToolManagerEntry, ToolManagerCheckState)
-// Trait source:   crates/edgecrab-cli/src/fuzzy_selector.rs (FuzzyItem)
+// NEW FILE: crates/lingshu-cli/src/plugin_toggle.rs
+// Pattern source: crates/lingshu-cli/src/app.rs (ToolManagerEntry, ToolManagerCheckState)
+// Trait source:   crates/lingshu-cli/src/fuzzy_selector.rs (FuzzyItem)
 
 /// Which platform scope this plugin toggle targets.
 /// None = global (affects all platforms that don't have an override).
@@ -175,7 +175,7 @@ impl FuzzyItem for PluginToggleEntry {
 
 ### 2.3 App State Additions
 
-**In `crates/edgecrab-cli/src/app.rs` `App` struct** (alongside existing `tool_manager: FuzzySelector<ToolManagerEntry>` field, ~line 2959):
+**In `crates/lingshu-cli/src/app.rs` `App` struct** (alongside existing `tool_manager: FuzzySelector<ToolManagerEntry>` field, ~line 2959):
 
 ```rust
 // Plugin toggle overlay (activated by /plugins toggle or /plugins config)
@@ -189,7 +189,7 @@ plugin_toggle_status_note: Option<String>,
 ### 2.4 DRY Helper Functions (no duplication with tool_manager)
 
 ```rust
-// All in crates/edgecrab-cli/src/app.rs — private impl App { … }
+// All in crates/lingshu-cli/src/app.rs — private impl App { … }
 // Naming mirrors tool_manager counterparts (see app.rs ~10088–10222)
 fn build_plugin_toggle_entries(scope: &PluginScope) -> Vec<PluginToggleEntry>;
 fn open_plugin_toggle(&mut self, scope: PluginScope);
@@ -210,7 +210,7 @@ Exact naming mirrors the `tool_manager` counterparts in `app.rs`:
 
 ### 3.1 Key Bindings (CODE IS LAW — must match existing overlays)
 
-Source: `crates/edgecrab-cli/src/app.rs`, key-handler block `if self.tool_manager.active { … }` (~line 7026); and `FuzzySelector` nav methods in `crates/edgecrab-cli/src/fuzzy_selector.rs` (`move_up`, `move_down`, `page_up`, `page_down`):
+Source: `crates/lingshu-cli/src/app.rs`, key-handler block `if self.tool_manager.active { … }` (~line 7026); and `FuzzySelector` nav methods in `crates/lingshu-cli/src/fuzzy_selector.rs` (`move_up`, `move_down`, `page_up`, `page_down`):
 
 | Key | Action |
 |---|---|
@@ -251,7 +251,7 @@ Source: `crates/edgecrab-cli/src/app.rs`, key-handler block `if self.tool_manage
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-### 3.3 Visual Design Rules (CODE IS LAW — match ratatui theme in `crates/edgecrab-cli/src/theme.rs`)
+### 3.3 Visual Design Rules (CODE IS LAW — match ratatui theme in `crates/lingshu-cli/src/theme.rs`)
 
 | Element | Style |
 |---|---|
@@ -334,10 +334,10 @@ fn estimate_tool_tokens(schema_json: &str) -> usize {
 - `<name>` → toggle that specific plugin non-interactively, persist, print result
 - `--platform <p>` → scope the toggle to a specific platform
 
-**Command registration:** `crates/edgecrab-cli/src/commands.rs`, `COMMAND_REGISTRY` (see [010_cli_commands] §2 for the full `CommandDef` entry).  
+**Command registration:** `crates/lingshu-cli/src/commands.rs`, `COMMAND_REGISTRY` (see [010_cli_commands] §2 for the full `CommandDef` entry).  
 **Full TUI spec:** [010_cli_commands] §3.9b for command surface; this document (§3, §5, §6) for overlay internals.
 
-**TUI activation path** (mirrors `open_tool_manager` from `crates/edgecrab-cli/src/app.rs` ~10088):
+**TUI activation path** (mirrors `open_tool_manager` from `crates/lingshu-cli/src/app.rs` ~10088):
 
 ```rust
 // In AppState.handle_command():
@@ -412,7 +412,7 @@ fn persist_plugin_toggle_to_config(
 }
 ```
 
-> **DRY note:** The config fields `plugins.disabled` and `plugins.platform_disabled` are already specified in [011_config_schema] §3. This function is the **only** place in the codebase that writes plugin disable state. All readers call `config.is_plugin_enabled(name, platform)` (to be added in `crates/edgecrab-core/src/config.rs`). Pattern reference: `persist_tool_filters_to_config()` in `crates/edgecrab-cli/src/app.rs` (~line 998).
+> **DRY note:** The config fields `plugins.disabled` and `plugins.platform_disabled` are already specified in [011_config_schema] §3. This function is the **only** place in the codebase that writes plugin disable state. All readers call `config.is_plugin_enabled(name, platform)` (to be added in `crates/lingshu-core/src/config.rs`). Pattern reference: `persist_tool_filters_to_config()` in `crates/lingshu-cli/src/app.rs` (~line 998).
 
 ### 4.4 ESC Cancel — No Persistence
 
@@ -448,10 +448,10 @@ The wizard runs in sequence (one plugin at a time) before persisting.
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Implementation:** Reuse the existing `CredentialPromptState` in `crates/edgecrab-cli/src/app.rs` (search for `CredentialPromptState` / `SecretInput` overlay — this overlay is already used by the MCP install flow in `mcp_support.rs`). Do NOT create a new masked-input widget.
+**Implementation:** Reuse the existing `CredentialPromptState` in `crates/lingshu-cli/src/app.rs` (search for `CredentialPromptState` / `SecretInput` overlay — this overlay is already used by the MCP install flow in `mcp_support.rs`). Do NOT create a new masked-input widget.
 
 ```rust
-// Already in crates/edgecrab-cli/src/app.rs (CredentialPromptState ~line 1492):
+// Already in crates/lingshu-cli/src/app.rs (CredentialPromptState ~line 1492):
 struct CredentialPromptState {
     label: String,
     prompt: String,
@@ -460,7 +460,7 @@ struct CredentialPromptState {
 }
 ```
 
-The plugin wizard pushes items from `plugin.required_environment_variables` into this existing overlay, one at a time. Each confirmed value is written to `~/.edgecrab/.env` via the existing `write_env_var()` helper.
+The plugin wizard pushes items from `plugin.required_environment_variables` into this existing overlay, one at a time. Each confirmed value is written to `~/.lingshu/.env` via the existing `write_env_var()` helper.
 
 If the user presses Esc during the wizard:
 - That plugin is kept in the "enabled" set (the toggle change is preserved)
@@ -499,7 +499,7 @@ The wizard shows a provider picker **before** the env-var prompts:
 └──────────────────────────────────────────────────────────┘
 ```
 
-**Implementation:** Reuse `FuzzySelector<ProviderEntry>` — the same pattern used by the MCP install wizard in `crates/edgecrab-cli/src/mcp_support.rs`. Provider list comes from `plugin.toml` `[[providers]]` entries (see [003_manifest] §4 for the `providers` array schema).
+**Implementation:** Reuse `FuzzySelector<ProviderEntry>` — the same pattern used by the MCP install wizard in `crates/lingshu-cli/src/mcp_support.rs`. Provider list comes from `plugin.toml` `[[providers]]` entries (see [003_manifest] §4 for the `providers` array schema).
 
 ---
 
@@ -667,7 +667,7 @@ ShowPluginToggle {
 
 ## 9. Render Function Specification
 
-**Location:** `crates/edgecrab-cli/src/app.rs` `render_plugin_toggle()` — modelled after `render_tool_manager()` (~line 18254 in `app.rs`). Registered at the bottom of the render dispatch, alongside `if self.tool_manager.active { self.render_tool_manager(frame, frame.area()); }`.
+**Location:** `crates/lingshu-cli/src/app.rs` `render_plugin_toggle()` — modelled after `render_tool_manager()` (~line 18254 in `app.rs`). Registered at the bottom of the render dispatch, alongside `if self.tool_manager.active { self.render_tool_manager(frame, frame.area()); }`.
 
 ```rust
 fn render_plugin_toggle(&self, frame: &mut Frame, area: Rect) {
@@ -756,7 +756,7 @@ fn render_plugin_toggle_footer(&self, frame: &mut Frame, area: Rect) {
 
 ## 10. Config Schema (Reference — DRY)
 
-> **Do NOT duplicate config field definitions here.** See [011_config_schema] §3 for canonical definitions. Config persistence uses `crates/edgecrab-core/src/config.rs` `AppConfig::save()`.
+> **Do NOT duplicate config field definitions here.** See [011_config_schema] §3 for canonical definitions. Config persistence uses `crates/lingshu-core/src/config.rs` `AppConfig::save()`.
 
 **Summary of relevant keys** (for quick reference — definitions live in 011):
 
@@ -812,13 +812,13 @@ Total context: ~220 tokens  (2 enabled, 1 disabled)
 ## 13. Implementation Notes for Reviewers
 
 ### Do Use
-- `FuzzySelector<PluginToggleEntry>` — `crates/edgecrab-cli/src/fuzzy_selector.rs`
-- `FuzzyItem` trait — `crates/edgecrab-cli/src/fuzzy_selector.rs`
-- `CredentialPromptState` — `crates/edgecrab-cli/src/app.rs` (~line 1492)
-- `theme.overlay_selected`, `theme.overlay_title` — `crates/edgecrab-cli/src/theme.rs` (no hardcoded colors)
-- `persist_tool_filters_to_config()` — `crates/edgecrab-cli/src/app.rs` (~line 998) as pattern reference
-- `PluginManager::discover()` — `crates/edgecrab-cli/src/plugins.rs`
-- `AppConfig::save()` — `crates/edgecrab-core/src/config.rs`
+- `FuzzySelector<PluginToggleEntry>` — `crates/lingshu-cli/src/fuzzy_selector.rs`
+- `FuzzyItem` trait — `crates/lingshu-cli/src/fuzzy_selector.rs`
+- `CredentialPromptState` — `crates/lingshu-cli/src/app.rs` (~line 1492)
+- `theme.overlay_selected`, `theme.overlay_title` — `crates/lingshu-cli/src/theme.rs` (no hardcoded colors)
+- `persist_tool_filters_to_config()` — `crates/lingshu-cli/src/app.rs` (~line 998) as pattern reference
+- `PluginManager::discover()` — `crates/lingshu-cli/src/plugins.rs`
+- `AppConfig::save()` — `crates/lingshu-core/src/config.rs`
 
 ### Do NOT
 - Create a new multi-select or checklist widget — `FuzzySelector<T>` with per-item check state IS the multi-select
@@ -838,20 +838,20 @@ Total context: ~220 tokens  (2 enabled, 1 disabled)
 
 All hermes-agent paths are relative to the repo root `hermes-agent/` (NousResearch/hermes-agent).
 
-| hermes-agent source | Function / symbol | EdgeCrab equivalent | File |
+| hermes-agent source | Function / symbol | Lingshu equivalent | File |
 |---|---|---|---|
-| `hermes_cli/curses_ui.py` | `curses_checklist()` | `FuzzySelector<PluginToggleEntry>` + SPACE-toggle | `crates/edgecrab-cli/src/fuzzy_selector.rs` |
-| `hermes_cli/curses_ui.py` | `_numbered_fallback()` | `plugin_toggle_text_fallback()` | `crates/edgecrab-cli/src/plugin_toggle.rs` |
-| `hermes_cli/curses_ui.py` | `status_fn(chosen)` parameter | `plugin_toggle_status_line(&entries)` | `crates/edgecrab-cli/src/plugin_toggle.rs` |
-| `hermes_cli/skills_config.py` | `_select_platform()` | `cycle_plugin_toggle_scope()` via Tab | `crates/edgecrab-cli/src/app.rs` |
-| `hermes_cli/skills_config.py` | `save_disabled_skills()` | `persist_plugin_toggle_to_config()` | `crates/edgecrab-cli/src/app.rs` |
-| `hermes_cli/skills_config.py` | `_is_skill_disabled()` | `effective_check_state()` | `crates/edgecrab-cli/src/plugin_toggle.rs` |
-| `hermes_cli/tools_config.py` | `_configure_toolset()` | credential wizard via `CredentialPromptState` | `crates/edgecrab-cli/src/app.rs` |
-| `hermes_cli/tools_config.py` | `_toolset_needs_configuration_prompt()` | `entry.needs_credentials && !entry.credentials_satisfied` | `crates/edgecrab-cli/src/plugin_toggle.rs` |
-| `hermes_cli/tools_config.py` | `_prompt_toolset_checklist()` | `open_plugin_toggle()` | `crates/edgecrab-cli/src/app.rs` |
-| `hermes_cli/tools_config.py` | `ToolManagerCheckState` (On/Off/Mixed) | `PluginCheckState` (On/Off) | `crates/edgecrab-cli/src/plugin_toggle.rs` |
-| `config.yaml` key `skills.disabled` | — | `plugins.disabled` | `crates/edgecrab-core/src/config.rs` → [011_config_schema] §3 |
-| `config.yaml` key `skills.platform_disabled.telegram` | — | `plugins.platform_disabled.telegram` | `crates/edgecrab-core/src/config.rs` → [011_config_schema] §3 |
+| `hermes_cli/curses_ui.py` | `curses_checklist()` | `FuzzySelector<PluginToggleEntry>` + SPACE-toggle | `crates/lingshu-cli/src/fuzzy_selector.rs` |
+| `hermes_cli/curses_ui.py` | `_numbered_fallback()` | `plugin_toggle_text_fallback()` | `crates/lingshu-cli/src/plugin_toggle.rs` |
+| `hermes_cli/curses_ui.py` | `status_fn(chosen)` parameter | `plugin_toggle_status_line(&entries)` | `crates/lingshu-cli/src/plugin_toggle.rs` |
+| `hermes_cli/skills_config.py` | `_select_platform()` | `cycle_plugin_toggle_scope()` via Tab | `crates/lingshu-cli/src/app.rs` |
+| `hermes_cli/skills_config.py` | `save_disabled_skills()` | `persist_plugin_toggle_to_config()` | `crates/lingshu-cli/src/app.rs` |
+| `hermes_cli/skills_config.py` | `_is_skill_disabled()` | `effective_check_state()` | `crates/lingshu-cli/src/plugin_toggle.rs` |
+| `hermes_cli/tools_config.py` | `_configure_toolset()` | credential wizard via `CredentialPromptState` | `crates/lingshu-cli/src/app.rs` |
+| `hermes_cli/tools_config.py` | `_toolset_needs_configuration_prompt()` | `entry.needs_credentials && !entry.credentials_satisfied` | `crates/lingshu-cli/src/plugin_toggle.rs` |
+| `hermes_cli/tools_config.py` | `_prompt_toolset_checklist()` | `open_plugin_toggle()` | `crates/lingshu-cli/src/app.rs` |
+| `hermes_cli/tools_config.py` | `ToolManagerCheckState` (On/Off/Mixed) | `PluginCheckState` (On/Off) | `crates/lingshu-cli/src/plugin_toggle.rs` |
+| `config.yaml` key `skills.disabled` | — | `plugins.disabled` | `crates/lingshu-core/src/config.rs` → [011_config_schema] §3 |
+| `config.yaml` key `skills.platform_disabled.telegram` | — | `plugins.platform_disabled.telegram` | `crates/lingshu-core/src/config.rs` → [011_config_schema] §3 |
 
 ---
 
@@ -861,29 +861,29 @@ Quick reference table mapping every function described in this spec to its targe
 
 | Symbol | File | Status |
 |---|---|---|
-| `PluginToggleEntry` | `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW |
-| `PluginCheckState` | `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW |
-| `PluginScope` | `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW |
-| `plugin_toggle_status_line()` | `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW |
-| `estimate_plugin_tokens()` | `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW |
-| `plugin_toggle_text_fallback()` | `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW |
-| `effective_check_state()` | `crates/edgecrab-cli/src/plugin_toggle.rs` | NEW |
-| `App.plugin_toggle` field | `crates/edgecrab-cli/src/app.rs` | ADD to existing struct |
-| `App.plugin_toggle_scope` field | `crates/edgecrab-cli/src/app.rs` | ADD to existing struct |
-| `App.plugin_toggle_status_note` field | `crates/edgecrab-cli/src/app.rs` | ADD to existing struct |
-| `App::build_plugin_toggle_entries()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `App::open_plugin_toggle()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `App::toggle_plugin_selected()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `App::confirm_plugin_toggle()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `App::refresh_plugin_toggle_entries()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `App::cycle_plugin_toggle_scope()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `App::persist_plugin_toggle_to_config()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `App::render_plugin_toggle()` | `crates/edgecrab-cli/src/app.rs` | NEW method |
-| `CommandResult::ShowPluginToggle` | `crates/edgecrab-cli/src/commands.rs` | ADD variant |
-| `AppConfig::is_plugin_enabled()` | `crates/edgecrab-core/src/config.rs` | NEW method |
-| `FuzzySelector<T>` | `crates/edgecrab-cli/src/fuzzy_selector.rs` | EXISTING — no change |
-| `FuzzyItem` trait | `crates/edgecrab-cli/src/fuzzy_selector.rs` | EXISTING — no change |
-| `CredentialPromptState` | `crates/edgecrab-cli/src/app.rs` | EXISTING — reused |
-| `Theme.overlay_selected` | `crates/edgecrab-cli/src/theme.rs` | EXISTING — reused |
-| `persist_tool_filters_to_config()` | `crates/edgecrab-cli/src/app.rs` | EXISTING — pattern ref only |
-| `PluginManager::discover()` | `crates/edgecrab-cli/src/plugins.rs` | EXISTING — called by builder |
+| `PluginToggleEntry` | `crates/lingshu-cli/src/plugin_toggle.rs` | NEW |
+| `PluginCheckState` | `crates/lingshu-cli/src/plugin_toggle.rs` | NEW |
+| `PluginScope` | `crates/lingshu-cli/src/plugin_toggle.rs` | NEW |
+| `plugin_toggle_status_line()` | `crates/lingshu-cli/src/plugin_toggle.rs` | NEW |
+| `estimate_plugin_tokens()` | `crates/lingshu-cli/src/plugin_toggle.rs` | NEW |
+| `plugin_toggle_text_fallback()` | `crates/lingshu-cli/src/plugin_toggle.rs` | NEW |
+| `effective_check_state()` | `crates/lingshu-cli/src/plugin_toggle.rs` | NEW |
+| `App.plugin_toggle` field | `crates/lingshu-cli/src/app.rs` | ADD to existing struct |
+| `App.plugin_toggle_scope` field | `crates/lingshu-cli/src/app.rs` | ADD to existing struct |
+| `App.plugin_toggle_status_note` field | `crates/lingshu-cli/src/app.rs` | ADD to existing struct |
+| `App::build_plugin_toggle_entries()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `App::open_plugin_toggle()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `App::toggle_plugin_selected()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `App::confirm_plugin_toggle()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `App::refresh_plugin_toggle_entries()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `App::cycle_plugin_toggle_scope()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `App::persist_plugin_toggle_to_config()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `App::render_plugin_toggle()` | `crates/lingshu-cli/src/app.rs` | NEW method |
+| `CommandResult::ShowPluginToggle` | `crates/lingshu-cli/src/commands.rs` | ADD variant |
+| `AppConfig::is_plugin_enabled()` | `crates/lingshu-core/src/config.rs` | NEW method |
+| `FuzzySelector<T>` | `crates/lingshu-cli/src/fuzzy_selector.rs` | EXISTING — no change |
+| `FuzzyItem` trait | `crates/lingshu-cli/src/fuzzy_selector.rs` | EXISTING — no change |
+| `CredentialPromptState` | `crates/lingshu-cli/src/app.rs` | EXISTING — reused |
+| `Theme.overlay_selected` | `crates/lingshu-cli/src/theme.rs` | EXISTING — reused |
+| `persist_tool_filters_to_config()` | `crates/lingshu-cli/src/app.rs` | EXISTING — pattern ref only |
+| `PluginManager::discover()` | `crates/lingshu-cli/src/plugins.rs` | EXISTING — called by builder |

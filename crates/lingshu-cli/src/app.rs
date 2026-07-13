@@ -126,16 +126,16 @@ use crate::vision_models::{
     available_vision_model_options_with_dynamic, canonical_provider, current_model_supports_vision,
     parse_selection_spec,
 };
-use edgecrab_core::{
+use lingshu_core::{
     Agent, DiscoveryAvailability, DiscoverySource, IsolatedAgentOptions, ModelCatalog,
     ProviderModels, ToolProgressMode, discover_multiple, discover_provider_models,
     discovery_provider_statuses, live_discovery_availability, live_discovery_providers,
     merge_grouped_catalog_with_dynamic, normalize_discovery_provider,
 };
-use edgecrab_tools::registry::{ToolHandler, ToolInventoryEntry};
-use edgecrab_tools::tools::transcribe::TranscribeAudioTool;
-use edgecrab_tools::tools::tts::{TextToSpeechTool, sanitize_text_for_tts};
-use edgecrab_tools::{AppConfigRef, ToolContext};
+use lingshu_tools::registry::{ToolHandler, ToolInventoryEntry};
+use lingshu_tools::tools::transcribe::TranscribeAudioTool;
+use lingshu_tools::tools::tts::{TextToSpeechTool, sanitize_text_for_tts};
+use lingshu_tools::{AppConfigRef, ToolContext};
 #[cfg(test)]
 use edgequake_llm::ProviderFactory;
 use tokio_util::sync::CancellationToken;
@@ -362,7 +362,7 @@ fn detect_terminal_ui_profile() -> TerminalUiProfile {
     }
 
     // Termux on Android: compact mode (BasicCompat) for narrow screens.
-    if *edgecrab_types::IS_TERMUX {
+    if *lingshu_types::IS_TERMUX {
         return TerminalUiProfile::BasicCompat;
     }
 
@@ -605,7 +605,7 @@ use crate::picker_chrome::selector_marker;
 
 const SESSION_BROWSER_LIMIT: usize = 250;
 const SESSION_BROWSER_SEARCH_LIMIT: usize = 120;
-const STOP_HOOK_AUTO_PREFIX: &str = "[edgecrab:stop-hook] ";
+const STOP_HOOK_AUTO_PREFIX: &str = "[lingshu:stop-hook] ";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 enum SplitPaneFocus {
@@ -656,7 +656,7 @@ impl DetailPaneState {
     }
 }
 
-fn format_run_outcome_notice(outcome: &edgecrab_types::RunOutcome) -> String {
+fn format_run_outcome_notice(outcome: &lingshu_types::RunOutcome) -> String {
     let headline = format!("{} {}", outcome.state.emoji(), outcome.state.headline());
 
     let mut lines = vec![headline.clone()];
@@ -676,7 +676,7 @@ fn format_run_outcome_notice(outcome: &edgecrab_types::RunOutcome) -> String {
     if let Some(evidence) = outcome.evidence.iter().find(|item| !item.trim().is_empty()) {
         lines.push(format!(
             "Evidence: {}",
-            edgecrab_core::safe_truncate(evidence, 120)
+            lingshu_core::safe_truncate(evidence, 120)
         ));
     }
     lines.join("\n")
@@ -701,37 +701,37 @@ fn format_task_status_progress_notice(preview: &str) -> String {
     format!("📍 Progress update — {trimmed}")
 }
 
-fn run_outcome_role(outcome: &edgecrab_types::RunOutcome) -> OutputRole {
+fn run_outcome_role(outcome: &lingshu_types::RunOutcome) -> OutputRole {
     match outcome.state {
-        edgecrab_types::CompletionDecision::Completed => OutputRole::System,
-        edgecrab_types::CompletionDecision::NeedsUserInput
-        | edgecrab_types::CompletionDecision::Blocked
-        | edgecrab_types::CompletionDecision::Incomplete
-        | edgecrab_types::CompletionDecision::NeedsVerification => OutputRole::System,
-        edgecrab_types::CompletionDecision::BudgetExhausted
-        | edgecrab_types::CompletionDecision::Interrupted
-        | edgecrab_types::CompletionDecision::Failed => OutputRole::Error,
+        lingshu_types::CompletionDecision::Completed => OutputRole::System,
+        lingshu_types::CompletionDecision::NeedsUserInput
+        | lingshu_types::CompletionDecision::Blocked
+        | lingshu_types::CompletionDecision::Incomplete
+        | lingshu_types::CompletionDecision::NeedsVerification => OutputRole::System,
+        lingshu_types::CompletionDecision::BudgetExhausted
+        | lingshu_types::CompletionDecision::Interrupted
+        | lingshu_types::CompletionDecision::Failed => OutputRole::Error,
     }
 }
 
-fn stop_hook_event_name(outcome: &edgecrab_types::RunOutcome) -> &'static str {
+fn stop_hook_event_name(outcome: &lingshu_types::RunOutcome) -> &'static str {
     match outcome.state {
-        edgecrab_types::CompletionDecision::Completed => "agent:task_completed",
-        edgecrab_types::CompletionDecision::NeedsUserInput => "agent:needs_input",
-        edgecrab_types::CompletionDecision::Blocked => "agent:task_blocked",
-        edgecrab_types::CompletionDecision::NeedsVerification => "agent:needs_verification",
-        edgecrab_types::CompletionDecision::BudgetExhausted => "agent:budget_exhausted",
-        edgecrab_types::CompletionDecision::Interrupted => "agent:interrupted",
-        edgecrab_types::CompletionDecision::Failed => "agent:failed",
-        edgecrab_types::CompletionDecision::Incomplete => "agent:task_incomplete",
+        lingshu_types::CompletionDecision::Completed => "agent:task_completed",
+        lingshu_types::CompletionDecision::NeedsUserInput => "agent:needs_input",
+        lingshu_types::CompletionDecision::Blocked => "agent:task_blocked",
+        lingshu_types::CompletionDecision::NeedsVerification => "agent:needs_verification",
+        lingshu_types::CompletionDecision::BudgetExhausted => "agent:budget_exhausted",
+        lingshu_types::CompletionDecision::Interrupted => "agent:interrupted",
+        lingshu_types::CompletionDecision::Failed => "agent:failed",
+        lingshu_types::CompletionDecision::Incomplete => "agent:task_incomplete",
     }
 }
 
 fn build_run_outcome_hook_context(
     event: &str,
-    outcome: &edgecrab_types::RunOutcome,
-) -> edgecrab_gateway::hooks::HookContext {
-    edgecrab_gateway::hooks::HookContext::new(event)
+    outcome: &lingshu_types::RunOutcome,
+) -> lingshu_gateway::hooks::HookContext {
+    lingshu_gateway::hooks::HookContext::new(event)
         .with_platform("cli")
         .with_str("completion_state", outcome.state.as_str())
         .with_str("exit_reason", outcome.exit_reason.as_str())
@@ -754,11 +754,11 @@ fn build_stop_hook_followup_prompt(reason: &str) -> String {
 }
 
 fn hook_home_display_path() -> String {
-    let home = std::env::var("LINGSHU_HOME").unwrap_or_else(|_| "~/.edgecrab".to_string());
+    let home = std::env::var("LINGSHU_HOME").unwrap_or_else(|_| "~/.lingshu".to_string());
     format!("{home}/hooks")
 }
 
-fn format_hook_status_line(hooks: &[edgecrab_gateway::hooks::LoadedHookInfo]) -> String {
+fn format_hook_status_line(hooks: &[lingshu_gateway::hooks::LoadedHookInfo]) -> String {
     match hooks.len() {
         0 => format!("Hooks: none loaded from {}", hook_home_display_path()),
         1 => format!(
@@ -779,7 +779,7 @@ fn format_hook_help_body() -> String {
     )
 }
 
-fn format_loaded_hooks_report(hooks: &[edgecrab_gateway::hooks::LoadedHookInfo]) -> String {
+fn format_loaded_hooks_report(hooks: &[lingshu_gateway::hooks::LoadedHookInfo]) -> String {
     let hooks_dir = hook_home_display_path();
 
     if hooks.is_empty() {
@@ -1285,7 +1285,7 @@ fn key_matches_binding(key: &event::KeyEvent, binding: &str) -> bool {
 
 fn current_launch_cli_args() -> CliArgs {
     CliArgs::try_parse_from(std::env::args_os())
-        .unwrap_or_else(|_| CliArgs::parse_from(["edgecrab"]))
+        .unwrap_or_else(|_| CliArgs::parse_from(["lingshu"]))
 }
 
 fn voice_readback_ready() -> Result<AudioPlayerSpec, String> {
@@ -1335,7 +1335,7 @@ fn copy_dir_recursive(src: &std::path::Path, dst: &std::path::Path) -> std::io::
 }
 
 fn load_config_root_for_edit() -> anyhow::Result<(std::path::PathBuf, serde_yml::Value)> {
-    let config_path = edgecrab_core::edgecrab_home().join("config.yaml");
+    let config_path = lingshu_core::lingshu_home().join("config.yaml");
     if let Some(parent) = config_path.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -1352,9 +1352,9 @@ fn load_config_root_for_edit() -> anyhow::Result<(std::path::PathBuf, serde_yml:
 
 fn write_config_root(config_path: &std::path::Path, root: &serde_yml::Value) -> anyhow::Result<()> {
     let yaml = serde_yml::to_string(root)?;
-    let header = "# EdgeCrab configuration\n\
+    let header = "# Lingshu configuration\n\
                   # Edit this file to customize your setup.\n\
-                  # Run `edgecrab doctor` to validate.\n\n";
+                  # Run `lingshu doctor` to validate.\n\n";
     std::fs::write(config_path, format!("{header}{yaml}"))?;
     Ok(())
 }
@@ -1378,7 +1378,7 @@ where
     write_config_root(&config_path, &root)
 }
 
-/// Persist the user's model choice to ~/.edgecrab/config.yaml.
+/// Persist the user's model choice to ~/.lingshu/config.yaml.
 fn persist_model_to_config(model: &str) -> anyhow::Result<()> {
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1398,9 +1398,9 @@ fn persist_model_to_config(model: &str) -> anyhow::Result<()> {
     write_config_root(&config_path, &root)
 }
 
-/// Persist smart-routing cheap-model defaults to ~/.edgecrab/config.yaml.
+/// Persist smart-routing cheap-model defaults to ~/.lingshu/config.yaml.
 fn persist_smart_routing_to_config(
-    smart_routing: &edgecrab_core::config::SmartRoutingYaml,
+    smart_routing: &lingshu_core::config::SmartRoutingYaml,
 ) -> anyhow::Result<()> {
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1475,9 +1475,9 @@ fn persist_smart_routing_to_config(
     write_config_root(&config_path, &root)
 }
 
-/// Persist the auxiliary vision-model routing to ~/.edgecrab/config.yaml.
+/// Persist the auxiliary vision-model routing to ~/.lingshu/config.yaml.
 fn persist_vision_model_to_config(
-    auxiliary: &edgecrab_core::config::AuxiliaryConfig,
+    auxiliary: &lingshu_core::config::AuxiliaryConfig,
 ) -> anyhow::Result<()> {
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1554,9 +1554,9 @@ fn persist_vision_model_to_config(
     write_config_root(&config_path, &root)
 }
 
-/// Persist the default image-generation routing to ~/.edgecrab/config.yaml.
+/// Persist the default image-generation routing to ~/.lingshu/config.yaml.
 fn persist_image_generation_to_config(
-    image_generation: &edgecrab_core::config::ImageGenerationConfig,
+    image_generation: &lingshu_core::config::ImageGenerationConfig,
 ) -> anyhow::Result<()> {
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1583,8 +1583,8 @@ fn persist_image_generation_to_config(
     write_config_root(&config_path, &root)
 }
 
-/// Persist Mixture-of-Agents defaults to ~/.edgecrab/config.yaml.
-fn persist_moa_config_to_config(moa: &edgecrab_core::config::MoaConfig) -> anyhow::Result<()> {
+/// Persist Mixture-of-Agents defaults to ~/.lingshu/config.yaml.
+fn persist_moa_config_to_config(moa: &lingshu_core::config::MoaConfig) -> anyhow::Result<()> {
     let moa = moa.sanitized();
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1691,7 +1691,7 @@ fn toolset_entries_referencing(target_toolset: &str, entries: &[String]) -> Vec<
             if entry.as_str() == target_toolset {
                 return true;
             }
-            edgecrab_tools::toolsets::resolve_alias(entry)
+            lingshu_tools::toolsets::resolve_alias(entry)
                 .is_some_and(|expanded| expanded.contains(&target_toolset))
         })
         .cloned()
@@ -1703,7 +1703,7 @@ fn normalize_tool_policy_list(values: &mut Vec<String>) {
     values.dedup();
 }
 
-/// Persist the CLI voice-mode default to ~/.edgecrab/config.yaml.
+/// Persist the CLI voice-mode default to ~/.lingshu/config.yaml.
 fn persist_voice_enabled_to_config(enabled: bool) -> anyhow::Result<()> {
     update_voice_config_in_config_root(|voice_map| {
         let enabled_key = serde_yml::Value::String("enabled".into());
@@ -1766,7 +1766,7 @@ impl Default for DisplayPreferences {
 
 /// Load the persisted display preferences from config.
 fn load_display_preferences() -> DisplayPreferences {
-    edgecrab_core::AppConfig::load()
+    lingshu_core::AppConfig::load()
         .map(|cfg| DisplayPreferences {
             show_reasoning: cfg.display.show_reasoning,
             streaming_enabled: cfg.model.streaming && cfg.display.streaming,
@@ -1778,7 +1778,7 @@ fn load_display_preferences() -> DisplayPreferences {
 }
 
 fn load_voice_mode_enabled() -> bool {
-    edgecrab_core::AppConfig::load()
+    lingshu_core::AppConfig::load()
         .map(|cfg| cfg.voice.enabled)
         .unwrap_or(false)
 }
@@ -1790,7 +1790,7 @@ fn persist_display_preferences(
     tool_progress_mode: Option<ToolProgressMode>,
     show_status_bar: Option<bool>,
 ) -> anyhow::Result<()> {
-    let mut config = edgecrab_core::AppConfig::load().unwrap_or_default();
+    let mut config = lingshu_core::AppConfig::load().unwrap_or_default();
     if let Some(enabled) = show_reasoning {
         config.display.show_reasoning = enabled;
     }
@@ -1809,20 +1809,20 @@ fn persist_display_preferences(
 }
 
 fn persist_shelf_details(state: &ShelfDetailsState) -> anyhow::Result<()> {
-    let mut config = edgecrab_core::AppConfig::load().unwrap_or_default();
+    let mut config = lingshu_core::AppConfig::load().unwrap_or_default();
     config.display.shelf_details = state.to_config();
     config.save()?;
     Ok(())
 }
 
 fn load_shelf_details_from_config() -> ShelfDetailsState {
-    edgecrab_core::AppConfig::load()
+    lingshu_core::AppConfig::load()
         .map(|cfg| ShelfDetailsState::from_config(&cfg.display.shelf_details))
         .unwrap_or_default()
 }
 
 fn load_status_indicator_from_config() -> crate::status_indicator::StatusIndicatorStyle {
-    edgecrab_core::AppConfig::load()
+    lingshu_core::AppConfig::load()
         .map(|cfg| {
             crate::status_indicator::StatusIndicatorStyle::from_config(
                 &cfg.display.status_indicator,
@@ -1834,14 +1834,14 @@ fn load_status_indicator_from_config() -> crate::status_indicator::StatusIndicat
 fn persist_status_indicator(
     style: crate::status_indicator::StatusIndicatorStyle,
 ) -> anyhow::Result<()> {
-    let mut config = edgecrab_core::AppConfig::load().unwrap_or_default();
+    let mut config = lingshu_core::AppConfig::load().unwrap_or_default();
     config.display.status_indicator = style.as_str().into();
     config.save()?;
     Ok(())
 }
 
 fn persist_worktree_enabled_to_config(enabled: bool) -> anyhow::Result<()> {
-    let mut config = edgecrab_core::AppConfig::load().unwrap_or_default();
+    let mut config = lingshu_core::AppConfig::load().unwrap_or_default();
     config.worktree = enabled;
     config.save()?;
     Ok(())
@@ -1921,7 +1921,7 @@ fn unicode_trunc(s: &str, max_cols: usize) -> String {
 /// (WhatsApp, Telegram, …) must produce the exact same block format so that
 /// `VISION_GUIDANCE` in the system prompt fires consistently on every turn.
 /// Gateway uses the mirror function `platform::format_image_attachment_block` in
-/// `edgecrab-gateway`. Any change to the format here must be kept in sync there.
+/// `lingshu-gateway`. Any change to the format here must be kept in sync there.
 fn format_image_attachment_block(image_paths: &[&str]) -> String {
     let image_list = image_paths.join(", ");
     let count = image_paths.len();
@@ -1955,7 +1955,7 @@ enum BackgroundOpResult {
     CompressDone { msg: String },
     /// Model change finished — update model + show confirmation.
     ModelChangeDone {
-        outcome: edgecrab_core::ModelChangeOutcome,
+        outcome: lingshu_core::ModelChangeOutcome,
     },
     /// CLI → platform session handoff finished — exit CLI.
     SessionHandoffDone { message: String },
@@ -2428,7 +2428,7 @@ impl RemoteSkillAction {
 #[derive(Clone)]
 struct SkillTrustPromptState {
     entry: RemoteSkillEntry,
-    preview: edgecrab_tools::tools::skills_hub::InstallScanPreview,
+    preview: lingshu_tools::tools::skills_hub::InstallScanPreview,
     review_only: bool,
     pane: crate::skill_trust_overlay::SkillTrustPane,
     files_focus: crate::skill_trust_overlay::SkillTrustFilesFocus,
@@ -2763,7 +2763,7 @@ fn mcp_catalog_source_label(entry: &crate::mcp_catalog::OfficialCatalogEntry) ->
     "official-ref"
 }
 
-fn format_mcp_transport(server: &edgecrab_tools::tools::mcp_client::ConfiguredMcpServer) -> String {
+fn format_mcp_transport(server: &lingshu_tools::tools::mcp_client::ConfiguredMcpServer) -> String {
     mcp_support::transport_summary(server)
 }
 
@@ -2772,7 +2772,7 @@ fn mcp_enabled_label(enabled: bool) -> &'static str {
 }
 
 fn build_configured_mcp_entry(
-    server: &edgecrab_tools::tools::mcp_client::ConfiguredMcpServer,
+    server: &lingshu_tools::tools::mcp_client::ConfiguredMcpServer,
 ) -> McpPresetEntry {
     let transport = format_mcp_transport(server);
     let state_label = mcp_enabled_label(server.enabled);
@@ -2898,7 +2898,7 @@ fn build_catalog_mcp_entry(
 }
 
 fn build_mcp_selector_entries_from(
-    configured: &[edgecrab_tools::tools::mcp_client::ConfiguredMcpServer],
+    configured: &[lingshu_tools::tools::mcp_client::ConfiguredMcpServer],
     official_entries: &[crate::mcp_catalog::OfficialCatalogEntry],
 ) -> Vec<McpPresetEntry> {
     let configured_names: std::collections::HashSet<&str> = configured
@@ -2947,16 +2947,16 @@ struct SessionBrowserEntry {
 }
 
 impl SessionBrowserEntry {
-    fn from_summary(summary: &edgecrab_state::SessionRichSummary) -> Self {
+    fn from_summary(summary: &lingshu_state::SessionRichSummary) -> Self {
         Self::from_parts(summary, None, None)
     }
 
-    fn from_search_hit(hit: &edgecrab_state::SessionSearchHit) -> Self {
+    fn from_search_hit(hit: &lingshu_state::SessionSearchHit) -> Self {
         Self::from_parts(&hit.session, Some(&hit.role), Some(&hit.snippet))
     }
 
     fn from_parts(
-        summary: &edgecrab_state::SessionRichSummary,
+        summary: &lingshu_state::SessionRichSummary,
         matched_role: Option<&str>,
         matched_snippet: Option<&str>,
     ) -> Self {
@@ -3052,12 +3052,12 @@ struct SessionMessageEntry {
     headline: String,
     preview: String,
     meta: String,
-    message: edgecrab_types::Message,
+    message: lingshu_types::Message,
     search_text: String,
 }
 
 impl SessionMessageEntry {
-    fn from_message(index: usize, message: &edgecrab_types::Message) -> Self {
+    fn from_message(index: usize, message: &lingshu_types::Message) -> Self {
         let role_label = message.role.as_str().to_string();
         let content = message.text_content();
         let preview = message_preview(message);
@@ -3592,7 +3592,7 @@ fn format_session_timestamp(epoch_secs: f64) -> String {
     }
 }
 
-fn message_preview(message: &edgecrab_types::Message) -> String {
+fn message_preview(message: &lingshu_types::Message) -> String {
     let text = message.text_content();
     if !text.trim().is_empty() {
         return session_excerpt(&text, 96);
@@ -3897,7 +3897,7 @@ pub struct App {
     /// Index of queued prompt being edited (Hermes `queueEditIdx`); `None` = browse-only panel.
     queue_edit_idx: Option<usize>,
     /// Cached Ralph-loop chip for the status bar (refreshed on goal mutations).
-    goal_status_chip: Option<edgecrab_core::GoalStatusChip>,
+    goal_status_chip: Option<lingshu_core::GoalStatusChip>,
     /// Ephemeral flash line after judge verdict (↻ continuing / ✓ done / ⏸ paused).
     goal_flash_status: Option<String>,
     /// Display state machine (spinner animation)
@@ -3919,7 +3919,7 @@ pub struct App {
     /// as a calibration hint after each turn completes.
     last_ttfb_secs: Option<f32>,
     /// Most recent authoritative harness outcome for the active session.
-    last_run_outcome: Option<edgecrab_types::RunOutcome>,
+    last_run_outcome: Option<lingshu_types::RunOutcome>,
     /// All command names for completion (cached at startup)
     all_command_names: Vec<String>,
     /// Command name → description (for completion overlay)
@@ -4113,7 +4113,7 @@ pub struct App {
     /// When the agent is waiting for an approval choice, this holds the
     /// oneshot sender used to relay the user's `ApprovalChoice` back to the tool.
     /// The visual state is in `DisplayState::WaitingForApproval`.
-    approval_pending_tx: Option<tokio::sync::oneshot::Sender<edgecrab_core::ApprovalChoice>>,
+    approval_pending_tx: Option<tokio::sync::oneshot::Sender<lingshu_core::ApprovalChoice>>,
     /// When the agent is waiting for a secret value (API key, sudo password, etc.),
     /// this holds the oneshot sender used to relay the typed string back.
     /// The visual state is in `DisplayState::SecretCapture`.
@@ -4212,9 +4212,9 @@ pub struct App {
     voice_playback_active: bool,
     /// Animation cursor for microphone / listening / speaking presence badges.
     voice_presence_frame_idx: usize,
-    /// File-based hook registry. Loaded lazily from `~/.edgecrab/hooks/`
+    /// File-based hook registry. Loaded lazily from `~/.lingshu/hooks/`
     /// before the first agent turn so startup reaches the first frame sooner.
-    hook_registry: std::sync::Arc<edgecrab_gateway::hooks::HookRegistry>,
+    hook_registry: std::sync::Arc<lingshu_gateway::hooks::HookRegistry>,
     /// Hooks are loaded lazily so the first terminal frame is not blocked by filesystem scans.
     hook_registry_loaded: bool,
     /// Consecutive automatic resume attempts triggered by local stop hooks.
@@ -4224,7 +4224,7 @@ pub struct App {
     // ── Mission Steering (Phase 3) ────────────────────────────────────────
     /// Cloned sender for injecting SteeringEvent into the running agent loop.
     /// Set by `set_agent()`; cleared to None when the channel is closed.
-    steer_tx: Option<edgecrab_core::SteeringSender>,
+    steer_tx: Option<lingshu_core::SteeringSender>,
     /// Optimistic count of steers sent but not yet acknowledged by the loop.
     pending_steer_count: usize,
     /// Timestamp when the last steer was applied (for timed status bar fade).
@@ -4232,7 +4232,7 @@ pub struct App {
     /// Whether the compact steering overlay is open.
     steering_overlay_active: bool,
     /// The kind of steer the user is composing (Hint / Redirect / Stop).
-    steering_kind: edgecrab_core::SteeringKind,
+    steering_kind: lingshu_core::SteeringKind,
     /// Single-line input textarea for the steer message.
     /// Rendered inside the compact overlay; focussed while overlay is active.
     steering_textarea: tui_textarea::TextArea<'static>,
@@ -4371,7 +4371,7 @@ enum AgentResponse {
     },
     /// Final authoritative harness outcome for the run.
     RunFinished {
-        outcome: edgecrab_types::RunOutcome,
+        outcome: lingshu_types::RunOutcome,
     },
     /// Per-turn file-mutation footer appended after the assistant response.
     Footer(String),
@@ -4390,7 +4390,7 @@ enum AgentResponse {
     Approval {
         command: String,
         full_command: String,
-        response_tx: tokio::sync::oneshot::Sender<edgecrab_core::ApprovalChoice>,
+        response_tx: tokio::sync::oneshot::Sender<lingshu_core::ApprovalChoice>,
     },
     /// The agent is requesting a secret value (API key, env var, sudo password).
     SecretRequest {
@@ -4405,13 +4405,13 @@ enum AgentResponse {
     RemoteSkillSearchReady {
         request_id: u64,
         query: String,
-        report: edgecrab_tools::tools::skills_hub::SearchReport,
+        report: lingshu_tools::tools::skills_hub::SearchReport,
     },
     /// A remote plugin search completed for the given request id and query.
     RemotePluginSearchReady {
         request_id: u64,
         query: String,
-        report: edgecrab_plugins::PluginSearchReport,
+        report: lingshu_plugins::PluginSearchReport,
     },
     /// A remote MCP search completed for the given request id and query.
     RemoteMcpSearchReady {
@@ -4433,13 +4433,13 @@ enum AgentResponse {
     /// A remote skill install/update needs guard review before proceeding.
     RemoteSkillGuardPrompt {
         entry: RemoteSkillEntry,
-        preview: Box<edgecrab_tools::tools::skills_hub::InstallScanPreview>,
+        preview: Box<lingshu_tools::tools::skills_hub::InstallScanPreview>,
         review_only: bool,
     },
     /// Proactive guard scan completed for the selected remote skill.
     RemoteSkillGuardPreviewReady {
         identifier: String,
-        preview: Box<edgecrab_tools::tools::skills_hub::InstallScanPreview>,
+        preview: Box<lingshu_tools::tools::skills_hub::InstallScanPreview>,
     },
     /// Proactive guard scan failed for the selected remote skill.
     RemoteSkillGuardPreviewFailed {
@@ -4498,20 +4498,20 @@ enum AgentResponse {
     },
 }
 
-fn background_progress_text(task_num: u64, event: &edgecrab_core::StreamEvent) -> Option<String> {
+fn background_progress_text(task_num: u64, event: &lingshu_core::StreamEvent) -> Option<String> {
     match event {
-        edgecrab_core::StreamEvent::ToolExec {
+        lingshu_core::StreamEvent::ToolExec {
             name, args_json, ..
         } => Some(format!(
             "↳ bg#{task_num} {}",
             tool_status_preview(name, args_json)
         )),
-        edgecrab_core::StreamEvent::ToolProgress { name, message, .. } => Some(format!(
+        lingshu_core::StreamEvent::ToolProgress { name, message, .. } => Some(format!(
             "↳ bg#{task_num} {} · {}",
             name.replace('_', " "),
-            edgecrab_core::safe_truncate(message.trim(), 72)
+            lingshu_core::safe_truncate(message.trim(), 72)
         )),
-        edgecrab_core::StreamEvent::SubAgentStart {
+        lingshu_core::StreamEvent::SubAgentStart {
             task_index,
             task_count,
             goal,
@@ -4522,9 +4522,9 @@ fn background_progress_text(task_num: u64, event: &edgecrab_core::StreamEvent) -
             "↳ bg#{task_num} [{}/{}] delegate: {}",
             task_index + 1,
             task_count,
-            edgecrab_core::safe_truncate(goal, 72)
+            lingshu_core::safe_truncate(goal, 72)
         )),
-        edgecrab_core::StreamEvent::SubAgentReasoning {
+        lingshu_core::StreamEvent::SubAgentReasoning {
             task_index,
             task_count,
             text,
@@ -4532,9 +4532,9 @@ fn background_progress_text(task_num: u64, event: &edgecrab_core::StreamEvent) -
             "↳ bg#{task_num} [{}/{}] thinking: {}",
             task_index + 1,
             task_count,
-            edgecrab_core::safe_truncate(text.trim(), 72)
+            lingshu_core::safe_truncate(text.trim(), 72)
         )),
-        edgecrab_core::StreamEvent::SubAgentToolExec {
+        lingshu_core::StreamEvent::SubAgentToolExec {
             task_index,
             task_count,
             name,
@@ -4545,7 +4545,7 @@ fn background_progress_text(task_num: u64, event: &edgecrab_core::StreamEvent) -
             task_count,
             tool_status_preview(name, args_json)
         )),
-        edgecrab_core::StreamEvent::SubAgentFinish {
+        lingshu_core::StreamEvent::SubAgentFinish {
             task_index,
             task_count,
             status,
@@ -4558,9 +4558,9 @@ fn background_progress_text(task_num: u64, event: &edgecrab_core::StreamEvent) -
             status,
             *duration_ms as f64 / 1000.0
         )),
-        edgecrab_core::StreamEvent::RunFinished { outcome } => Some(format!(
+        lingshu_core::StreamEvent::RunFinished { outcome } => Some(format!(
             "↳ bg#{task_num} {}",
-            edgecrab_core::safe_truncate(&format_run_outcome_notice(outcome), 96)
+            lingshu_core::safe_truncate(&format_run_outcome_notice(outcome), 96)
         )),
         _ => None,
     }
@@ -4774,16 +4774,16 @@ impl App {
             );
             return;
         }
-        let kind = edgecrab_core::SteeringKind::Stop;
+        let kind = lingshu_core::SteeringKind::Stop;
         let text = "stop after current tool (/agents)".to_string();
         let send_result = if let Some(agent) = self.agent.as_ref() {
-            Some(agent.send_steering(edgecrab_core::SteeringEvent::new(
+            Some(agent.send_steering(lingshu_core::SteeringEvent::new(
                 kind.clone(),
                 text.clone(),
             )))
         } else {
             self.steer_tx.as_ref().map(|tx| {
-                tx.send(edgecrab_core::SteeringEvent::new(
+                tx.send(lingshu_core::SteeringEvent::new(
                     kind.clone(),
                     text.clone(),
                 ))
@@ -4824,7 +4824,7 @@ impl App {
         }
         let mut found = 0usize;
         for id in agent_ids {
-            if edgecrab_core::interrupt_subagent(id) {
+            if lingshu_core::interrupt_subagent(id) {
                 found += 1;
             }
         }
@@ -4847,7 +4847,7 @@ impl App {
 
     /// Toggle global delegation spawn pause from `/agents` (Hermes `delegation.pause`).
     fn toggle_spawn_pause_from_agents_overlay(&mut self) {
-        let paused = edgecrab_tools::delegation_state::toggle_spawn_paused();
+        let paused = lingshu_tools::delegation_state::toggle_spawn_paused();
         self.push_output(
             if paused {
                 "⏸ delegation spawning paused — running subagents continue".to_string()
@@ -4944,7 +4944,7 @@ impl App {
                 .add_modifier(Modifier::ITALIC),
         );
 
-        let runtime_config = edgecrab_core::AppConfig::load().unwrap_or_default();
+        let runtime_config = lingshu_core::AppConfig::load().unwrap_or_default();
         let terminal_caps = terminal_runtime_capabilities();
 
         let mut app = Self {
@@ -5057,10 +5057,10 @@ impl App {
             stream_selector_active: false,
             stream_selector_cursor: 0,
             web_setup: crate::web_setup_tui::WebSetupTui::new(
-                edgecrab_core::edgecrab_home().join("config.yaml"),
+                lingshu_core::lingshu_home().join("config.yaml"),
             ),
             proxy_setup: crate::proxy_setup_tui::ProxySetupTui::new(
-                edgecrab_core::edgecrab_home().join("config.yaml"),
+                lingshu_core::lingshu_home().join("config.yaml"),
             ),
             grok_auth: crate::grok_auth_tui::GrokAuthTui::new(),
             statusbar_selector_active: false,
@@ -5133,7 +5133,7 @@ impl App {
             voice_no_speech_count: 0,
             voice_playback_active: false,
             voice_presence_frame_idx: 0,
-            hook_registry: std::sync::Arc::new(edgecrab_gateway::hooks::HookRegistry::new()),
+            hook_registry: std::sync::Arc::new(lingshu_gateway::hooks::HookRegistry::new()),
             hook_registry_loaded: false,
             stop_hook_retry_count: 0,
             // ── Mission Steering ────────────────────────────────────────────
@@ -5141,7 +5141,7 @@ impl App {
             pending_steer_count: 0,
             steer_applied_at: None,
             steering_overlay_active: false,
-            steering_kind: edgecrab_core::SteeringKind::Hint,
+            steering_kind: lingshu_core::SteeringKind::Hint,
             steering_textarea: {
                 let mut ta = tui_textarea::TextArea::default();
                 ta.set_cursor_line_style(ratatui::style::Style::default());
@@ -5219,7 +5219,7 @@ impl App {
     }
 
     fn reload_hook_registry(&mut self) {
-        let mut registry = edgecrab_gateway::hooks::HookRegistry::new();
+        let mut registry = lingshu_gateway::hooks::HookRegistry::new();
         registry.discover_and_load();
         self.hook_registry = std::sync::Arc::new(registry);
         self.hook_registry_loaded = true;
@@ -5227,10 +5227,10 @@ impl App {
 
     fn maybe_apply_stop_hooks(
         &mut self,
-        mut outcome: edgecrab_types::RunOutcome,
-    ) -> edgecrab_types::RunOutcome {
-        use edgecrab_gateway::hooks::HookResult;
-        use edgecrab_types::{CompletionDecision, ExitReason};
+        mut outcome: lingshu_types::RunOutcome,
+    ) -> lingshu_types::RunOutcome {
+        use lingshu_gateway::hooks::HookResult;
+        use lingshu_types::{CompletionDecision, ExitReason};
 
         self.ensure_hook_registry_loaded();
 
@@ -5362,7 +5362,7 @@ impl App {
     }
 
     /// Blocking snapshot from agent session state.
-    fn agent_snapshot(&self, agent: &Agent) -> edgecrab_core::SessionSnapshot {
+    fn agent_snapshot(&self, agent: &Agent) -> lingshu_core::SessionSnapshot {
         self.rt_handle
             .block_on(async { agent.session_snapshot().await })
     }
@@ -5385,17 +5385,17 @@ impl App {
     }
 
     /// Replace the visible transcript with a persisted message history.
-    pub fn load_messages(&mut self, messages: Vec<edgecrab_types::Message>) {
+    pub fn load_messages(&mut self, messages: Vec<lingshu_types::Message>) {
         self.clear_output();
         for message in messages {
             match message.role {
-                edgecrab_types::Role::System => {
+                lingshu_types::Role::System => {
                     self.push_output(message.text_content(), OutputRole::System);
                 }
-                edgecrab_types::Role::User => {
+                lingshu_types::Role::User => {
                     self.push_output(format!("> {}", message.text_content()), OutputRole::User);
                 }
-                edgecrab_types::Role::Assistant => {
+                lingshu_types::Role::Assistant => {
                     if self.show_reasoning
                         && let Some(reasoning) = message.reasoning.clone()
                         && !reasoning.trim().is_empty()
@@ -5404,7 +5404,7 @@ impl App {
                     }
                     self.push_output(message.text_content(), OutputRole::Assistant);
                 }
-                edgecrab_types::Role::Tool => {
+                lingshu_types::Role::Tool => {
                     self.push_output(message.text_content(), OutputRole::Tool);
                 }
             }
@@ -5568,7 +5568,7 @@ impl App {
     }
 
     fn upsert_bg_process_line(&mut self, process_id: &str, command_preview: &str, tail: &str) {
-        let text = edgecrab_tools::tool_progress_tail::format_background_process_monitor(
+        let text = lingshu_tools::tool_progress_tail::format_background_process_monitor(
             process_id,
             command_preview,
             tail,
@@ -5611,13 +5611,13 @@ impl App {
                     .trim()
                     .to_string();
                 self.output[line_idx].text =
-                    edgecrab_tools::tool_progress_tail::format_background_process_finished(
+                    lingshu_tools::tool_progress_tail::format_background_process_finished(
                         &headline, process_id, exit_code,
                     );
                 self.output[line_idx].invalidate_render_cache();
             }
         } else {
-            let text = edgecrab_tools::tool_progress_tail::format_background_process_finished(
+            let text = lingshu_tools::tool_progress_tail::format_background_process_finished(
                 "", process_id, exit_code,
             );
             self.output
@@ -5711,7 +5711,7 @@ impl App {
     /// layout:
     ///
     /// ```text
-    ///   🦀  EdgeCrab           ·  AI-native terminal agent
+    ///   🦀  Lingshu           ·  AI-native terminal agent
     ///   ────────────────────────────────────────────────────
     ///      Model: claude-opus-4
     ///      Type a message or /help for commands…
@@ -6031,7 +6031,7 @@ impl App {
 
     fn paging_keyboard_note(&self) -> &'static str {
         if self.direct_paging_keys_supported {
-            "If PageUp / PageDown do not reach EdgeCrab, use Ctrl+B / Ctrl+F."
+            "If PageUp / PageDown do not reach Lingshu, use Ctrl+B / Ctrl+F."
         } else {
             "Use Ctrl+B / Ctrl+F to page through history and detail panes."
         }
@@ -6122,27 +6122,27 @@ impl App {
 
     /// Return the path to the skills directory.
     ///
-    /// Uses `~/.edgecrab/skills/` — the canonical skills location, matching
-    /// the skills tools which use `ctx.config.edgecrab_home.join("skills")`.
+    /// Uses `~/.lingshu/skills/` — the canonical skills location, matching
+    /// the skills tools which use `ctx.config.lingshu_home.join("skills")`.
     fn skills_dir() -> std::path::PathBuf {
-        edgecrab_core::edgecrab_home().join("skills")
+        lingshu_core::lingshu_home().join("skills")
     }
 
     fn persist_skills_write_approval(enabled: bool) -> Result<(), String> {
-        edgecrab_core::AppConfig::persist_skills_write_approval(enabled).map_err(|e| e.to_string())
+        lingshu_core::AppConfig::persist_skills_write_approval(enabled).map_err(|e| e.to_string())
     }
 
     fn persist_memory_write_approval(enabled: bool) -> Result<(), String> {
-        edgecrab_core::AppConfig::persist_memory_write_approval(enabled).map_err(|e| e.to_string())
+        lingshu_core::AppConfig::persist_memory_write_approval(enabled).map_err(|e| e.to_string())
     }
 
-    fn persist_approvals_mode(mode: edgecrab_tools::ApprovalMode) -> Result<(), String> {
-        edgecrab_core::AppConfig::persist_approvals_mode(mode).map_err(|e| e.to_string())
+    fn persist_approvals_mode(mode: lingshu_tools::ApprovalMode) -> Result<(), String> {
+        lingshu_core::AppConfig::persist_approvals_mode(mode).map_err(|e| e.to_string())
     }
 
-    fn apply_approvals_mode_live(&mut self, mode: edgecrab_tools::ApprovalMode) {
+    fn apply_approvals_mode_live(&mut self, mode: lingshu_tools::ApprovalMode) {
         if let Some(agent) = self.agent.clone() {
-            let mut cfg = edgecrab_core::AppConfig::load().unwrap_or_default();
+            let mut cfg = lingshu_core::AppConfig::load().unwrap_or_default();
             cfg.approvals.mode = mode;
             self.rt_handle.block_on(async move {
                 agent.set_approvals_config(cfg.approvals.clone()).await;
@@ -6151,13 +6151,13 @@ impl App {
     }
 
     fn persist_skills_inline_shell(enabled: bool) -> Result<(), String> {
-        edgecrab_core::AppConfig::persist_skills_inline_shell(enabled).map_err(|e| e.to_string())
+        lingshu_core::AppConfig::persist_skills_inline_shell(enabled).map_err(|e| e.to_string())
     }
 
-    fn skills_scan_context() -> edgecrab_tools::skills::SkillsScanContext {
-        let config = edgecrab_core::AppConfig::load().unwrap_or_default();
-        edgecrab_tools::skills::SkillsScanContext::from_config(
-            &edgecrab_core::edgecrab_home(),
+    fn skills_scan_context() -> lingshu_tools::skills::SkillsScanContext {
+        let config = lingshu_core::AppConfig::load().unwrap_or_default();
+        lingshu_tools::skills::SkillsScanContext::from_config(
+            &lingshu_core::lingshu_home(),
             &config.skills.external_dirs,
             &config.skills.disabled,
             &config.skills.platform_disabled,
@@ -6224,7 +6224,7 @@ impl App {
 
     fn read_skill_desc(path: &std::path::Path) -> String {
         let content = std::fs::read_to_string(path).unwrap_or_default();
-        edgecrab_core::extract_skill_description(&content)
+        lingshu_core::extract_skill_description(&content)
             .map(|d| unicode_trunc(&d, 80))
             .or_else(|| {
                 Self::read_skill_preview(&content)
@@ -6237,7 +6237,7 @@ impl App {
 
     fn read_skill_preview(content: &str) -> String {
         let mut lines = Vec::new();
-        for raw in edgecrab_core::prompt_builder::strip_yaml_frontmatter(content).lines() {
+        for raw in lingshu_core::prompt_builder::strip_yaml_frontmatter(content).lines() {
             let trimmed = raw.trim();
             if trimmed.is_empty() {
                 continue;
@@ -6277,7 +6277,7 @@ impl App {
         };
         let content = std::fs::read_to_string(&content_path).unwrap_or_default();
         let display_name =
-            edgecrab_core::extract_frontmatter_name(&content).unwrap_or_else(|| name.clone());
+            lingshu_core::extract_frontmatter_name(&content).unwrap_or_else(|| name.clone());
         let desc = Self::read_skill_desc(&content_path);
         let preview = Self::read_skill_preview(&content);
         let relative = skill_path
@@ -6397,7 +6397,7 @@ impl App {
     /// Recursively scans all directories under `skills_dir()` that contain a
     /// `SKILL.md` file, including category subdirectories (e.g.
     /// `skills/media/gif-search/SKILL.md`).  Uses the canonical frontmatter
-    /// parser from `edgecrab-core` to extract names and descriptions.
+    /// parser from `lingshu-core` to extract names and descriptions.
     fn refresh_skills_list(&mut self) {
         let dir = Self::skills_dir();
         let mut entries: Vec<SkillEntry> = Vec::new();
@@ -6470,10 +6470,10 @@ impl App {
     /// Rescan skill/bundle slash commands for tab completion and `/commands`.
     fn refresh_skills_completion_names(&mut self) {
         let ctx = Self::skills_scan_context();
-        let mut names: Vec<String> = edgecrab_tools::skills::scan_skill_commands(&ctx)
+        let mut names: Vec<String> = lingshu_tools::skills::scan_skill_commands(&ctx)
             .into_keys()
             .collect();
-        names.extend(edgecrab_tools::skills::get_skill_bundles(&ctx).into_keys());
+        names.extend(lingshu_tools::skills::get_skill_bundles(&ctx).into_keys());
         names.sort();
         names.dedup();
         self.skills_completion_names = names;
@@ -6694,7 +6694,7 @@ impl App {
     /// Read-only web hub overlay (`/web status`, `/web chain`, …).
     fn open_web_hub_overlay(&mut self, sub: &str) {
         self.web_setup.close();
-        let (title, subtitle, body) = edgecrab_tools::web_command_overlay(sub);
+        let (title, subtitle, body) = lingshu_tools::web_command_overlay(sub);
         self.document_overlay = Some(DocumentOverlayState {
             title,
             subtitle,
@@ -6709,7 +6709,7 @@ impl App {
     }
 
     fn refresh_web_hub_overlay(&mut self, sub: &str) {
-        let (title, subtitle, body) = edgecrab_tools::web_command_overlay(sub);
+        let (title, subtitle, body) = lingshu_tools::web_command_overlay(sub);
         if let Some(overlay) = self.document_overlay.as_mut() {
             overlay.title = title;
             overlay.subtitle = subtitle;
@@ -6784,10 +6784,10 @@ impl App {
     }
 
     fn build_remote_skill_entries(
-        report: &edgecrab_tools::tools::skills_hub::SearchReport,
+        report: &lingshu_tools::tools::skills_hub::SearchReport,
     ) -> (Vec<RemoteSkillEntry>, Vec<String>) {
         let skills_dir = Self::skills_dir();
-        let lock = edgecrab_tools::tools::skills_hub::read_lock();
+        let lock = lingshu_tools::tools::skills_hub::read_lock();
         let mut installed_by_identifier = HashMap::new();
         for (installed_name, entry) in lock {
             installed_by_identifier.insert(
@@ -6849,7 +6849,7 @@ impl App {
     }
 
     fn build_remote_plugin_entries(
-        report: &edgecrab_plugins::PluginSearchReport,
+        report: &lingshu_plugins::PluginSearchReport,
     ) -> (Vec<RemotePluginEntry>, Vec<String>) {
         let mut manager = crate::plugins::PluginManager::new();
         manager.discover_all();
@@ -7097,7 +7097,7 @@ impl App {
         match crate::mcp_catalog::install_search_entry(&mut config, &search_entry, &cwd) {
             Ok(installed) => match config.save() {
                 Ok(()) => {
-                    edgecrab_tools::tools::mcp_client::reload_mcp_connections();
+                    lingshu_tools::tools::mcp_client::reload_mcp_connections();
                     let mut message = format!("Configured MCP server '{}'.", installed.name);
                     if !installed.warnings.is_empty() {
                         message.push_str(&format!(
@@ -7172,8 +7172,8 @@ impl App {
         self.remote_skill_browser.loading_query = Some(query.clone());
         let tx = self.response_tx.clone();
         self.rt_handle.spawn(async move {
-            let config = edgecrab_core::AppConfig::load().unwrap_or_default();
-            let report = edgecrab_tools::tools::skills_hub::search_hub(
+            let config = lingshu_core::AppConfig::load().unwrap_or_default();
+            let report = lingshu_tools::tools::skills_hub::search_hub(
                 &query,
                 None,
                 12,
@@ -7247,9 +7247,9 @@ impl App {
         self.remote_plugin_browser.loading_query = Some(query.clone());
         let tx = self.response_tx.clone();
         self.rt_handle.spawn(async move {
-            let config_path = edgecrab_core::edgecrab_home().join("config.yaml");
-            let config = edgecrab_core::AppConfig::load_from(&config_path).unwrap_or_default();
-            let report = edgecrab_plugins::search_hub_report(
+            let config_path = lingshu_core::lingshu_home().join("config.yaml");
+            let config = lingshu_core::AppConfig::load_from(&config_path).unwrap_or_default();
+            let report = lingshu_plugins::search_hub_report(
                 &config.plugins,
                 &query,
                 source_filter.as_deref(),
@@ -7270,7 +7270,7 @@ impl App {
         &mut self,
         request_id: u64,
         query: String,
-        report: edgecrab_plugins::PluginSearchReport,
+        report: lingshu_plugins::PluginSearchReport,
     ) {
         if self.remote_plugin_browser.inflight_request_id != Some(request_id) {
             return;
@@ -7357,7 +7357,7 @@ impl App {
         &mut self,
         request_id: u64,
         query: String,
-        report: edgecrab_tools::tools::skills_hub::SearchReport,
+        report: lingshu_tools::tools::skills_hub::SearchReport,
     ) {
         if self.remote_skill_browser.inflight_request_id != Some(request_id) {
             return;
@@ -7409,10 +7409,10 @@ impl App {
         let tx = self.response_tx.clone();
         let entry_for_task = entry.clone();
         self.rt_handle.spawn(async move {
-            let skills_dir = edgecrab_core::edgecrab_home().join("skills");
-            let optional_dir = edgecrab_tools::tools::skills_sync::optional_skills_dir();
+            let skills_dir = lingshu_core::lingshu_home().join("skills");
+            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
 
-            let preview_result = edgecrab_tools::tools::skills_hub::preview_install_scan(
+            let preview_result = lingshu_tools::tools::skills_hub::preview_install_scan(
                 &entry_for_task.identifier,
                 optional_dir.as_deref(),
             )
@@ -7460,7 +7460,7 @@ impl App {
     fn begin_remote_skill_install(
         &mut self,
         entry: RemoteSkillEntry,
-        gate: edgecrab_tools::tools::skills_hub::InstallGate,
+        gate: lingshu_tools::tools::skills_hub::InstallGate,
     ) {
         let action_label = entry.action.label().to_string();
         self.remote_skill_browser.action_in_flight =
@@ -7468,8 +7468,8 @@ impl App {
         self.needs_redraw = true;
         let tx = self.response_tx.clone();
         self.rt_handle.spawn(async move {
-            let skills_dir = edgecrab_core::edgecrab_home().join("skills");
-            let optional_dir = edgecrab_tools::tools::skills_sync::optional_skills_dir();
+            let skills_dir = lingshu_core::lingshu_home().join("skills");
+            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
             match App::finish_remote_skill_install_async(
                 &entry,
                 &skills_dir,
@@ -7499,11 +7499,11 @@ impl App {
         entry: &RemoteSkillEntry,
         skills_dir: &std::path::Path,
         optional_dir: Option<&std::path::Path>,
-        gate: edgecrab_tools::tools::skills_hub::InstallGate,
+        gate: lingshu_tools::tools::skills_hub::InstallGate,
     ) -> Result<(String, String), String> {
         match entry.action {
             RemoteSkillAction::Install | RemoteSkillAction::Replace => {
-                edgecrab_tools::tools::skills_hub::install_identifier(
+                lingshu_tools::tools::skills_hub::install_identifier(
                     &entry.identifier,
                     skills_dir,
                     optional_dir,
@@ -7517,7 +7517,7 @@ impl App {
                     .installed_name
                     .clone()
                     .unwrap_or_else(|| entry.name.clone());
-                edgecrab_tools::tools::skills_hub::update_installed_skill(
+                lingshu_tools::tools::skills_hub::update_installed_skill(
                     &skill_name,
                     skills_dir,
                     optional_dir,
@@ -7531,7 +7531,7 @@ impl App {
 
     fn build_skill_trust_prompt_state(
         entry: RemoteSkillEntry,
-        preview: edgecrab_tools::tools::skills_hub::InstallScanPreview,
+        preview: lingshu_tools::tools::skills_hub::InstallScanPreview,
         review_only: bool,
     ) -> SkillTrustPromptState {
         SkillTrustPromptState {
@@ -7649,7 +7649,7 @@ impl App {
                 ("status", "Listen URL, aliases, upstreams (report)"),
                 ("doctor", "Preflight token + OAuth checks"),
                 ("client", "Client env snippet (token redacted)"),
-                ("help", "Usage for /proxy and edgecrab proxy CLI"),
+                ("help", "Usage for /proxy and lingshu proxy CLI"),
             ],
             "computer" | "cu" | "desktop" | "cua" => &[
                 ("setup", "Guided wizard: install → enable → open settings"),
@@ -7717,7 +7717,7 @@ impl App {
                 ("copilot", "Clear the Copilot token cache"),
                 (
                     "provider/openai",
-                    "Remove one provider token from ~/.edgecrab/.env",
+                    "Remove one provider token from ~/.lingshu/.env",
                 ),
                 ("mcp/<server>", "Remove one cached MCP token"),
             ],
@@ -7733,9 +7733,9 @@ impl App {
             ],
             "uninstall" => &[
                 ("--dry-run", "Preview the uninstall plan"),
-                ("--purge-data", "Delete ~/.edgecrab as part of uninstall"),
+                ("--purge-data", "Delete ~/.lingshu as part of uninstall"),
                 ("--purge-auth-cache", "Delete the local Copilot cache"),
-                ("--remove-binary", "Delete the current edgecrab binary"),
+                ("--remove-binary", "Delete the current lingshu binary"),
                 ("--yes", "Execute without interactive confirmation"),
             ],
             "mcp" => &[
@@ -8541,7 +8541,7 @@ impl App {
 
     /// Path to the persistent history file.
     fn history_path() -> Option<std::path::PathBuf> {
-        Some(edgecrab_core::edgecrab_home().join("history"))
+        Some(lingshu_core::lingshu_home().join("history"))
     }
 
     /// Load history from disk (called once at startup).
@@ -9092,7 +9092,7 @@ impl App {
         // Unrecognised '/token' — bundles first, then skills (Hermes order).
         if input.starts_with('/') {
             let ctx = Self::skills_scan_context();
-            if let Some(invocation) = edgecrab_tools::skills::resolve_slash_line(&ctx, input, None)
+            if let Some(invocation) = lingshu_tools::skills::resolve_slash_line(&ctx, input, None)
             {
                 self.push_output(format!("> {}", input.trim()), OutputRole::User);
                 self.submit_agent_prompt(&invocation.message);
@@ -9114,7 +9114,7 @@ impl App {
 
         // Regular prompt — show it in output and dispatch to agent.
         let auto_stop_prompt = input.strip_prefix(STOP_HOOK_AUTO_PREFIX).map(str::trim);
-        let goal_continuation = edgecrab_core::is_goal_continuation_text(input);
+        let goal_continuation = lingshu_core::is_goal_continuation_text(input);
         if goal_continuation {
             self.push_output("↻ Continuing toward standing goal…", OutputRole::System);
             self.goal_flash_status = Some("↻ goal continuing".into());
@@ -9149,7 +9149,7 @@ impl App {
             return;
         }
         if let Some(reason) =
-            edgecrab_core::copilot_model_policy::copilot_model_id_reject_reason(&self.model_name)
+            lingshu_core::copilot_model_policy::copilot_model_id_reject_reason(&self.model_name)
         {
             self.push_output(format!("⚠ Invalid model\n{reason}"), OutputRole::Error);
             return;
@@ -9209,7 +9209,7 @@ impl App {
         let request_task = self.rt_handle.spawn(async move {
             tracing::info!("TUI→agent: outer task started on tokio worker");
             let (chunk_tx, chunk_rx) =
-                tokio::sync::mpsc::unbounded_channel::<edgecrab_core::agent::StreamEvent>();
+                tokio::sync::mpsc::unbounded_channel::<lingshu_core::agent::StreamEvent>();
 
             let agent_clone = Arc::clone(&agent);
             let agent_for_task = Arc::clone(&agent);
@@ -9327,7 +9327,7 @@ impl App {
                 self.textarea.set_style(self.theme.input_text);
                 self.sync_turn_activity_charms();
                 self.push_output(
-                    "Theme reloaded from ~/.edgecrab/skin.yaml",
+                    "Theme reloaded from ~/.lingshu/skin.yaml",
                     OutputRole::System,
                 );
             }
@@ -9344,7 +9344,7 @@ impl App {
                     if let Some(last_user) = messages
                         .iter()
                         .rev()
-                        .find(|m| m.role == edgecrab_types::Role::User)
+                        .find(|m| m.role == lingshu_types::Role::User)
                     {
                         let text = last_user.text_content();
                         let agent2 = agent.clone();
@@ -9388,12 +9388,12 @@ impl App {
                         let before_messages = agent.messages().await;
                         let before_count = before_messages.len();
                         let before_tokens =
-                            edgecrab_core::compression::estimate_tokens(&before_messages);
+                            lingshu_core::compression::estimate_tokens(&before_messages);
                         agent.force_compress().await;
                         let after_messages = agent.messages().await;
                         let after_count = after_messages.len();
                         let after_tokens =
-                            edgecrab_core::compression::estimate_tokens(&after_messages);
+                            lingshu_core::compression::estimate_tokens(&after_messages);
                         let msg = format!(
                             "Compression done: {before_count} → {after_count} messages (~{before_tokens} → ~{after_tokens} tokens)."
                         );
@@ -9520,7 +9520,7 @@ impl App {
             }
             CommandResult::ShowSnapshot(args) => {
                 self.push_output(
-                    edgecrab_core::handle_snapshot_slash(&args, None),
+                    lingshu_core::handle_snapshot_slash(&args, None),
                     OutputRole::System,
                 );
             }
@@ -9529,22 +9529,22 @@ impl App {
             }
             CommandResult::ShowKanban(args) => {
                 self.push_output(
-                    edgecrab_core::handle_kanban_slash(&args, None, None),
+                    lingshu_core::handle_kanban_slash(&args, None, None),
                     OutputRole::System,
                 );
             }
             CommandResult::ShowDatabase(args) => {
                 let output = match args.as_str() {
-                    "status" => edgecrab_state::surreal_status().unwrap_or_else(|e| e.to_string()),
-                    "start" => match edgecrab_state::ensure_surreal_running() {
+                    "status" => lingshu_state::surreal_status().unwrap_or_else(|e| e.to_string()),
+                    "start" => match lingshu_state::ensure_surreal_running() {
                         Ok(_) => "SurrealDB started successfully".to_string(),
                         Err(e) => format!("Failed to start SurrealDB: {}", e),
                     },
-                    "stop" => match edgecrab_state::surreal_stop() {
+                    "stop" => match lingshu_state::surreal_stop() {
                         Ok(_) => "SurrealDB stopped".to_string(),
                         Err(e) => format!("Failed to stop SurrealDB: {}", e),
                     },
-                    "install" => match edgecrab_state::ensure_surreal_available() {
+                    "install" => match lingshu_state::ensure_surreal_available() {
                         Ok(_) => "SurrealDB is already installed or installation successful".to_string(),
                         Err(e) => format!("Failed to install SurrealDB: {}", e),
                     },
@@ -9554,35 +9554,35 @@ impl App {
             }
             CommandResult::ShowBundles(args) => {
                 let ctx = Self::skills_scan_context();
-                if let Some(reply) = edgecrab_tools::skills::handle_bundles_subcommand(&ctx, &args)
+                if let Some(reply) = lingshu_tools::skills::handle_bundles_subcommand(&ctx, &args)
                 {
                     self.push_output(reply, OutputRole::System);
                 } else {
-                    let text = edgecrab_tools::skills::format_bundles_list(&ctx);
+                    let text = lingshu_tools::skills::format_bundles_list(&ctx);
                     self.open_report_overlay("Skill Bundles", "Bundle slash commands", text);
                 }
                 self.refresh_skills_completion_names();
             }
             CommandResult::ReloadSkills => {
                 let ctx = Self::skills_scan_context();
-                let before = edgecrab_tools::skills::scan_skill_commands(&ctx);
-                let (_, diff) = edgecrab_tools::skills::reload_skills(&before, &ctx);
-                edgecrab_tools::skills::invalidate_discovery_caches();
-                edgecrab_core::prompt_builder::invalidate_skills_cache();
+                let before = lingshu_tools::skills::scan_skill_commands(&ctx);
+                let (_, diff) = lingshu_tools::skills::reload_skills(&before, &ctx);
+                lingshu_tools::skills::invalidate_discovery_caches();
+                lingshu_core::prompt_builder::invalidate_skills_cache();
                 self.refresh_skills_completion_names();
                 self.push_output(
-                    edgecrab_tools::skills::format_reload_diff(&diff),
+                    lingshu_tools::skills::format_reload_diff(&diff),
                     OutputRole::System,
                 );
             }
             CommandResult::ShowCurator(args) => {
-                let config = edgecrab_core::AppConfig::load().unwrap_or_default();
+                let config = lingshu_core::AppConfig::load().unwrap_or_default();
                 let ctx = Self::skills_scan_context();
-                let text = edgecrab_tools::skills::handle_curator_subcommand(
+                let text = lingshu_tools::skills::handle_curator_subcommand(
                     &ctx,
-                    &edgecrab_core::edgecrab_home(),
+                    &lingshu_core::lingshu_home(),
                     &args,
-                    edgecrab_tools::skills::CuratorSettings {
+                    lingshu_tools::skills::CuratorSettings {
                         stale_after_days: config.curator.stale_after_days,
                         archive_after_days: config.curator.archive_after_days,
                         prune_builtins: config.curator.prune_builtins,
@@ -9908,14 +9908,14 @@ impl App {
 
     fn configured_home_channel_platforms(
         &self,
-        config: &edgecrab_core::AppConfig,
+        config: &lingshu_core::AppConfig,
     ) -> Vec<&'static str> {
         config.gateway.home_channel_platforms()
     }
 
     fn set_home_channel_in_config(
         &self,
-        config: &mut edgecrab_core::AppConfig,
+        config: &mut lingshu_core::AppConfig,
         platform: &str,
         channel: Option<String>,
     ) -> anyhow::Result<()> {
@@ -9957,7 +9957,7 @@ impl App {
                 self.push_output(
                     format!(
                         "Ambiguous home-channel target. Use: /sethome <platform> <channel|clear>\nSupported: {}",
-                        edgecrab_core::HANDOFF_PLATFORM_HINT
+                        lingshu_core::HANDOFF_PLATFORM_HINT
                     ),
                     OutputRole::System,
                 );
@@ -10088,14 +10088,14 @@ impl App {
             self.model_name = snap.model;
             self.update_context_window();
 
-            let usage = edgecrab_core::CanonicalUsage {
+            let usage = lingshu_core::CanonicalUsage {
                 input_tokens: snap.input_tokens,
                 output_tokens: snap.output_tokens,
                 cache_read_tokens: snap.cache_read_tokens,
                 cache_write_tokens: snap.cache_write_tokens,
                 reasoning_tokens: snap.reasoning_tokens,
             };
-            let cost_result = edgecrab_core::estimate_cost(&usage, &self.model_name);
+            let cost_result = lingshu_core::estimate_cost(&usage, &self.model_name);
             if let Some(usd) = cost_result.amount_usd {
                 self.session_cost = usd;
             }
@@ -10350,7 +10350,7 @@ impl App {
         };
         if self.session_blocks_model_transfer() {
             self.push_output(
-                edgecrab_core::MODEL_TRANSFER_BUSY_MESSAGE,
+                lingshu_core::MODEL_TRANSFER_BUSY_MESSAGE,
                 OutputRole::Error,
             );
             return;
@@ -10366,12 +10366,12 @@ impl App {
             match agent.switch_model_fast(&target).await {
                 Ok(outcome) => {
                     let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::ModelChangeDone {
-                        outcome: edgecrab_core::ModelChangeOutcome::Fast(outcome),
+                        outcome: lingshu_core::ModelChangeOutcome::Fast(outcome),
                     }));
                 }
                 Err(err) => {
                     let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(
-                        edgecrab_core::format_model_change_error(&err),
+                        lingshu_core::format_model_change_error(&err),
                     )));
                 }
             }
@@ -10384,7 +10384,7 @@ impl App {
         };
         if self.session_blocks_model_transfer() {
             self.push_output(
-                edgecrab_core::MODEL_TRANSFER_BUSY_MESSAGE,
+                lingshu_core::MODEL_TRANSFER_BUSY_MESSAGE,
                 OutputRole::Error,
             );
             return;
@@ -10400,12 +10400,12 @@ impl App {
             match agent.perform_model_transfer(&target, None).await {
                 Ok(outcome) => {
                     let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::ModelChangeDone {
-                        outcome: edgecrab_core::ModelChangeOutcome::Transfer(outcome),
+                        outcome: lingshu_core::ModelChangeOutcome::Transfer(outcome),
                     }));
                 }
                 Err(err) => {
                     let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(
-                        edgecrab_core::format_model_change_error(&err),
+                        lingshu_core::format_model_change_error(&err),
                     )));
                 }
             }
@@ -10422,12 +10422,12 @@ impl App {
 
     fn try_model_switch(&mut self, model: String, intent: ModelSwitchIntent) {
         if let Some(reason) =
-            edgecrab_core::copilot_model_policy::copilot_model_id_reject_reason(&model)
+            lingshu_core::copilot_model_policy::copilot_model_id_reject_reason(&model)
         {
             self.push_output(format!("⚠ Invalid model\n{reason}"), OutputRole::Error);
             return;
         }
-        if let Some(warning) = edgecrab_core::expensive_model_warning(&model) {
+        if let Some(warning) = lingshu_core::expensive_model_warning(&model) {
             self.model_selector_stage = ModelPickerStage::ExpensiveConfirm {
                 model,
                 message: warning.message,
@@ -10462,7 +10462,7 @@ impl App {
                 | DisplayState::SecretCapture { .. }
         ) {
             self.push_output(
-                edgecrab_core::SESSION_HANDOFF_BUSY_MESSAGE,
+                lingshu_core::SESSION_HANDOFF_BUSY_MESSAGE,
                 OutputRole::Error,
             );
             return;
@@ -10470,14 +10470,14 @@ impl App {
 
         let platform = platform_raw.trim().to_ascii_lowercase();
         let config = self.load_runtime_config();
-        let parsed = edgecrab_core::handoff_platform_from_name(&platform);
+        let parsed = lingshu_core::handoff_platform_from_name(&platform);
         let home =
-            parsed.and_then(|p| edgecrab_core::resolve_gateway_home_channel(&config.gateway, p));
+            parsed.and_then(|p| lingshu_core::resolve_gateway_home_channel(&config.gateway, p));
         if parsed.is_none() {
             self.push_output(
                 format!(
                     "Unknown platform '{platform}'. Supported: {}.",
-                    edgecrab_core::HANDOFF_PLATFORM_HINT
+                    lingshu_core::HANDOFF_PLATFORM_HINT
                 ),
                 OutputRole::Error,
             );
@@ -10543,7 +10543,7 @@ impl App {
             while std::time::Instant::now() < deadline {
                 match db.get_session_handoff_status(&session_id).await {
                     Ok(Some(status)) if status.state == "completed" => {
-                        let message = edgecrab_core::format_session_handoff_cli_success(
+                        let message = lingshu_core::format_session_handoff_cli_success(
                             &platform,
                             &session_title,
                         );
@@ -10567,7 +10567,7 @@ impl App {
             }
             let _ = db.fail_session_handoff(&session_id, "timed out waiting for gateway").await;
             let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(
-                "Timed out waiting for the gateway. Is `edgecrab gateway` running?\nYour CLI session is intact."
+                "Timed out waiting for the gateway. Is `lingshu gateway` running?\nYour CLI session is intact."
                     .into(),
             )));
         });
@@ -10606,7 +10606,7 @@ impl App {
                  Enabled:          no\n\
                  Primary model:    {primary_model}\n\
                  Cheap model:      (not configured)\n\
-                 Usage:            /cheap_model to pick a cheap model, then EdgeCrab will auto-route obviously simple turns."
+                 Usage:            /cheap_model to pick a cheap model, then Lingshu will auto-route obviously simple turns."
             )
         };
         self.open_report_overlay(
@@ -10682,7 +10682,7 @@ impl App {
         match persist_smart_routing_to_config(&smart_routing) {
             Ok(()) => self.push_output(
                 format!(
-                    "Cheap model set to {}. EdgeCrab will auto-route obviously simple turns to this model.",
+                    "Cheap model set to {}. Lingshu will auto-route obviously simple turns to this model.",
                     smart_routing.cheap_model
                 ),
                 OutputRole::System,
@@ -10702,7 +10702,7 @@ impl App {
         );
     }
 
-    fn current_moa_config(&self) -> edgecrab_core::config::MoaConfig {
+    fn current_moa_config(&self) -> lingshu_core::config::MoaConfig {
         self.agent
             .as_ref()
             .map(|agent| self.rt_handle.block_on(agent.moa_config()))
@@ -10814,7 +10814,7 @@ impl App {
             let total_tools = tools.len();
             let selected_tools = tools.iter().filter(|tool| tool.policy_enabled).count();
             let exposed_tools = tools.iter().filter(|tool| tool.exposed()).count();
-            let toolset_enabled = edgecrab_tools::toolsets::toolset_enabled(
+            let toolset_enabled = lingshu_tools::toolsets::toolset_enabled(
                 Some(&enabled_toolsets),
                 Some(&disabled_toolsets),
                 &toolset,
@@ -10847,7 +10847,7 @@ impl App {
                     ToolPolicySource::ExplicitDisable
                 } else if toolset_enabled
                     && !enabled_toolsets.is_empty()
-                    && !edgecrab_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
+                    && !lingshu_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
                 {
                     ToolPolicySource::ExplicitEnable
                 } else {
@@ -11000,7 +11000,7 @@ impl App {
 
         match entry.kind {
             ToolManagerItemKind::Toolset => {
-                let is_enabled = edgecrab_tools::toolsets::toolset_enabled(
+                let is_enabled = lingshu_tools::toolsets::toolset_enabled(
                     Some(&enabled_toolsets),
                     Some(&disabled_toolsets),
                     &entry.toolset,
@@ -11012,7 +11012,7 @@ impl App {
                         (!enabled_toolsets.is_empty()).then_some(enabled_toolsets);
                     let mut disabled_option =
                         (!disabled_toolsets.is_empty()).then_some(disabled_toolsets);
-                    edgecrab_tools::toolsets::ensure_literal_toolset_enabled(
+                    lingshu_tools::toolsets::ensure_literal_toolset_enabled(
                         &mut enabled_option,
                         &mut disabled_option,
                         &entry.toolset,
@@ -11024,7 +11024,7 @@ impl App {
                 normalize_tool_policy_list(&mut disabled_toolsets);
             }
             ToolManagerItemKind::Tool => {
-                let is_enabled = edgecrab_tools::toolsets::tool_enabled(
+                let is_enabled = lingshu_tools::toolsets::tool_enabled(
                     Some(&enabled_toolsets),
                     Some(&disabled_toolsets),
                     Some(&enabled_tools),
@@ -11228,7 +11228,7 @@ impl App {
             self.needs_redraw = true;
             return;
         }
-        let config_path = edgecrab_core::edgecrab_home().join("config.yaml");
+        let config_path = lingshu_core::lingshu_home().join("config.yaml");
         let mut config = self.load_runtime_config();
         let target_names = self
             .plugin_toggle
@@ -11294,7 +11294,7 @@ impl App {
     }
 
     fn toggle_named_plugin(&mut self, name: &str, platform: Option<String>) {
-        let config_path = edgecrab_core::edgecrab_home().join("config.yaml");
+        let config_path = lingshu_core::lingshu_home().join("config.yaml");
         let mut config = self.load_runtime_config();
         let enabled = config.is_plugin_enabled(name, platform.as_deref());
 
@@ -11357,7 +11357,7 @@ impl App {
         let (enabled_toolsets, disabled_toolsets) = self.current_toolset_filters();
         MoaAvailability {
             feature_enabled: moa.enabled,
-            toolset_enabled: edgecrab_tools::toolsets::toolset_enabled(
+            toolset_enabled: lingshu_tools::toolsets::toolset_enabled(
                 Some(&enabled_toolsets),
                 Some(&disabled_toolsets),
                 "moa",
@@ -11375,12 +11375,12 @@ impl App {
             ));
         }
 
-        if !edgecrab_tools::toolsets::toolset_enabled(
+        if !lingshu_tools::toolsets::toolset_enabled(
             Some(&enabled_toolsets),
             Some(&disabled_toolsets),
             "moa",
         ) && !enabled_toolsets.is_empty()
-            && !edgecrab_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
+            && !lingshu_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
         {
             return Some(
                 "`tools.enabled_toolsets` still excludes `moa`. Add the literal `moa` entry or use an alias that expands to it."
@@ -11393,14 +11393,14 @@ impl App {
 
     fn apply_moa_config_update(
         &mut self,
-        moa: edgecrab_core::config::MoaConfig,
+        moa: lingshu_core::config::MoaConfig,
         ensure_toolset_reachable: bool,
-    ) -> Result<edgecrab_tools::toolsets::ToolsetEnableSync, String> {
+    ) -> Result<lingshu_tools::toolsets::ToolsetEnableSync, String> {
         let moa = moa.sanitized();
         let sync = if ensure_toolset_reachable && moa.enabled {
             self.ensure_moa_toolset_is_reachable()?
         } else {
-            edgecrab_tools::toolsets::ToolsetEnableSync::default()
+            lingshu_tools::toolsets::ToolsetEnableSync::default()
         };
 
         if let Some(agent) = self.agent.as_ref() {
@@ -11418,7 +11418,7 @@ impl App {
     fn emit_moa_enabled_feedback(
         &mut self,
         base_message: String,
-        sync: edgecrab_tools::toolsets::ToolsetEnableSync,
+        sync: lingshu_tools::toolsets::ToolsetEnableSync,
     ) {
         let availability = self.current_moa_availability();
         if availability.effective() {
@@ -11452,7 +11452,7 @@ impl App {
 
     fn ensure_moa_toolset_is_reachable(
         &mut self,
-    ) -> Result<edgecrab_tools::toolsets::ToolsetEnableSync, String> {
+    ) -> Result<lingshu_tools::toolsets::ToolsetEnableSync, String> {
         let (enabled_toolsets, disabled_toolsets) = self.current_toolset_filters();
         let mut enabled_option = if enabled_toolsets.is_empty() {
             None
@@ -11464,7 +11464,7 @@ impl App {
         } else {
             Some(disabled_toolsets)
         };
-        let sync = edgecrab_tools::toolsets::ensure_literal_toolset_enabled(
+        let sync = lingshu_tools::toolsets::ensure_literal_toolset_enabled(
             &mut enabled_option,
             &mut disabled_option,
             "moa",
@@ -11673,7 +11673,7 @@ impl App {
         moa.enabled = true;
         if matches!(trimmed.to_ascii_lowercase().as_str(), "default" | "reset") {
             moa.aggregator_model =
-                edgecrab_tools::tools::mixture_of_agents::DEFAULT_AGGREGATOR_MODEL.to_string();
+                lingshu_tools::tools::mixture_of_agents::DEFAULT_AGGREGATOR_MODEL.to_string();
         } else {
             let Some((provider, model)) = parse_selection_spec(trimmed) else {
                 self.push_output(
@@ -11819,10 +11819,10 @@ impl App {
         };
         let current_model = self.rt_handle.block_on(agent.model());
         let recommended =
-            edgecrab_tools::tools::mixture_of_agents::recommended_moa_config_for_model_spec(
+            lingshu_tools::tools::mixture_of_agents::recommended_moa_config_for_model_spec(
                 &current_model,
             );
-        let moa = edgecrab_core::config::MoaConfig {
+        let moa = lingshu_core::config::MoaConfig {
             enabled: recommended.enabled,
             reference_models: recommended.reference_models,
             aggregator_model: recommended.aggregator_model,
@@ -11903,15 +11903,15 @@ impl App {
 
         let trimmed = spec.trim();
         if trimmed.eq_ignore_ascii_case("auto") || trimmed.eq_ignore_ascii_case("off") {
-            let auxiliary = edgecrab_core::config::AuxiliaryConfig::default();
+            let auxiliary = lingshu_core::config::AuxiliaryConfig::default();
             let agent_clone = Arc::clone(&agent);
             self.rt_handle.block_on(async move {
                 agent_clone.set_auxiliary_config(auxiliary).await;
             });
-            match persist_vision_model_to_config(&edgecrab_core::config::AuxiliaryConfig::default())
+            match persist_vision_model_to_config(&lingshu_core::config::AuxiliaryConfig::default())
             {
                 Ok(()) => self.push_output(
-                    "Vision model reset to auto. EdgeCrab will reuse the current chat model when it is declared vision-capable, otherwise it will fall back to configured vision backends."
+                    "Vision model reset to auto. Lingshu will reuse the current chat model when it is declared vision-capable, otherwise it will fall back to configured vision backends."
                         .to_string(),
                     OutputRole::System,
                 ),
@@ -11938,7 +11938,7 @@ impl App {
             other => other,
         };
 
-        let auxiliary = edgecrab_core::config::AuxiliaryConfig {
+        let auxiliary = lingshu_core::config::AuxiliaryConfig {
             provider: Some(provider.clone()),
             model: Some(model.clone()),
             base_url: None,
@@ -11949,7 +11949,7 @@ impl App {
         self.rt_handle.block_on(async move {
             agent_clone.set_auxiliary_config(auxiliary.clone()).await;
         });
-        match persist_vision_model_to_config(&edgecrab_core::config::AuxiliaryConfig {
+        match persist_vision_model_to_config(&lingshu_core::config::AuxiliaryConfig {
             provider: Some(provider.clone()),
             model: Some(model.clone()),
             base_url: None,
@@ -12007,7 +12007,7 @@ impl App {
             || trimmed.eq_ignore_ascii_case("reset")
             || trimmed.eq_ignore_ascii_case("auto")
         {
-            let image_generation = edgecrab_core::config::ImageGenerationConfig::default();
+            let image_generation = lingshu_core::config::ImageGenerationConfig::default();
             let agent_clone = Arc::clone(&agent);
             self.rt_handle.block_on(async move {
                 agent_clone
@@ -12015,7 +12015,7 @@ impl App {
                     .await;
             });
             match persist_image_generation_to_config(
-                &edgecrab_core::config::ImageGenerationConfig::default(),
+                &lingshu_core::config::ImageGenerationConfig::default(),
             ) {
                 Ok(()) => self.push_output(
                     format!(
@@ -12042,7 +12042,7 @@ impl App {
             return;
         };
 
-        let image_generation = edgecrab_core::config::ImageGenerationConfig {
+        let image_generation = lingshu_core::config::ImageGenerationConfig {
             provider: provider.clone(),
             model: model.clone(),
         };
@@ -12052,7 +12052,7 @@ impl App {
                 .set_image_generation_config(image_generation.clone())
                 .await;
         });
-        match persist_image_generation_to_config(&edgecrab_core::config::ImageGenerationConfig {
+        match persist_image_generation_to_config(&lingshu_core::config::ImageGenerationConfig {
             provider: provider.clone(),
             model: model.clone(),
         }) {
@@ -12165,14 +12165,14 @@ impl App {
             return;
         };
         let snap = self.agent_snapshot(&agent);
-        let usage = edgecrab_core::CanonicalUsage {
+        let usage = lingshu_core::CanonicalUsage {
             input_tokens: snap.input_tokens,
             output_tokens: snap.output_tokens,
             cache_read_tokens: snap.cache_read_tokens,
             cache_write_tokens: snap.cache_write_tokens,
             reasoning_tokens: snap.reasoning_tokens,
         };
-        let cost_result = edgecrab_core::estimate_cost(&usage, &snap.model);
+        let cost_result = lingshu_core::estimate_cost(&usage, &snap.model);
         let cost_line = match cost_result.amount_usd {
             Some(usd) => format!("${:.6} ({})", usd, cost_result.label),
             None => cost_result.label.clone(),
@@ -12232,7 +12232,7 @@ impl App {
             None => self.open_report_overlay(
                 "System Prompt",
                 "Using the default assembled prompt",
-                "No custom prompt set.\n\nUsage:\n  /prompt clear\n  /prompt <text>\n\nEdgeCrab will keep using the default assembled system prompt until you set an override.",
+                "No custom prompt set.\n\nUsage:\n  /prompt clear\n  /prompt <text>\n\nLingshu will keep using the default assembled system prompt until you set an override.",
             ),
         }
     }
@@ -12252,7 +12252,7 @@ impl App {
             trimmed.to_string()
         };
 
-        let config_path = edgecrab_core::edgecrab_home().join("config.yaml");
+        let config_path = lingshu_core::lingshu_home().join("config.yaml");
         let save_result = config.save_to(&config_path);
         if let Some(agent) = self.agent.clone() {
             let next_prompt = (!cleared).then_some(trimmed.to_string());
@@ -12272,14 +12272,14 @@ impl App {
             (false, Ok(())) => self.push_output(
                 format!(
                     "System prompt set (saved to config).\n\"{}\"",
-                    edgecrab_core::safe_truncate(trimmed, 80)
+                    lingshu_core::safe_truncate(trimmed, 80)
                 ),
                 OutputRole::System,
             ),
             (false, Err(err)) => self.push_output(
                 format!(
                     "System prompt set for this session. Saving config failed: {err}\n\"{}\"",
-                    edgecrab_core::safe_truncate(trimmed, 80)
+                    lingshu_core::safe_truncate(trimmed, 80)
                 ),
                 OutputRole::System,
             ),
@@ -12301,7 +12301,7 @@ impl App {
             self.model_name.clone()
         };
         format!(
-            "EdgeCrab config summary:\n\
+            "Lingshu config summary:\n\
              Model:           {}\n\
              Cheap model:     {}\n\
              MoA:             {}\n\
@@ -12370,9 +12370,9 @@ impl App {
     }
 
     fn render_config_paths(&self) -> String {
-        let home = edgecrab_core::edgecrab_home();
+        let home = lingshu_core::lingshu_home();
         format!(
-            "EdgeCrab paths:\n\
+            "Lingshu paths:\n\
              Config:      {}\n\
              Env:         {}\n\
              Memories:    {}\n\
@@ -12381,7 +12381,7 @@ impl App {
              Skins:       {}\n\
              MCP tokens:  {}\n\
              Images:      {}\n\
-             \nUse `edgecrab config edit` for editor-based changes or `/config` for the in-TUI control center.",
+             \nUse `lingshu config edit` for editor-based changes or `/config` for the in-TUI control center.",
             home.join("config.yaml").display(),
             home.join(".env").display(),
             home.join("memories").display(),
@@ -12393,7 +12393,7 @@ impl App {
         )
     }
 
-    fn render_gateway_home_channel_summary(&self, config: &edgecrab_core::AppConfig) -> String {
+    fn render_gateway_home_channel_summary(&self, config: &lingshu_core::AppConfig) -> String {
         crate::gateway_presentation::render_gateway_home_channel_summary(config)
     }
 
@@ -12545,7 +12545,7 @@ impl App {
             ConfigEntry {
                 title: format!(
                     "Logs  [{}]",
-                    effective_log_level(&edgecrab_core::edgecrab_home(), false).as_str()
+                    effective_log_level(&lingshu_core::lingshu_home(), false).as_str()
                 ),
                 detail: "Browse log files and save the default log verbosity".into(),
                 tag: "ops".into(),
@@ -12611,7 +12611,7 @@ impl App {
             ConfigAction::ShowPaths => {
                 self.open_report_overlay(
                     "Config Paths",
-                    "Resolved EdgeCrab config, data, and cache locations",
+                    "Resolved Lingshu config, data, and cache locations",
                     self.render_config_paths(),
                 );
             }
@@ -12710,7 +12710,7 @@ impl App {
             "paths" | "path" => {
                 self.open_report_overlay(
                     "Config Paths",
-                    "Resolved EdgeCrab config, data, and cache locations",
+                    "Resolved Lingshu config, data, and cache locations",
                     self.render_config_paths(),
                 );
             }
@@ -12724,8 +12724,8 @@ impl App {
                     "Config Edit",
                     "Editor-based configuration workflow",
                     format!(
-                        "Edit the config file with your editor of choice:\n{}\n\nCLI shortcut: edgecrab config edit",
-                        edgecrab_core::edgecrab_home().join("config.yaml").display()
+                        "Edit the config file with your editor of choice:\n{}\n\nCLI shortcut: lingshu config edit",
+                        lingshu_core::lingshu_home().join("config.yaml").display()
                     ),
                 );
             }
@@ -12809,7 +12809,7 @@ impl App {
         let first = first.split_whitespace().next().unwrap_or("");
         match first {
             "help" => {
-                self.push_output(edgecrab_tools::web_command_usage(), OutputRole::System);
+                self.push_output(lingshu_tools::web_command_usage(), OutputRole::System);
             }
             "status" | "hub" => self.open_web_hub_overlay("status"),
             "chain" | "fallback" | "fallbacks" => self.open_web_hub_overlay("chain"),
@@ -12950,7 +12950,7 @@ impl App {
             .find(|line| !line.trim().is_empty())
             .map(|line| unicode_trunc(line.trim(), 92))
             .unwrap_or_else(|| "(empty log)".into());
-        let saved_level = effective_log_level(&edgecrab_core::edgecrab_home(), false);
+        let saved_level = effective_log_level(&lingshu_core::lingshu_home(), false);
         let detail = format!("{kind} | {size_label} | modified {modified_label}");
         let detail_view = format!(
             "File:      {}\nPath:      {}\nKind:      {}\nSize:      {}\nModified:  {}\nLevel:     {} (saved default)\n\nRecent tail:\n{}\n\nActions: Enter inspect | R reload | 1-5 level | Esc close",
@@ -12981,7 +12981,7 @@ impl App {
     }
 
     fn refresh_log_browser(&mut self) {
-        let home = edgecrab_core::edgecrab_home();
+        let home = lingshu_core::lingshu_home();
         match list_log_files(&home) {
             Ok(files) => {
                 let status_note = if files.is_empty() {
@@ -13160,7 +13160,7 @@ impl App {
     }
 
     fn apply_log_level(&mut self, level: LogLevelSetting) {
-        let home = edgecrab_core::edgecrab_home();
+        let home = lingshu_core::lingshu_home();
         match persist_log_level(&home, level) {
             Ok(()) => {
                 let applied_live = reload_runtime_log_level(level).unwrap_or(false);
@@ -13260,7 +13260,7 @@ impl App {
         }
         let path = path.unwrap_or_else(|| {
             let ts = chrono::Local::now().format("%Y%m%d_%H%M%S");
-            format!("edgecrab-session-{ts}.json")
+            format!("lingshu-session-{ts}.json")
         });
         let expanded = shellexpand::tilde(&path).to_string();
         match serde_json::to_string_pretty(&messages) {
@@ -13300,11 +13300,11 @@ impl App {
         }
         let path = path.unwrap_or_else(|| {
             let ts = chrono::Local::now().format("%Y%m%d_%H%M%S");
-            format!("edgecrab-conversation-{ts}.md")
+            format!("lingshu-conversation-{ts}.md")
         });
         let expanded = shellexpand::tilde(&path).to_string();
         let mut md = format!(
-            "# EdgeCrab Conversation\n\nModel: {}\n\n---\n\n",
+            "# Lingshu Conversation\n\nModel: {}\n\n---\n\n",
             snap.model
         );
         for msg in &messages {
@@ -13375,7 +13375,7 @@ impl App {
                 .goal_state()
                 .await
                 .ok()
-                .and_then(|state| edgecrab_core::compact_status_chip(&state))
+                .and_then(|state| lingshu_core::compact_status_chip(&state))
         });
     }
 
@@ -13435,7 +13435,7 @@ impl App {
                 self.push_output(msg, OutputRole::System);
                 if matches!(action, "pause" | "clear") {
                     let removed =
-                        edgecrab_core::drain_goal_continuations_from_queue(&mut self.prompt_queue);
+                        lingshu_core::drain_goal_continuations_from_queue(&mut self.prompt_queue);
                     if removed > 0 {
                         tracing::debug!(removed, "cleared queued goal continuations");
                     }
@@ -13451,7 +13451,7 @@ impl App {
 
     fn drain_queued_slash_commands(&mut self) {
         while let Some(first) = self.prompt_queue.first().cloned() {
-            if edgecrab_core::looks_like_slash_command(&first) {
+            if lingshu_core::looks_like_slash_command(&first) {
                 self.prompt_queue.remove(0);
                 self.process_input(&first);
             } else {
@@ -13491,11 +13491,11 @@ impl App {
                         .split_whitespace()
                         .next()
                         .ok_or_else(|| {
-                            edgecrab_types::AgentError::Config("Usage: /subgoal remove <n>".into())
+                            lingshu_types::AgentError::Config("Usage: /subgoal remove <n>".into())
                         })?
                         .parse::<usize>()
                         .map_err(|_| {
-                            edgecrab_types::AgentError::Config(
+                            lingshu_types::AgentError::Config(
                                 "/subgoal remove: <n> must be an integer (1-based index).".into(),
                             )
                         })?;
@@ -13522,7 +13522,7 @@ impl App {
             .block_on(async move { agent.goal_evaluate_after_turn(&response, interrupted).await });
         match result {
             Ok(decision) => {
-                self.goal_flash_status = edgecrab_core::goal_flash_from_decision(&decision);
+                self.goal_flash_status = lingshu_core::goal_flash_from_decision(&decision);
                 if !decision.message.is_empty() {
                     self.push_output(decision.message, OutputRole::System);
                 }
@@ -13582,7 +13582,7 @@ impl App {
         self.needs_redraw = true;
     }
 
-    fn require_session_db(&mut self) -> Option<Arc<edgecrab_state::SessionDb>> {
+    fn require_session_db(&mut self) -> Option<Arc<lingshu_state::SessionDb>> {
         let agent = self.require_agent()?;
         if !agent.has_state_db() {
             self.push_output(
@@ -13601,9 +13601,9 @@ impl App {
     }
 
     async fn load_session_browser_entries(
-        db: &edgecrab_state::SessionDb,
+        db: &lingshu_state::SessionDb,
         query: &str,
-    ) -> Result<(Vec<SessionBrowserEntry>, Option<String>), edgecrab_types::AgentError> {
+    ) -> Result<(Vec<SessionBrowserEntry>, Option<String>), lingshu_types::AgentError> {
         let recent = db.list_sessions_rich(None, SESSION_BROWSER_LIMIT).await?;
         let trimmed = query.trim();
         if trimmed.is_empty() {
@@ -13891,11 +13891,11 @@ impl App {
     fn configured_mcp_servers(
         &self,
         include_disabled: bool,
-    ) -> Result<Vec<edgecrab_tools::tools::mcp_client::ConfiguredMcpServer>, String> {
+    ) -> Result<Vec<lingshu_tools::tools::mcp_client::ConfiguredMcpServer>, String> {
         let servers = if include_disabled {
-            edgecrab_tools::tools::mcp_client::configured_servers_with_disabled()
+            lingshu_tools::tools::mcp_client::configured_servers_with_disabled()
         } else {
-            edgecrab_tools::tools::mcp_client::configured_servers()
+            lingshu_tools::tools::mcp_client::configured_servers()
         };
         servers.map_err(|err| format!("Failed to read MCP configuration: {err}"))
     }
@@ -13903,7 +13903,7 @@ impl App {
     fn configured_mcp_server(
         &self,
         name: &str,
-    ) -> Result<edgecrab_tools::tools::mcp_client::ConfiguredMcpServer, String> {
+    ) -> Result<lingshu_tools::tools::mcp_client::ConfiguredMcpServer, String> {
         self.configured_mcp_servers(true)?
             .into_iter()
             .find(|server| server.name == name)
@@ -13932,7 +13932,7 @@ impl App {
         server.enabled = enabled;
         match config.save() {
             Ok(()) => {
-                edgecrab_tools::tools::mcp_client::reload_mcp_connections();
+                lingshu_tools::tools::mcp_client::reload_mcp_connections();
                 self.push_output(
                     format!(
                         "{} MCP server '{}'.",
@@ -14055,7 +14055,7 @@ impl App {
             agent.restore_session(&target).await?;
             let messages = agent.messages().await;
             let snap = agent.session_snapshot().await;
-            Ok::<_, edgecrab_types::AgentError>((messages, snap))
+            Ok::<_, lingshu_types::AgentError>((messages, snap))
         });
         match restored {
             Ok((messages, snap)) => {
@@ -14067,7 +14067,7 @@ impl App {
                 self.yolo_enabled = snap
                     .session_id
                     .as_deref()
-                    .map(edgecrab_tools::approval_runtime::yolo_enabled_for_session)
+                    .map(lingshu_tools::approval_runtime::yolo_enabled_for_session)
                     .unwrap_or(false);
                 self.update_context_window();
                 self.total_tokens = prompt_tokens;
@@ -14161,7 +14161,7 @@ impl App {
             chrono::Local::now().format("%H%M%S"),
             uuid::Uuid::new_v4().simple()
         );
-        let preview = edgecrab_core::safe_truncate(&prompt, 60).to_string();
+        let preview = lingshu_core::safe_truncate(&prompt, 60).to_string();
         let preview_suffix = if preview.len() < prompt.len() {
             "..."
         } else {
@@ -14203,7 +14203,7 @@ impl App {
             };
 
             let (event_tx, mut event_rx) =
-                tokio::sync::mpsc::unbounded_channel::<edgecrab_core::StreamEvent>();
+                tokio::sync::mpsc::unbounded_channel::<lingshu_core::StreamEvent>();
             let prompt_for_stream = prompt.clone();
             let stream_task = tokio::spawn(async move {
                 background_agent
@@ -14226,16 +14226,16 @@ impl App {
                 }
 
                 match event {
-                    edgecrab_core::StreamEvent::Token(text) => response.push_str(&text),
-                    edgecrab_core::StreamEvent::Error(err) => stream_error = Some(err),
-                    edgecrab_core::StreamEvent::Done => break,
-                    edgecrab_core::StreamEvent::Approval { response_tx, .. } => {
-                        let _ = response_tx.send(edgecrab_core::ApprovalChoice::Deny);
+                    lingshu_core::StreamEvent::Token(text) => response.push_str(&text),
+                    lingshu_core::StreamEvent::Error(err) => stream_error = Some(err),
+                    lingshu_core::StreamEvent::Done => break,
+                    lingshu_core::StreamEvent::Approval { response_tx, .. } => {
+                        let _ = response_tx.send(lingshu_core::ApprovalChoice::Deny);
                     }
-                    edgecrab_core::StreamEvent::SecretRequest { response_tx, .. } => {
+                    lingshu_core::StreamEvent::SecretRequest { response_tx, .. } => {
                         let _ = response_tx.send(String::new());
                     }
-                    edgecrab_core::StreamEvent::Clarify { response_tx, .. } => {
+                    lingshu_core::StreamEvent::Clarify { response_tx, .. } => {
                         let _ = response_tx.send(String::new());
                     }
                     _ => {}
@@ -14313,7 +14313,7 @@ impl App {
             .unwrap_or(0.0);
 
         if verdict == "incomplete" {
-            let reason_short = edgecrab_core::safe_truncate(reason, 120);
+            let reason_short = lingshu_core::safe_truncate(reason, 120);
             let pct = (confidence * 100.0).clamp(0.0, 100.0);
             self.push_output(
                 format!(
@@ -14422,7 +14422,7 @@ impl App {
             }
         }
 
-        edgecrab_tools::approval_runtime::set_yolo_for_session(&session_key, self.yolo_enabled);
+        lingshu_tools::approval_runtime::set_yolo_for_session(&session_key, self.yolo_enabled);
         self.push_output(
             format!(
                 "YOLO mode {} for session {}.",
@@ -14431,7 +14431,7 @@ impl App {
                 } else {
                     "disabled"
                 },
-                edgecrab_core::safe_truncate(&session_key, 12)
+                lingshu_core::safe_truncate(&session_key, 12)
             ),
             OutputRole::System,
         );
@@ -14453,17 +14453,17 @@ impl App {
             return;
         };
         let tx = self.response_tx.clone();
-        let preview = edgecrab_core::safe_truncate(question.trim(), 72).to_string();
+        let preview = lingshu_core::safe_truncate(question.trim(), 72).to_string();
         self.push_output(format!("💬 /btw {preview}"), OutputRole::System);
 
         self.rt_handle.spawn(async move {
             let history = agent.messages().await;
             let system_prompt = agent.system_prompt().await;
             let provider = agent.provider_handle().await;
-            let child = match edgecrab_core::AgentBuilder::new(&agent.session_snapshot().await.model)
+            let child = match lingshu_core::AgentBuilder::new(&agent.session_snapshot().await.model)
                 .provider(provider)
-                .tools(Arc::new(edgecrab_tools::registry::ToolRegistry::new()))
-                .platform(edgecrab_types::Platform::Cli)
+                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .platform(lingshu_types::Platform::Cli)
                 .streaming(false)
                 .quiet_mode(true)
                 .max_iterations(8)
@@ -14555,7 +14555,7 @@ impl App {
                 .map_err(|e| e.to_string())?
                 .as_secs_f64();
 
-            let record = edgecrab_state::SessionRecord {
+            let record = lingshu_state::SessionRecord {
                 id: new_session_id.clone(),
                 source: "cli".into(),
                 user_id: None,
@@ -14599,7 +14599,7 @@ impl App {
                 self.push_output(
                     format!(
                         "Branched session \"{title}\".\nNew session: {}",
-                        edgecrab_core::safe_truncate(&session_id, 12)
+                        lingshu_core::safe_truncate(&session_id, 12)
                     ),
                     OutputRole::System,
                 );
@@ -14817,7 +14817,7 @@ impl App {
             provider,
             state_db,
             tool_registry,
-            edgecrab_types::Platform::Cli,
+            lingshu_types::Platform::Cli,
             false,
             None,
         )) {
@@ -14857,7 +14857,7 @@ impl App {
         self.voice_push_to_talk_key = runtime.config.voice.push_to_talk_key;
         self.voice_continuous_default = runtime.config.voice.continuous;
         self.voice_hallucination_filter = runtime.config.voice.hallucination_filter;
-        edgecrab_tools::tools::mcp_client::reload_mcp_connections();
+        lingshu_tools::tools::mcp_client::reload_mcp_connections();
         self.refresh_skills_list();
         self.refresh_profiles_list();
         self.profile_selector.active = false;
@@ -14867,7 +14867,7 @@ impl App {
             format!(
                 "Switched to profile '{}'.\nHome: {}\nModel: {}\nUse /profile or /profiles to reopen the profile control overlay.",
                 name,
-                edgecrab_core::edgecrab_home().display(),
+                lingshu_core::lingshu_home().display(),
                 model
             ),
             OutputRole::System,
@@ -15041,12 +15041,12 @@ impl App {
     }
 
     fn handle_show_memory(&mut self, args: String) {
-        let home = edgecrab_core::edgecrab_home();
-        let config = edgecrab_core::AppConfig::load().unwrap_or_default();
-        if let Some(reply) = edgecrab_tools::skills::handle_memory_pending_subcommand(
+        let home = lingshu_core::lingshu_home();
+        let config = lingshu_core::AppConfig::load().unwrap_or_default();
+        if let Some(reply) = lingshu_tools::skills::handle_memory_pending_subcommand(
             &home,
             args.trim(),
-            &edgecrab_tools::skills::MemorySubcommandContext {
+            &lingshu_tools::skills::MemorySubcommandContext {
                 write_approval: config.memory.write_approval,
                 set_write_approval: Some(&Self::persist_memory_write_approval),
             },
@@ -15056,16 +15056,16 @@ impl App {
     }
 
     fn handle_show_approvals(&mut self, args: String) {
-        let config = edgecrab_core::AppConfig::load().unwrap_or_default();
+        let config = lingshu_core::AppConfig::load().unwrap_or_default();
         let before_mode = config.approvals.mode;
-        let reply = edgecrab_tools::handle_approvals_slash(
+        let reply = lingshu_tools::handle_approvals_slash(
             args.trim(),
             before_mode,
             config.approvals.smart_model.as_deref(),
             Some(&Self::persist_approvals_mode),
         );
         if args.trim().contains("mode")
-            && let Ok(fresh) = edgecrab_core::AppConfig::load()
+            && let Ok(fresh) = lingshu_core::AppConfig::load()
             && fresh.approvals.mode != before_mode
         {
             self.apply_approvals_mode_live(fresh.approvals.mode);
@@ -15074,20 +15074,20 @@ impl App {
     }
 
     fn handle_show_skills(&mut self, args: String) {
-        let home = edgecrab_core::edgecrab_home();
-        let config = edgecrab_core::AppConfig::load().unwrap_or_default();
+        let home = lingshu_core::lingshu_home();
+        let config = lingshu_core::AppConfig::load().unwrap_or_default();
         let ctx = Self::skills_scan_context();
         let config_path = home.join("config.yaml");
         if let Some(reply) =
-            edgecrab_tools::skills::handle_skills_config_subcommand(&ctx, &config_path, args.trim())
+            lingshu_tools::skills::handle_skills_config_subcommand(&ctx, &config_path, args.trim())
         {
             self.push_output(reply, OutputRole::System);
             return;
         }
-        if let Some(reply) = edgecrab_tools::skills::handle_skills_pending_subcommand(
+        if let Some(reply) = lingshu_tools::skills::handle_skills_pending_subcommand(
             &home,
             args.trim(),
-            &edgecrab_tools::skills::SkillsSubcommandContext {
+            &lingshu_tools::skills::SkillsSubcommandContext {
                 write_approval: config.skills.write_approval,
                 inline_shell: config.skills.inline_shell,
                 set_write_approval: Some(&Self::persist_skills_write_approval),
@@ -15117,7 +15117,7 @@ impl App {
         if trimmed.starts_with("inspect ") {
             let operand = trimmed.trim_start_matches("inspect ").trim();
             let (identifier, scan) =
-                edgecrab_tools::tools::skills_hub::parse_inspect_operand(operand);
+                lingshu_tools::tools::skills_hub::parse_inspect_operand(operand);
             if scan && !identifier.is_empty() {
                 self.open_skill_guard_review(identifier);
                 return;
@@ -15153,9 +15153,9 @@ impl App {
             || trimmed.starts_with("uninstall ")
             || trimmed.starts_with("rm "))
             && let Some(reply) = {
-                let config = edgecrab_core::AppConfig::load().unwrap_or_default();
+                let config = lingshu_core::AppConfig::load().unwrap_or_default();
                 self.rt_handle.block_on(
-                    edgecrab_tools::tools::skills_hub::handle_skills_hub_slash(
+                    lingshu_tools::tools::skills_hub::handle_skills_hub_slash(
                         trimmed,
                         &skills_dir,
                         config.skills.hub_url.as_deref(),
@@ -15163,16 +15163,16 @@ impl App {
                 )
             }
         {
-            if edgecrab_tools::tools::skills_hub::hub_slash_mutates_skills(trimmed) {
-                edgecrab_tools::skills::invalidate_discovery_caches();
-                edgecrab_core::prompt_builder::invalidate_skills_cache();
+            if lingshu_tools::tools::skills_hub::hub_slash_mutates_skills(trimmed) {
+                lingshu_tools::skills::invalidate_discovery_caches();
+                lingshu_core::prompt_builder::invalidate_skills_cache();
                 self.refresh_skills_completion_names();
             }
             self.push_output(reply, OutputRole::System);
             return;
         }
 
-        // Use ~/.edgecrab/skills/ — mirrors skills tool (edgecrab_home-based)
+        // Use ~/.lingshu/skills/ — mirrors skills tool (lingshu_home-based)
 
         let mut parts = args.trim().splitn(2, ' ');
         let subcommand = parts.next().unwrap_or("").trim();
@@ -15199,7 +15199,7 @@ impl App {
                             .collect();
                         if skills.is_empty() {
                             self.push_output(
-                                "No skills installed. Add .md files or skill directories to ~/.edgecrab/skills/\n\
+                                "No skills installed. Add .md files or skill directories to ~/.lingshu/skills/\n\
                                  Run `/skills search` to browse remote skills or `/skills install <path>` to install a local skill.",
                                 OutputRole::System,
                             );
@@ -15272,7 +15272,7 @@ impl App {
                     self.push_output(
                         "Usage:\n\
                          /skills install <local-path>              — install local skill file/dir\n\
-                         /skills install edgecrab:<path>           — install from a curated remote source\n\
+                         /skills install lingshu:<path>           — install from a curated remote source\n\
                          /skills install owner/repo/path/skill.md  — install from GitHub",
                         OutputRole::System,
                     );
@@ -15295,8 +15295,8 @@ impl App {
                     let dest = skills_dir.join(src.file_name().unwrap_or_default());
                     match std::fs::copy(src, &dest) {
                         Ok(_) => {
-                            edgecrab_tools::skills::invalidate_discovery_caches();
-                            edgecrab_core::prompt_builder::invalidate_skills_cache();
+                            lingshu_tools::skills::invalidate_discovery_caches();
+                            lingshu_core::prompt_builder::invalidate_skills_cache();
                             self.push_output(
                                 format!("Skill installed: {}", dest.file_name().unwrap_or_default().to_string_lossy()),
                                 OutputRole::System,
@@ -15309,8 +15309,8 @@ impl App {
                     let dest = skills_dir.join(dir_name);
                     match copy_dir_recursive(src, &dest) {
                         Ok(n) => {
-                            edgecrab_tools::skills::invalidate_discovery_caches();
-                            edgecrab_core::prompt_builder::invalidate_skills_cache();
+                            lingshu_tools::skills::invalidate_discovery_caches();
+                            lingshu_core::prompt_builder::invalidate_skills_cache();
                             self.push_output(
                                 format!("Skill directory '{}' installed ({n} files).", dir_name.to_string_lossy()),
                                 OutputRole::System,
@@ -16054,7 +16054,7 @@ impl App {
                         let mut found: Option<(String, String)> = None;
                         for sched_len in 1..stripped.len() {
                             let sched = stripped[..sched_len].join(" ");
-                            if edgecrab_cron::parse_schedule(&sched).is_ok() {
+                            if lingshu_cron::parse_schedule(&sched).is_ok() {
                                 let prompt = stripped[sched_len..].join(" ");
                                 if !prompt.is_empty() {
                                     found = Some((sched, prompt));
@@ -16393,7 +16393,7 @@ impl App {
         } else {
             self.push_output(
                 format!(
-                    "{} does not expose a single-step inline editor yet. Use `edgecrab gateway configure {}` for the full workflow.",
+                    "{} does not expose a single-step inline editor yet. Use `lingshu gateway configure {}` for the full workflow.",
                     entry.diagnostic.name, entry.diagnostic.id
                 ),
                 OutputRole::System,
@@ -16513,7 +16513,7 @@ impl App {
 
     fn handle_show_personality(&mut self) {
         let config = self.load_runtime_config();
-        let home = edgecrab_core::edgecrab_home();
+        let home = lingshu_core::lingshu_home();
         let global_soul = home.join("SOUL.md");
         let configured = config.display.personality.trim();
         let session = self.session_personality.as_deref().unwrap_or("(none)");
@@ -16522,7 +16522,7 @@ impl App {
         text.push_str(&format!(
             "SOUL.md:    {}\n",
             if global_soul.exists() {
-                "~/.edgecrab/SOUL.md"
+                "~/.lingshu/SOUL.md"
             } else {
                 "(built-in fallback identity)"
             }
@@ -16538,7 +16538,7 @@ impl App {
         text.push_str(&format!("Session:    {session}\n\n"));
         text.push_str("Available:\n");
         text.push_str("  clear        Remove the session overlay\n");
-        for (name, preview) in edgecrab_core::config::personality_catalog(&config) {
+        for (name, preview) in lingshu_core::config::personality_catalog(&config) {
             text.push_str(&format!(
                 "  {name:<12} {}\n",
                 truncate_preview(&preview, 72)
@@ -16561,7 +16561,7 @@ impl App {
         if matches!(name.as_str(), "clear" | "default" | "none" | "neutral") {
             self.session_personality = None;
             if let Some(agent) = self.agent.clone() {
-                let configured = edgecrab_core::config::resolve_personality(
+                let configured = lingshu_core::config::resolve_personality(
                     &config,
                     &config.display.personality,
                 );
@@ -16578,7 +16578,7 @@ impl App {
             return;
         }
 
-        match edgecrab_core::config::resolve_personality(&config, &name) {
+        match lingshu_core::config::resolve_personality(&config, &name) {
             Some(overlay_text) => {
                 self.session_personality = Some(name.clone());
                 if let Some(agent) = self.agent.clone() {
@@ -16596,7 +16596,7 @@ impl App {
                 );
             }
             None => {
-                let presets = edgecrab_core::config::personality_catalog(&config)
+                let presets = lingshu_core::config::personality_catalog(&config)
                     .into_iter()
                     .map(|(name, _)| name)
                     .collect::<Vec<_>>()
@@ -16609,9 +16609,9 @@ impl App {
         }
     }
 
-    fn load_runtime_config(&self) -> edgecrab_core::AppConfig {
-        let config_path = edgecrab_core::edgecrab_home().join("config.yaml");
-        edgecrab_core::AppConfig::load_from(&config_path).unwrap_or_default()
+    fn load_runtime_config(&self) -> lingshu_core::AppConfig {
+        let config_path = lingshu_core::lingshu_home().join("config.yaml");
+        lingshu_core::AppConfig::load_from(&config_path).unwrap_or_default()
     }
 
     fn direct_media_tool_context(&self) -> ToolContext {
@@ -16623,7 +16623,7 @@ impl App {
             user_task: None,
             cancel: CancellationToken::new(),
             config: AppConfigRef {
-                edgecrab_home: edgecrab_core::edgecrab_home(),
+                lingshu_home: lingshu_core::lingshu_home(),
                 tts_provider: Some(config.tts.provider),
                 tts_voice: Some(config.tts.voice),
                 tts_rate: config.tts.rate,
@@ -16638,7 +16638,7 @@ impl App {
                 ..Default::default()
             },
             state_db: None,
-            platform: edgecrab_types::Platform::Cli,
+            platform: lingshu_types::Platform::Cli,
             process_table: None,
             provider: None,
             tool_registry: None,
@@ -16686,7 +16686,7 @@ impl App {
             {
                 Ok(output) => {
                     let Some(audio_path) =
-                        edgecrab_tools::tools::tts::extract_audio_path_from_tts_output(&output)
+                        lingshu_tools::tools::tts::extract_audio_path_from_tts_output(&output)
                     else {
                         let _ = tx.send(AgentResponse::Error(
                             "TTS generated output without a playable audio path.".into(),
@@ -16702,7 +16702,7 @@ impl App {
                                     "Voice playback via `{player}`.\n{output}"
                                 )));
                             }
-                            let temp_tts_dir = std::env::temp_dir().join("edgecrab_tts");
+                            let temp_tts_dir = std::env::temp_dir().join("lingshu_tts");
                             if audio_path_buf.starts_with(&temp_tts_dir) {
                                 let _ = tokio::fs::remove_file(&audio_path_buf).await;
                             }
@@ -16997,7 +16997,7 @@ impl App {
                 }
             };
 
-        let recordings_dir = std::env::temp_dir().join("edgecrab_voice");
+        let recordings_dir = std::env::temp_dir().join("lingshu_voice");
         if let Err(error) = std::fs::create_dir_all(&recordings_dir) {
             self.push_output(
                 format!("Failed to create voice temp directory: {error}"),
@@ -17103,7 +17103,7 @@ impl App {
             ),
         ];
         hints.extend(
-            edgecrab_core::config::personality_catalog(&self.load_runtime_config())
+            lingshu_core::config::personality_catalog(&self.load_runtime_config())
                 .into_iter()
                 .map(|(name, preview)| (name, truncate_preview(&preview, 72))),
         );
@@ -17197,8 +17197,8 @@ impl App {
 
         let result = self.rt_handle.block_on(async {
             let snap = agent.session_snapshot().await;
-            let cost = edgecrab_core::pricing::estimate_cost(
-                &edgecrab_core::pricing::CanonicalUsage {
+            let cost = lingshu_core::pricing::estimate_cost(
+                &lingshu_core::pricing::CanonicalUsage {
                     input_tokens: snap.input_tokens,
                     output_tokens: snap.output_tokens,
                     cache_read_tokens: snap.cache_read_tokens,
@@ -17242,7 +17242,7 @@ impl App {
             {
                 match db.list_model_transfers(session_id).await {
                     Ok(handoffs) => {
-                        text.push_str(&edgecrab_core::format_model_transfer_insights_section(
+                        text.push_str(&lingshu_core::format_model_transfer_insights_section(
                             &handoffs,
                         ));
                     }
@@ -17405,7 +17405,7 @@ impl App {
             Ok(msg) => {
                 self.grok_auth.set_finish_success(msg);
                 self.push_output(
-                    "Grok OAuth saved. Use /proxy to enable the preset or `edgecrab proxy start --provider xai`.",
+                    "Grok OAuth saved. Use /proxy to enable the preset or `lingshu proxy start --provider xai`.",
                     OutputRole::System,
                 );
             }
@@ -17501,7 +17501,7 @@ impl App {
         let result = self.with_tui_suspended(|stdout| {
             render_terminal_notice_panel(
                 stdout,
-                "EdgeCrab login",
+                "Lingshu login",
                 "Requesting a fresh login code...",
             )?;
             handle.block_on(async {
@@ -17585,8 +17585,8 @@ impl App {
         // Try image clipboard
         match arboard::Clipboard::new().and_then(|mut cb| cb.get_image()) {
             Ok(img) => {
-                // Save as PNG to ~/.edgecrab/images/
-                let images_dir = edgecrab_core::config::edgecrab_home().join("images");
+                // Save as PNG to ~/.lingshu/images/
+                let images_dir = lingshu_core::config::lingshu_home().join("images");
                 if std::fs::create_dir_all(&images_dir).is_err() {
                     self.push_output("Failed to create images directory.", OutputRole::Error);
                     return;
@@ -17636,28 +17636,28 @@ impl App {
     fn handle_rollback_checkpoint(&mut self, args: String) {
         let config = self.load_runtime_config();
         let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
-        let cfg = edgecrab_tools::CheckpointConfig::from_home(
-            edgecrab_core::edgecrab_home(),
+        let cfg = lingshu_tools::CheckpointConfig::from_home(
+            lingshu_core::lingshu_home(),
             config.checkpoints.enabled,
             config.checkpoints.max_snapshots,
             config.checkpoints.max_total_size_mb,
             config.checkpoints.max_file_size_mb,
         );
 
-        match edgecrab_tools::handle_rollback_command(&args, &cwd, cfg) {
-            edgecrab_tools::RollbackOutcome::Disabled => {
+        match lingshu_tools::handle_rollback_command(&args, &cwd, cfg) {
+            lingshu_tools::RollbackOutcome::Disabled => {
                 self.push_output(
                     "Checkpoints are disabled. Set checkpoints.enabled: true in config.yaml.",
                     OutputRole::System,
                 );
             }
-            edgecrab_tools::RollbackOutcome::System(msg) => {
+            lingshu_tools::RollbackOutcome::System(msg) => {
                 self.push_output(msg, OutputRole::System);
             }
-            edgecrab_tools::RollbackOutcome::Error(msg) => {
+            lingshu_tools::RollbackOutcome::Error(msg) => {
                 self.push_output(msg, OutputRole::Error);
             }
-            edgecrab_tools::RollbackOutcome::Report {
+            lingshu_tools::RollbackOutcome::Report {
                 title,
                 subtitle,
                 body,
@@ -17672,13 +17672,13 @@ impl App {
     // WHY: `/reload-mcp` drops all cached subprocess connections so they
     // are re-established on the next mcp_list_tools / mcp_call_tool call.
     // This lets users restart or reconfigure MCP servers without
-    // restarting EdgeCrab.
+    // restarting Lingshu.
 
     fn handle_reload_mcp(&mut self) {
-        edgecrab_tools::tools::mcp_client::reload_mcp_connections();
+        lingshu_tools::tools::mcp_client::reload_mcp_connections();
         self.push_output(
             "MCP server connections cleared.  They will be re-established on the next tool call.\n\
-             (Configured via the mcp_servers section in ~/.edgecrab/config.yaml; legacy ~/.edgecrab/mcp.json is fallback-only.)",
+             (Configured via the mcp_servers section in ~/.lingshu/config.yaml; legacy ~/.lingshu/mcp.json is fallback-only.)",
             OutputRole::System,
         );
     }
@@ -17852,7 +17852,7 @@ impl App {
                 ) {
                     Ok(installed) => match config.save() {
                         Ok(()) => {
-                            edgecrab_tools::tools::mcp_client::reload_mcp_connections();
+                            lingshu_tools::tools::mcp_client::reload_mcp_connections();
                             let mut message =
                                 format!("Configured MCP server '{}'.", installed.name);
                             if !installed.missing_env.is_empty() {
@@ -17886,7 +17886,7 @@ impl App {
                     let targets = if let Some(name) = name {
                         vec![name]
                     } else {
-                        match edgecrab_tools::tools::mcp_client::configured_servers() {
+                        match lingshu_tools::tools::mcp_client::configured_servers() {
                             Ok(servers) => servers.into_iter().map(|server| server.name).collect(),
                             Err(err) => {
                                 let _ = tx.send(AgentResponse::Notice(format!(
@@ -17901,7 +17901,7 @@ impl App {
                         return;
                     }
                     for target in targets {
-                        match edgecrab_tools::tools::mcp_client::probe_configured_server(&target)
+                        match lingshu_tools::tools::mcp_client::probe_configured_server(&target)
                             .await
                         {
                             Ok(result) => {
@@ -17986,8 +17986,8 @@ impl App {
                 }
                 match config.save() {
                     Ok(()) => {
-                        edgecrab_tools::tools::mcp_client::remove_mcp_token(name);
-                        edgecrab_tools::tools::mcp_client::reload_mcp_connections();
+                        lingshu_tools::tools::mcp_client::remove_mcp_token(name);
+                        lingshu_tools::tools::mcp_client::reload_mcp_connections();
                         self.push_output(
                             format!("Removed MCP server '{name}'."),
                             OutputRole::System,
@@ -18013,18 +18013,18 @@ impl App {
     // after each turn.  This provides audio feedback without blocking
     // the streaming UI.
     //
-    // EdgeCrab now supports deterministic local microphone capture in the TUI
+    // Lingshu now supports deterministic local microphone capture in the TUI
     // using controlled recorder backends plus the existing STT/TTS tools.
 
     fn handle_computer_command(&mut self, args: String) {
         let runtime = self.load_runtime_config();
-        let status_cfg = edgecrab_tools::ComputerUseStatusConfig {
+        let status_cfg = lingshu_tools::ComputerUseStatusConfig {
             enabled: runtime.computer_use.enabled,
             keep_last_n_screenshots: runtime.computer_use.keep_last_n_screenshots,
             confirm_destructive: runtime.computer_use.confirm_destructive,
             cua_driver_cmd: runtime.computer_use.cua_driver_cmd.clone(),
         };
-        let mut ctx = edgecrab_tools::ComputerUseReportContext {
+        let mut ctx = lingshu_tools::ComputerUseReportContext {
             enabled_toolsets: runtime.tools.enabled_toolsets.clone().unwrap_or_default(),
             disabled_toolsets: runtime.tools.disabled_toolsets.clone().unwrap_or_default(),
             auxiliary_provider: runtime.auxiliary.provider.clone(),
@@ -18049,7 +18049,7 @@ impl App {
             sub
         };
         let first = sub.split_whitespace().next().unwrap_or("status");
-        let summary = edgecrab_tools::computer_status_one_liner(&status_cfg, &ctx);
+        let summary = lingshu_tools::computer_status_one_liner(&status_cfg, &ctx);
 
         match first {
             "enable" | "on" | "disable" | "off" => {
@@ -18061,18 +18061,18 @@ impl App {
                     );
                 }
                 let persist_result =
-                    edgecrab_core::AppConfig::persist_computer_use_enabled(enabled);
+                    lingshu_core::AppConfig::persist_computer_use_enabled(enabled);
                 let saved = persist_result.is_ok();
-                let body = edgecrab_tools::format_computer_enable_result(
+                let body = lingshu_tools::format_computer_enable_result(
                     enabled,
                     saved,
                     persist_result.err().map(|e| e.to_string()).as_deref(),
                 );
                 let line = if saved {
                     if enabled {
-                        "🖥 Computer Use enabled — saved to ~/.edgecrab/config.yaml"
+                        "🖥 Computer Use enabled — saved to ~/.lingshu/config.yaml"
                     } else {
-                        "🖥 Computer Use disabled — saved to ~/.edgecrab/config.yaml"
+                        "🖥 Computer Use disabled — saved to ~/.lingshu/config.yaml"
                     }
                 } else {
                     "🖥 Computer Use — failed to save config (see report)"
@@ -18084,13 +18084,13 @@ impl App {
                     } else {
                         "Computer Use Disabled"
                     },
-                    "Configuration saved to ~/.edgecrab/config.yaml",
+                    "Configuration saved to ~/.lingshu/config.yaml",
                     body,
                 );
             }
             "setup" => {
-                let install = edgecrab_tools::install_cua_driver(&status_cfg.cua_driver_cmd, false);
-                let persist_result = edgecrab_core::AppConfig::persist_computer_use_enabled(true);
+                let install = lingshu_tools::install_cua_driver(&status_cfg.cua_driver_cmd, false);
+                let persist_result = lingshu_core::AppConfig::persist_computer_use_enabled(true);
                 if persist_result.is_ok() {
                     if let Some(agent) = self.agent.as_ref() {
                         let agent = Arc::clone(agent);
@@ -18106,15 +18106,15 @@ impl App {
                         ctx.enabled_toolsets.push("computer_use".into());
                     }
                 }
-                let open_notes = edgecrab_tools::open_computer_use_settings();
-                let body = edgecrab_tools::format_computer_setup_report(
+                let open_notes = lingshu_tools::open_computer_use_settings();
+                let body = lingshu_tools::format_computer_setup_report(
                     &status_cfg,
                     &ctx,
                     &install,
                     Some(persist_result.is_ok()),
                     &open_notes,
                 );
-                let summary = edgecrab_tools::computer_status_one_liner(&status_cfg, &ctx);
+                let summary = lingshu_tools::computer_status_one_liner(&status_cfg, &ctx);
                 self.push_output(
                     format!(
                         "🖥 Computer Use setup — driver install {}, config {}\n{summary}",
@@ -18142,14 +18142,14 @@ impl App {
                 self.open_computer_overlay(
                     "Computer Use — Help",
                     "Background macOS desktop control via cua-driver",
-                    edgecrab_tools::computer_command_usage(),
+                    lingshu_tools::computer_command_usage(),
                 );
             }
-            other if edgecrab_tools::parse_install_args(other).0 => {
-                let upgrade = edgecrab_tools::parse_install_args(other).1;
+            other if lingshu_tools::parse_install_args(other).0 => {
+                let upgrade = lingshu_tools::parse_install_args(other).1;
                 let result =
-                    edgecrab_tools::install_cua_driver(&status_cfg.cua_driver_cmd, upgrade);
-                let body = edgecrab_tools::render_install_report(&result);
+                    lingshu_tools::install_cua_driver(&status_cfg.cua_driver_cmd, upgrade);
+                let body = lingshu_tools::render_install_report(&result);
                 self.push_output(
                     format!(
                         "🖥 cua-driver {} — {}",
@@ -18174,7 +18174,7 @@ impl App {
             }
             _ => {
                 let (title, subtitle, body) =
-                    edgecrab_tools::computer_command_overlay(&sub, &status_cfg, &ctx);
+                    lingshu_tools::computer_command_overlay(&sub, &status_cfg, &ctx);
                 self.push_output(summary, OutputRole::System);
                 self.open_computer_overlay(title, subtitle, body);
             }
@@ -18183,7 +18183,7 @@ impl App {
 
     fn handle_lsp_mode(&mut self, args: String) {
         let normalized = args.trim().to_ascii_lowercase();
-        let loaded_lsp = edgecrab_core::AppConfig::load()
+        let loaded_lsp = lingshu_core::AppConfig::load()
             .map(|cfg| cfg.lsp)
             .unwrap_or_default();
         let current_lsp = if let Some(agent) = self.agent.as_ref() {
@@ -18198,7 +18198,7 @@ impl App {
         let next = match normalized.as_str() {
             "" | "status" => {
                 self.push_output(
-                    edgecrab_core::AppConfig::lsp_status_summary(&current_lsp),
+                    lingshu_core::AppConfig::lsp_status_summary(&current_lsp),
                     OutputRole::System,
                 );
                 return;
@@ -18221,7 +18221,7 @@ impl App {
             self.block_on_agent(async move { agent.set_lsp_enabled(next).await });
         }
 
-        match edgecrab_core::AppConfig::persist_lsp_enabled(next) {
+        match lingshu_core::AppConfig::persist_lsp_enabled(next) {
             Ok(()) => self.push_output(
                 if next {
                     "LSP enabled. write_file, patch, and apply_patch will attach post-write \
@@ -18266,7 +18266,7 @@ impl App {
                 format!(
                     "Speaking via {}: {}",
                     player.program,
-                    edgecrab_core::safe_truncate(&text_owned, 80)
+                    lingshu_core::safe_truncate(&text_owned, 80)
                 ),
                 OutputRole::System,
             );
@@ -18589,7 +18589,7 @@ impl App {
         }
     }
 
-    /// Manage MCP OAuth Bearer tokens stored at ~/.edgecrab/mcp-tokens/.
+    /// Manage MCP OAuth Bearer tokens stored at ~/.lingshu/mcp-tokens/.
     ///
     /// Subcommands:
     ///   set <server> <token>  — store an access token for an HTTP MCP server
@@ -18598,7 +18598,7 @@ impl App {
     ///   remove <server>       — delete stored tokens for a server
     ///   list                  — list servers with stored tokens
     fn handle_mcp_token(&mut self, args: String) {
-        use edgecrab_tools::tools::mcp_client::{
+        use lingshu_tools::tools::mcp_client::{
             read_mcp_token_status, remove_mcp_token, write_mcp_refresh_token, write_mcp_token,
         };
 
@@ -18612,7 +18612,7 @@ impl App {
 
         if parts.is_empty() || matches!(parts.first().map(String::as_str), Some("list")) {
             // List servers that have a stored token by reading the tokens dir
-            let dir = edgecrab_core::edgecrab_home().join("mcp-tokens");
+            let dir = lingshu_core::lingshu_home().join("mcp-tokens");
             {
                 if dir.is_dir() {
                     let entries: Vec<String> = std::fs::read_dir(&dir)
@@ -18754,7 +18754,7 @@ impl App {
     /// - `/browser tabs` lists all open Chrome tabs with title + URL
     /// - `/browser recording on|off` toggles session recording at runtime
     fn handle_browser_command(&mut self, args: String) {
-        use edgecrab_tools::tools::browser::{
+        use lingshu_tools::tools::browser::{
             auto_detect_running_chrome_cdp, cdp_override_status, chrome_launch_command,
             clear_cdp_override, close_all_sessions, get_chrome_info, get_recording_override,
             launch_chrome_for_debugging, list_cdp_tabs, probe_cdp_port, set_cdp_override,
@@ -19124,7 +19124,7 @@ impl App {
                     self.push_output(
                         "🔴 Browser session recording: ON\n\
                          Sessions will be recorded starting from the next browser_navigate.\n\
-                         Recordings saved to ~/.edgecrab/browser_recordings/",
+                         Recordings saved to ~/.lingshu/browser_recordings/",
                         OutputRole::System,
                     );
                 }
@@ -19177,8 +19177,8 @@ impl App {
 /// - Assistant messages shown with ◆ prefix, truncated to 200 chars
 /// - Tool calls collapsed into a single line
 /// - At most 10 recent exchanges shown, with "...N earlier messages..." indicator
-fn build_session_recap(messages: &[edgecrab_types::Message]) -> String {
-    use edgecrab_types::Role;
+fn build_session_recap(messages: &[lingshu_types::Message]) -> String {
+    use lingshu_types::Role;
 
     const MAX_SHOWN: usize = 10;
     const USER_MAX: usize = 300;
@@ -19405,12 +19405,12 @@ pub fn run_tui(app: &mut App) -> io::Result<()> {
             // the agent, which would force the unreliable non-streaming API path.
             app.live_token_display_enabled = false;
             app.push_output(
-                "Terminal compatibility mode active. EdgeCrab switched to a low-bandwidth transcript, compact status bar, and buffered live output to avoid PTY stalls. Mouse capture is off, and Ctrl+B / Ctrl+F provide paging. The agent still uses streaming APIs for reliability.",
+                "Terminal compatibility mode active. Lingshu switched to a low-bandwidth transcript, compact status bar, and buffered live output to avoid PTY stalls. Mouse capture is off, and Ctrl+B / Ctrl+F provide paging. The agent still uses streaming APIs for reliability.",
                 OutputRole::System,
             );
         } else {
             app.push_output(
-                "Terminal compatibility mode active. EdgeCrab is using a low-bandwidth transcript, compact status bar, and mouse-safe scrolling defaults. Use Ctrl+B / Ctrl+F for paging when the terminal does not deliver dedicated page keys.",
+                "Terminal compatibility mode active. Lingshu is using a low-bandwidth transcript, compact status bar, and mouse-safe scrolling defaults. Use Ctrl+B / Ctrl+F for paging when the terminal does not deliver dedicated page keys.",
                 OutputRole::System,
             );
         }
@@ -19422,7 +19422,7 @@ pub fn run_tui(app: &mut App) -> io::Result<()> {
     }
     if app.remote_terminal_session {
         app.push_output(
-            "Remote terminal session detected. EdgeCrab is using a calmer draw strategy and simpler glyphs to reduce SSH paint latency and width glitches.",
+            "Remote terminal session detected. Lingshu is using a calmer draw strategy and simpler glyphs to reduce SSH paint latency and width glitches.",
             OutputRole::System,
         );
     }
@@ -19750,40 +19750,40 @@ mod tests {
         ));
     }
 
-    fn mock_agent() -> Arc<edgecrab_core::Agent> {
+    fn mock_agent() -> Arc<lingshu_core::Agent> {
         let provider: Arc<dyn edgequake_llm::LLMProvider> =
             Arc::new(edgequake_llm::MockProvider::new());
         Arc::new(
-            edgecrab_core::AgentBuilder::new("mock")
+            lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
-                .tools(Arc::new(edgecrab_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         )
     }
 
-    fn mock_agent_with_state_db(db: Arc<edgecrab_state::SessionDb>) -> Arc<edgecrab_core::Agent> {
+    fn mock_agent_with_state_db(db: Arc<lingshu_state::SessionDb>) -> Arc<lingshu_core::Agent> {
         let provider: Arc<dyn edgequake_llm::LLMProvider> =
             Arc::new(edgequake_llm::MockProvider::new());
         Arc::new(
-            edgecrab_core::AgentBuilder::new("mock")
+            lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
-                .tools(Arc::new(edgecrab_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
                 .state_db(db)
                 .build()
                 .expect("build agent"),
         )
     }
 
-    fn set_test_edgecrab_home(path: &std::path::Path) {
-        crate::profile::set_test_edgecrab_home_override(Some(path));
+    fn set_test_lingshu_home(path: &std::path::Path) {
+        crate::profile::set_test_lingshu_home_override(Some(path));
         unsafe {
             std::env::set_var("LINGSHU_HOME", path);
         }
     }
 
-    fn clear_test_edgecrab_home() {
-        crate::profile::set_test_edgecrab_home_override(None);
+    fn clear_test_lingshu_home() {
+        crate::profile::set_test_lingshu_home_override(None);
         unsafe {
             std::env::remove_var("LINGSHU_HOME");
         }
@@ -19831,8 +19831,8 @@ description = "Demo plugin tool"
         title: &str,
         started_at: f64,
         model: &str,
-    ) -> edgecrab_state::SessionRecord {
-        edgecrab_state::SessionRecord {
+    ) -> lingshu_state::SessionRecord {
+        lingshu_state::SessionRecord {
             id: id.into(),
             source: "cli".into(),
             user_id: None,
@@ -19882,7 +19882,7 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn gateway_platform_panel_surfaces_runtime_states_and_actions() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -19892,7 +19892,7 @@ description = "Demo plugin tool"
             std::env::set_var("DISCORD_BOT_TOKEN", "discord-token");
         }
 
-        let mut config = edgecrab_core::AppConfig::default();
+        let mut config = lingshu_core::AppConfig::default();
         config.gateway.enable_platform("telegram");
         config.gateway.telegram.home_channel = Some("ops-room".into());
         config.gateway.whatsapp.enabled = true;
@@ -19933,7 +19933,7 @@ description = "Demo plugin tool"
         assert!(panel.contains("Ready to enable"));
         assert!(panel.contains("Discord"));
         assert!(panel.contains("Not configured yet"));
-        assert!(panel.contains("edgecrab gateway configure"));
+        assert!(panel.contains("lingshu gateway configure"));
 
         unsafe {
             std::env::remove_var("LINGSHU_HOME");
@@ -19943,7 +19943,7 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn platforms_command_opens_gateway_browser_overlay() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -19974,7 +19974,7 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn gateway_bind_editor_persists_from_tui_flow() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -19985,77 +19985,77 @@ description = "Demo plugin tool"
         let mut app = App::new();
         app.apply_value_capture_action(ValueCaptureAction::BindAddress, "0.0.0.0:9091".into());
 
-        let config = edgecrab_core::AppConfig::load_from(&dir.path().join("config.yaml"))
+        let config = lingshu_core::AppConfig::load_from(&dir.path().join("config.yaml"))
             .expect("load config");
         assert_eq!(config.gateway.host, "0.0.0.0");
         assert_eq!(config.gateway.port, 9091);
 
-        clear_test_edgecrab_home();
+        clear_test_lingshu_home();
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn profile_create_capture_creates_profile_inline() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
-        let edgecrab_home = dir.path().join(".edgecrab");
-        set_test_edgecrab_home(&edgecrab_home);
+        let lingshu_home = dir.path().join(".lingshu");
+        set_test_lingshu_home(&lingshu_home);
 
         let manager = ProfileManager::new();
         manager
             .create_report("cargo", false, false, None)
             .expect("create source");
-        let source_home = crate::profile::edgecrab_home()
+        let source_home = crate::profile::lingshu_home()
             .join("profiles")
             .join("cargo");
         std::fs::write(source_home.join("SOUL.md"), "# Source profile\n")
             .expect("write source soul");
 
         let mut app = App::new();
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         app.apply_value_capture_action(
             ValueCaptureAction::ProfileCreate,
             "git --clone --clone-from cargo".into(),
         );
 
-        set_test_edgecrab_home(&edgecrab_home);
-        let work_home = crate::profile::edgecrab_home().join("profiles").join("git");
+        set_test_lingshu_home(&lingshu_home);
+        let work_home = crate::profile::lingshu_home().join("profiles").join("git");
         assert!(work_home.exists());
         assert_eq!(
             std::fs::read_to_string(work_home.join("SOUL.md")).expect("read work soul"),
             "# Source profile\n"
         );
 
-        clear_test_edgecrab_home();
+        clear_test_lingshu_home();
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn profile_delete_capture_requires_exact_confirmation() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
-        let edgecrab_home = dir.path().join(".edgecrab");
-        set_test_edgecrab_home(&edgecrab_home);
+        let lingshu_home = dir.path().join(".lingshu");
+        set_test_lingshu_home(&lingshu_home);
 
         ProfileManager::new()
             .create_report("git", false, false, None)
             .expect("create work");
-        let work_home = crate::profile::edgecrab_home().join("profiles").join("git");
+        let work_home = crate::profile::lingshu_home().join("profiles").join("git");
 
         let mut app = App::new();
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         app.apply_value_capture_action(
             ValueCaptureAction::ProfileDeleteConfirm("git".into()),
             "wrong".into(),
         );
         assert!(work_home.exists());
 
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         app.apply_value_capture_action(
             ValueCaptureAction::ProfileDeleteConfirm("git".into()),
             "git".into(),
         );
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         assert!(
             !work_home.exists(),
             "profile delete output:\n{}\nactive_profile={}\nwork_home={}",
@@ -20064,80 +20064,80 @@ description = "Demo plugin tool"
                 .map(|line| line.text.as_str())
                 .collect::<Vec<_>>()
                 .join("\n"),
-            edgecrab_home.join(".active_profile").display(),
+            lingshu_home.join(".active_profile").display(),
             work_home.display(),
         );
 
-        clear_test_edgecrab_home();
+        clear_test_lingshu_home();
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn profile_rename_capture_renames_profile_inline() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
-        let edgecrab_home = dir.path().join(".edgecrab");
-        set_test_edgecrab_home(&edgecrab_home);
+        let lingshu_home = dir.path().join(".lingshu");
+        set_test_lingshu_home(&lingshu_home);
 
         ProfileManager::new()
             .create_report("tar", false, false, None)
             .expect("create work");
 
         let mut app = App::new();
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         app.apply_value_capture_action(
             ValueCaptureAction::ProfileRename("tar".into()),
             "sed".into(),
         );
 
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         assert!(
-            !crate::profile::edgecrab_home()
+            !crate::profile::lingshu_home()
                 .join("profiles")
                 .join("tar")
                 .exists()
         );
         assert!(
-            crate::profile::edgecrab_home()
+            crate::profile::lingshu_home()
                 .join("profiles")
                 .join("sed")
                 .exists()
         );
 
-        clear_test_edgecrab_home();
+        clear_test_lingshu_home();
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn profile_export_import_capture_round_trips_archive() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
-        let edgecrab_home = dir.path().join(".edgecrab");
-        set_test_edgecrab_home(&edgecrab_home);
+        let lingshu_home = dir.path().join(".lingshu");
+        set_test_lingshu_home(&lingshu_home);
 
         ProfileManager::new()
             .create_report("git", false, false, None)
             .expect("create work");
-        let work_home = crate::profile::edgecrab_home().join("profiles").join("git");
+        let work_home = crate::profile::lingshu_home().join("profiles").join("git");
         std::fs::write(work_home.join("SOUL.md"), "# Exported profile\n").expect("write soul");
 
         let archive = dir.path().join("git-export.tar.gz");
         let mut app = App::new();
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         app.apply_value_capture_action(
             ValueCaptureAction::ProfileExport("git".into()),
             archive.display().to_string(),
         );
         assert!(archive.exists());
 
-        set_test_edgecrab_home(&edgecrab_home);
+        set_test_lingshu_home(&lingshu_home);
         app.apply_value_capture_action(
             ValueCaptureAction::ProfileImport,
             format!("{} sed", archive.display()),
         );
 
-        set_test_edgecrab_home(&edgecrab_home);
-        let imported_home = crate::profile::edgecrab_home().join("profiles").join("sed");
+        set_test_lingshu_home(&lingshu_home);
+        let imported_home = crate::profile::lingshu_home().join("profiles").join("sed");
         assert!(imported_home.exists());
         assert_eq!(
             std::fs::read_to_string(imported_home.join("SOUL.md")).expect("read imported soul"),
@@ -20150,12 +20150,12 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn profile_command_shows_active_profile_status() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path().join(".edgecrab"));
+            std::env::set_var("LINGSHU_HOME", dir.path().join(".lingshu"));
         }
 
         let manager = ProfileManager::new();
@@ -20176,12 +20176,12 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn profile_config_subcommand_opens_overlay_in_config_mode() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path().join(".edgecrab"));
+            std::env::set_var("LINGSHU_HOME", dir.path().join(".lingshu"));
         }
 
         ProfileManager::new()
@@ -20206,12 +20206,12 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn status_command_opens_document_overlay() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path().join(".edgecrab"));
+            std::env::set_var("LINGSHU_HOME", dir.path().join(".lingshu"));
         }
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
@@ -20232,12 +20232,12 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn web_status_command_opens_web_hub_overlay() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path().join(".edgecrab"));
+            std::env::set_var("LINGSHU_HOME", dir.path().join(".lingshu"));
         }
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
@@ -20258,12 +20258,12 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn web_chain_command_opens_chain_overlay() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path().join(".edgecrab"));
+            std::env::set_var("LINGSHU_HOME", dir.path().join(".lingshu"));
         }
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
@@ -20283,12 +20283,12 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn prompt_command_opens_document_overlay_when_custom_prompt_missing() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path().join(".edgecrab"));
+            std::env::set_var("LINGSHU_HOME", dir.path().join(".lingshu"));
         }
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
@@ -20309,12 +20309,12 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn prompt_command_persists_custom_prompt_override() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path().join(".edgecrab"));
+            std::env::set_var("LINGSHU_HOME", dir.path().join(".lingshu"));
         }
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
@@ -20324,7 +20324,7 @@ description = "Demo plugin tool"
 
         app.handle_prompt_command("Answer like a systems engineer.".into());
 
-        let config = edgecrab_core::AppConfig::load().expect("load config");
+        let config = lingshu_core::AppConfig::load().expect("load config");
         assert_eq!(
             config.agent.system_prompt,
             "Answer like a systems engineer."
@@ -20374,11 +20374,11 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn skills_list_opens_document_overlay() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
-        let home = dir.path().join(".edgecrab");
+        let home = dir.path().join(".lingshu");
         let skills_dir = home.join("skills");
         std::fs::create_dir_all(&skills_dir).expect("skills dir");
         std::fs::write(skills_dir.join("demo.md"), "# Demo Skill\n").expect("skill file");
@@ -20399,7 +20399,7 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     #[ignore] // Skip - fragile due to global state pollution
     fn stream_command_updates_runtime_behavior_and_config() {
         let _guard = crate::gateway_catalog::lock_test_env();
@@ -20414,9 +20414,9 @@ description = "Demo plugin tool"
         rt.block_on(provider.add_response("A".repeat(160)));
         let provider_dyn: Arc<dyn edgequake_llm::LLMProvider> = provider.clone();
         let agent = Arc::new(
-            edgecrab_core::AgentBuilder::new("mock")
+            lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
-                .tools(Arc::new(edgecrab_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         );
@@ -20438,14 +20438,14 @@ description = "Demo plugin tool"
             .expect("stream off");
         rt.block_on(async {
             while let Some(event) = off_rx.recv().await {
-                if matches!(event, edgecrab_core::StreamEvent::Token(_)) {
+                if matches!(event, lingshu_core::StreamEvent::Token(_)) {
                     off_token_count += 1;
                 }
             }
         });
         assert_eq!(off_token_count, 1);
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(!cfg.display.streaming);
         assert!(!cfg.model.streaming);
 
@@ -20464,14 +20464,14 @@ description = "Demo plugin tool"
             .expect("stream on");
         rt.block_on(async {
             while let Some(event) = on_rx.recv().await {
-                if matches!(event, edgecrab_core::StreamEvent::Token(_)) {
+                if matches!(event, lingshu_core::StreamEvent::Token(_)) {
                     on_token_count += 1;
                 }
             }
         });
         assert!(on_token_count > 1);
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.display.streaming);
         assert!(cfg.model.streaming);
 
@@ -20486,7 +20486,7 @@ description = "Demo plugin tool"
         let provider: Arc<dyn edgequake_llm::LLMProvider> =
             Arc::new(edgequake_llm::MockProvider::new());
         let agent = Arc::new(
-            edgecrab_core::AgentBuilder::new("mock")
+            lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
                 .build()
                 .expect("build agent"),
@@ -20515,7 +20515,7 @@ description = "Demo plugin tool"
         assert!(
             app.output
                 .iter()
-                .any(|line| line.text.contains("EdgeCrab (background #1)"))
+                .any(|line| line.text.contains("Lingshu (background #1)"))
         );
         assert!(app.background_tasks_active.is_empty());
     }
@@ -20529,9 +20529,9 @@ description = "Demo plugin tool"
             .await;
         let provider_dyn: Arc<dyn edgequake_llm::LLMProvider> = provider.clone();
         let agent = Arc::new(
-            edgecrab_core::AgentBuilder::new("mock")
+            lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
-                .tools(Arc::new(edgecrab_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         );
@@ -20561,20 +20561,20 @@ description = "Demo plugin tool"
 
     #[test]
     fn background_progress_text_formats_tool_events() {
-        let event = edgecrab_core::StreamEvent::ToolExec {
+        let event = lingshu_core::StreamEvent::ToolExec {
             tool_call_id: "call_1".into(),
             name: "terminal".into(),
-            args_json: r#"{"command":"cargo test -p edgecrab-core"}"#.into(),
+            args_json: r#"{"command":"cargo test -p lingshu-core"}"#.into(),
         };
         let text = background_progress_text(2, &event).expect("progress text");
         assert!(text.contains("bg#2"));
         assert!(text.contains("$"));
-        assert!(text.contains("cargo test -p edgecrab-core"));
+        assert!(text.contains("cargo test -p lingshu-core"));
     }
 
     #[test]
     fn background_progress_text_formats_subagent_completion() {
-        let event = edgecrab_core::StreamEvent::SubAgentFinish {
+        let event = lingshu_core::StreamEvent::SubAgentFinish {
             task_index: 1,
             task_count: 3,
             status: "completed".into(),
@@ -20680,7 +20680,7 @@ description = "Demo plugin tool"
 
     #[test]
     fn background_progress_text_formats_subagent_reasoning() {
-        let event = edgecrab_core::StreamEvent::SubAgentReasoning {
+        let event = lingshu_core::StreamEvent::SubAgentReasoning {
             task_index: 0,
             task_count: 2,
             text: "searching the workspace for delegation regressions".into(),
@@ -20692,7 +20692,7 @@ description = "Demo plugin tool"
     }
 
     fn mcp_selector_builder_merges_configured_and_official_entries() {
-        let configured = vec![edgecrab_tools::tools::mcp_client::ConfiguredMcpServer {
+        let configured = vec![lingshu_tools::tools::mcp_client::ConfiguredMcpServer {
             name: "local-git".into(),
             enabled: true,
             url: None,
@@ -20798,7 +20798,7 @@ description = "Demo plugin tool"
     #[test]
     fn mcp_selector_builds_rich_detail_view_for_configured_servers() {
         let entries = build_mcp_selector_entries_from(
-            &[edgecrab_tools::tools::mcp_client::ConfiguredMcpServer {
+            &[lingshu_tools::tools::mcp_client::ConfiguredMcpServer {
                 name: "remote-http".into(),
                 enabled: true,
                 url: Some("https://example.com/mcp".into()),
@@ -20851,7 +20851,7 @@ description = "Demo plugin tool"
     #[test]
     fn mcp_selector_uses_enable_as_default_action_for_disabled_servers() {
         let entries = build_mcp_selector_entries_from(
-            &[edgecrab_tools::tools::mcp_client::ConfiguredMcpServer {
+            &[lingshu_tools::tools::mcp_client::ConfiguredMcpServer {
                 name: "disabled-http".into(),
                 enabled: false,
                 url: Some("https://example.com/mcp".into()),
@@ -20894,7 +20894,7 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn mcp_selector_shows_disabled_servers_from_config() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -20924,7 +20924,7 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn mcp_enable_and_disable_commands_persist_server_state() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -20940,7 +20940,7 @@ description = "Demo plugin tool"
         let mut app = App::new();
         app.handle_mcp_command("enable github".into());
 
-        let cfg = edgecrab_core::AppConfig::load_from(&dir.path().join("config.yaml"))
+        let cfg = lingshu_core::AppConfig::load_from(&dir.path().join("config.yaml"))
             .expect("config after enable");
         assert!(
             cfg.mcp_servers
@@ -20950,7 +20950,7 @@ description = "Demo plugin tool"
 
         app.handle_mcp_command("disable github".into());
 
-        let cfg = edgecrab_core::AppConfig::load_from(&dir.path().join("config.yaml"))
+        let cfg = lingshu_core::AppConfig::load_from(&dir.path().join("config.yaml"))
             .expect("config after disable");
         assert!(
             cfg.mcp_servers
@@ -20964,7 +20964,7 @@ description = "Demo plugin tool"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn mcp_search_filters_official_snapshot_entries() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21081,7 +21081,7 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn build_remote_skill_entries_marks_update_replace_and_install() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21098,7 +21098,7 @@ description = "Demo plugin tool"
             serde_json::to_vec(&serde_json::json!({
                 "native-mcp": {
                     "source": "official",
-                    "identifier": "edgecrab:mcp/native-mcp",
+                    "identifier": "lingshu:mcp/native-mcp",
                     "installed_at": "2026-04-07T00:00:00Z",
                     "content_hash": "sha256:test"
                 }
@@ -21107,45 +21107,45 @@ description = "Demo plugin tool"
         )
         .expect("write lock");
 
-        let report = edgecrab_tools::tools::skills_hub::SearchReport {
-            groups: vec![edgecrab_tools::tools::skills_hub::SearchGroup {
-                source: edgecrab_tools::tools::skills_hub::HubSourceInfo {
-                    id: "edgecrab".into(),
-                    label: "EdgeCrab".into(),
-                    origin: "https://github.com/raphaelmansuy/edgecrab".into(),
+        let report = lingshu_tools::tools::skills_hub::SearchReport {
+            groups: vec![lingshu_tools::tools::skills_hub::SearchGroup {
+                source: lingshu_tools::tools::skills_hub::HubSourceInfo {
+                    id: "lingshu".into(),
+                    label: "Lingshu".into(),
+                    origin: "https://github.com/970205011/lingshu".into(),
                     trust_level: "trusted".into(),
                 },
                 results: vec![
-                    edgecrab_tools::tools::skills_hub::SkillMeta {
+                    lingshu_tools::tools::skills_hub::SkillMeta {
                         name: "native-mcp".into(),
                         description: "Native MCP skill".into(),
-                        source: "edgecrab".into(),
-                        origin: "https://github.com/raphaelmansuy/edgecrab".into(),
-                        identifier: "edgecrab:mcp/native-mcp".into(),
+                        source: "lingshu".into(),
+                        origin: "https://github.com/970205011/lingshu".into(),
+                        identifier: "lingshu:mcp/native-mcp".into(),
                         trust_level: "trusted".into(),
                         repo: None,
                         path: None,
                         url: None,
                         tags: vec!["mcp".into()],
                     },
-                    edgecrab_tools::tools::skills_hub::SkillMeta {
+                    lingshu_tools::tools::skills_hub::SkillMeta {
                         name: "local-only".into(),
                         description: "Would replace a local skill".into(),
-                        source: "edgecrab".into(),
-                        origin: "https://github.com/raphaelmansuy/edgecrab".into(),
-                        identifier: "edgecrab:tools/local-only".into(),
+                        source: "lingshu".into(),
+                        origin: "https://github.com/970205011/lingshu".into(),
+                        identifier: "lingshu:tools/local-only".into(),
                         trust_level: "trusted".into(),
                         repo: None,
                         path: None,
                         url: None,
                         tags: vec!["tools".into()],
                     },
-                    edgecrab_tools::tools::skills_hub::SkillMeta {
+                    lingshu_tools::tools::skills_hub::SkillMeta {
                         name: "fresh-remote".into(),
                         description: "Brand new remote skill".into(),
-                        source: "edgecrab".into(),
-                        origin: "https://github.com/raphaelmansuy/edgecrab".into(),
-                        identifier: "edgecrab:tools/fresh-remote".into(),
+                        source: "lingshu".into(),
+                        origin: "https://github.com/970205011/lingshu".into(),
+                        identifier: "lingshu:tools/fresh-remote".into(),
                         trust_level: "trusted".into(),
                         repo: None,
                         path: None,
@@ -21191,7 +21191,7 @@ description = "Demo plugin tool"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn build_remote_plugin_entries_marks_update_replace_and_install() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21213,7 +21213,7 @@ kind = "skill"
 
 [trust]
 level = "community"
-source = "hub:edgecrab-official/native-plugin"
+source = "hub:lingshu-official/native-plugin"
 "#,
         )
         .expect("write plugin");
@@ -21229,50 +21229,50 @@ kind = "skill"
         )
         .expect("write local plugin");
 
-        let report = edgecrab_plugins::PluginSearchReport {
-            groups: vec![edgecrab_plugins::PluginSearchGroup {
-                source: edgecrab_plugins::PluginHubSourceInfo {
-                    name: "edgecrab-official".into(),
-                    label: "edgecrab-official".into(),
-                    trust_level: edgecrab_plugins::TrustLevel::Official,
-                    description: "Official EdgeCrab plugin registry".into(),
-                    url: "https://plugins.edgecrab.sh/index.json".into(),
+        let report = lingshu_plugins::PluginSearchReport {
+            groups: vec![lingshu_plugins::PluginSearchGroup {
+                source: lingshu_plugins::PluginHubSourceInfo {
+                    name: "lingshu-official".into(),
+                    label: "lingshu-official".into(),
+                    trust_level: lingshu_plugins::TrustLevel::Official,
+                    description: "Official Lingshu plugin registry".into(),
+                    url: "https://plugins.lingshu.sh/index.json".into(),
                 },
                 results: vec![
-                    edgecrab_plugins::PluginMeta {
+                    lingshu_plugins::PluginMeta {
                         name: "native-plugin".into(),
-                        identifier: "hub:edgecrab-official/native-plugin".into(),
+                        identifier: "hub:lingshu-official/native-plugin".into(),
                         description: "Hub-managed plugin".into(),
                         version: "1.1.0".into(),
-                        kind: edgecrab_plugins::PluginKind::Skill,
-                        origin: "https://plugins.edgecrab.sh/native-plugin".into(),
+                        kind: lingshu_plugins::PluginKind::Skill,
+                        origin: "https://plugins.lingshu.sh/native-plugin".into(),
                         trust_level: "official".into(),
                         tags: vec!["official".into()],
-                        install_url: "https://plugins.edgecrab.sh/native-plugin.zip".into(),
+                        install_url: "https://plugins.lingshu.sh/native-plugin.zip".into(),
                         requires_env: vec![],
                     },
-                    edgecrab_plugins::PluginMeta {
+                    lingshu_plugins::PluginMeta {
                         name: "local-only".into(),
-                        identifier: "hub:edgecrab-official/local-only".into(),
+                        identifier: "hub:lingshu-official/local-only".into(),
                         description: "Would replace local plugin".into(),
                         version: "1.1.0".into(),
-                        kind: edgecrab_plugins::PluginKind::Skill,
-                        origin: "https://plugins.edgecrab.sh/local-only".into(),
+                        kind: lingshu_plugins::PluginKind::Skill,
+                        origin: "https://plugins.lingshu.sh/local-only".into(),
                         trust_level: "official".into(),
                         tags: vec!["official".into()],
-                        install_url: "https://plugins.edgecrab.sh/local-only.zip".into(),
+                        install_url: "https://plugins.lingshu.sh/local-only.zip".into(),
                         requires_env: vec!["PLUGIN_TOKEN".into()],
                     },
-                    edgecrab_plugins::PluginMeta {
+                    lingshu_plugins::PluginMeta {
                         name: "fresh-remote".into(),
-                        identifier: "hub:edgecrab-official/fresh-remote".into(),
+                        identifier: "hub:lingshu-official/fresh-remote".into(),
                         description: "Brand new plugin".into(),
                         version: "0.1.0".into(),
-                        kind: edgecrab_plugins::PluginKind::ToolServer,
-                        origin: "https://plugins.edgecrab.sh/fresh-remote".into(),
+                        kind: lingshu_plugins::PluginKind::ToolServer,
+                        origin: "https://plugins.lingshu.sh/fresh-remote".into(),
                         trust_level: "official".into(),
                         tags: vec!["tool-server".into()],
-                        install_url: "https://plugins.edgecrab.sh/fresh-remote.zip".into(),
+                        install_url: "https://plugins.lingshu.sh/fresh-remote.zip".into(),
                         requires_env: vec![],
                     },
                 ],
@@ -21374,7 +21374,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn refresh_skills_list_builds_rich_entries_for_bundle_and_flat_skills() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21451,7 +21451,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn activate_skill_supports_flat_markdown_files() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21485,7 +21485,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn activate_skill_updates_agent_preloaded_skills() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21697,7 +21697,7 @@ kind = "skill"
         persist_voice_preferences_to_config(Some(true), Some(false), Some(Some("Mic 1")))
             .expect("persist voice prefs");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.voice.enabled);
         assert!(cfg.voice.continuous);
         assert!(!cfg.voice.hallucination_filter);
@@ -21709,7 +21709,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn persist_display_preferences_round_trip_includes_tool_progress_and_status_bar() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21725,7 +21725,7 @@ kind = "skill"
         )
         .expect("persist display prefs");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.display.show_reasoning);
         assert!(!cfg.display.streaming);
         assert!(!cfg.model.streaming);
@@ -21738,7 +21738,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn persist_smart_routing_round_trip() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21746,7 +21746,7 @@ kind = "skill"
             std::env::set_var("LINGSHU_HOME", dir.path());
         }
 
-        persist_smart_routing_to_config(&edgecrab_core::config::SmartRoutingYaml {
+        persist_smart_routing_to_config(&lingshu_core::config::SmartRoutingYaml {
             enabled: true,
             cheap_model: "copilot/gpt-4.1-mini".into(),
             cheap_base_url: None,
@@ -21754,7 +21754,7 @@ kind = "skill"
         })
         .expect("persist smart routing");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.model.smart_routing.enabled);
         assert_eq!(cfg.model.smart_routing.cheap_model, "copilot/gpt-4.1-mini");
 
@@ -21764,7 +21764,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn persist_moa_config_round_trip() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21772,14 +21772,14 @@ kind = "skill"
             std::env::set_var("LINGSHU_HOME", dir.path());
         }
 
-        persist_moa_config_to_config(&edgecrab_core::config::MoaConfig {
+        persist_moa_config_to_config(&lingshu_core::config::MoaConfig {
             enabled: false,
             aggregator_model: "anthropic/claude-opus-4.6".into(),
             reference_models: vec!["anthropic/claude-opus-4.6".into(), "openai/gpt-4.1".into()],
         })
         .expect("persist moa");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(!cfg.moa.enabled);
         assert_eq!(cfg.moa.aggregator_model, "anthropic/claude-opus-4.6");
         assert_eq!(cfg.moa.reference_models.len(), 2);
@@ -21802,11 +21802,11 @@ kind = "skill"
             scroll_offset: 0,
         };
 
-        app.handle_approval_choice_command(edgecrab_core::ApprovalChoice::Session);
+        app.handle_approval_choice_command(lingshu_core::ApprovalChoice::Session);
 
         assert_eq!(
             rx.await.expect("approval choice"),
-            edgecrab_core::ApprovalChoice::Session
+            lingshu_core::ApprovalChoice::Session
         );
         assert!(matches!(
             app.display_state,
@@ -21816,7 +21816,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn sethome_updates_single_enabled_platform_without_explicit_platform_arg() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21824,7 +21824,7 @@ kind = "skill"
             std::env::set_var("LINGSHU_HOME", dir.path());
         }
 
-        let mut cfg = edgecrab_core::AppConfig::default();
+        let mut cfg = lingshu_core::AppConfig::default();
         cfg.gateway.telegram.enabled = true;
         cfg.gateway.enable_platform("telegram");
         cfg.save().expect("save config");
@@ -21832,7 +21832,7 @@ kind = "skill"
         let mut app = App::new();
         app.handle_set_home_channel("123456".into());
 
-        let reloaded = edgecrab_core::AppConfig::load().expect("load config");
+        let reloaded = lingshu_core::AppConfig::load().expect("load config");
         assert_eq!(
             reloaded.gateway.telegram.home_channel.as_deref(),
             Some("123456")
@@ -21852,7 +21852,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn worktree_command_opens_document_overlay() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21875,7 +21875,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn log_command_opens_rich_browser_overlay() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21899,7 +21899,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn log_level_command_persists_config_default() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21910,7 +21910,7 @@ kind = "skill"
         let mut app = App::new();
         app.handle_log_command("level debug".into());
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert_eq!(cfg.logging.level, "debug");
 
         unsafe {
@@ -21919,7 +21919,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn log_follow_refreshes_browser_when_new_file_arrives() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21952,7 +21952,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn log_follow_refreshes_inspector_tail_with_new_entries() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -21998,7 +21998,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn persist_worktree_preference_round_trip() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22008,7 +22008,7 @@ kind = "skill"
 
         persist_worktree_enabled_to_config(true).expect("persist worktree");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.worktree);
 
         unsafe {
@@ -22053,10 +22053,10 @@ kind = "skill"
         app.remote_skill_browser
             .selector
             .set_items(vec![RemoteSkillEntry {
-                source_label: "EdgeCrab".into(),
+                source_label: "Lingshu".into(),
                 trust_level: "trusted".into(),
                 name: "long-detail".into(),
-                identifier: "edgecrab://skills/long-detail".into(),
+                identifier: "lingshu://skills/long-detail".into(),
                 description: (0..24)
                     .map(|idx| format!("line {idx:02} wraps through the detail pane"))
                     .collect::<Vec<_>>()
@@ -22095,7 +22095,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn cheap_model_command_updates_agent_and_config() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22116,7 +22116,7 @@ kind = "skill"
         assert!(smart_routing.enabled);
         assert_eq!(smart_routing.cheap_model, "vscode-copilot/gpt-4.1-mini");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.model.smart_routing.enabled);
         assert_eq!(
             cfg.model.smart_routing.cheap_model,
@@ -22129,7 +22129,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn moa_reference_selector_tracks_saved_selection() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22158,7 +22158,7 @@ kind = "skill"
                 .any(|model| model == "openai/gpt-4.1")
         );
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.moa.enabled);
         assert_eq!(cfg.moa.reference_models.len(), 2);
 
@@ -22203,7 +22203,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn moa_off_command_updates_agent_and_config() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22224,7 +22224,7 @@ kind = "skill"
         assert!(!moa.enabled);
         assert!(!moa.reference_models.is_empty());
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(!cfg.moa.enabled);
         assert!(!cfg.moa.reference_models.is_empty());
 
@@ -22234,7 +22234,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn moa_aggregator_command_enables_feature_and_normalizes_model() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22256,7 +22256,7 @@ kind = "skill"
         assert!(moa.enabled);
         assert_eq!(moa.aggregator_model, "vscode-copilot/gpt-4.1-mini");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.moa.enabled);
         assert_eq!(cfg.moa.aggregator_model, "vscode-copilot/gpt-4.1-mini");
 
@@ -22266,7 +22266,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn moa_on_repairs_whitelist_and_persists_toolset_filters() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22290,7 +22290,7 @@ kind = "skill"
         assert!(enabled_toolsets.iter().any(|entry| entry == "moa"));
         assert!(disabled_toolsets.is_empty());
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(
             cfg.tools
                 .enabled_toolsets
@@ -22305,7 +22305,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn moa_on_removes_literal_disabled_toolset_block() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22329,7 +22329,7 @@ kind = "skill"
         let (_, disabled_toolsets) = rt.block_on(agent.toolset_filters());
         assert!(disabled_toolsets.is_empty());
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(
             cfg.tools
                 .disabled_toolsets
@@ -22344,7 +22344,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn moa_on_reports_alias_blocker_when_toolset_policy_still_hides_tool() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22382,7 +22382,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn persist_tool_filters_round_trip() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22403,7 +22403,7 @@ kind = "skill"
         )
         .expect("persist tool filters");
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert_eq!(
             cfg.tools.enabled_toolsets.unwrap_or_default(),
             enabled_toolsets
@@ -22421,7 +22421,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn tool_manager_toggle_persists_explicit_tool_disable() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22459,7 +22459,7 @@ kind = "skill"
         let (_, _, _, disabled_tools) = rt.block_on(agent.tool_filters());
         assert!(disabled_tools.iter().any(|entry| entry == "terminal"));
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(
             cfg.tools
                 .disabled_tools
@@ -22474,7 +22474,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn tool_manager_shows_plugin_tools_and_tracks_enable_disable() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22532,7 +22532,7 @@ kind = "skill"
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn moa_reset_uses_current_chat_model_as_safe_baseline() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
@@ -22546,7 +22546,7 @@ kind = "skill"
         let provider: Arc<dyn edgequake_llm::LLMProvider> =
             Arc::new(edgequake_llm::MockProvider::new());
         let agent = Arc::new(
-            edgecrab_core::AgentBuilder::new("copilot/gpt-5-mini")
+            lingshu_core::AgentBuilder::new("copilot/gpt-5-mini")
                 .provider(provider)
                 .build()
                 .expect("build agent"),
@@ -22561,7 +22561,7 @@ kind = "skill"
         assert_eq!(moa.aggregator_model, "vscode-copilot/gpt-5-mini");
         assert_eq!(moa.reference_models, vec!["vscode-copilot/gpt-5-mini"]);
 
-        let cfg = edgecrab_core::AppConfig::load().expect("load config");
+        let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.moa.enabled);
         assert_eq!(cfg.moa.aggregator_model, "vscode-copilot/gpt-5-mini");
         assert_eq!(cfg.moa.reference_models, vec!["vscode-copilot/gpt-5-mini"]);
@@ -22618,11 +22618,11 @@ kind = "skill"
 
     #[test]
     fn recover_latest_assistant_turn_uses_most_recent_non_empty_assistant_message() {
-        let mut recovered_message = edgecrab_types::Message::assistant("Recovered reply");
+        let mut recovered_message = lingshu_types::Message::assistant("Recovered reply");
         recovered_message.reasoning = Some("Recovered reasoning".into());
         let messages = vec![
-            edgecrab_types::Message::user("hello"),
-            edgecrab_types::Message::assistant(""),
+            lingshu_types::Message::user("hello"),
+            lingshu_types::Message::assistant(""),
             recovered_message,
         ];
 
@@ -22637,14 +22637,14 @@ kind = "skill"
         let agent = mock_agent();
         agent.inject_assistant_context("Recovered reply").await;
         let (chunk_tx, chunk_rx) =
-            tokio::sync::mpsc::unbounded_channel::<edgecrab_core::agent::StreamEvent>();
+            tokio::sync::mpsc::unbounded_channel::<lingshu_core::agent::StreamEvent>();
         let (response_tx, mut response_rx) = tokio::sync::mpsc::unbounded_channel();
-        let hook_registry = Arc::new(edgecrab_gateway::hooks::HookRegistry::new());
+        let hook_registry = Arc::new(lingshu_gateway::hooks::HookRegistry::new());
 
         let bridge = tokio::spawn(super::stream_forward::forward_agent_stream_to_tui(
             agent,
             chunk_rx,
-            tokio::spawn(async { Ok::<(), edgecrab_types::AgentError>(()) }),
+            tokio::spawn(async { Ok::<(), lingshu_types::AgentError>(()) }),
             response_tx,
             hook_registry,
         ));
@@ -22668,18 +22668,18 @@ kind = "skill"
         let agent = mock_agent();
         agent.inject_assistant_context("hello").await;
         let (chunk_tx, chunk_rx) =
-            tokio::sync::mpsc::unbounded_channel::<edgecrab_core::agent::StreamEvent>();
+            tokio::sync::mpsc::unbounded_channel::<lingshu_core::agent::StreamEvent>();
         let (response_tx, mut response_rx) = tokio::sync::mpsc::unbounded_channel();
-        let hook_registry = Arc::new(edgecrab_gateway::hooks::HookRegistry::new());
+        let hook_registry = Arc::new(lingshu_gateway::hooks::HookRegistry::new());
 
         chunk_tx
-            .send(edgecrab_core::agent::StreamEvent::Token("hel".into()))
+            .send(lingshu_core::agent::StreamEvent::Token("hel".into()))
             .expect("send partial token");
 
         let bridge = tokio::spawn(super::stream_forward::forward_agent_stream_to_tui(
             agent,
             chunk_rx,
-            tokio::spawn(async { Ok::<(), edgecrab_types::AgentError>(()) }),
+            tokio::spawn(async { Ok::<(), lingshu_types::AgentError>(()) }),
             response_tx,
             hook_registry,
         ));
@@ -22930,7 +22930,7 @@ kind = "skill"
             .send(AgentResponse::ToolProgress {
                 tool_call_id: "call_term".into(),
                 name: "terminal".into(),
-                message: "Compiling edgecrab v0.9.0".into(),
+                message: "Compiling lingshu v0.9.0".into(),
             })
             .expect("send terminal progress");
         app.check_responses();
@@ -22944,7 +22944,7 @@ kind = "skill"
             } => {
                 assert_eq!(tool_call_id, "call_term");
                 assert_eq!(name, "terminal");
-                assert_eq!(detail.as_deref(), Some("Compiling edgecrab v0.9.0"));
+                assert_eq!(detail.as_deref(), Some("Compiling lingshu v0.9.0"));
             }
             other => panic!("expected ToolExec state, got {other:?}"),
         }
@@ -22998,7 +22998,7 @@ kind = "skill"
             .send(AgentResponse::ToolProgress {
                 tool_call_id: "call_term".into(),
                 name: "terminal".into(),
-                message: "   Compiling edgecrab-tools v0.1.0\n   Compiling edgecrab-core".into(),
+                message: "   Compiling lingshu-tools v0.1.0\n   Compiling lingshu-core".into(),
             })
             .expect("send tool progress");
         app.check_responses();
@@ -23007,7 +23007,7 @@ kind = "skill"
         let text = app.output[0].text.clone();
         assert!(text.contains("cargo build"), "preview missing: {text}");
         assert!(
-            text.contains("Compiling edgecrab-core"),
+            text.contains("Compiling lingshu-core"),
             "tail missing: {text}"
         );
     }
@@ -23019,14 +23019,14 @@ kind = "skill"
             .send(AgentResponse::BackgroundProcessTail {
                 process_id: "proc-1".into(),
                 command_preview: "cargo watch".into(),
-                tail: "Compiling edgecrab-cli".into(),
+                tail: "Compiling lingshu-cli".into(),
             })
             .expect("send bg tail");
         app.check_responses();
 
         assert_eq!(app.output.len(), 1);
         assert!(app.output[0].text.contains("proc-1"));
-        assert!(app.output[0].text.contains("Compiling edgecrab-cli"));
+        assert!(app.output[0].text.contains("Compiling lingshu-cli"));
 
         app.response_tx
             .send(AgentResponse::BackgroundProcessTail {
@@ -23139,14 +23139,14 @@ kind = "skill"
             .send(AgentResponse::ToolExec {
                 tool_call_id: "call_verbose".into(),
                 name: "terminal".into(),
-                args_json: r#"{"command":"cargo test -p edgecrab-cli"}"#.into(),
+                args_json: r#"{"command":"cargo test -p lingshu-cli"}"#.into(),
             })
             .expect("send tool exec");
         app.response_tx
             .send(AgentResponse::ToolDone {
                 tool_call_id: "call_verbose".into(),
                 name: "terminal".into(),
-                args_json: r#"{"command":"cargo test -p edgecrab-cli"}"#.into(),
+                args_json: r#"{"command":"cargo test -p lingshu-cli"}"#.into(),
                 result_preview: Some("test result: ok".into()),
                 duration_ms: 42,
                 is_error: false,
@@ -23193,7 +23193,7 @@ kind = "skill"
     }
 
     #[tokio::test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn cycle_tool_progress_mode_follows_hermes_order() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");

@@ -1,9 +1,9 @@
-# 027 — EdgeCrab Current State
+# 027 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Web search tools | `crates/edgecrab-tools/src/tools/web.rs` |
-| SSRF guard | `crates/edgecrab-security/src/ssrf.rs` |
+| Web search tools | `crates/lingshu-tools/src/tools/web.rs` |
+| SSRF guard | `crates/lingshu-security/src/ssrf.rs` |
 
 ## What Is Missing
 

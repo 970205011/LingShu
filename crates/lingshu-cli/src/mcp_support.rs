@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::mcp_oauth::{LoopbackPortMode, analyze_loopback_redirect_url};
-use edgecrab_tools::tools::mcp_client::{
+use lingshu_tools::tools::mcp_client::{
     ConfiguredMcpServer, configured_servers_with_disabled, probe_configured_server,
     read_mcp_token_status,
 };
-use edgecrab_types::ToolError;
+use lingshu_types::ToolError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum McpDoctorStatus {
@@ -354,7 +354,7 @@ pub async fn render_mcp_doctor_report(server_name: Option<&str>) -> Result<Strin
 #[cfg(test)]
 mod render_detail_tests {
     use super::*;
-    use edgecrab_tools::tools::mcp_client::ConfiguredMcpServer;
+    use lingshu_tools::tools::mcp_client::ConfiguredMcpServer;
 
     #[test]
     fn render_configured_server_detail_includes_sorted_metadata() {
@@ -466,7 +466,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
 
         if oauth.token_url().trim().is_empty() {
             next_steps.push(
-                "Add `oauth.token_url` in `~/.edgecrab/config.yaml`; OAuth cannot start without a token endpoint."
+                "Add `oauth.token_url` in `~/.lingshu/config.yaml`; OAuth cannot start without a token endpoint."
                     .to_string(),
             );
         }
@@ -475,11 +475,11 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
             "client_credentials" => {
                 if auth_method != "none" && !oauth.has_client_id() {
                     next_steps
-                        .push("Add `oauth.client_id` in `~/.edgecrab/config.yaml`.".to_string());
+                        .push("Add `oauth.client_id` in `~/.lingshu/config.yaml`.".to_string());
                 }
                 if auth_method != "none" && !oauth.has_client_secret() {
                     next_steps.push(
-                        "Add `oauth.client_secret` in `~/.edgecrab/config.yaml` for the client-credentials flow.".to_string(),
+                        "Add `oauth.client_secret` in `~/.lingshu/config.yaml` for the client-credentials flow.".to_string(),
                     );
                 }
                 if next_steps.is_empty() && !has_cached_access {
@@ -489,7 +489,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
                     ));
                 } else if next_steps.is_empty() {
                     next_steps.push(
-                        "EdgeCrab will refresh the access token automatically on expiry or after a 401."
+                        "Lingshu will refresh the access token automatically on expiry or after a 401."
                             .to_string(),
                     );
                 }
@@ -497,7 +497,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
             "refresh_token" => {
                 if !has_refresh {
                     next_steps.push(format!(
-                        "Store a refresh token with `/mcp-token set-refresh {} <refresh-token>` or add `oauth.refresh_token` in `~/.edgecrab/config.yaml`.",
+                        "Store a refresh token with `/mcp-token set-refresh {} <refresh-token>` or add `oauth.refresh_token` in `~/.lingshu/config.yaml`.",
                         server.name
                     ));
                 } else if !has_cached_access {
@@ -507,7 +507,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
                     ));
                 } else {
                     next_steps.push(
-                        "Refresh-token OAuth is ready. EdgeCrab can renew the access token automatically."
+                        "Refresh-token OAuth is ready. Lingshu can renew the access token automatically."
                             .to_string(),
                     );
                 }
@@ -515,7 +515,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
             "device_code" => {
                 if oauth.device_authorization_url().is_none() {
                     next_steps.push(
-                        "Add `oauth.device_authorization_url` in `~/.edgecrab/config.yaml` so EdgeCrab can start the device-code flow."
+                        "Add `oauth.device_authorization_url` in `~/.lingshu/config.yaml` so Lingshu can start the device-code flow."
                             .to_string(),
                     );
                 } else if !has_cached_access && !has_refresh {
@@ -530,7 +530,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
                     ));
                 } else {
                     next_steps.push(
-                        "Device-code OAuth is ready. EdgeCrab will use the cached token and refresh it when a refresh token is available."
+                        "Device-code OAuth is ready. Lingshu will use the cached token and refresh it when a refresh token is available."
                             .to_string(),
                     );
                 }
@@ -538,7 +538,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
             "authorization_code" => {
                 if oauth.authorization_url().is_none() || oauth.redirect_url().is_none() {
                     next_steps.push(
-                        "Add both `oauth.authorization_url` and `oauth.redirect_url` in `~/.edgecrab/config.yaml` so EdgeCrab can run a browser-based login."
+                        "Add both `oauth.authorization_url` and `oauth.redirect_url` in `~/.lingshu/config.yaml` so Lingshu can run a browser-based login."
                             .to_string(),
                     );
                 } else if !has_cached_access && !has_refresh {
@@ -553,7 +553,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
                     ));
                 } else {
                     next_steps.push(
-                        "Browser-based OAuth is ready. EdgeCrab will use the cached token and refresh it when possible."
+                        "Browser-based OAuth is ready. Lingshu will use the cached token and refresh it when possible."
                             .to_string(),
                     );
                 }
@@ -590,7 +590,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
                     || (oauth.authorization_url().is_some() && oauth.redirect_url().is_some())
                 {
                     next_steps.push(format!(
-                        "Run `/mcp login {}` once to bootstrap an interactive OAuth token; after that EdgeCrab will prefer refresh-token renewal when available.",
+                        "Run `/mcp login {}` once to bootstrap an interactive OAuth token; after that Lingshu will prefer refresh-token renewal when available.",
                         server.name
                     ));
                 } else {
@@ -611,7 +611,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
     }
 
     if server.token_from_store {
-        lines.push("A stored bearer token is present in `~/.edgecrab/mcp-tokens/`.".into());
+        lines.push("A stored bearer token is present in `~/.lingshu/mcp-tokens/`.".into());
         lines.push("next:".into());
         lines.push(format!(
             "- Run `/mcp test {}` if you want to validate the token immediately.",
@@ -625,7 +625,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
     }
 
     if server.token_from_config {
-        lines.push("A static bearer token is configured in `~/.edgecrab/config.yaml`.".into());
+        lines.push("A static bearer token is configured in `~/.lingshu/config.yaml`.".into());
         lines.push("next:".into());
         lines.push(format!(
             "- Run `/mcp test {}` to validate the configured token.",
@@ -638,7 +638,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
         lines.push("Authorization is injected through custom HTTP headers.".into());
         lines.push("next:".into());
         lines.push(
-            "- Verify the custom header value is current; EdgeCrab will forward it exactly as configured."
+            "- Verify the custom header value is current; Lingshu will forward it exactly as configured."
                 .into(),
         );
         return Ok(lines.join("\n"));
@@ -651,7 +651,7 @@ pub fn render_mcp_auth_guide(server_name: &str) -> anyhow::Result<String> {
         server.name
     ));
     lines.push(
-        "- Or add `bearer_token`, `headers.Authorization`, or an `oauth` block in `~/.edgecrab/config.yaml`."
+        "- Or add `bearer_token`, `headers.Authorization`, or an `oauth` block in `~/.lingshu/config.yaml`."
             .into(),
     );
     Ok(lines.join("\n"))

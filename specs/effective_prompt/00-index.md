@@ -1,10 +1,10 @@
 # Effective Prompt Engineering for AI Agents — Specification Index
 
 > **Scope**: First-principles analysis of prompt architecture in Hermes Agent (Python),
-> Claude Code (TypeScript), and EdgeCrab (Rust). Derives the most effective patterns for
-> EdgeCrab and documents the implementation.
+> Claude Code (TypeScript), and Lingshu (Rust). Derives the most effective patterns for
+> Lingshu and documents the implementation.
 >
-> **Audience**: Engineers modifying `edgecrab-core/src/prompt_builder.rs`
+> **Audience**: Engineers modifying `lingshu-core/src/prompt_builder.rs`
 
 ---
 
@@ -16,7 +16,7 @@ specs/effective_prompt/
  01-first-principles.md   ← Why prompts matter; stability, cost, reliability axes
  02-cache-architecture.md ← LLM cache strategy: static/dynamic split, breakpoints
  03-model-dispatch.md     ← Model-specific guidance dispatch matrix
- 04-section-registry.md   ← Memoized section registry pattern (Claude Code → EdgeCrab)
+ 04-section-registry.md   ← Memoized section registry pattern (Claude Code → Lingshu)
  05-injection-security.md ← Prompt injection mitigations across all three codebases
  06-composition-order.md  ← Section ordering for maximum cache prefix stability
  07-implementation.md     ← Concrete changes made to prompt_builder.rs
@@ -27,7 +27,7 @@ specs/effective_prompt/
 ## Cross-Reference Map
 
 ```
-  CONCEPT                   Hermes Agent (Py)         Claude Code (TS)           EdgeCrab (Rust)
+  CONCEPT                   Hermes Agent (Py)         Claude Code (TS)           Lingshu (Rust)
   ─────────────────────────────────────────────────────────────────────────────────────────────
   Static/dynamic split      No explicit split         SYSTEM_PROMPT_DYNAMIC      FP-BOUNDARY added
                                                        _BOUNDARY marker           (07-implementation)
@@ -51,7 +51,7 @@ specs/effective_prompt/
                             (breaks cache prefix)      section (after boundary)   moved to dynamic
                                                                                   section (06, 07)
 
-  Context files             .hermes.md / HERMES.md    Not loaded (clean build)   .edgecrab.md /
+  Context files             .hermes.md / HERMES.md    Not loaded (clean build)   .lingshu.md /
                             AGENTS.md, CLAUDE.md,                                AGENTS.md / SOUL.md
                             .cursorrules                                          .cursor/rules/
 
@@ -88,7 +88,7 @@ Before modifying `prompt_builder.rs`, ask:
 
 ---
 
-## Key Constants (edgecrab-core/src/prompt_builder.rs)
+## Key Constants (lingshu-core/src/prompt_builder.rs)
 
 | Constant | Purpose | Zone |
 |----------|---------|------|
@@ -110,6 +110,6 @@ Before modifying `prompt_builder.rs`, ask:
 | `RESEARCH_TASK_GUIDANCE` | research→write pattern | STABLE |
 | `SKILLS_GUIDANCE` | skill_manage instructions | STABLE |
 | DateTime block | Current date/time + session ID | DYNAMIC |
-| Context files | AGENTS.md, .edgecrab.md, etc. | DYNAMIC |
-| Memory sections | ~/.edgecrab/memories/ content | DYNAMIC |
-| Skills prompt | ~/.edgecrab/skills/ summary | DYNAMIC |
+| Context files | AGENTS.md, .lingshu.md, etc. | DYNAMIC |
+| Memory sections | ~/.lingshu/memories/ content | DYNAMIC |
+| Skills prompt | ~/.lingshu/skills/ summary | DYNAMIC |

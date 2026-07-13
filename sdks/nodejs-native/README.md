@@ -1,4 +1,4 @@
-# EdgeCrab Node.js SDK
+# Lingshu Node.js SDK
 
 ## WHY
 
@@ -29,7 +29,7 @@ Node app
 NAPI bindings
    |
    v
-EdgeCrab Rust runtime
+Lingshu Rust runtime
    |
    +--> sessions
    +--> memory
@@ -49,7 +49,7 @@ npm run build
 ```
 
 ```js
-const { Agent, Config } = require('edgecrab')
+const { Agent, Config } = require('lingshu')
 
 const cfg = Config.loadProfile('work')
 const agent = Agent.fromConfig(cfg)

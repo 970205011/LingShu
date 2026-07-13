@@ -12,12 +12,12 @@ messages like `E0507: cannot move out of '*self' which is behind a '&' reference
 cryptic to a language model without the surrounding source context and the conceptual frame
 for interpreting them.
 
-EdgeCrab can enrich diagnostics by:
+Lingshu can enrich diagnostics by:
 1. Extracting source context around the diagnostic location
 2. Asking an auxiliary LLM to explain the error and suggest a fix
 3. Returning the enriched result to the agent as a structured response
 
-This is **unique to EdgeCrab** — no other agent (including Claude Code) does this.
+This is **unique to Lingshu** — no other agent (including Claude Code) does this.
 
 ---
 
@@ -196,6 +196,6 @@ enriching all push diagnostics in the background. Reasons:
 
 ## Consequences
 
-- `AuxiliaryLlmClient` trait must be accessible via `ToolContext` (already exists in edgecrab-core as `AuxiliaryClient`)
+- `AuxiliaryLlmClient` trait must be accessible via `ToolContext` (already exists in lingshu-core as `AuxiliaryClient`)
 - Rate limiting is enforced in `DiagnosticEnricher::enrich()`, not in the tool
 - Enrichment failures degrade gracefully (raw diagnostics returned)

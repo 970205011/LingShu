@@ -1,4 +1,4 @@
-# 31 — Deep Harness Comparison: Hermes vs Claude Code vs EdgeCrab
+# 31 — Deep Harness Comparison: Hermes vs Claude Code vs Lingshu
 
 > **Brutal-honest, first-principles, "Code Is Law" assessment.**
 > The contract a tool exposes to the model *is* its spec — if behavior
@@ -40,12 +40,12 @@ A "good" harness makes the *cheap* path always the *correct* path
 
 ## 1. The three subjects
 
-| Aspect             | Hermes (`hermes-agent`) | Claude Code (`claude-code-analysis`) | EdgeCrab |
+| Aspect             | Hermes (`hermes-agent`) | Claude Code (`claude-code-analysis`) | Lingshu |
 |--------------------|--------------------------|----------------------------------------|----------|
 | Language           | Python (sync agent loop) | TypeScript (Ink + React + Zod)        | Rust (async tokio + ratatui) |
 | Model interface    | OpenAI-compatible v1      | Anthropic Messages SDK + LSP-aware    | OpenAI-compatible + Anthropic streaming |
 | Tool schema source | dict literals             | `lazySchema(z.strictObject())`        | `ToolSchema { strict: Some(true) }` + `inventory!` |
-| Tool registry     | `tools/registry.py`       | `tools.ts` factory + `buildTool()`    | `crates/edgecrab-tools/src/registry.rs` |
+| Tool registry     | `tools/registry.py`       | `tools.ts` factory + `buildTool()`    | `crates/lingshu-tools/src/registry.rs` |
 | Permission model  | env-var gating + path jail | `checkWritePermissionForTool` + per-call decision | session read-tracker + path jail + checkpoint |
 | State store       | SQLite WAL + FTS5         | in-memory `readFileState` Map         | SQLite WAL + FTS5 + `read_tracker::DashMap` |
 | Editor surface    | TUI (Rich + prompt_toolkit) | Ink (React-in-terminal)             | ratatui + skin engine |
@@ -136,7 +136,7 @@ export const FileWriteTool = buildTool({
 **Verdict:** this *is* Code Is Law. The schema is the contract, the
 validator is the kernel, and the prompt is the explainer.
 
-### EdgeCrab — strict schema + jailed dispatch + read-tracker
+### Lingshu — strict schema + jailed dispatch + read-tracker
 
 ```rust
 ToolSchema {
@@ -177,7 +177,7 @@ ToolSchema {
 
 ### Scoreboard — J1 schema contract
 
-| Property                  | Hermes | Claude Code | EdgeCrab |
+| Property                  | Hermes | Claude Code | Lingshu |
 |---------------------------|:------:|:-----------:|:--------:|
 | `additionalProperties:false` | ✗ | ✓ | ✓ |
 | `strict` flag forwarded     | ✗ | ✓ | ✓ |
@@ -216,16 +216,16 @@ return { result: false, message: '...', errorCode: 2 }
 - ✓ Errors render through `renderToolUseErrorMessage` so model and user
   see consistent text.
 
-### EdgeCrab
+### Lingshu
 
 `ToolError` enum (`InvalidArgs { tool, message }`, `PermissionDenied`,
 `Other`) is rendered to JSON-ish strings. R2 added the
 `required_fields`/`schema_hint` guidance (see
 [04-error-guidance.md](04-error-guidance.md)). FP51 (R12) added the
 **file content preview inside the rejection error**, which is unique
-to EdgeCrab — Claude Code returns only the message, Hermes only a string.
+to Lingshu — Claude Code returns only the message, Hermes only a string.
 
-But: **EdgeCrab does *not* populate the read-tracker snapshot at the
+But: **Lingshu does *not* populate the read-tracker snapshot at the
 moment of rejection.** The model sees the content in the error, but
 on the immediate retry the freshness guard fails because no snapshot
 was recorded. Net effect: the model still issues a `read_file` round
@@ -234,7 +234,7 @@ trip — which makes the FP51 preview *informational* but not
 
 ### Scoreboard — J3 error recovery
 
-| Property                          | Hermes | Claude Code | EdgeCrab |
+| Property                          | Hermes | Claude Code | Lingshu |
 |-----------------------------------|:------:|:-----------:|:--------:|
 | Stable error envelope             | ✓ | ✓ | ✓ |
 | Numeric / categorised codes       | ✗ | ✓ | partial (enum variants) |
@@ -250,16 +250,16 @@ trip — which makes the FP51 preview *informational* but not
 
 ### Path safety
 
-| Concern                          | Hermes | Claude Code | EdgeCrab |
+| Concern                          | Hermes | Claude Code | Lingshu |
 |----------------------------------|--------|-------------|----------|
 | Path jail (block escapes)        | ✓ `_check_sensitive_path` | ✓ `expandPath` + `checkWritePermissionForTool` | ✓ `jail_write_path` |
 | Allowed-roots config             | ✓ env vars | ✓ permission rules JSON | ✓ `file_allowed_roots` |
 | Denylist subtree                 | partial (sensitive list) | ✓ rule matcher | ✓ `path_restrictions` |
-| Virtual `/tmp` mapping           | ✗ | ✗ | ✓ `edgecrab_home/tmp/files` |
+| Virtual `/tmp` mapping           | ✗ | ✗ | ✓ `lingshu_home/tmp/files` |
 | UNC path NTLM-leak guard         | ✗ | ✓ | ✗ (Linux/macOS targets) |
 
-EdgeCrab is the **only** harness with a *virtualised* tmp jail —
-`/tmp/foo.md` is silently rewritten to `~/.edgecrab/tmp/files/foo.md`
+Lingshu is the **only** harness with a *virtualised* tmp jail —
+`/tmp/foo.md` is silently rewritten to `~/.lingshu/tmp/files/foo.md`
 so multi-tenant/test fixtures cannot collide.
 
 ### Freshness / TOCTOU
@@ -268,7 +268,7 @@ so multi-tenant/test fixtures cannot collide.
   Warning, not block — model can still overwrite stale state.
 - **Claude Code**: blocks at validate phase AND re-checks atomically
   inside `call`. CRLF/cloud-sync false-positive guard (Windows).
-- **EdgeCrab**: blocks at execute phase via
+- **Lingshu**: blocks at execute phase via
   `read_tracker::guard_file_freshness`. No atomic re-check, but the
   Tokio dispatch is single-task per write so the window is narrow.
 
@@ -277,20 +277,20 @@ so multi-tenant/test fixtures cannot collide.
 - **Hermes**: no per-call payload limit on writes.
 - **Claude Code**: `maxResultSizeChars: 100_000` on the result, but no
   explicit cap on input `content`.
-- **EdgeCrab**: configurable `max_write_payload_bytes` (default 32 KiB
+- **Lingshu**: configurable `max_write_payload_bytes` (default 32 KiB
   for new writes, separate guard for overwrites — see
   [21-configurable-write-limit.md](21-configurable-write-limit.md)).
 
 ### Auto-checkpoint
 
-- **EdgeCrab** is the only one to call `ensure_checkpoint(ctx, ...)`
+- **Lingshu** is the only one to call `ensure_checkpoint(ctx, ...)`
   before mutation, enabling `/rollback` undo.
 - Hermes and Claude Code rely on git diff history as the rollback
   mechanism (Claude Code emits `gitDiff` inside the result envelope).
 
 ### Scoreboard — J4 effect mediation
 
-| Property                  | Hermes | Claude Code | EdgeCrab |
+| Property                  | Hermes | Claude Code | Lingshu |
 |---------------------------|:------:|:-----------:|:--------:|
 | Path jail                 | ✓ | ✓ | ✓ |
 | Allowed-roots config      | ✓ | ✓ | ✓ |
@@ -324,7 +324,7 @@ so multi-tenant/test fixtures cannot collide.
 |              + VSCode notify                                     |
 |              -- Rich downstream affordances                      |
 |                                                                  |
-|  EdgeCrab: "Wrote 11 bytes to 'foo'"  (plain prose)             |
+|  Lingshu: "Wrote 11 bytes to 'foo'"  (plain prose)             |
 |              -- No diff, no structured fields, model parses prose
 |                                                                  |
 +------------------------------------------------------------------+
@@ -332,7 +332,7 @@ so multi-tenant/test fixtures cannot collide.
 
 ### Brutal verdict
 
-EdgeCrab's plain-prose result is the **single biggest "Code Is Law"
+Lingshu's plain-prose result is the **single biggest "Code Is Law"
 gap**. Every downstream behavior the model wants to chain (e.g. "show
 the diff", "confirm bytes", "check `type==update`") has to be parsed
 out of a sentence. This is fragile and locale-dependent. Claude Code
@@ -342,7 +342,7 @@ sets the bar here.
 
 ## 6. J6 — Failure recovery (loop-level)
 
-| Mechanism                                 | Hermes | Claude Code | EdgeCrab |
+| Mechanism                                 | Hermes | Claude Code | Lingshu |
 |-------------------------------------------|:------:|:-----------:|:--------:|
 | Self-heal malformed JSON before re-call   | ✓ via prompt | ✓ Zod parse + fix | ✓ FP7 (`repair_tool_call_arguments`) |
 | Type coercion (`"true"` → `true`)         | partial | ✓ | ✓ FP7 |
@@ -355,7 +355,7 @@ sets the bar here.
 | Compression circuit breaker               | ✗ | ✗ | ✓ FP12 |
 | **Total**                                 | 2.5/9 | 3/9 | **9/9** |
 
-This is where EdgeCrab is **categorically ahead**. The R2/R3/R4
+This is where Lingshu is **categorically ahead**. The R2/R3/R4
 investments paid for a harness that *survives* model misbehavior
 in ways the other two do not.
 
@@ -363,7 +363,7 @@ in ways the other two do not.
 
 ## 7. J7 — Cost discipline
 
-| Mechanism                          | Hermes | Claude Code | EdgeCrab |
+| Mechanism                          | Hermes | Claude Code | Lingshu |
 |------------------------------------|:------:|:-----------:|:--------:|
 | Per-session iteration budget       | ✓ | ✓ | ✓ |
 | Wall-clock cap on streaming        | partial | ✓ | ✓ |
@@ -373,7 +373,7 @@ in ways the other two do not.
 | Token-cost tracking per call       | partial | ✓ | ✓ |
 | **Configurable max write payload** | ✗ | ✗ | ✓ FP16 |
 
-EdgeCrab and Claude Code are roughly tied on cost discipline; Hermes
+Lingshu and Claude Code are roughly tied on cost discipline; Hermes
 trails because it has no provider-fallback or retry-after logic.
 
 ---
@@ -382,7 +382,7 @@ trails because it has no provider-fallback or retry-after logic.
 
 ```
 +---------------------------+--------+-------------+----------+
-| Job                       | Hermes | Claude Code | EdgeCrab |
+| Job                       | Hermes | Claude Code | Lingshu |
 +---------------------------+--------+-------------+----------+
 | J1 Schema contract        | 0/6    | 6/6         | 3/6      |
 | J3 Error recovery         | 1/6    | 3/6         | 4/6 -> 5 |
@@ -397,7 +397,7 @@ trails because it has no provider-fallback or retry-after logic.
 
 **Brutal-honest takeaways:**
 
-1. **EdgeCrab is the most resilient harness today** but the *least
+1. **Lingshu is the most resilient harness today** but the *least
    structured at the I/O boundaries* (no output schema, prose results).
 2. **Claude Code wins the "Code Is Law" axis** because schemas + Zod
    validators + structured outputs make almost every contract
@@ -411,7 +411,7 @@ trails because it has no provider-fallback or retry-after logic.
 ## 9. Why FP55 belongs in the next round
 
 The screenshot embedded in the user request shows the **canonical
-cost bug** of EdgeCrab today:
+cost bug** of Lingshu today:
 
 ```
 write_file foo.md          -> ✗ already exists (1500 bytes preview)
@@ -426,7 +426,7 @@ closes this gap by populating the read-tracker snapshot at the moment
 of rejection. The model can immediately retry — no re-read needed.
 
 This single change converts the FP51 preview from informational into
-operational. It also bridges EdgeCrab's J3 score from 4 → 5.
+operational. It also bridges Lingshu's J3 score from 4 → 5.
 
 ---
 
@@ -434,7 +434,7 @@ operational. It also bridges EdgeCrab's J3 score from 4 → 5.
 
 - **Output schemas** (J5 gap): a workspace-wide change. Tracked here as
   a known debt; not in scope for this round.
-- **Atomic TOCTOU re-check** (J4 gap, single-cell): EdgeCrab's tokio
+- **Atomic TOCTOU re-check** (J4 gap, single-cell): Lingshu's tokio
   dispatch already serialises writes per tool call. Adding a second
   stat would gain milliseconds at the cost of complexity.
 - **UNC path NTLM-leak guard** (J4 gap): macOS/Linux primary targets;

@@ -11,7 +11,7 @@ Accepted
 Bedrock Nova can return a syntactically valid assistant message and stop the
 turn even when the requested workflow is not complete.
 
-EdgeCrab already has:
+Lingshu already has:
 
 - correct Bedrock tool-use history replay,
 - a generic auto-continue loop for `Incomplete` runs,

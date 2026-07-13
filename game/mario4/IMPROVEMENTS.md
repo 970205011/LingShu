@@ -80,6 +80,6 @@
 
 ---
 
-**Game Version**: Mario 4 — EdgeCrab Edition (Enhanced)  
+**Game Version**: Mario 4 — Lingshu Edition (Enhanced)  
 **Last Updated**: 2026-04-08  
 **Status**: ✨ More playable and responsive!

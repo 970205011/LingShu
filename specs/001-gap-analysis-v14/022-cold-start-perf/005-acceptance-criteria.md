@@ -5,7 +5,7 @@
 - [ ] Cold-launch TTFP (no caches) reduced by ≥ 30% on a fixture with
       30 skills + 5 KB AGENTS.md.
 - [ ] Warm-launch TTFP (caches valid) reduced by ≥ 50%.
-- [ ] `edgecrab --profile-startup` prints phase breakdown.
+- [ ] `lingshu --profile-startup` prints phase breakdown.
 - [ ] No correctness regression: first user message still uses fully
       merged catalog and final system prompt.
 

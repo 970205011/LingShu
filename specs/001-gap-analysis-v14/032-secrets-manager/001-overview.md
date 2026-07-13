@@ -25,11 +25,11 @@ game.
 
 ## The Gap
 
-EdgeCrab is firmly in the plaintext-at-rest camp: every credential lives
-in `~/.edgecrab/.env`, loaded via `dotenvy` at startup. There is **no**
+Lingshu is firmly in the plaintext-at-rest camp: every credential lives
+in `~/.lingshu/.env`, loaded via `dotenvy` at startup. There is **no**
 keyring, OS keychain, or external vault backend — confirmed by zero
 `keyring` / `keychain` / `vault` / `bitwarden` references in the
-workspace (see [003-edgecrab-current-state.md](003-edgecrab-current-state.md)).
+workspace (see [003-lingshu-current-state.md](003-lingshu-current-state.md)).
 
 ## What "Good" Looks Like
 
@@ -37,11 +37,11 @@ workspace (see [003-edgecrab-current-state.md](003-edgecrab-current-state.md)).
 - Provider keys resolved through a `SecretResolver` abstraction: try
   vault → fall back to env → fall back to OS keychain.
 - Fetched secrets held in memory only; never persisted to `.env`.
-- Existing redaction pipeline ([crates/edgecrab-security/src/redact.rs](../../../crates/edgecrab-security/src/redact.rs))
+- Existing redaction pipeline ([crates/lingshu-security/src/redact.rs](../../../crates/lingshu-security/src/redact.rs))
   keeps them out of logs and model output.
 
 ## Cross-References
 
-- [002-hermes-reference.md](002-hermes-reference.md) · [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [002-hermes-reference.md](002-hermes-reference.md) · [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Complements: [../031-promptware-brainworm-defense/](../031-promptware-brainworm-defense/) (the `.env` file is the #1 exfil target the threat patterns guard)

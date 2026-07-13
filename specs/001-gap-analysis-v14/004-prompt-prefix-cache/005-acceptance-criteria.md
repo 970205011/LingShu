@@ -12,7 +12,7 @@
 
 ## Cache-Stability Test
 
-- [ ] `cargo test -p edgecrab-core prompt_builder::stable_hash` proves
+- [ ] `cargo test -p lingshu-core prompt_builder::stable_hash` proves
       the stable hash is invariant under: now(), session_id, cwd,
       and per-turn message history.
 

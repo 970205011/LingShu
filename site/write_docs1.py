@@ -7,12 +7,12 @@ BASE = "src/content/docs"
 # ─── features/tui.md ──────────────────────────────────────────────────
 tui = r"""---
 title: TUI Interface
-description: Full guide to the EdgeCrab ratatui terminal interface — layout, status bar, keyboard shortcuts, all 42 slash commands, themes, and accessibility. Grounded in crates/edgecrab-cli/src/commands.rs.
+description: Full guide to the Lingshu ratatui terminal interface — layout, status bar, keyboard shortcuts, all 42 slash commands, themes, and accessibility. Grounded in crates/lingshu-cli/src/commands.rs.
 sidebar:
   order: 3
 ---
 
-EdgeCrab's TUI is built with [ratatui](https://ratatui.rs) — a Rust-native TUI framework with double-buffered rendering. It features streaming tool output, slash-command autocomplete, and a live status bar.
+Lingshu's TUI is built with [ratatui](https://ratatui.rs) — a Rust-native TUI framework with double-buffered rendering. It features streaming tool output, slash-command autocomplete, and a live status bar.
 
 ---
 
@@ -20,12 +20,12 @@ EdgeCrab's TUI is built with [ratatui](https://ratatui.rs) — a Rust-native TUI
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ 🦀 EdgeCrab  ·  anthropic/claude-sonnet-4  ·  ~/my-project      │
+│ 🦀 Lingshu  ·  anthropic/claude-sonnet-4  ·  ~/my-project      │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │  You: explain the ReAct loop                                     │
 │                                                                  │
-│  EdgeCrab: The ReAct loop alternates between Reasoning           │
+│  Lingshu: The ReAct loop alternates between Reasoning           │
 │  and Acting — the agent first thinks about which tool to         │
 │  call, calls it, then observes the result...                     │
 │                                                                  │
@@ -137,7 +137,7 @@ Two ways to enter multi-line messages:
 
 ## All 42 Slash Commands
 
-Type `/` in the input bar to open the autocomplete dropdown. All commands are sourced from `CommandResult` enum in `crates/edgecrab-cli/src/commands.rs`. Skills installed in `~/.edgecrab/skills/` are also registered as slash commands automatically.
+Type `/` in the input bar to open the autocomplete dropdown. All commands are sourced from `CommandResult` enum in `crates/lingshu-cli/src/commands.rs`. Skills installed in `~/.lingshu/skills/` are also registered as slash commands automatically.
 
 Commands are case-insensitive — `/HELP` works the same as `/help`.
 
@@ -146,11 +146,11 @@ Commands are case-insensitive — `/HELP` works the same as `/help`.
 | Command | Description |
 |---------|-------------|
 | `/help` | Show all slash commands with descriptions |
-| `/quit` | Exit EdgeCrab gracefully |
+| `/quit` | Exit Lingshu gracefully |
 | `/clear` | Clear the visible output buffer |
 | `/new` | Start a fresh session (clears conversation history) |
 | `/status` | Show current session status and configuration |
-| `/version` | Show EdgeCrab version information |
+| `/version` | Show Lingshu version information |
 
 ### Session Management
 
@@ -223,7 +223,7 @@ Built-in personalities: `helpful`, `concise`, `technical`, `kawaii`, `pirate`, `
 
 | Command | Description |
 |---------|-------------|
-| `/theme` | Reload skin/theme from `~/.edgecrab/skin.yaml` |
+| `/theme` | Reload skin/theme from `~/.lingshu/skin.yaml` |
 | `/paste` | Enter multi-line paste mode |
 
 ### Gateway & Automation
@@ -234,10 +234,10 @@ Built-in personalities: `helpful`, `concise`, `technical`, `kawaii`, `pirate`, `
 | `/approve` | Approve a pending gateway action |
 | `/deny` | Deny a pending gateway action |
 | `/sethome` | Set the current channel as the home channel |
-| `/update` | Update EdgeCrab to the latest binary release |
+| `/update` | Update Lingshu to the latest binary release |
 | `/cron` | Show scheduled cron jobs |
 | `/voice` | Toggle voice I/O mode (`/voice on`, `/voice tts`) |
-| `/doctor` | Run EdgeCrab diagnostics inline |
+| `/doctor` | Run Lingshu diagnostics inline |
 
 ---
 
@@ -249,7 +249,7 @@ Run a task concurrently while continuing to use the CLI:
 /background Analyze all Python files in this repo for security issues
 ```
 
-EdgeCrab confirms immediately:
+Lingshu confirms immediately:
 
 ```
 🔄 Background task #1 started: "Analyze all Python files..."
@@ -259,7 +259,7 @@ EdgeCrab confirms immediately:
 When finished, the result appears as a panel in your session:
 
 ```
-╭─ 🦀 EdgeCrab (background #1) ──────────────────────────────────╮
+╭─ 🦀 Lingshu (background #1) ──────────────────────────────────╮
 │ Found 3 potential issues:                                        │
 │ 1. SQL injection risk in db.py line 42                          │
 │ 2. Hardcoded secret in config.py line 8                         │
@@ -273,7 +273,7 @@ Background sessions inherit your model, toolsets, and reasoning settings but hav
 
 ## Theming
 
-EdgeCrab uses a `skin.yaml` file for visual customization. The skin file lives at `~/.edgecrab/skin.yaml`.
+Lingshu uses a `skin.yaml` file for visual customization. The skin file lives at `~/.lingshu/skin.yaml`.
 
 ### SkinConfig Fields (from `theme.rs`)
 
@@ -286,7 +286,7 @@ EdgeCrab uses a `skin.yaml` file for visual customization. The skin file lives a
 | `system_color` | `"dim"` | Color for system messages |
 | `prompt_symbol` | `"❯ "` | Input prompt symbol |
 | `tool_prefix` | `"┊ "` | Prefix for tool execution lines |
-| `agent_name` | `"EdgeCrab"` | Name displayed in the UI |
+| `agent_name` | `"Lingshu"` | Name displayed in the UI |
 | `welcome_msg` | (auto) | Custom welcome message |
 | `goodbye_msg` | (auto) | Custom goodbye message |
 | `thinking_verbs` | (list) | Words used in thinking animation |
@@ -333,12 +333,12 @@ print("tui.md written")
 # ─── features/skills.md ───────────────────────────────────────────────
 skills = r"""---
 title: Skills System
-description: Agent-created procedural memory — how EdgeCrab discovers, loads, and installs skills from directories containing SKILL.md. Grounded in crates/edgecrab-tools/src/tools/skills.rs.
+description: Agent-created procedural memory — how Lingshu discovers, loads, and installs skills from directories containing SKILL.md. Grounded in crates/lingshu-tools/src/tools/skills.rs.
 sidebar:
   order: 4
 ---
 
-Skills are **portable, reusable procedural instructions** that EdgeCrab loads into its system prompt at session start. Think of them as "how-to guides" the agent can follow: a `security-audit` skill might walk it through OWASP Top 10 checks; a `deploy-k8s` skill might outline a safe Kubernetes rollout sequence.
+Skills are **portable, reusable procedural instructions** that Lingshu loads into its system prompt at session start. Think of them as "how-to guides" the agent can follow: a `security-audit` skill might walk it through OWASP Top 10 checks; a `deploy-k8s` skill might outline a safe Kubernetes rollout sequence.
 
 Skills are compatible with [agentskills.io](https://agentskills.io) — the shared open-source skills registry used by all Nous Research agents.
 
@@ -349,7 +349,7 @@ Skills are compatible with [agentskills.io](https://agentskills.io) — the shar
 Each skill is a **directory** containing a `SKILL.md` file — not a flat `.md` file:
 
 ```
-~/.edgecrab/skills/
+~/.lingshu/skills/
 ├── rust-test-fixer/
 │   └── SKILL.md
 ├── security-audit/
@@ -361,9 +361,9 @@ Each skill is a **directory** containing a `SKILL.md` file — not a flat `.md` 
         └── deployment.yaml
 ```
 
-EdgeCrab resolves skills in this order:
+Lingshu resolves skills in this order:
 
-1. `~/.edgecrab/skills/` — primary user skills (highest priority)
+1. `~/.lingshu/skills/` — primary user skills (highest priority)
 2. Directories in `skills.external_dirs` in `config.yaml`
 3. Skills bundled with the binary (read-only)
 
@@ -413,11 +413,11 @@ You are performing a security audit. Follow these steps:
 ### From the Hub
 
 ```bash
-edgecrab skills list                               # list installed skills
-edgecrab skills view security-audit               # read a skill
-edgecrab skills install official/security-audit   # install from agentskills.io
-edgecrab skills install raphaelmansuy/rust-fixer  # install from GitHub
-edgecrab skills remove security-audit             # uninstall
+lingshu skills list                               # list installed skills
+lingshu skills view security-audit               # read a skill
+lingshu skills install official/security-audit   # install from agentskills.io
+lingshu skills install raphaelmansuy/rust-fixer  # install from GitHub
+lingshu skills remove security-audit             # uninstall
 ```
 
 From inside the TUI:
@@ -430,8 +430,8 @@ From inside the TUI:
 ### Manual Installation
 
 ```bash
-mkdir -p ~/.edgecrab/skills/my-skill
-cat > ~/.edgecrab/skills/my-skill/SKILL.md << 'EOF'
+mkdir -p ~/.lingshu/skills/my-skill
+cat > ~/.lingshu/skills/my-skill/SKILL.md << 'EOF'
 ---
 name: my-skill
 description: My custom workflow
@@ -444,7 +444,7 @@ When this skill is active, follow these instructions...
 EOF
 ```
 
-No restart needed — EdgeCrab picks up new skills automatically.
+No restart needed — Lingshu picks up new skills automatically.
 
 ---
 
@@ -453,9 +453,9 @@ No restart needed — EdgeCrab picks up new skills automatically.
 ### At Launch
 
 ```bash
-edgecrab -S security-audit "audit the payment service"
-edgecrab -S "security-audit,code-review" "full review"
-edgecrab --skill rust-test-fixer --skill code-review
+lingshu -S security-audit "audit the payment service"
+lingshu -S "security-audit,code-review" "full review"
+lingshu --skill rust-test-fixer --skill code-review
 ```
 
 ### Inside the TUI
@@ -469,7 +469,7 @@ Every installed skill is auto-registered as a slash command. Typing `/security-a
 ### Permanently in Config
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 skills:
   preloaded:
     - security-audit
@@ -504,7 +504,7 @@ skills:
 Share skills across projects or teams:
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 skills:
   external_dirs:
     - ~/.agents/skills           # another agent's directory

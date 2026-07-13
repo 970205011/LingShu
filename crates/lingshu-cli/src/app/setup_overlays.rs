@@ -143,7 +143,7 @@ impl App {
         if setup.screen == WebSetupScreen::ConfirmAuto {
             detail = vec![
                 Line::from("Reset removes your custom priority order."),
-                Line::from("EdgeCrab picks the best backends that have credentials."),
+                Line::from("Lingshu picks the best backends that have credentials."),
                 Line::from(""),
                 Line::from("y or Enter — confirm   n or Esc — cancel"),
             ];

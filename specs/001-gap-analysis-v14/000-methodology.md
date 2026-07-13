@@ -1,7 +1,7 @@
 # Methodology — First Principles Gap Analysis
 
 > **Refresh status (this pass):** the analysis was re-verified against the
-> current EdgeCrab codebase and Hermes **v0.15.0/v0.15.1**. Eight folders
+> current Lingshu codebase and Hermes **v0.15.0/v0.15.1**. Eight folders
 > are now ✅ DONE, three ◐ PARTIAL, and three new Tier-D gaps (031–033)
 > were added from v0.15. See [README.md §0](README.md#0-implementation-status-snapshot-code-is-law-this-refresh).
 >
@@ -56,14 +56,14 @@ Every `004-implementation-plan.md` must satisfy:
   substitutable behind existing traits.
 - **Interface Segregation:** prefer many small traits
   (`GoalStore`, `FileMutationVerifier`, `SemanticLinter`) over one wide trait.
-- **Dependency Inversion:** `edgecrab-core` may not depend on
-  `edgecrab-cli` or `edgecrab-gateway` — wire new dependencies through
+- **Dependency Inversion:** `lingshu-core` may not depend on
+  `lingshu-cli` or `lingshu-gateway` — wire new dependencies through
   builder methods, not direct imports.
 - **DRY:** if Hermes does the same thing in 3 places (e.g. injection scanning
   in context files, memory writes, *and* tool errors), the Rust port has
   exactly one `injection_scan(text: &str)` function reused everywhere.
   *(This is no longer hypothetical: the refresh found **four** drifting
-  threat-pattern sources in EdgeCrab — see
+  threat-pattern sources in Lingshu — see
   [031-promptware-brainworm-defense/](031-promptware-brainworm-defense/).)*
 
 ## 4. "Code Is Law" Verification
@@ -71,20 +71,20 @@ Every `004-implementation-plan.md` must satisfy:
 All gap claims in this analysis are grounded in two real workspaces:
 
 - Hermes (Python): `/Users/raphaelmansuy/Github/03-working/hermes-agent/`
-- EdgeCrab (Rust): `/Users/raphaelmansuy/Github/03-working/edgecrab/`
+- Lingshu (Rust): `/Users/raphaelmansuy/Github/03-working/lingshu/`
 
 Where a `002-hermes-reference.md` cites a file, that file exists in the Hermes
-checkout. Where a `003-edgecrab-current-state.md` says something is missing,
+checkout. Where a `003-lingshu-current-state.md` says something is missing,
 a code search returned zero matches (or only stubs).
 
 Line numbers are deliberately omitted — they drift weekly. Cited paths
-remain stable. *(Exception: a few `003-edgecrab-current-state.md` docs in
+remain stable. *(Exception: a few `003-lingshu-current-state.md` docs in
 the v0.15 refresh cite anchor lines for precise grounding; treat those as
 indicative, not exact.)*
 
 ## 5. Brutal Honesty Clause
 
-Each `001-overview.md` ends with a short **"What EdgeCrab gets wrong today"**
+Each `001-overview.md` ends with a short **"What Lingshu gets wrong today"**
 section. We do not sugarcoat. If a tool is half-implemented, untested, or
 silently degrades, we say so. The point of this document is to *ship*, not
 to make anyone feel good.
@@ -103,5 +103,5 @@ to make anyone feel good.
 
 - [README.md](README.md) — ranked index of all 30 features.
 - [999-roadmap.md](999-roadmap.md) — sequenced execution plan.
-- [../../AGENTS.md](../../AGENTS.md) — current EdgeCrab architecture
+- [../../AGENTS.md](../../AGENTS.md) — current Lingshu architecture
   reference (single source of truth).

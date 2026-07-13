@@ -1,4 +1,4 @@
-# 15 — Round 2 Final Assessment: EdgeCrab vs Hermes Agent vs Claude Code
+# 15 — Round 2 Final Assessment: Lingshu vs Hermes Agent vs Claude Code
 
 ## First Principles Framework
 
@@ -88,25 +88,25 @@ Items marked `* YES *` were implemented in this Round 2 session.
 
 ## Brutal Honest Assessment
 
-### Where EdgeCrab Now LEADS
+### Where Lingshu Now LEADS
 
 1. **JSON Self-Healing (FP7)** — Neither Claude Code nor Hermes Agent attempt
-   to repair malformed tool-call JSON. EdgeCrab's `repair_tool_call_arguments()`
+   to repair malformed tool-call JSON. Lingshu's `repair_tool_call_arguments()`
    handles empty strings, Python booleans, trailing commas, and unclosed braces.
    This is a genuine differentiator: models frequently emit broken JSON,
    especially under high reasoning load or streaming truncation.
 
 2. **Type Coercion Breadth (FP8)** — Hermes has coercion for the big three
    (number, boolean, union). Claude Code delegates to Zod (schema library, not
-   runtime coercion). EdgeCrab now handles all five coercion paths including
+   runtime coercion). Lingshu now handles all five coercion paths including
    `non-string→string` and `scalar→array` — two cases neither competitor covers.
 
 3. **Error Enrichment Stack** — The triple layer of `enrich_invalid_args_error()`
-   + `ConsecutiveFailureTracker` + tool suppression is unique to EdgeCrab.
+   + `ConsecutiveFailureTracker` + tool suppression is unique to Lingshu.
    Claude Code has permission-focused error enrichment (different axis).
    Hermes has nothing beyond basic error wrapping.
 
-4. **Security Depth** — EdgeCrab has the deepest security stack:
+4. **Security Depth** — Lingshu has the deepest security stack:
    path jail + SSRF + command scan + prompt injection scan + skills guard.
    Hermes has path jail + SSRF. Claude Code has path jail + permissions model.
 
@@ -114,38 +114,38 @@ Items marked `* YES *` were implemented in this Round 2 session.
    discovery. No runtime scanning, no decorator magic, no import-time side effects.
    Neither Python nor TypeScript can match this.
 
-### Where EdgeCrab Now MATCHES
+### Where Lingshu Now MATCHES
 
 6. **Streaming Resilience (FP10)** — All three systems that have streaming now
-   have dual-timeout (first-chunk + inter-chunk). EdgeCrab matches Hermes.
+   have dual-timeout (first-chunk + inter-chunk). Lingshu matches Hermes.
    Claude Code still lacks explicit stream timeouts.
 
-7. **Parallel Path Safety (FP9)** — EdgeCrab now matches Hermes Agent's path-overlap
+7. **Parallel Path Safety (FP9)** — Lingshu now matches Hermes Agent's path-overlap
    detection. The implementation differs: Hermes uses prefix-based `Path.parts`
-   comparison; EdgeCrab uses exact-string `HashSet` membership. Hermes's prefix
+   comparison; Lingshu uses exact-string `HashSet` membership. Hermes's prefix
    approach is slightly more robust (catches `/a/b` overlapping `/a/b/c`).
 
-8. **Provider Fallback** — EdgeCrab has had this since before Round 2 (FallbackConfig
+8. **Provider Fallback** — Lingshu has had this since before Round 2 (FallbackConfig
    + fallback_route + smart routing). Matches or exceeds Hermes's simpler
    primary→fallback chain.
 
-### Where EdgeCrab Still TRAILS (Honest Gaps)
+### Where Lingshu Still TRAILS (Honest Gaps)
 
 9. **Path Overlap Granularity** — Hermes uses `_paths_overlap()` with prefix
-   matching: writing `/a/b` blocks writes to `/a/b/c`. EdgeCrab's current
+   matching: writing `/a/b` blocks writes to `/a/b/c`. Lingshu's current
    implementation uses exact string match on `claimed_paths`. This means
    `/a/b` does NOT block `/a/b/c` — a potential data race if a tool writes
    a directory and another writes a file inside it. **Severity: Low** (rare
    in practice; tools work on specific files, not directories).
 
 10. **Thread Pool Cap** — Hermes caps parallel execution at 8 workers.
-    EdgeCrab uses `tokio::task::JoinSet` with no explicit cap. For a batch
-    of 50 parallel tool calls, EdgeCrab could spawn 50 concurrent tasks.
+    Lingshu uses `tokio::task::JoinSet` with no explicit cap. For a batch
+    of 50 parallel tool calls, Lingshu could spawn 50 concurrent tasks.
     Tokio's scheduler handles this, but explicit backpressure would be cleaner.
     **Severity: Low** (LLMs rarely emit >10 tool calls per turn).
 
 11. **Surrogate/Encoding Repair** — Hermes strips invalid UTF-16 surrogates
-    from tool outputs before feeding back to the model. EdgeCrab doesn't
+    from tool outputs before feeding back to the model. Lingshu doesn't
     explicitly handle this. Rust strings are guaranteed UTF-8, so invalid
     surrogates can't exist in `String` — but tool outputs from subprocesses
     could contain replacement characters that should be cleaned.
@@ -153,7 +153,7 @@ Items marked `* YES *` were implemented in this Round 2 session.
 
 12. **Claude Code's Permission Model** — Claude Code has a sophisticated
     per-tool permission system with `checkPermissions()` hooks, user approval
-    flows, and fine-grained `allow/block/ask` behavior. EdgeCrab has binary
+    flows, and fine-grained `allow/block/ask` behavior. Lingshu has binary
     tool availability (enabled/disabled via toolsets) but no per-invocation
     permission gates. **Severity: Medium** (matters for IDE integrations
     where user trust boundaries are important).
@@ -180,7 +180,7 @@ Items marked `* YES *` were implemented in this Round 2 session.
 | AVG |                            |  B-   |  B    |  A-   |
 +-----+----------------------------+-------+-------+-------+
 
-Legend: CC = Claude Code, HA = Hermes Agent, EC = EdgeCrab
+Legend: CC = Claude Code, HA = Hermes Agent, EC = Lingshu
 Grade: A (excellent) B (good) C (adequate) D (missing/poor)
 ```
 
@@ -238,13 +238,13 @@ Grade: A (excellent) B (good) C (adequate) D (missing/poor)
 
 ## Conclusion
 
-After Round 2, EdgeCrab has **closed all P0/P1 gaps** identified in the
+After Round 2, Lingshu has **closed all P0/P1 gaps** identified in the
 assessment and **leads both competitors in 4 of 10 first principles** (FP2
 Fail-Forward, FP7 Self-Healing, FP8 Coercion, FP6 Defence). It matches on
 5 (FP1, FP3, FP4, FP5, FP10) and trails on 1 (FP9 — prefix path overlap
 vs Hermes's more thorough implementation).
 
-The honest bottom line: EdgeCrab's agent harness is now the most defensively
+The honest bottom line: Lingshu's agent harness is now the most defensively
 coded of the three. Its weakness is that it optimizes for **correctness at
 the boundary** (JSON repair, coercion, error enrichment) rather than
 **developer experience at the IDE layer** (Claude Code's permission model,
@@ -252,6 +252,6 @@ approval flows, and React-based progress UI are more polished for end-user
 trust).
 
 For a production agent that must survive diverse providers, unreliable model
-output, and concurrent tool execution — EdgeCrab is the strongest of the three.
+output, and concurrent tool execution — Lingshu is the strongest of the three.
 For an IDE-integrated copilot with human-in-the-loop approval — Claude Code
 still leads on UX trust mechanisms.

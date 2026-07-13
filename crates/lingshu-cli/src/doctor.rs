@@ -5,12 +5,12 @@
 //! actionable, colored diagnostic output rather than cryptic errors.
 //!
 //! ```text
-//! edgecrab doctor
+//! lingshu doctor
 //!
 //!   Checking configuration...
-//!   ✓ Config file:      ~/.edgecrab/config.yaml
-//!   ✓ State directory:  ~/.edgecrab/
-//!   ✓ Memories:         ~/.edgecrab/memories/ (3 files)
+//!   ✓ Config file:      ~/.lingshu/config.yaml
+//!   ✓ State directory:  ~/.lingshu/
+//!   ✓ Memories:         ~/.lingshu/memories/ (3 files)
 //!   ✗ API key:          OPENAI_API_KEY not set
 //!   ✓ GitHub Token:     GITHUB_TOKEN set (Copilot active)
 //!   ✓ Provider ping:    copilot/gpt-4.1-mini → ok (140ms)
@@ -19,7 +19,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use edgecrab_core::{AppConfig, edgecrab_home};
+use lingshu_core::{AppConfig, lingshu_home};
 use edgequake_llm::{ProviderFactory, ProviderType};
 
 use crate::runtime::load_dot_env;
@@ -92,14 +92,14 @@ impl Check {
 ///
 /// Returns `Ok(true)` if all checks pass/warn, `Ok(false)` if any fail.
 pub async fn run(config_override: Option<&str>) -> anyhow::Result<bool> {
-    println!("\n🔍 EdgeCrab Doctor — running diagnostics...\n");
+    println!("\n🔍 Lingshu Doctor — running diagnostics...\n");
 
     let mut checks = Vec::new();
     let context = DoctorContext::new(config_override);
     load_dot_env(&context.home.join(".env"));
 
     checks.push(check_config_file(&context.config_path));
-    if let Ok(config) = edgecrab_core::AppConfig::load()
+    if let Ok(config) = lingshu_core::AppConfig::load()
         && config.computer_use.enabled
     {
         checks.push(check_computer_use(&config));
@@ -116,7 +116,7 @@ pub async fn run(config_override: Option<&str>) -> anyhow::Result<bool> {
     checks.push(check_provider_ping(&context).await);
 
     // Termux-specific checks
-    if *edgecrab_types::IS_TERMUX {
+    if *lingshu_types::IS_TERMUX {
         checks.push(Check::warn(
             "Termux",
             "Running inside Termux — some features may be unavailable (browser, TTS, STT)",
@@ -153,20 +153,20 @@ pub async fn run(config_override: Option<&str>) -> anyhow::Result<bool> {
 
     println!();
     if failures == 0 && warnings == 0 {
-        println!("✅ All checks passed — EdgeCrab is ready to use.");
+        println!("✅ All checks passed — Lingshu is ready to use.");
     } else if failures == 0 {
-        println!("⚠  {warnings} warning(s) — EdgeCrab should work but review warnings above.");
+        println!("⚠  {warnings} warning(s) — Lingshu should work but review warnings above.");
     } else {
-        println!("❌ {failures} failure(s) — fix the issues above before using EdgeCrab.");
-        println!("   Run `edgecrab setup` to configure a provider.");
+        println!("❌ {failures} failure(s) — fix the issues above before using Lingshu.");
+        println!("   Run `lingshu setup` to configure a provider.");
     }
     println!();
 
     Ok(failures == 0)
 }
 
-fn check_computer_use(config: &edgecrab_core::AppConfig) -> Check {
-    use edgecrab_tools::{ComputerUseReportContext, ComputerUseStatusConfig, collect_snapshot};
+fn check_computer_use(config: &lingshu_core::AppConfig) -> Check {
+    use lingshu_tools::{ComputerUseReportContext, ComputerUseStatusConfig, collect_snapshot};
 
     let status_cfg = ComputerUseStatusConfig {
         enabled: config.computer_use.enabled,
@@ -232,7 +232,7 @@ fn check_config_file(home: &Path) -> Check {
     } else {
         Check::warn(
             "Config file",
-            format!("{} not found — run `edgecrab setup`", config_path.display()),
+            format!("{} not found — run `lingshu setup`", config_path.display()),
         )
     }
 }
@@ -240,7 +240,7 @@ fn check_config_file(home: &Path) -> Check {
 fn check_state_dir(home: &Path) -> Check {
     if home.exists() {
         // Check writability by attempting to write a temp file
-        let probe = home.join(".edgecrab_probe");
+        let probe = home.join(".lingshu_probe");
         match std::fs::write(&probe, "ok") {
             Ok(_) => {
                 let _ = std::fs::remove_file(&probe);
@@ -335,9 +335,9 @@ fn count_installed_skills(root: &Path) -> usize {
 }
 
 fn check_mcp_servers() -> Vec<Check> {
-    let servers = match edgecrab_tools::tools::mcp_client::configured_servers() {
+    let servers = match lingshu_tools::tools::mcp_client::configured_servers() {
         Ok(servers) => servers,
-        Err(edgecrab_types::ToolError::Unavailable { .. }) => {
+        Err(lingshu_types::ToolError::Unavailable { .. }) => {
             return vec![Check::warn("MCP", "no MCP servers configured")];
         }
         Err(err) => {
@@ -398,7 +398,7 @@ fn check_mcp_servers() -> Vec<Check> {
 /// Check VertexAI Application Default Credentials (ADC) and project setup.
 ///
 /// WHY dedicated check: GOOGLE_CLOUD_PROJECT is NOT exported automatically by
-/// `gcloud auth login`. Users must set it explicitly or rely on EdgeCrab's
+/// `gcloud auth login`. Users must set it explicitly or rely on Lingshu's
 /// auto-detection from `gcloud config get-value project`. This check surfaces
 /// misconfiguration early so the user isn't left with a silent MockProvider fallback.
 fn check_vertexai_adc() -> Check {
@@ -531,7 +531,7 @@ fn check_provider_keys() -> Vec<Check> {
 
         let mut checks = vec![Check::warn(
             "API keys",
-            "no provider key set — see `edgecrab setup`",
+            "no provider key set — see `lingshu setup`",
         )];
         if ollama_up {
             checks.push(Check::pass("Ollama", "running on localhost:11434"));
@@ -547,9 +547,9 @@ fn check_provider_keys() -> Vec<Check> {
                 // Show partially redacted key for verification
                 let val = std::env::var(env).unwrap_or_default();
                 let preview = if val.len() > 8 {
-                    let head = edgecrab_core::safe_truncate(&val, 4);
+                    let head = lingshu_core::safe_truncate(&val, 4);
                     let tail_start =
-                        edgecrab_core::safe_char_start(&val, val.len().saturating_sub(4));
+                        lingshu_core::safe_char_start(&val, val.len().saturating_sub(4));
                     format!("{head}...{}", &val[tail_start..])
                 } else {
                     "****".to_string()
@@ -562,7 +562,7 @@ fn check_provider_keys() -> Vec<Check> {
 
 /// Web search / extract provider readiness (Hermes tools picker + credential parity).
 fn check_web_providers() -> Vec<Check> {
-    use edgecrab_tools::{
+    use lingshu_tools::{
         collect_web_diagnostics, format_extract_doctor_detail, format_search_doctor_detail,
     };
 
@@ -625,11 +625,11 @@ impl DoctorContext {
     fn new(config_override: Option<&str>) -> Self {
         let config_path = config_override
             .map(PathBuf::from)
-            .unwrap_or_else(|| edgecrab_home().join("config.yaml"));
+            .unwrap_or_else(|| lingshu_home().join("config.yaml"));
         let home = config_path
             .parent()
             .map(Path::to_path_buf)
-            .unwrap_or_else(edgecrab_home);
+            .unwrap_or_else(lingshu_home);
         Self { home, config_path }
     }
 }
@@ -720,7 +720,7 @@ fn describe_configured_provider(model: &str) -> String {
 
 fn configured_provider(model: &str) -> Option<ProviderType> {
     let (provider, _) = split_model_identifier(model);
-    let canonical = edgecrab_tools::vision_models::normalize_provider_name(&provider);
+    let canonical = lingshu_tools::vision_models::normalize_provider_name(&provider);
     ProviderType::from_str(&canonical)
 }
 
@@ -801,7 +801,7 @@ fn check_termux_storage() -> Check {
 mod tests {
     use super::*;
     #[cfg(target_os = "macos")]
-    use edgecrab_tools::macos_permissions::MacosConsentState;
+    use lingshu_tools::macos_permissions::MacosConsentState;
     use tempfile::TempDir;
 
     #[cfg(target_os = "macos")]
@@ -892,7 +892,7 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn check_mcp_servers_warns_when_absent() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let tmp = TempDir::new().expect("tmp");
@@ -906,7 +906,7 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn check_mcp_servers_reports_configured_stdio_server() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let tmp = TempDir::new().expect("tmp");
@@ -944,7 +944,7 @@ mod tests {
     fn is_termux_false_on_desktop() {
         // In normal CI/dev, TERMUX_VERSION is not set
         if std::env::var("TERMUX_VERSION").is_err() {
-            assert!(!edgecrab_types::is_termux());
+            assert!(!lingshu_types::is_termux());
         }
     }
 

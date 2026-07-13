@@ -1,18 +1,18 @@
-# 014 — EdgeCrab Current State (post Hermes gap-closure)
+# 014 — Lingshu Current State (post Hermes gap-closure)
 
 | Component | File |
 |-----------|------|
-| `web_search` tool | `crates/edgecrab-tools/src/tools/web/search/tool.rs` |
-| `WebSearchBackend` trait | `crates/edgecrab-tools/src/tools/web/search/backend.rs` |
-| Credential resolution (DRY) | `crates/edgecrab-tools/src/tools/web/search/backend_settings.rs` |
-| Hermes response envelope | `crates/edgecrab-tools/src/tools/web/search/response.rs` |
+| `web_search` tool | `crates/lingshu-tools/src/tools/web/search/tool.rs` |
+| `WebSearchBackend` trait | `crates/lingshu-tools/src/tools/web/search/backend.rs` |
+| Credential resolution (DRY) | `crates/lingshu-tools/src/tools/web/search/backend_settings.rs` |
+| Hermes response envelope | `crates/lingshu-tools/src/tools/web/search/response.rs` |
 | Exa / Parallel | `backends/exa.rs`, `backends/parallel.rs` |
-| Fallback chain | `crates/edgecrab-tools/src/tools/web/search/chain.rs` |
-| Rate limiter | `crates/edgecrab-tools/src/tools/web/search/rate_limit.rs` |
-| Plugin registry | `crates/edgecrab-tools/src/tools/web/search/registry.rs` |
-| Config (`web_search.*`) | `crates/edgecrab-core/src/config.rs` + `AppConfigRef.web_search` |
-| SSRF guard | `edgecrab-security::url_safety` (used by all backends) |
-| Website blocklist | `edgecrab-security::website_policy` (Hermes `security.website_blocklist`) |
+| Fallback chain | `crates/lingshu-tools/src/tools/web/search/chain.rs` |
+| Rate limiter | `crates/lingshu-tools/src/tools/web/search/rate_limit.rs` |
+| Plugin registry | `crates/lingshu-tools/src/tools/web/search/registry.rs` |
+| Config (`web_search.*`) | `crates/lingshu-core/src/config.rs` + `AppConfigRef.web_search` |
+| SSRF guard | `lingshu-security::url_safety` (used by all backends) |
+| Website blocklist | `lingshu-security::website_policy` (Hermes `security.website_blocklist`) |
 | E2E proof | `specs/001-gap-analysis-v14/014-web-search-backends/e2e/` |
 
 ## Implemented

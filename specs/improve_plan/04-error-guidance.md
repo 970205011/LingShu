@@ -33,7 +33,7 @@ AFTER:
 
 ## Implementation: Enhanced ToolError::InvalidArgs
 
-### File: `crates/edgecrab-types/src/error.rs`
+### File: `crates/lingshu-types/src/error.rs`
 
 Add `required_fields` and `usage_hint` to InvalidArgs:
 
@@ -52,7 +52,7 @@ pub enum ToolError {
 }
 ```
 
-### File: `crates/edgecrab-types/src/error.rs` — suggested_action
+### File: `crates/lingshu-types/src/error.rs` — suggested_action
 
 ```rust
 fn suggested_action(&self) -> Option<String> {
@@ -72,7 +72,7 @@ fn suggested_action(&self) -> Option<String> {
 }
 ```
 
-### File: `crates/edgecrab-tools/src/registry.rs` — dispatch enrichment
+### File: `crates/lingshu-tools/src/registry.rs` — dispatch enrichment
 
 When dispatch catches a deserialization error, extract the schema's
 `required` fields and build a usage hint from the schema:

@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Real-World Agent Examples
+# Lingshu SDK — Real-World Agent Examples
 
 > **Cross-references:** [SPEC](02-SPEC.md) | [TUTORIAL](04-TUTORIAL.md) | [CUSTOM-TOOLS](09-CUSTOM-TOOLS.md)
 
@@ -6,12 +6,12 @@
 
 ## WHY This Document Exists
 
-Hello-world agents prove nothing. This document contains **10 production-quality agent examples** that demonstrate real value — the kind of agents people actually build, deploy, and pay for. Each example is complete, runnable, and showcases EdgeCrab capabilities no competing SDK can match.
+Hello-world agents prove nothing. This document contains **10 production-quality agent examples** that demonstrate real value — the kind of agents people actually build, deploy, and pay for. Each example is complete, runnable, and showcases Lingshu capabilities no competing SDK can match.
 
 Every example includes:
 - **The problem** it solves (who cares, why they care)
 - **Complete code** in Python, Node.js, and Rust
-- **Which EdgeCrab capabilities** make it possible
+- **Which Lingshu capabilities** make it possible
 - **What competitors can't do** (or require 10x more code)
 
 ---
@@ -20,12 +20,12 @@ Every example includes:
 
 **Problem:** You push a branch. You want an AI to review the diff against project conventions, find bugs, check test coverage, and post a summary — all before a human looks at it.
 
-**EdgeCrab capabilities used:** `terminal` (git diff), `file_read` (read source), `file_search` (find tests), `web_search` (check docs for libraries used), session persistence (remember project conventions across reviews).
+**Lingshu capabilities used:** `terminal` (git diff), `file_read` (read source), `file_search` (find tests), `web_search` (check docs for libraries used), session persistence (remember project conventions across reviews).
 
 ### Python
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 
 @Tool("get_git_diff", description="Get the git diff for the current branch against main")
 async def get_git_diff(base_branch: str = "main") -> str:
@@ -87,7 +87,7 @@ asyncio.run(review_branch())
 ### Node.js
 
 ```typescript
-import { Agent, Tool } from "edgecrab";
+import { Agent, Tool } from "lingshu";
 import { execSync } from "child_process";
 
 const getGitDiff = Tool.create({
@@ -147,7 +147,7 @@ main();
 ### Rust
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 use serde_json::json;
 use std::process::Command;
 
@@ -201,7 +201,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-**Why EdgeCrab wins:** Built-in `file_read`, `file_search`, `terminal`, and `web_search` tools mean the agent can autonomously read files, run commands, and research libraries. Competitors require you to implement all of these yourself.
+**Why Lingshu wins:** Built-in `file_read`, `file_search`, `terminal`, and `web_search` tools mean the agent can autonomously read files, run commands, and research libraries. Competitors require you to implement all of these yourself.
 
 ---
 
@@ -209,12 +209,12 @@ async fn main() -> anyhow::Result<()> {
 
 **Problem:** You want an agent that monitors server health, checks logs for anomalies, and alerts you via Telegram/Slack when something looks wrong — proactively, on a schedule.
 
-**EdgeCrab capabilities used:** `terminal` (run health checks), `web_search` (lookup error codes), `session_search` (recall past incidents), `send_message` (alert via gateway), `cron` (scheduled execution), memory (remember known issues).
+**Lingshu capabilities used:** `terminal` (run health checks), `web_search` (lookup error codes), `session_search` (recall past incidents), `send_message` (alert via gateway), `cron` (scheduled execution), memory (remember known issues).
 
 ### Python
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 import json
 
 @Tool("check_server_health", description="Run health checks on servers")
@@ -293,7 +293,7 @@ Your job:
     return result
 ```
 
-**Why EdgeCrab wins:**
+**Why Lingshu wins:**
 - `session_id="infra-monitor"` gives the agent persistent memory of past checks — it can detect degradation trends
 - `send_message` tool (via gateway) delivers alerts to 17 platforms
 - `cron` tool enables scheduling without external infrastructure
@@ -305,12 +305,12 @@ Your job:
 
 **Problem:** A researcher needs to survey the literature on a topic, extract key findings, identify gaps, and produce a structured report with citations.
 
-**EdgeCrab capabilities used:** `web_search`, `web_extract`, `web_crawl`, `file_write`, `memory` (remember prior research sessions), `session_search` (find previous research on related topics).
+**Lingshu capabilities used:** `web_search`, `web_extract`, `web_crawl`, `file_write`, `memory` (remember prior research sessions), `session_search` (find previous research on related topics).
 
 ### Python
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 import json
 
 @Tool("save_finding", description="Save a research finding to the knowledge base")
@@ -375,7 +375,7 @@ asyncio.run(research_topic("zero-knowledge proofs for AI model verification"))
 ### Node.js
 
 ```typescript
-import { Agent, Tool } from "edgecrab";
+import { Agent, Tool } from "lingshu";
 
 const saveFinding = Tool.create({
   name: "save_finding",
@@ -407,7 +407,7 @@ async function research(topic: string) {
 research("retrieval augmented generation techniques 2025-2026");
 ```
 
-**Why EdgeCrab wins:** Built-in `web_search` + `web_extract` + `web_crawl` means the agent can autonomously find and read web pages. Claude SDK has no web tools. Google ADK has only `google_search` (no extraction). Pydantic AI has zero built-in tools.
+**Why Lingshu wins:** Built-in `web_search` + `web_extract` + `web_crawl` means the agent can autonomously find and read web pages. Claude SDK has no web tools. Google ADK has only `google_search` (no extraction). Pydantic AI has zero built-in tools.
 
 ---
 
@@ -415,17 +415,17 @@ research("retrieval augmented generation techniques 2025-2026");
 
 **Problem:** Incoming support tickets need to be classified, searched against the knowledge base, and either auto-resolved or routed to the right team — 24/7, across Telegram, Slack, and email.
 
-**EdgeCrab capabilities used:** Gateway (multi-platform delivery), `session_search` (find similar past tickets), memory (remember resolution patterns), `delegate_task` (escalate to specialist agents).
+**Lingshu capabilities used:** Gateway (multi-platform delivery), `session_search` (find similar past tickets), memory (remember resolution patterns), `delegate_task` (escalate to specialist agents).
 
 ### Python
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 
 @Tool("search_knowledge_base", description="Search support KB for solutions")
 async def search_knowledge_base(query: str, limit: int = 5) -> dict:
     # In production, connect to your actual KB (Zendesk, Notion, Confluence)
-    # Here we use EdgeCrab's session search as a demo
+    # Here we use Lingshu's session search as a demo
     return {
         "results": [
             {"title": "Password Reset Guide", "match": 0.92,
@@ -499,7 +499,7 @@ ALWAYS:
         print(f"Agent: {response}")
 ```
 
-**Why EdgeCrab wins:** Deploy this exact agent to Telegram, Slack, Discord, WhatsApp, and email simultaneously using the gateway. No code changes. No competitor SDK can deliver across 17 platforms.
+**Why Lingshu wins:** Deploy this exact agent to Telegram, Slack, Discord, WhatsApp, and email simultaneously using the gateway. No code changes. No competitor SDK can deliver across 17 platforms.
 
 ---
 
@@ -507,12 +507,12 @@ ALWAYS:
 
 **Problem:** You have CSV files that need cleaning, transformation, analysis, and visualization. You want to describe what you need in plain English, and the agent writes and executes the code.
 
-**EdgeCrab capabilities used:** `file_read`, `file_write`, `execute_code` (sandboxed Python execution), `terminal` (run scripts), `vision` (analyze generated charts).
+**Lingshu capabilities used:** `file_read`, `file_write`, `execute_code` (sandboxed Python execution), `terminal` (run scripts), `vision` (analyze generated charts).
 
 ### Python
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 async def data_pipeline(data_file: str, analysis_request: str):
     agent = Agent(
@@ -548,7 +548,7 @@ asyncio.run(data_pipeline(
 ))
 ```
 
-**Why EdgeCrab wins:** Built-in `execute_code` sandbox + `file_read/write` + `vision` (can analyze generated charts) creates a full data pipeline agent. OpenAI has a hosted code interpreter but you can't customize the environment. Google ADK's code execution is limited. Pydantic AI has nothing.
+**Why Lingshu wins:** Built-in `execute_code` sandbox + `file_read/write` + `vision` (can analyze generated charts) creates a full data pipeline agent. OpenAI has a hosted code interpreter but you can't customize the environment. Google ADK's code execution is limited. Pydantic AI has nothing.
 
 ---
 
@@ -556,12 +556,12 @@ asyncio.run(data_pipeline(
 
 **Problem:** You want an AI that understands your home, responds to voice commands, and orchestrates complex automations across devices — integrated with Home Assistant.
 
-**EdgeCrab capabilities used:** `ha_get_states`, `ha_call_service`, `ha_trigger_automation`, `ha_get_history`, `cron` (scheduled automations), `tts` (voice feedback), `transcribe` (voice input).
+**Lingshu capabilities used:** `ha_get_states`, `ha_call_service`, `ha_trigger_automation`, `ha_get_history`, `cron` (scheduled automations), `tts` (voice feedback), `transcribe` (voice input).
 
 ### Python
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 
 @Tool("get_room_context", description="Get combined sensor data for a room")
 async def get_room_context(room: str) -> dict:
@@ -614,7 +614,7 @@ SMART BEHAVIORS:
         print(f"Home AI: {response}")
 ```
 
-**Why EdgeCrab wins:** No other SDK has native Home Assistant integration (4 built-in tools). Combined with TTS/transcribe tools, you get a full voice-controlled smart home agent. The gateway delivers to any messaging platform.
+**Why Lingshu wins:** No other SDK has native Home Assistant integration (4 built-in tools). Combined with TTS/transcribe tools, you get a full voice-controlled smart home agent. The gateway delivers to any messaging platform.
 
 ---
 
@@ -622,17 +622,17 @@ SMART BEHAVIORS:
 
 **Problem:** Users upload documents and ask questions. The agent remembers context across sessions — "remember last week when we discussed the compliance section?"
 
-**EdgeCrab capabilities used:** `file_read`, `vision` (for PDFs/images), `memory` (persistent knowledge), `session_search` (find past conversations about documents), session persistence.
+**Lingshu capabilities used:** `file_read`, `vision` (for PDFs/images), `memory` (persistent knowledge), `session_search` (find past conversations about documents), session persistence.
 
 ### Python
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 import hashlib
 
 @Tool("index_document", description="Index a document for Q&A")
 async def index_document(file_path: str) -> dict:
-    # Read file content (EdgeCrab's file_read handles PDFs, images, etc.)
+    # Read file content (Lingshu's file_read handles PDFs, images, etc.)
     # In production, use a vector database for chunked embeddings
     import os
     stat = os.stat(file_path)
@@ -646,7 +646,7 @@ async def index_document(file_path: str) -> dict:
 
 @Tool("recall_context", description="Search past conversations about this document")
 async def recall_context(query: str) -> dict:
-    # This wraps EdgeCrab's session_search
+    # This wraps Lingshu's session_search
     return {
         "past_discussions": [
             {"date": "2026-04-10", "topic": "compliance section review",
@@ -686,7 +686,7 @@ MEMORY MANAGEMENT:
     print(await agent.chat("Summarize all our findings as a bullet list"))
 ```
 
-**Why EdgeCrab wins:** SQLite FTS5 session search + persistent memory + vision (for PDF/image analysis) = a document Q&A agent that genuinely remembers across sessions. Claude SDK has no persistence. OpenAI requires external Redis setup.
+**Why Lingshu wins:** SQLite FTS5 session search + persistent memory + vision (for PDF/image analysis) = a document Q&A agent that genuinely remembers across sessions. Claude SDK has no persistence. OpenAI requires external Redis setup.
 
 ---
 
@@ -694,12 +694,12 @@ MEMORY MANAGEMENT:
 
 **Problem:** You want a team of specialized agents — one for architecture decisions, one for implementation, one for testing — collaborating on a feature.
 
-**EdgeCrab capabilities used:** `delegate_task` (sub-agent delegation), `fork` (branch conversations), tools (all built-in), cost tracking (per-agent budget).
+**Lingshu capabilities used:** `delegate_task` (sub-agent delegation), `fork` (branch conversations), tools (all built-in), cost tracking (per-agent budget).
 
 ### Python
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 async def dev_team(feature_request: str):
     # Lead architect agent — delegates to specialists
@@ -745,7 +745,7 @@ asyncio.run(dev_team(
 ### Rust
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -764,7 +764,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-**Why EdgeCrab wins:** Built-in `delegate_task` creates sub-agents that inherit the full tool set but run independently. The architect can delegate, review, and iterate — all tracked with per-agent cost. OpenAI has "handoffs" but they're one-way transfers, not supervised delegation.
+**Why Lingshu wins:** Built-in `delegate_task` creates sub-agents that inherit the full tool set but run independently. The architect can delegate, review, and iterate — all tracked with per-agent cost. OpenAI has "handoffs" but they're one-way transfers, not supervised delegation.
 
 ---
 
@@ -772,12 +772,12 @@ async fn main() -> anyhow::Result<()> {
 
 **Problem:** You want daily monitoring of competitor websites, pricing changes, and product launches — with structured reports delivered to Slack.
 
-**EdgeCrab capabilities used:** `web_search`, `web_extract`, `web_crawl`, `file_write`, `memory` (remember past competitor data), `cron` (daily schedule), `send_message` (deliver to Slack).
+**Lingshu capabilities used:** `web_search`, `web_extract`, `web_crawl`, `file_write`, `memory` (remember past competitor data), `cron` (daily schedule), `send_message` (deliver to Slack).
 
 ### Python
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 import json
 from datetime import datetime
 
@@ -849,7 +849,7 @@ OUTPUT FORMAT:
     print(f"Intel report complete. Cost: ${result.cost.total_cost:.4f}")
 ```
 
-**Why EdgeCrab wins:** `web_search` + `web_extract` + `web_crawl` + persistent memory + multi-platform delivery = a full CI pipeline. No competitor SDK has all five built in.
+**Why Lingshu wins:** `web_search` + `web_extract` + `web_crawl` + persistent memory + multi-platform delivery = a full CI pipeline. No competitor SDK has all five built in.
 
 ---
 
@@ -857,12 +857,12 @@ OUTPUT FORMAT:
 
 **Problem:** You want a coding assistant that lives in your terminal, understands your entire codebase, remembers your preferences, and can write, test, and debug code autonomously.
 
-**EdgeCrab capabilities used:** ALL built-in tools — this is EdgeCrab's flagship use case. `file_read`, `file_write`, `file_search`, `file_patch`, `terminal`, `execute_code`, `memory`, `session_search`, `web_search`, `delegate_task`, LSP tools (25+).
+**Lingshu capabilities used:** ALL built-in tools — this is Lingshu's flagship use case. `file_read`, `file_write`, `file_search`, `file_patch`, `terminal`, `execute_code`, `memory`, `session_search`, `web_search`, `delegate_task`, LSP tools (25+).
 
 ### Python
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 async def coding_assistant():
     agent = Agent(
@@ -912,7 +912,7 @@ import asyncio
 asyncio.run(coding_assistant())
 ```
 
-**Why EdgeCrab wins:** This IS EdgeCrab. The full CLI experience — 100+ tools, LSP integration, session persistence, memory, delegation — all available programmatically. No other SDK can offer this because no other SDK IS a complete agent runtime.
+**Why Lingshu wins:** This IS Lingshu. The full CLI experience — 100+ tools, LSP integration, session persistence, memory, delegation — all available programmatically. No other SDK can offer this because no other SDK IS a complete agent runtime.
 
 ---
 
@@ -920,7 +920,7 @@ asyncio.run(coding_assistant())
 
 ```
 +------------------------------------------------------------------------+
-|  Example                      | Key EdgeCrab Advantage                 |
+|  Example                      | Key Lingshu Advantage                 |
 +-------------------------------+----------------------------------------+
 |  1. Code Reviewer             | Built-in file + terminal + web tools   |
 |  2. Infra Monitor             | Sessions + gateway + cron              |
@@ -931,7 +931,7 @@ asyncio.run(coding_assistant())
 |  7. Document Q&A              | Session search + memory + vision       |
 |  8. Multi-Agent Team          | delegate_task + fork + cost tracking   |
 |  9. Competitive Intel         | Web tools + memory + cron + messaging  |
-|  10. Coding Assistant         | ALL 100+ tools — this IS EdgeCrab      |
+|  10. Coding Assistant         | ALL 100+ tools — this IS Lingshu      |
 |  11. Browser Chat Agent       | WASM SDK — runs entirely in browser    |
 +------------------------------------------------------------------------+
 ```
@@ -940,14 +940,14 @@ asyncio.run(coding_assistant())
 
 ## Example 11: Browser Chat Agent (WASM SDK)
 
-**Scenario:** An AI-powered documentation assistant running entirely in the browser — no backend server needed. The EdgeCrab WASM SDK compiles the Rust agent core to WebAssembly, enabling the ReAct loop, streaming, and custom tools to execute client-side.
+**Scenario:** An AI-powered documentation assistant running entirely in the browser — no backend server needed. The Lingshu WASM SDK compiles the Rust agent core to WebAssembly, enabling the ReAct loop, streaming, and custom tools to execute client-side.
 
-**Why EdgeCrab:** No other agent framework can run natively in the browser. Claude SDK, OpenAI Agents, Google ADK — all require a server. EdgeCrab's WASM SDK brings the full agent loop (minus filesystem/terminal tools) to any web page.
+**Why Lingshu:** No other agent framework can run natively in the browser. Claude SDK, OpenAI Agents, Google ADK — all require a server. Lingshu's WASM SDK brings the full agent loop (minus filesystem/terminal tools) to any web page.
 
 ```typescript
 // browser-chat-agent/src/main.ts
-import init, { Agent, Tool } from "@edgecrab/wasm";
-import { IndexedDBSessionStore } from "@edgecrab/wasm/adapters";
+import init, { Agent, Tool } from "@lingshu/wasm";
+import { IndexedDBSessionStore } from "@lingshu/wasm/adapters";
 
 // Initialize the WASM module once
 await init();
@@ -1039,9 +1039,9 @@ async function sendMessage(userMessage: string) {
 ```
 
 **Capability Mapping:**
-| What it does | EdgeCrab feature used |
+| What it does | Lingshu feature used |
 |-------------|---------------------|
-| Agent loop in browser | WASM SDK (`@edgecrab/wasm`) |
+| Agent loop in browser | WASM SDK (`@lingshu/wasm`) |
 | Token streaming to DOM | `agent.stream()` → AsyncIterable |
 | Custom browser tools | `Tool.create()` with JS `fetch`, `localStorage`, `clipboard` |
 | Session persistence | IndexedDB adapter (conversations survive page reloads) |
@@ -1051,7 +1051,7 @@ async function sendMessage(userMessage: string) {
 **Deployment:**
 ```bash
 # Build and bundle
-npm install @edgecrab/wasm
+npm install @lingshu/wasm
 npx vite build  # bundles .wasm + glue into dist/
 
 # Deploy anywhere static files are served:
@@ -1084,7 +1084,7 @@ npx vite build  # bundles .wasm + glue into dist/
 - **Example 8:** Google ADK has `sub_agents` for multi-agent patterns
 - **Example 7:** Pydantic AI has structured output validation (better type safety on responses)
 
-### What ONLY EdgeCrab Can Do
+### What ONLY Lingshu Can Do
 - **Example 2, 4, 9:** Multi-platform delivery (17 platforms) — nobody else has this
 - **Example 6:** Native Home Assistant integration — nobody else has this
 - **Example 10:** Full 100+ tool CLI agent as a library — nobody else has this

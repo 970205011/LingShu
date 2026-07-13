@@ -1,6 +1,6 @@
 name: Release — Native Binaries
 
-# Builds the edgecrab native binary for every supported platform, packages it
+# Builds the lingshu native binary for every supported platform, packages it
 # into the expected archive names, and uploads each archive to the GitHub
 # Release for that tag.
 #
@@ -9,11 +9,11 @@ name: Release — Native Binaries
 # CLI wrappers.
 #
 # Archive names — must match exactly what sdks/npm-cli/scripts/install.js and
-# sdks/pypi-cli/edgecrab_cli/_binary.py expect:
-#   edgecrab-x86_64-unknown-linux-gnu.tar.gz
-#   edgecrab-aarch64-unknown-linux-gnu.tar.gz
-#   edgecrab-x86_64-apple-darwin.tar.gz
-#   edgecrab-aarch64-apple-darwin.tar.gz
+# sdks/pypi-cli/lingshu_cli/_binary.py expect:
+#   lingshu-x86_64-unknown-linux-gnu.tar.gz
+#   lingshu-aarch64-unknown-linux-gnu.tar.gz
+#   lingshu-x86_64-apple-darwin.tar.gz
+#   lingshu-aarch64-apple-darwin.tar.gz
 # Windows publication is intentionally skipped.
 
 on:
@@ -44,19 +44,19 @@ jobs:
         include:
           - target:    x86_64-unknown-linux-gnu
             os:        ubuntu-latest
-            archive:   edgecrab-x86_64-unknown-linux-gnu.tar.gz
+            archive:   lingshu-x86_64-unknown-linux-gnu.tar.gz
 
           - target:    aarch64-unknown-linux-gnu
             os:        ubuntu-24.04-arm   # native ARM64 runner — avoids cross-RS BoringSSL issues
-            archive:   edgecrab-aarch64-unknown-linux-gnu.tar.gz
+            archive:   lingshu-aarch64-unknown-linux-gnu.tar.gz
 
           - target:    x86_64-apple-darwin
             os:        macos-14        # arm64 runner; cross-compiles Intel via Xcode SDK
-            archive:   edgecrab-x86_64-apple-darwin.tar.gz
+            archive:   lingshu-x86_64-apple-darwin.tar.gz
 
           - target:    aarch64-apple-darwin
             os:        macos-14        # Apple Silicon (M1)
-            archive:   edgecrab-aarch64-apple-darwin.tar.gz
+            archive:   lingshu-aarch64-apple-darwin.tar.gz
 
     steps:
       - uses: actions/checkout@v6
@@ -80,14 +80,14 @@ jobs:
 
       # ── Compile ──────────────────────────────────────────────────────────────
       - name: Build binary
-        run: cargo build --release --target ${{ matrix.target }} -p edgecrab-cli
+        run: cargo build --release --target ${{ matrix.target }} -p lingshu-cli
 
       # ── Package ──────────────────────────────────────────────────────────────
       - name: Package binary (.tar.gz)
         shell: bash
         run: |
           cd "target/${{ matrix.target }}/release"
-          tar -czf "$GITHUB_WORKSPACE/${{ matrix.archive }}" edgecrab
+          tar -czf "$GITHUB_WORKSPACE/${{ matrix.archive }}" lingshu
 
       - name: Upload archive as artifact
         uses: actions/upload-artifact@v4
@@ -114,8 +114,8 @@ jobs:
       - name: Generate checksums manifest
         run: |
           cd release-assets
-          shasum -a 256 * > edgecrab-checksums.txt
-          cat edgecrab-checksums.txt
+          shasum -a 256 * > lingshu-checksums.txt
+          cat lingshu-checksums.txt
 
       - name: Resolve tag name
         id: tag
@@ -135,7 +135,7 @@ jobs:
           gh release view "$TAG" --repo "${{ github.repository }}" \
           || gh release create "$TAG" \
                --repo "${{ github.repository }}" \
-               --title "EdgeCrab $TAG" \
+               --title "Lingshu $TAG" \
                --draft \
                --generate-notes
 

@@ -7,21 +7,21 @@
 
 The MCP ecosystem is rapidly standardising on three transports:
 
-1. **stdio** — local subprocess (EdgeCrab has this ✅)
-2. **HTTP JSON-RPC** — request/response (EdgeCrab has this ✅)
+1. **stdio** — local subprocess (Lingshu has this ✅)
+2. **HTTP JSON-RPC** — request/response (Lingshu has this ✅)
 3. **HTTP+SSE** — server-pushed events; required for servers that emit
    progress, notifications, or long-running operations (**missing**)
 
 In parallel, the MCP spec now mandates **OAuth 2.1 with PKCE refresh** as
 the standard auth mechanism for hosted servers, and the spec encourages
-**parallel `tools/call`** requests on a single connection. EdgeCrab's
+**parallel `tools/call`** requests on a single connection. Lingshu's
 current MCP client handles single-shot Bearer tokens and serial calls
-only. Getting these three things right makes EdgeCrab compatible with
+only. Getting these three things right makes Lingshu compatible with
 the entire Anthropic-hosted, Cloudflare-hosted, and Composio MCP catalog.
 
 ## The Gap
 
-| Capability | EdgeCrab today | Required |
+| Capability | Lingshu today | Required |
 |------------|---------------|----------|
 | SSE transport | ❌ | ✅ |
 | Static Bearer | ✅ | ✅ |
@@ -29,7 +29,7 @@ the entire Anthropic-hosted, Cloudflare-hosted, and Composio MCP catalog.
 | Parallel tools/call | ❌ (serial) | ✅ |
 | `notifications/*` handling | ❌ | ✅ |
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 `mcp_client.rs` opens an HTTP connection per tool call, sends a single
 JSON-RPC request, awaits a single response, closes. SSE-only servers
@@ -40,6 +40,6 @@ serially — wasting wall-clock time the user pays for.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

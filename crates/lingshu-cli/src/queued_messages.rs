@@ -7,7 +7,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use crate::theme::Theme;
-use edgecrab_core::safe_truncate;
+use lingshu_core::safe_truncate;
 
 /// Visible queue rows in the composer strip (Hermes `QUEUE_WINDOW`).
 pub const QUEUE_WINDOW: usize = 3;

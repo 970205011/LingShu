@@ -6,7 +6,7 @@ Brutal comparison of how each agent is **built**, **shipped**, and **run**.
 
 ## Stack at a glance
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Language | Python 3.11+ | Rust (edition 2024, MSRV 1.95) |
 | Package manager | uv / pip | cargo |
@@ -15,7 +15,7 @@ Brutal comparison of how each agent is **built**, **shipped**, and **run**.
 | UI (classic) | prompt_toolkit (`cli.py`) | Same TUI (no separate classic) |
 | Agent ↔ UI coupling | **Out-of-process** JSON-RPC (`tui_gateway/`) | **In-process** `StreamEvent` channel |
 | Desktop | Electron app | None |
-| Default binary | `hermes` (Python entry) | `edgecrab` (static release) |
+| Default binary | `hermes` (Python entry) | `lingshu` (static release) |
 
 ---
 
@@ -46,11 +46,11 @@ Brutal comparison of how each agent is **built**, **shipped**, and **run**.
 - Documented OOM from verbose tool trails → Ink render explosion (`ui-tui/src/config/limits.ts`)
 - RPC boundary complexity (`turnController.ts`, `STREAM_BATCH_MS`)
 
-### EdgeCrab: single binary, direct dispatch
+### Lingshu: single binary, direct dispatch
 
 ```text
 ┌─────────────────────────────────────────────┐
-│ edgecrab-cli (one process)                  │
+│ lingshu-cli (one process)                  │
 │  app.rs ──► StreamEvent ──► ratatui frame   │
 │       └──► Agent::run_conversation (core)   │
 └─────────────────────────────────────────────┘
@@ -66,7 +66,7 @@ Brutal comparison of how each agent is **built**, **shipped**, and **run**.
 - UI regression risk — hard to unit-test full render stack
 - No "restart UI only" without killing agent
 
-**Verdict:** **Different tradeoffs (≠)**. Hermes optimizes **surface area + resilience**. EdgeCrab optimizes **simplicity + resource use**.
+**Verdict:** **Different tradeoffs (≠)**. Hermes optimizes **surface area + resilience**. Lingshu optimizes **simplicity + resource use**.
 
 ---
 
@@ -84,68 +84,68 @@ Brutal comparison of how each agent is **built**, **shipped**, and **run**.
 | TUI | `ui-tui/`, `tui_gateway/server.py` | 10k+ in gateway alone |
 | State | `hermes_state.py` | SQLite FTS5 |
 
-### EdgeCrab (Rust workspace — 20 crates)
+### Lingshu (Rust workspace — 20 crates)
 
 Dependency waist (from `AGENTS.md`):
 
 ```text
-edgecrab-types → security → tools → state → core → {cli, gateway, acp, migrate, proxy}
+lingshu-types → security → tools → state → core → {cli, gateway, acp, migrate, proxy}
 ```
 
 | Crate | Responsibility |
 |-------|----------------|
-| `edgecrab-core` | Agent, loop, compression, goals, steering, routing |
-| `edgecrab-tools` | 80+ tools, registry, toolsets |
-| `edgecrab-gateway` | 17 platform adapters, delivery, pairing |
-| `edgecrab-cli` | TUI + subcommands (largest crate) |
-| `edgecrab-state` | SQLite WAL + FTS5 |
-| `edgecrab-proxy` | OpenAI-compat subscription bridge |
-| `edgecrab-acp` | VS Code JSON-RPC stdio |
-| `edgecrab-lsp` | 25 LSP tools |
-| `edgecrab-plugins` | Plugin discovery (subprocess JSON-RPC ADR) |
-| `edgecrab-migrate` | Hermes + OpenClaw import |
-| `edgecrab-sdk-core` + Python/Node SDKs | Programmatic API |
+| `lingshu-core` | Agent, loop, compression, goals, steering, routing |
+| `lingshu-tools` | 80+ tools, registry, toolsets |
+| `lingshu-gateway` | 17 platform adapters, delivery, pairing |
+| `lingshu-cli` | TUI + subcommands (largest crate) |
+| `lingshu-state` | SQLite WAL + FTS5 |
+| `lingshu-proxy` | OpenAI-compat subscription bridge |
+| `lingshu-acp` | VS Code JSON-RPC stdio |
+| `lingshu-lsp` | 25 LSP tools |
+| `lingshu-plugins` | Plugin discovery (subprocess JSON-RPC ADR) |
+| `lingshu-migrate` | Hermes + OpenClaw import |
+| `lingshu-sdk-core` + Python/Node SDKs | Programmatic API |
 
-**Verdict:** **EdgeCrab leads internal boundaries** (explicit crates, `#![deny(clippy::unwrap_used)]` in prod). **Hermes leads horizontal extensibility** (plugins without recompile).
+**Verdict:** **Lingshu leads internal boundaries** (explicit crates, `#![deny(clippy::unwrap_used)]` in prod). **Hermes leads horizontal extensibility** (plugins without recompile).
 
 ---
 
 ## Configuration & state layout
 
-| Asset | Hermes | EdgeCrab |
+| Asset | Hermes | Lingshu |
 |-------|--------|----------|
-| Main config | `~/.hermes/config.yaml` | `~/.edgecrab/config.yaml` |
+| Main config | `~/.hermes/config.yaml` | `~/.lingshu/config.yaml` |
 | Gateway config | `~/.hermes/gateway-config.yaml` | `gateway.*` section in main config |
-| Secrets | `~/.hermes/.env`, `auth.json` | `~/.edgecrab/.env`, `auth.json` |
-| Sessions DB | `hermes_state.py` → SQLite | `edgecrab-state` → `sessions.db` |
-| Memories | `~/.hermes/memories/` | `~/.edgecrab/memories/` |
-| Skills | `~/.hermes/skills/` + bundled | `~/.edgecrab/skills/` + sync |
-| Checkpoints | `~/.hermes/checkpoints/` (shadow git) | `~/.edgecrab/checkpoints/` |
-| Profiles | `~/.hermes/profiles/<name>/` | `~/.edgecrab/profiles/<name>/` (`profile.rs`) |
-| Skin | `~/.hermes/skin.yaml` | `~/.edgecrab/skin.yaml` |
+| Secrets | `~/.hermes/.env`, `auth.json` | `~/.lingshu/.env`, `auth.json` |
+| Sessions DB | `hermes_state.py` → SQLite | `lingshu-state` → `sessions.db` |
+| Memories | `~/.hermes/memories/` | `~/.lingshu/memories/` |
+| Skills | `~/.hermes/skills/` + bundled | `~/.lingshu/skills/` + sync |
+| Checkpoints | `~/.hermes/checkpoints/` (shadow git) | `~/.lingshu/checkpoints/` |
+| Profiles | `~/.hermes/profiles/<name>/` | `~/.lingshu/profiles/<name>/` (`profile.rs`) |
+| Skin | `~/.hermes/skin.yaml` | `~/.lingshu/skin.yaml` |
 
-**Verdict:** **Parity** on layout — EdgeCrab deliberately mirrors Hermes for migration (`edgecrab-migrate`).
+**Verdict:** **Parity** on layout — Lingshu deliberately mirrors Hermes for migration (`lingshu-migrate`).
 
 ---
 
 ## Deployment profiles
 
-| Profile | Hermes | EdgeCrab |
+| Profile | Hermes | Lingshu |
 |---------|--------|----------|
-| Developer laptop | `hermes` / `hermes --tui` | `edgecrab` / `cargo run` |
-| Always-on gateway | `hermes gateway` | `edgecrab gateway` |
-| IDE agent | `hermes acp` | `edgecrab acp` |
+| Developer laptop | `hermes` / `hermes --tui` | `lingshu` / `cargo run` |
+| Always-on gateway | `hermes gateway` | `lingshu gateway` |
+| IDE agent | `hermes acp` | `lingshu acp` |
 | Android/Termux | Supported | `termux` feature flag + compact UI |
 | Docker | Documented | Less first-class |
 | Windows native | First-class + WSL docs | Rust cross-compile possible; Hermes more mature |
 
-**Verdict:** **Hermes leads platform docs & Windows story**. **EdgeCrab leads binary deploy & Termux**.
+**Verdict:** **Hermes leads platform docs & Windows story**. **Lingshu leads binary deploy & Termux**.
 
 ---
 
 ## Hot-swap & runtime mutation
 
-| Capability | Hermes | EdgeCrab |
+| Capability | Hermes | Lingshu |
 |------------|--------|----------|
 | Model switch mid-session | `/model` | `/model` + instant hot-swap |
 | Provider switch | `/model --provider` | `/provider`, `/model` |
@@ -153,28 +153,28 @@ edgecrab-types → security → tools → state → core → {cli, gateway, acp,
 | MCP reload | `/reload-mcp` | `/reload-mcp` |
 | Config reload | Partial (`/reload`) | Partial |
 
-EdgeCrab `Agent` uses `Arc<RwLock<>>` for hot-swap without process restart.
+Lingshu `Agent` uses `Arc<RwLock<>>` for hot-swap without process restart.
 
-**Verdict:** **Parity** with EdgeCrab slight edge on **model hot-swap UX** (spec 002-tui parity work).
+**Verdict:** **Parity** with Lingshu slight edge on **model hot-swap UX** (spec 002-tui parity work).
 
 ---
 
 ## Technical debt (honest)
 
-| Debt | Hermes | EdgeCrab |
+| Debt | Hermes | Lingshu |
 |------|--------|----------|
-| Largest file | `tui_gateway/server.py` (~10k) | `edgecrab-cli/src/app.rs` (~34k) |
+| Largest file | `tui_gateway/server.py` (~10k) | `lingshu-cli/src/app.rs` (~34k) |
 | Plugin security | skills_guard + scanner | skills_guard + plugin guard |
 | i18n | zh-Hans docs exist | Not started (gap 025) |
 | Provider plugin API | Mature | Compile-time catalog (gap 009) |
 
 **Grades**
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Modular boundaries | B | A− |
 | Deploy simplicity | C (Python+Node) | A |
 | UI architecture | A− (multi-surface) | B (monolith debt) |
 | Extension without fork | A | C+ |
 
-See also: [specs/002-tui-hemes-vs-edgecrab/001-architecture-and-stack.md](../002-tui-hemes-vs-edgecrab/001-architecture-and-stack.md)
+See also: [specs/002-tui-hemes-vs-lingshu/001-architecture-and-stack.md](../002-tui-hemes-vs-lingshu/001-architecture-and-stack.md)

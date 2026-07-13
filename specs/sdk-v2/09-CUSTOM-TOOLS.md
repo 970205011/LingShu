@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Custom Tools & Extensibility Deep-Dive
+# Lingshu SDK — Custom Tools & Extensibility Deep-Dive
 
 > **Cross-references:** [SPEC](02-SPEC.md) | [TUTORIAL](04-TUTORIAL.md) | [ADR](05-ADR.md) | [DEVELOPER-DOCS](08-DEVELOPER-DOCS.md)
 
@@ -19,11 +19,11 @@ Without answers to these questions, the SDK is vaporware with pretty diagrams.
 
 ## The 4 Extensibility Layers
 
-EdgeCrab has **four distinct ways** to extend tools. Each layer serves a different use case. Understanding which layer to use — and why — is the single most important architectural decision for SDK users.
+Lingshu has **four distinct ways** to extend tools. Each layer serves a different use case. Understanding which layer to use — and why — is the single most important architectural decision for SDK users.
 
 ```
 +------------------------------------------------------------------------+
-|                   EdgeCrab Tool Extensibility Stack                     |
+|                   Lingshu Tool Extensibility Stack                     |
 +------------------------------------------------------------------------+
 |                                                                        |
 |  Layer 4: MCP Servers (External Process, JSON-RPC 2.0)                |
@@ -34,7 +34,7 @@ EdgeCrab has **four distinct ways** to extend tools. Each layer serves a differe
 |  | Latency: ~5-50ms/call (process spawn + JSON-RPC + pipe I/O)      | |
 |  +------------------------------------------------------------------+ |
 |                                                                        |
-|  Layer 3: Tool Server Plugins (External Process, EdgeCrab Protocol)   |
+|  Layer 3: Tool Server Plugins (External Process, Lingshu Protocol)   |
 |  +------------------------------------------------------------------+ |
 |  | JSON-RPC 2.0 subprocess. Managed lifecycle (restart, idle kill).  | |
 |  | Use when: Writing plugins in any language, need sandboxing,       | |
@@ -67,7 +67,7 @@ EdgeCrab has **four distinct ways** to extend tools. Each layer serves a differe
 
 ## Layer 1: Native Rust Tools (ToolHandler Trait)
 
-This is how EdgeCrab's 100+ built-in tools are implemented. It's also the path for SDK users writing Rust tools.
+This is how Lingshu's 100+ built-in tools are implemented. It's also the path for SDK users writing Rust tools.
 
 ### How It Works Today
 
@@ -95,7 +95,7 @@ This is how EdgeCrab's 100+ built-in tools are implemented. It's also the path f
 ### The ToolHandler Trait (Actual API)
 
 ```rust
-// From crates/edgecrab-tools/src/registry.rs
+// From crates/lingshu-tools/src/registry.rs
 #[async_trait]
 pub trait ToolHandler: Send + Sync {
     /// Unique tool name (used in LLM function calling)
@@ -178,11 +178,11 @@ pub struct ToolContext {
 ### Adding a Rust Tool (Step-by-Step)
 
 ```rust
-// crates/edgecrab-tools/src/tools/my_tool.rs
+// crates/lingshu-tools/src/tools/my_tool.rs
 use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::json;
-use edgecrab_types::{ToolError, ToolSchema};
+use lingshu_types::{ToolError, ToolSchema};
 use crate::registry::{ToolContext, ToolHandler};
 
 pub struct MyTool;
@@ -275,7 +275,7 @@ inventory::submit!(crate::registry::RegisteredTool {
 
 ## Layer 2: Rhai Scripts (Embedded Scripting)
 
-Rhai is a lightweight, safe scripting language designed for embedding in Rust applications. EdgeCrab uses it for user-contributed scripts that need sandboxing.
+Rhai is a lightweight, safe scripting language designed for embedding in Rust applications. Lingshu uses it for user-contributed scripts that need sandboxing.
 
 ### How It Works
 
@@ -284,7 +284,7 @@ Rhai is a lightweight, safe scripting language designed for embedding in Rust ap
 |                    Rhai Script Lifecycle                       |
 +---------------------------------------------------------------+
 |                                                               |
-|  1. Plugin discovered in ~/.edgecrab/plugins/<name>/          |
+|  1. Plugin discovered in ~/.lingshu/plugins/<name>/          |
 |  2. manifest.yaml declares kind: script, entrypoint: main.rhai|
 |  3. ScriptRuntime::load() compiles AST with op limits         |
 |  4. On tool call: engine.call_fn("tool_call", [name, args])   |
@@ -302,7 +302,7 @@ Rhai is a lightweight, safe scripting language designed for embedding in Rust ap
 ### Example Rhai Script Plugin
 
 ```
-~/.edgecrab/plugins/text-stats/
+~/.lingshu/plugins/text-stats/
   manifest.yaml
   main.rhai
 ```
@@ -373,7 +373,7 @@ fn tool_call(name, args_json) {
 
 ## Layer 3: Tool Server Plugins (External Process)
 
-Tool Servers are long-lived subprocesses that communicate with EdgeCrab over JSON-RPC 2.0 via stdin/stdout. They can be written in **any language**.
+Tool Servers are long-lived subprocesses that communicate with Lingshu over JSON-RPC 2.0 via stdin/stdout. They can be written in **any language**.
 
 ### How It Works
 
@@ -382,7 +382,7 @@ Tool Servers are long-lived subprocesses that communicate with EdgeCrab over JSO
 |                  Tool Server Lifecycle                         |
 +---------------------------------------------------------------+
 |                                                               |
-|  EdgeCrab Process              Tool Server Process            |
+|  Lingshu Process              Tool Server Process            |
 |  +---------------------+      +-------------------------+    |
 |  | ToolServerClient    |      | Your code (any lang)    |    |
 |  |                     |stdin | - Reads JSON-RPC        |    |
@@ -403,7 +403,7 @@ Tool Servers are long-lived subprocesses that communicate with EdgeCrab over JSO
 ### Example: Python Tool Server
 
 ```
-~/.edgecrab/plugins/stock-prices/
+~/.lingshu/plugins/stock-prices/
   manifest.yaml
   server.py
   requirements.txt
@@ -429,7 +429,7 @@ exec:
 **server.py:**
 ```python
 #!/usr/bin/env python3
-"""EdgeCrab Tool Server — Stock price lookup via JSON-RPC 2.0 over stdio."""
+"""Lingshu Tool Server — Stock price lookup via JSON-RPC 2.0 over stdio."""
 import json
 import sys
 import os
@@ -607,20 +607,20 @@ rl.on("line", (line) => {
 
 ### Tool Server Host API
 
-Tool Servers can call back into EdgeCrab using the host API:
+Tool Servers can call back into Lingshu using the host API:
 
 | Method | Description |
 |--------|-------------|
 | `host/get_env` | Read environment variable (filtered) |
 | `host/get_config` | Read agent configuration value |
 | `host/emit_message` | Inject a message into the conversation |
-| `host/log` | Write to EdgeCrab's structured log |
+| `host/log` | Write to Lingshu's structured log |
 
 ---
 
 ## Layer 4: MCP Servers (Model Context Protocol)
 
-MCP is the industry-standard protocol for LLM tool integration. EdgeCrab supports both stdio and HTTP MCP servers.
+MCP is the industry-standard protocol for LLM tool integration. Lingshu supports both stdio and HTTP MCP servers.
 
 ### How It Works
 
@@ -629,7 +629,7 @@ MCP is the industry-standard protocol for LLM tool integration. EdgeCrab support
 |                    MCP Client Lifecycle                        |
 +---------------------------------------------------------------+
 |                                                               |
-|  EdgeCrab Agent                   MCP Server                  |
+|  Lingshu Agent                   MCP Server                  |
 |  +---------------------+         +-------------------+       |
 |  | MCP Client          |         | Any MCP Server    |       |
 |  |                     |         | (npx, Docker,     |       |
@@ -651,7 +651,7 @@ MCP is the industry-standard protocol for LLM tool integration. EdgeCrab support
 +---------------------------------------------------------------+
 ```
 
-### Config (in ~/.edgecrab/config.yaml)
+### Config (in ~/.lingshu/config.yaml)
 
 ```yaml
 mcp_servers:
@@ -737,9 +737,9 @@ What actually needs to happen is:
 This is the key Rust struct that bridges foreign-language tools into the native registry:
 
 ```rust
-// In edgecrab-sdk-core (proposed)
-use edgecrab_tools::registry::{ToolHandler, ToolContext};
-use edgecrab_types::{ToolSchema, ToolError};
+// In lingshu-sdk-core (proposed)
+use lingshu_tools::registry::{ToolHandler, ToolContext};
+use lingshu_types::{ToolSchema, ToolError};
 
 /// A ToolHandler that delegates execution to a foreign function
 /// (Python callable via PyO3, or JS function via napi-rs).
@@ -1009,7 +1009,7 @@ Need a custom tool?
 
 ## Security Considerations for Custom Tools
 
-### What EdgeCrab Protects Automatically
+### What Lingshu Protects Automatically
 
 | Protection | Native Tools | FFI Tools | Tool Servers | MCP |
 |------------|-------------|-----------|-------------|-----|
@@ -1020,7 +1020,7 @@ Need a custom tool?
 | Tool timeout | Yes | Yes | Yes (idle_timeout) | Yes |
 | Approval workflow | Yes | Yes | Yes | Yes |
 
-\* Tool Servers and MCP Servers run in separate processes. EdgeCrab protects the *boundary* (approval, timeout, result redaction) but cannot protect what happens *inside* the external process.
+\* Tool Servers and MCP Servers run in separate processes. Lingshu protects the *boundary* (approval, timeout, result redaction) but cannot protect what happens *inside* the external process.
 
 ### Guidelines for Secure Custom Tools
 
@@ -1032,11 +1032,11 @@ Need a custom tool?
 
 ---
 
-## WASM SDK: Running EdgeCrab in Browser & Edge Compute
+## WASM SDK: Running Lingshu in Browser & Edge Compute
 
 ### The Vision
 
-EdgeCrab's core is Rust. Rust compiles to WebAssembly. This means the agent loop, custom tool dispatch, streaming, and provider routing can run **natively in the browser** or on **edge compute platforms** (Cloudflare Workers, Deno Deploy, Vercel Edge Functions) — with no server needed for the agent logic itself.
+Lingshu's core is Rust. Rust compiles to WebAssembly. This means the agent loop, custom tool dispatch, streaming, and provider routing can run **natively in the browser** or on **edge compute platforms** (Cloudflare Workers, Deno Deploy, Vercel Edge Functions) — with no server needed for the agent logic itself.
 
 ```
 +------------------------------------------------------------------------+
@@ -1047,7 +1047,7 @@ EdgeCrab's core is Rust. Rust compiles to WebAssembly. This means the agent loop
 |  +------------------------------------------------------------------+ |
 |  | JavaScript / TypeScript application                              | |
 |  |                                                                  | |
-|  |  import { Agent, Tool } from "@edgecrab/wasm";                   | |
+|  |  import { Agent, Tool } from "@lingshu/wasm";                   | |
 |  |                                                                  | |
 |  |  const agent = new Agent("openai/gpt-4o");                       | |
 |  |  const reply = await agent.chat("Hello!");                       | |
@@ -1056,7 +1056,7 @@ EdgeCrab's core is Rust. Rust compiles to WebAssembly. This means the agent loop
 |       |                                                                |
 |       v                                                                |
 |  +------------------------------------------------------------------+ |
-|  | edgecrab-sdk-wasm (Rust compiled to WASM)                        | |
+|  | lingshu-sdk-wasm (Rust compiled to WASM)                        | |
 |  |                                                                  | |
 |  |  +-------------------+  +------------------+  +--------------+   | |
 |  |  | Agent Loop        |  | ForeignToolHandler|  | Streaming   |   | |
@@ -1114,9 +1114,9 @@ EdgeCrab's core is Rust. Rust compiles to WebAssembly. This means the agent loop
 ### WASM SDK API (TypeScript / JavaScript)
 
 ```typescript
-// @edgecrab/wasm — compiled from Rust via wasm-bindgen + wasm-pack
+// @lingshu/wasm — compiled from Rust via wasm-bindgen + wasm-pack
 
-import init, { Agent, Tool, StreamEvent } from "@edgecrab/wasm";
+import init, { Agent, Tool, StreamEvent } from "@lingshu/wasm";
 
 // 1. Initialize the WASM module (required once)
 await init();
@@ -1180,7 +1180,7 @@ for await (const event of stream) {
 }
 
 // 6. Session persistence via adapter
-import { IndexedDBSessionStore } from "@edgecrab/wasm/adapters";
+import { IndexedDBSessionStore } from "@lingshu/wasm/adapters";
 
 const agent2 = new Agent("anthropic/claude-sonnet-4", {
   sessionStore: new IndexedDBSessionStore("my-app"),
@@ -1235,7 +1235,7 @@ const reply2 = await agent2.chat("What's my name?"); // "Your name is Alice"
 ### The WasmToolHandler (Rust Implementation)
 
 ```rust
-// In edgecrab-sdk-wasm/src/tools.rs (proposed)
+// In lingshu-sdk-wasm/src/tools.rs (proposed)
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::JsFuture;
 use js_sys::{Function, JSON, Promise};
@@ -1308,7 +1308,7 @@ impl ToolHandler for WasmToolHandler {
 
 1. **Single-threaded.** Browser WASM is single-threaded. Rust's `Send + Sync` constraints must be relaxed with `?Send` on async trait impls. No `tokio::spawn` — use `wasm_bindgen_futures::spawn_local` instead.
 
-2. **No `std::fs`.** All file operations must go through JS adapters. The WASM SDK cannot include any of EdgeCrab's file tools natively.
+2. **No `std::fs`.** All file operations must go through JS adapters. The WASM SDK cannot include any of Lingshu's file tools natively.
 
 3. **No `std::process`.** No subprocess spawning. Terminal tool, MCP stdio, browser automation — all excluded.
 
@@ -1324,10 +1324,10 @@ Since WASM has no filesystem, session persistence requires platform-specific ada
 
 ```typescript
 // Browser: IndexedDB adapter
-import { IndexedDBSessionStore } from "@edgecrab/wasm/adapters";
+import { IndexedDBSessionStore } from "@lingshu/wasm/adapters";
 
 // Cloudflare Workers: KV adapter
-import { CloudflareKVSessionStore } from "@edgecrab/wasm/adapters/cloudflare";
+import { CloudflareKVSessionStore } from "@lingshu/wasm/adapters/cloudflare";
 
 // Custom: implement the SessionStore interface
 class MySessionStore implements SessionStore {
@@ -1343,14 +1343,14 @@ class MySessionStore implements SessionStore {
 ```html
 <!DOCTYPE html>
 <html>
-<head><title>EdgeCrab Browser Agent</title></head>
+<head><title>Lingshu Browser Agent</title></head>
 <body>
   <div id="chat"></div>
   <input id="input" placeholder="Ask anything..." />
   <button onclick="send()">Send</button>
 
   <script type="module">
-    import init, { Agent, Tool } from "@edgecrab/wasm";
+    import init, { Agent, Tool } from "@lingshu/wasm";
 
     await init();
 
@@ -1398,8 +1398,8 @@ class MySessionStore implements SessionStore {
 ### Example: Cloudflare Worker Agent
 
 ```typescript
-// src/index.ts — Cloudflare Worker with EdgeCrab WASM
-import init, { Agent, Tool } from "@edgecrab/wasm";
+// src/index.ts — Cloudflare Worker with Lingshu WASM
+import init, { Agent, Tool } from "@lingshu/wasm";
 
 export interface Env {
   OPENAI_API_KEY: string;
@@ -1442,16 +1442,16 @@ export default {
 
 ```bash
 # Build the WASM SDK
-cd edgecrab-sdk-wasm/
+cd lingshu-sdk-wasm/
 wasm-pack build --target web --release          # Browser target
 wasm-pack build --target nodejs --release       # Node.js (for SSR/testing)
 wasm-pack build --target bundler --release      # Webpack/Vite bundler
 
 # Output structure:
 # pkg/
-#   edgecrab_sdk_wasm_bg.wasm    (~3-5MB)
-#   edgecrab_sdk_wasm.js         (JS glue code)
-#   edgecrab_sdk_wasm.d.ts       (TypeScript definitions — auto-generated)
+#   lingshu_sdk_wasm_bg.wasm    (~3-5MB)
+#   lingshu_sdk_wasm.js         (JS glue code)
+#   lingshu_sdk_wasm.d.ts       (TypeScript definitions — auto-generated)
 #   package.json
 
 # Publish to npm
@@ -1468,7 +1468,7 @@ cd pkg/ && npm publish --access public
 | **Terminal** | No | Yes |
 | **Performance** | Near-native (~1.2x overhead) | Native (zero overhead) |
 | **Binary size** | ~3-5MB gzipped WASM | ~30MB native binary |
-| **Install** | `npm install @edgecrab/wasm` | `npm install @edgecrab/node` |
+| **Install** | `npm install @lingshu/wasm` | `npm install @lingshu/node` |
 | **Use case** | Browser apps, edge functions, serverless | Backend servers, CLI tools, full-power agents |
 
 ### Honest Assessment: WASM SDK
@@ -1478,17 +1478,17 @@ cd pkg/ && npm publish --access public
 - `wasm-bindgen-futures` bridges async seamlessly — Rust `async fn` becomes JS `Promise`
 - Auto-generated TypeScript definitions from `#[wasm_bindgen]` annotations
 - Same agent loop code runs in browser, edge, and native — true "write once, run anywhere"
-- Cloudflare Workers + EdgeCrab WASM = serverless AI agents with sub-millisecond cold starts
+- Cloudflare Workers + Lingshu WASM = serverless AI agents with sub-millisecond cold starts
 
 **What's challenging:**
 - **No `tokio`.** The ReAct loop in `conversation.rs` uses `tokio::spawn` and `tokio::select!`. WASM requires refactoring to `spawn_local` and `wasm-bindgen-futures` scheduling.
-- **`reqwest` needs WASM feature flag.** `reqwest` supports WASM via `reqwest/wasm` feature, but the SSRF guard (`edgecrab-security`) uses `std::net` which doesn't exist in WASM. Security must be re-implemented.
-- **SQLite doesn't run in browser WASM.** Session persistence (`edgecrab-state`) uses rusqlite/SQLite which requires filesystem. Must be replaced with JS adapter pattern.
+- **`reqwest` needs WASM feature flag.** `reqwest` supports WASM via `reqwest/wasm` feature, but the SSRF guard (`lingshu-security`) uses `std::net` which doesn't exist in WASM. Security must be re-implemented.
+- **SQLite doesn't run in browser WASM.** Session persistence (`lingshu-state`) uses rusqlite/SQLite which requires filesystem. Must be replaced with JS adapter pattern.
 - **Binary size.** Including the full model catalog YAML and compression prompts inflates the WASM binary. Aggressive tree-shaking and lazy loading are needed.
 - **Testing.** WASM tests run in headless browsers (`wasm-pack test --headless`), which is slower and more complex than native `cargo test`.
 
 **What must be true for this to ship:**
-1. `edgecrab-core` must compile with `#[cfg(target_arch = "wasm32")]` gates for platform-specific code
+1. `lingshu-core` must compile with `#[cfg(target_arch = "wasm32")]` gates for platform-specific code
 2. A `no-fs` feature flag must exist to strip filesystem-dependent tools at compile time
 3. `reqwest` WASM feature must be validated for all 15 provider HTTP clients
 4. Session persistence must use a trait-based adapter pattern (not hardcoded SQLite)

@@ -5,11 +5,11 @@
 **Date:** 2026-04-09  
 **Cross-refs:** [004_plugin_types], [005_lifecycle], [007_registry], [009_discovery_hub], [011_config_schema], [015_hermes_compatibility], [017_plugin_tui], [018_remote_plugin_search_tui]
 
-**EdgeCrab source files (CODE IS LAW):**
-- `crates/edgecrab-cli/src/commands.rs` — `CommandRegistry`, `CommandResult` enum, `COMMAND_REGISTRY` static list
-- `crates/edgecrab-cli/src/plugins_cmd.rs` — existing `PluginAction::{List, Install, Update, Remove}`, `run()` dispatch
-- `crates/edgecrab-cli/src/app.rs` — `App::handle_command_result()`, TUI overlay dispatch
-- `crates/edgecrab-cli/src/plugins.rs` — `PluginManager::discover()`, `Plugin`, `PluginSource`
+**Lingshu source files (CODE IS LAW):**
+- `crates/lingshu-cli/src/commands.rs` — `CommandRegistry`, `CommandResult` enum, `COMMAND_REGISTRY` static list
+- `crates/lingshu-cli/src/plugins_cmd.rs` — existing `PluginAction::{List, Install, Update, Remove}`, `run()` dispatch
+- `crates/lingshu-cli/src/app.rs` — `App::handle_command_result()`, TUI overlay dispatch
+- `crates/lingshu-cli/src/plugins.rs` — `PluginManager::discover()`, `Plugin`, `PluginSource`
 
 **hermes-agent source files (CODE IS LAW — reference implementation):**
 - `hermes-agent/hermes_cli/commands.py` — `COMMAND_REGISTRY`, `CommandDef`, `resolve_command()` pattern
@@ -19,9 +19,9 @@
 
 ## 1. Overview
 
-The `/plugins` command integrates into EdgeCrab's existing slash command system
-defined in `crates/edgecrab-cli/src/commands.rs`. The baseline plugin CLI dispatch is
-implemented in `crates/edgecrab-cli/src/plugins_cmd.rs` (`PluginAction` enum, `run()`
+The `/plugins` command integrates into Lingshu's existing slash command system
+defined in `crates/lingshu-cli/src/commands.rs`. The baseline plugin CLI dispatch is
+implemented in `crates/lingshu-cli/src/plugins_cmd.rs` (`PluginAction` enum, `run()`
 function) — this document specifies the additions to that file.
 
 ```
@@ -53,9 +53,9 @@ function) — this document specifies the additions to that file.
 
 ---
 
-## 2. Registration in `crates/edgecrab-cli/src/commands.rs`
+## 2. Registration in `crates/lingshu-cli/src/commands.rs`
 
-**Baseline file:** `crates/edgecrab-cli/src/plugins_cmd.rs` — currently implements `PluginAction::{List, Install, Update, Remove}`. The entries below extend `COMMAND_REGISTRY` in `crates/edgecrab-cli/src/commands.rs` and add `CommandResult::ShowPluginToggle` to the `CommandResult` enum.  
+**Baseline file:** `crates/lingshu-cli/src/plugins_cmd.rs` — currently implements `PluginAction::{List, Install, Update, Remove}`. The entries below extend `COMMAND_REGISTRY` in `crates/lingshu-cli/src/commands.rs` and add `CommandResult::ShowPluginToggle` to the `CommandResult` enum.  
 **hermes reference:** `hermes-agent/hermes_cli/commands.py` `COMMAND_REGISTRY` for the `CommandDef` struct pattern.
 
 The following `CommandDef` entries are added to `COMMAND_REGISTRY`:
@@ -139,10 +139,10 @@ OUTPUT:
   State:        RUNNING (PID 84213)
   Trust Level:  Official
   Installed:    2026-04-07 14:23:11 UTC
-  Source:       github:edgecrab/plugins/github-tools
+  Source:       github:lingshu/plugins/github-tools
   License:      MIT
-  Author:       EdgeCrab Team
-  Homepage:     https://github.com/edgecrab/plugins/tree/main/github-tools
+  Author:       Lingshu Team
+  Homepage:     https://github.com/lingshu/plugins/tree/main/github-tools
 
   Description:
     Create GitHub issues, open pull requests, and search
@@ -197,7 +197,7 @@ FLOW:
 
 OUTPUT (success):
   Installing github-tools...
-  - Downloading from github:edgecrab/plugins/github-tools  OK
+  - Downloading from github:lingshu/plugins/github-tools  OK
   - Verifying checksum sha256:abc123...                     OK
   - Security scan: Safe (0 findings)                        OK
   - Starting plugin...                                      OK
@@ -247,7 +247,7 @@ OUTPUT:
   Remove github-tools? This will:
   - Stop the running subprocess (PID 84213)
   - Remove tools: create_github_issue, search_github, create_pr
-  - Delete ~/.edgecrab/plugins/github-tools/
+  - Delete ~/.lingshu/plugins/github-tools/
   [y/N]:
 
   Removing github-tools...   OK
@@ -319,7 +319,7 @@ USAGE:
 OUTPUT (one plugin):
   Checking github-tools for updates...
   Current: v1.2.0
-  Latest:  v1.3.0  (source: edgecrab-official)
+  Latest:  v1.3.0  (source: lingshu-official)
 
   Changes in v1.3.0:
     - Add create_pr_draft tool
@@ -440,7 +440,7 @@ USAGE:
 
 OUTPUT:
   Refreshing plugin hub indices...
-  - edgecrab-official  42 plugins   OK
+  - lingshu-official  42 plugins   OK
   - community          183 plugins  OK
   Hub refreshed. 225 plugins available.
 ```

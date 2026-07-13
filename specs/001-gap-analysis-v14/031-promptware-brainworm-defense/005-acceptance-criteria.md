@@ -2,7 +2,7 @@
 
 ## Single source of truth (DRY)
 
-- [ ] `crates/edgecrab-security/src/threat_patterns.rs` exists and is the
+- [ ] `crates/lingshu-security/src/threat_patterns.rs` exists and is the
       only place threat needles/severities are declared.
 - [ ] `guard.rs`, `injection.rs`, `prompt_builder.rs`, `skills_guard.rs`
       contain **zero** literal threat-pattern lists — all delegate.

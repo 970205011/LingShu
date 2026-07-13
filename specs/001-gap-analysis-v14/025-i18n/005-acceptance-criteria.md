@@ -2,7 +2,7 @@
 
 ## Functional
 
-- [ ] `LINGSHU_LANG=fr edgecrab` → system prompt identity is French.
+- [ ] `LINGSHU_LANG=fr lingshu` → system prompt identity is French.
 - [ ] `/lang ja` → setup wizard + errors switch to Japanese.
 - [ ] French user prompt "résume ce fichier" tends to get a French
       response (system prompt + localised identity nudges output

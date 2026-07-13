@@ -17,17 +17,17 @@ keystroke from the user's editor or browser.
 
 ## The Gap
 
-EdgeCrab renders URLs and file refs as plain text. The user must
+Lingshu renders URLs and file refs as plain text. The user must
 copy-paste.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
-A response like `"see crates/edgecrab-core/src/agent.rs:142"` should be
+A response like `"see crates/lingshu-core/src/agent.rs:142"` should be
 clickable → opens VS Code at line 142. Today it's plain text.
 
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

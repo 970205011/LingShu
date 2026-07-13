@@ -37,7 +37,7 @@ Re-assessed June 2026 against both repos. “Δ” = leader on row.
 
 Numeric map: S=4, A=3, B=2, C=1, F=0
 
-| Lens | Hermes mean | EdgeCrab mean |
+| Lens | Hermes mean | Lingshu mean |
 |------|-------------|---------------|
 | Unweighted (all 24 rows) | **~2.7 (B+/A−)** | **~2.95 (A)** |
 | **Anti-stuck weighted** (rows 2, 5, 9, 11, 12, 13 ×2) | ~2.5 | **~3.0** |
@@ -49,9 +49,9 @@ Numeric map: S=4, A=3, B=2, C=1, F=0
 
 | 009 claim | Re-assessment |
 |-----------|---------------|
-| EdgeCrab **A/A** overall visibility/liveness | **A− / A−** on liveness; **B+** on holistic TUI |
+| Lingshu **A/A** overall visibility/liveness | **A− / A−** on liveness; **B+** on holistic TUI |
 | “Ink accordion polish — Closed” | Chevrons closed; **tree animation not closed** |
-| EdgeCrab ahead on all bg process | **Tie** on 4KB panel + 500-char gateway push |
+| Lingshu ahead on all bg process | **Tie** on 4KB panel + 500-char gateway push |
 | “Sub-agent tree — A− parity” | Shelf **A−**; dashboard **A− vs A** (spawn history MVP) |
 
 ---
@@ -60,11 +60,11 @@ Numeric map: S=4, A=3, B=2, C=1, F=0
 
 | User question | Best product |
 |---------------|--------------|
-| “Is `cargo build` stuck?” | **EdgeCrab** |
+| “Is `cargo build` stuck?” | **Lingshu** |
 | “What are my subagents doing?” | **Tie** (EC kill + Gantt + `/agents` + disk `/replay` + spawn pause `p`) |
 | “How do I hide tool noise?” | **Tie** (`/details`) |
 | “Will my TUI scale to 800 turns?” | **Tie** (both cap at 800 lines) |
-| “Can I ship one binary to Termux?” | **EdgeCrab** |
+| “Can I ship one binary to Termux?” | **Lingshu** |
 
 ---
 

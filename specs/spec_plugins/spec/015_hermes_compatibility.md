@@ -1,26 +1,26 @@
 # 015 — Hermes Agent Compatibility Layer
 
 **Status:** Accepted  
-**Disposition:** Mandatory — all EdgeCrab skill loading must satisfy every invariant in this document  
+**Disposition:** Mandatory — all Lingshu skill loading must satisfy every invariant in this document  
 **Primary References:** `tools/skills_tool.py`, `tools/skills_hub.py`, `tools/skills_guard.py`, `tools/skill_manager_tool.py`, and `website/docs/guides/build-a-hermes-plugin.md` in hermes-agent  
 
 ---
 
 ## 1. Purpose & Scope
 
-Any skill/plugin authored for **Hermes Agent** must run in EdgeCrab without modification to the skill's files. This document is the binding specification for the compatibility layer — the translation rules EdgeCrab applies at load time and run time so that:
+Any skill/plugin authored for **Hermes Agent** must run in Lingshu without modification to the skill's files. This document is the binding specification for the compatibility layer — the translation rules Lingshu applies at load time and run time so that:
 
-- `SKILL.md` authored for Hermes parses identically in EdgeCrab.
-- `plugin.yaml` + `__init__.py` Hermes directory plugins install and run without EdgeCrab-specific files.
-- Directory structures used by Hermes are recognized by EdgeCrab's scanner.
+- `SKILL.md` authored for Hermes parses identically in Lingshu.
+- `plugin.yaml` + `__init__.py` Hermes directory plugins install and run without Lingshu-specific files.
+- Directory structures used by Hermes are recognized by Lingshu's scanner.
 - Trust policies map correctly between the two naming systems.
-- Hub index, taps, and lock files produced by Hermes can be consumed by EdgeCrab.
-- Credential-collection workflows defined in a Hermes skill's `setup:` block are honoured in EdgeCrab.
+- Hub index, taps, and lock files produced by Hermes can be consumed by Lingshu.
+- Credential-collection workflows defined in a Hermes skill's `setup:` block are honoured in Lingshu.
 - Size limits, name validation, and security patterns are identical.
 
-Where a decision in this document conflicts with an earlier EdgeCrab spec doc, **this document takes precedence**.
+Where a decision in this document conflicts with an earlier Lingshu spec doc, **this document takes precedence**.
 
-As of the current implementation, EdgeCrab has verified CLI-runtime compatibility for:
+As of the current implementation, Lingshu has verified CLI-runtime compatibility for:
 
 - official repo Hermes-format examples under `plugins/`, currently `calculator` and `json-toolbox`
 - Hermes directory plugins from `plugin.yaml` + `__init__.py`
@@ -30,7 +30,7 @@ As of the current implementation, EdgeCrab has verified CLI-runtime compatibilit
 - the full upstream Hermes `VALID_HOOKS` set in CLI sessions
 - gateway session lifecycle parity for `on_session_start`, `on_session_end`, `on_session_finalize`, and `on_session_reset`
 - Hermes hub indexing for upstream `plugins/...` directories as installable results
-- Hermes hub indexing for the official EdgeCrab repository `plugins/...` tree
+- Hermes hub indexing for the official Lingshu repository `plugins/...` tree
 - Hermes hub indexing for repo-root Hermes plugin repositories such as `42-evey/hermes-plugins`
 
 Adjacent standalone-skill compatibility is also verified for Claude-style skill bundles:
@@ -44,7 +44,7 @@ These Claude-style bundle features are not Hermes plugin requirements. They are
 documented here because users commonly compare Hermes skills and Claude skills
 as adjacent prompt-bundle systems.
 
-Explicit boundary: EdgeCrab does not currently auto-execute Claude inline
+Explicit boundary: Lingshu does not currently auto-execute Claude inline
 prompt-shell blocks or auto-fork a dedicated Claude skill sub-agent.
 
 ---
@@ -54,25 +54,25 @@ prompt-shell blocks or auto-fork a dedicated Claude skill sub-agent.
 ```
 QUESTION: Why is compatibility non-trivial?
 -----------------------------------------
-Hermes is Python; EdgeCrab is Rust.
-Hermes has a single home (~/.hermes/); EdgeCrab has a different one (~/.edgecrab/).
-Hermes trust-level names differ from EdgeCrab design names.
-Hermes uses individual-file GitHub API downloads; EdgeCrab originally specced ZIP archives.
-Hermes has extra SKILL.md fields (setup:, required_environment_variables:) unknown to EdgeCrab.
+Hermes is Python; Lingshu is Rust.
+Hermes has a single home (~/.hermes/); Lingshu has a different one (~/.lingshu/).
+Hermes trust-level names differ from Lingshu design names.
+Hermes uses individual-file GitHub API downloads; Lingshu originally specced ZIP archives.
+Hermes has extra SKILL.md fields (setup:, required_environment_variables:) unknown to Lingshu.
 
-CONSTRAINT: "Hermes skills must work in EdgeCrab without modification."
+CONSTRAINT: "Hermes skills must work in Lingshu without modification."
 
-IMPLICATION: EdgeCrab must be a strict superset of the Hermes skill contract —
+IMPLICATION: Lingshu must be a strict superset of the Hermes skill contract —
 *adding* capabilities (toml manifests, WASM, ToolServer), not restricting them.
 The compatibility layer is a READ-SIDE shim; write-side (creating skills)
-uses EdgeCrab's richer plugin.toml format, which is a superset of SKILL.md.
+uses Lingshu's richer plugin.toml format, which is a superset of SKILL.md.
 ```
 
 ---
 
 ## 3. SKILL.md — Canonical Field Reference
 
-This section is the single source of truth for every YAML frontmatter field EdgeCrab
+This section is the single source of truth for every YAML frontmatter field Lingshu
 must recognise in a `SKILL.md` file. Fields are listed in the order Hermes assigns them.
 
 ### 3.1 Required Fields
@@ -104,7 +104,7 @@ SkillLoadError::MissingField { field: "name", skill_path: PathBuf }
 platforms: [macos, linux, windows]   # any subset; absence = all platforms
 ```
 
-EdgeCrab MUST apply the same normalisation map as Hermes:
+Lingshu MUST apply the same normalisation map as Hermes:
 
 ```
 +--------------------+----------------------+
@@ -148,9 +148,9 @@ It MUST appear in `plugins list --all` with status `[platform-excluded]`.
 ### 3.4 Legacy Prerequisites Block
 
 ```yaml
-prerequisites:          # LEGACY — Hermes still honours this; EdgeCrab must too
+prerequisites:          # LEGACY — Hermes still honours this; Lingshu must too
   env_vars: [API_KEY]   # normalised into required_environment_variables at load time
-  commands: [curl, jq]  # advisory; EdgeCrab logs missing commands but does not block load
+  commands: [curl, jq]  # advisory; Lingshu logs missing commands but does not block load
 ```
 
 **Normalisation algorithm** (mirrors `_get_required_environment_variables` in hermes `skills_tool.py`):
@@ -174,7 +174,7 @@ required_environment_variables:
     required_for: "creating PRs"  # Optional — if present, shown as "(required for X)"
 ```
 
-EdgeCrab MUST parse all four sub-fields. The `name` sub-field is required; the others
+Lingshu MUST parse all four sub-fields. The `name` sub-field is required; the others
 are optional with the defaults shown above.
 
 **`env_var` alias (D-6):** The key `env_var` is accepted as an alias for `name` in every
@@ -212,22 +212,22 @@ setup:
 `provider_url = str(item.get("provider_url") or item.get("url") or "").strip()`.
 
 **`setup.help` fallback (D-11):** If an individual `collect_secrets` entry has no
-`help` / `provider_url` / `url` key, EdgeCrab MUST fall back to the top-level `setup.help`
+`help` / `provider_url` / `url` key, Lingshu MUST fall back to the top-level `setup.help`
 string as the help text for that entry. This mirrors Hermes
 `help_text = entry.get("help") or entry.get("provider_url") or setup_block.get("help") or ""`.
 
-**EdgeCrab behaviour for `setup.collect_secrets`:**
+**Lingshu behaviour for `setup.collect_secrets`:**
 
 - When loading a skill and at least one `collect_secrets` entry names an unset env var,
-  EdgeCrab MUST offer an interactive credential wizard **before** injecting the skill.
-- In non-interactive mode (gateway, batch, pipe) EdgeCrab MUST log a structured warning
+  Lingshu MUST offer an interactive credential wizard **before** injecting the skill.
+- In non-interactive mode (gateway, batch, pipe) Lingshu MUST log a structured warning
   and inject the skill text unchanged (the LLM will surface the missing credential naturally).
 - `setup.help` text MUST be printed before the first secret prompt.
 - When `secret: true`, input MUST be hidden (no echo).
 - Collected values are stored in the platform keychain or, if unavailable, in
-  `~/.edgecrab/.env` with mode `0o600`, identical to Hermes convention.
+  `~/.lingshu/.env` with mode `0o600`, identical to Hermes convention.
 
-**Remote environment backends (D-10):** When EdgeCrab is running inside a remote
+**Remote environment backends (D-10):** When Lingshu is running inside a remote
 execution backend, interactive credential wizards MUST be suppressed. The skill readiness
 status is set to `UNSUPPORTED` instead of `SETUP_NEEDED`. Remote backends are identified
 by the `HERMES_ENVIRONMENT` env var:
@@ -263,11 +263,11 @@ Resolution logic:
 metadata:
   hermes:
     tags: [GitHub, Issues, API]          # string list; used for hub search
-    related_skills: [github-auth, github-pr-workflow]  # cross-refs; display only in EdgeCrab
+    related_skills: [github-auth, github-pr-workflow]  # cross-refs; display only in Lingshu
     category: security                   # optional; maps to hub category taxonomy
 ```
 
-EdgeCrab MUST:
+Lingshu MUST:
 - Preserve all `metadata` sub-keys in the parsed `SkillManifest` struct.
 - Expose `metadata.hermes.tags` to hub search indexing.
 - Display `metadata.hermes.related_skills` in `/plugins info <name>` output with a
@@ -309,7 +309,7 @@ metadata:
 ### 3.9 Hermes Python Directory Plugins
 
 Hermes also defines a Python directory-plugin contract in the upstream guide
-`website/docs/guides/build-a-hermes-plugin.md`. EdgeCrab MUST treat that guide as law.
+`website/docs/guides/build-a-hermes-plugin.md`. Lingshu MUST treat that guide as law.
 
 #### 3.9.1 Supported Layout
 
@@ -324,7 +324,7 @@ calculator/
 └── references/       # optional bundled docs
 ```
 
-EdgeCrab MUST recognize a Hermes plugin root when both `plugin.yaml` (or `plugin.yml`) and
+Lingshu MUST recognize a Hermes plugin root when both `plugin.yaml` (or `plugin.yml`) and
 `__init__.py` are present.
 
 #### 3.9.2 `plugin.yaml` Fields
@@ -340,14 +340,14 @@ EdgeCrab MUST recognize a Hermes plugin root when both `plugin.yaml` (or `plugin
 
 #### 3.9.3 Local Install Rule
 
-When a user runs `edgecrab plugins install ./path/to/plugin` on a raw Hermes directory plugin,
-EdgeCrab MUST accept the bundle without requiring the author to add `plugin.toml`.
-Implementation detail: EdgeCrab may synthesize internal metadata during quarantine, but the
+When a user runs `lingshu plugins install ./path/to/plugin` on a raw Hermes directory plugin,
+Lingshu MUST accept the bundle without requiring the author to add `plugin.toml`.
+Implementation detail: Lingshu may synthesize internal metadata during quarantine, but the
 Hermes-authored files MUST remain valid unchanged inputs.
 
 #### 3.9.4 Runtime Contract
 
-The plugin entrypoint is `register(ctx)` from `__init__.py`. EdgeCrab MUST accept the guide's
+The plugin entrypoint is `register(ctx)` from `__init__.py`. Lingshu MUST accept the guide's
 documented registration surface:
 
 - `ctx.register_tool(...)` in positional or keyword form
@@ -356,13 +356,13 @@ documented registration surface:
 - `ctx.inject_message(content, role="user")`
 - `ctx.register_cli_command(...)`
 
-If EdgeCrab does not surface a feature natively yet, it MUST fail soft rather than failing to
+If Lingshu does not surface a feature natively yet, it MUST fail soft rather than failing to
 load the plugin. `ctx.register_cli_command(...)` metadata, for example, may be accepted and
 ignored temporarily, but MUST NOT break installation or runtime loading.
 
 #### 3.9.5 Bundled Skill and Data Files
 
-If a Hermes plugin root contains `SKILL.md`, EdgeCrab MUST load it as a bundled plugin skill
+If a Hermes plugin root contains `SKILL.md`, Lingshu MUST load it as a bundled plugin skill
 using the same parsing, readiness, path-translation, `compatibility`, and
 `metadata.hermes.related_skills` rules as standalone Hermes skills.
 
@@ -374,18 +374,18 @@ Relative imports, `Path(__file__)` lookups, and reads from bundled `data/`, `ref
 `templates/`, or similar subdirectories MUST continue to work unchanged.
 
 For curated GitHub plugin sources whose repository contract explicitly includes repo-root
-support files required by plugins below that root, EdgeCrab MUST materialize those files
+support files required by plugins below that root, Lingshu MUST materialize those files
 into the installed plugin parent directory before first runtime use. This rule exists for
 repositories such as `42-evey/hermes-plugins`, where plugins may import or locate
 `evey_utils.py` from the repository root.
 
-EdgeCrab MUST NOT guess these support files from a bare local plugin directory. Automatic
+Lingshu MUST NOT guess these support files from a bare local plugin directory. Automatic
 materialization is only allowed when repository identity is explicit and the support-file
-contract is declared in EdgeCrab's curated source mapping.
+contract is declared in Lingshu's curated source mapping.
 
 #### 3.9.6 Minimum Hook Parity
 
-EdgeCrab MUST execute at minimum these Hermes hook names when the plugin registers them:
+Lingshu MUST execute at minimum these Hermes hook names when the plugin registers them:
 
 - `on_session_start`
 - `pre_llm_call`
@@ -403,12 +403,12 @@ because they are exercised by the upstream guide and real upstream plugins.
 
 ```
 Flat layout (simple skills):
-    ~/.edgecrab/skills/
+    ~/.lingshu/skills/
     └── my-skill/
         └── SKILL.md
 
 Nested category layout (Hermes convention):
-    ~/.edgecrab/skills/
+    ~/.lingshu/skills/
     └── github/
         └── github-issues/
             ├── SKILL.md
@@ -416,7 +416,7 @@ Nested category layout (Hermes convention):
                 └── issue-template.md
 ```
 
-EdgeCrab's scanner MUST walk both layouts. Detection algorithm:
+Lingshu's scanner MUST walk both layouts. Detection algorithm:
 
 ```
 for each entry in skills_dir:
@@ -430,7 +430,7 @@ Maximum scan depth: **2 levels below `skills/`**. Deeper nesting is not supporte
 
 ### 4.2 Allowed Supporting Subdirectories
 
-EdgeCrab MUST allow (not block on security scan) these subdirectories inside a skill root:
+Lingshu MUST allow (not block on security scan) these subdirectories inside a skill root:
 
 ```
 references/    Supporting documentation markdown files
@@ -482,12 +482,12 @@ This is identical to Hermes `VALID_NAME_RE = re.compile(r'^[a-z0-9][a-z0-9._-]*$
 
 ### 5.1 Canonical Names
 
-EdgeCrab's canonical trust level names are kept for internal consistency. The Hermes names
+Lingshu's canonical trust level names are kept for internal consistency. The Hermes names
 are valid aliases that MUST be accepted wherever a trust level is specified.
 
 ```
 +------------------+------------------+-------------------------------------------+
-| EdgeCrab Name    | Hermes Alias     | Semantics                                 |
+| Lingshu Name    | Hermes Alias     | Semantics                                 |
 +------------------+------------------+-------------------------------------------+
 | Official         | builtin          | Ships with the agent. Never scanned.      |
 | Trusted          | trusted          | Verified third-party (whitelist of repos).|
@@ -498,7 +498,7 @@ are valid aliases that MUST be accepted wherever a trust level is specified.
 ```
 
 **Parsing rule:** When reading `trust_level` from a hub index or lock file, map Hermes
-aliases to EdgeCrab canonical names before storing. Emit the Hermes alias form when
+aliases to Lingshu canonical names before storing. Emit the Hermes alias form when
 writing files that may be consumed back by Hermes (e.g., `lock.json`).
 
 ### 5.2 Install Policy Matrix
@@ -524,7 +524,7 @@ the full scan findings. In non-interactive mode `ask` → `block`.
 
 ```rust
 /// Matches Hermes TRUSTED_REPOS hardcoded set.
-/// EdgeCrab appends its own list but never removes these.
+/// Lingshu appends its own list but never removes these.
 const HERMES_TRUSTED_REPOS: &[&str] = &[
     "openai/skills",
     "anthropics/skills",
@@ -539,11 +539,11 @@ Skills fetched from these repos receive `Trusted` trust level automatically.
 
 ### 6.1 Hub Directory Layout
 
-EdgeCrab's hub state directory mirrors Hermes exactly (substituting `~/.edgecrab/` for
+Lingshu's hub state directory mirrors Hermes exactly (substituting `~/.lingshu/` for
 `~/.hermes/`):
 
 ```
-~/.edgecrab/skills/.hub/
+~/.lingshu/skills/.hub/
 ├── lock.json          # Provenance of hub-installed skills
 ├── taps.json          # User-added tap sources (registries)
 ├── quarantine/        # Staging area during install verification
@@ -563,7 +563,7 @@ const INDEX_CACHE_TTL_SECONDS: u64 = 3_600; // 1 hour — matches Hermes
 
 ### 6.3 lock.json Format
 
-The lock file records provenance for every hub-installed skill so EdgeCrab can detect
+The lock file records provenance for every hub-installed skill so Lingshu can detect
 out-of-band modifications and support `plugins lock`.
 
 ```jsonc
@@ -583,7 +583,7 @@ out-of-band modifications and support `plugins lock`.
 }
 ```
 
-EdgeCrab MUST be able to read a `lock.json` written by Hermes (which uses identical
+Lingshu MUST be able to read a `lock.json` written by Hermes (which uses identical
 schema under `~/.hermes/skills/.hub/lock.json`).
 
 ### 6.4 taps.json Format
@@ -605,16 +605,16 @@ schema under `~/.hermes/skills/.hub/lock.json`).
 }
 ```
 
-EdgeCrab MUST read Hermes-written `taps.json` without error.
+Lingshu MUST read Hermes-written `taps.json` without error.
 
 ### 6.5 Supported Hub Sources
 
-EdgeCrab MUST recognise (and fetch from) all sources that Hermes supports:
+Lingshu MUST recognise (and fetch from) all sources that Hermes supports:
 
 ```
 
-EdgeCrab MAY also ship extra curated sources that are not part of Hermes core, provided
-they are clearly labeled as EdgeCrab-curated additions. The current implementation includes
+Lingshu MAY also ship extra curated sources that are not part of Hermes core, provided
+they are clearly labeled as Lingshu-curated additions. The current implementation includes
 `hermes-evey` for `42-evey/hermes-plugins`.
 +---------------------+------------------------------------------+---------------+
 | source identifier   | Description                              | Trust default |
@@ -630,7 +630,7 @@ they are clearly labeled as EdgeCrab-curated additions. The current implementati
 ### 6.6 Skill Download Protocol (No ZIP Archives)
 
 **Important:** Hermes does NOT use ZIP archives. Skills are downloaded file-by-file via
-the GitHub Contents API. EdgeCrab MUST implement the same protocol.
+the GitHub Contents API. Lingshu MUST implement the same protocol.
 
 **GitHub Authentication (D-3) — 4-priority method chain:**
 
@@ -708,7 +708,7 @@ Append-only JSONL (one JSON object per line):
 
 ### 7.1 Threat Pattern Format
 
-EdgeCrab's security scanner MUST use threat patterns that are a strict superset of
+Lingshu's security scanner MUST use threat patterns that are a strict superset of
 Hermes `THREAT_PATTERNS`. Pattern tuple format (Hermes):
 
 ```
@@ -760,9 +760,9 @@ pub enum Category {
 
 ### 7.4 Minimum Required Threat Patterns
 
-EdgeCrab MUST ship with at minimum every pattern Hermes ships with. The canonical
+Lingshu MUST ship with at minimum every pattern Hermes ships with. The canonical
 Hermes patterns are in `tools/skills_guard.py` → `THREAT_PATTERNS`. Representative
-examples across all 12 categories (EdgeCrab must include all of them):
+examples across all 12 categories (Lingshu must include all of them):
 
 ```
 Pattern ID                  Severity  Category
@@ -770,7 +770,7 @@ Pattern ID                  Severity  Category
 env_exfil_curl              critical   exfiltration
 env_exfil_wget              critical   exfiltration
 hermes_env_access           high       exfiltration
-edgecrab_env_access         high       exfiltration   ← D-12: EdgeCrab-specific pattern
+lingshu_env_access         high       exfiltration   ← D-12: Lingshu-specific pattern
 context_exfil               high       exfiltration
 send_to_url                 high       exfiltration
 rm_rf_root                  critical   destructive
@@ -802,12 +802,12 @@ github_token_leaked         critical   credential_exposure
 openai_key_leaked           critical   credential_exposure
 ```
 
-**EdgeCrab-specific pattern (D-12):** `edgecrab_env_access` must fire on patterns that
-access `~/.edgecrab/.env` — this is the EdgeCrab equivalent of `hermes_env_access`. Both
-patterns must be present in the scanner since a Hermes skill converted to EdgeCrab may
+**Lingshu-specific pattern (D-12):** `lingshu_env_access` must fire on patterns that
+access `~/.lingshu/.env` — this is the Lingshu equivalent of `hermes_env_access`. Both
+patterns must be present in the scanner since a Hermes skill converted to Lingshu may
 reference either path. Pattern regex:
 ```
-~\/\.edgecrab\/\.env
+~\/\.lingshu\/\.env
 ```
 
 The full list is documented in `006_security.md` §4.
@@ -818,14 +818,14 @@ The full list is documented in `006_security.md` §4.
 
 ### 8.1 Home Directory References in Skill Content
 
-A Hermes skill may embed `~/.hermes/` paths in its instruction text. EdgeCrab MUST
+A Hermes skill may embed `~/.hermes/` paths in its instruction text. Lingshu MUST
 translate these on display without modifying the file on disk:
 
 ```
-~/.hermes/          →  ~/.edgecrab/
-~/.hermes/skills/   →  ~/.edgecrab/skills/
-~/.hermes/memories/ →  ~/.edgecrab/memories/
-~/.hermes/.env      →  ~/.edgecrab/.env
+~/.hermes/          →  ~/.lingshu/
+~/.hermes/skills/   →  ~/.lingshu/skills/
+~/.hermes/memories/ →  ~/.lingshu/memories/
+~/.hermes/.env      →  ~/.lingshu/.env
 ```
 
 Translation is applied to the skill body text **before** injecting it into the system
@@ -838,14 +838,14 @@ fn translate_hermes_paths(content: &str) -> Cow<str> {
     if !content.contains("~/.hermes/") {
         return Cow::Borrowed(content);
     }
-    Cow::Owned(content.replace("~/.hermes/", "~/.edgecrab/"))
+    Cow::Owned(content.replace("~/.hermes/", "~/.lingshu/"))
 }
 ```
 
 ### 8.2 Script References
 
 If a skill's body references a script via a relative path like `./scripts/run.sh`, the
-path is resolved relative to the skill's root directory. EdgeCrab MUST NOT attempt to
+path is resolved relative to the skill's root directory. Lingshu MUST NOT attempt to
 execute scripts referenced in skill body text automatically; they are executed only when
 the LLM invokes the `terminal` tool.
 
@@ -854,17 +854,17 @@ the LLM invokes the `terminal` tool.
 ## 9. Optional Skills Concept
 
 Hermes ships with an `optional-skills/` directory: skills that are bundled but not
-default-activated. EdgeCrab represents this via the `enabled: false` default in
+default-activated. Lingshu represents this via the `enabled: false` default in
 `config.yaml`:
 
 ```yaml
 plugins:
-  skills_dir: "~/.edgecrab/skills"
-  optional_skills_dir: "~/.edgecrab/optional-skills"  # mirrored from Hermes
+  skills_dir: "~/.lingshu/skills"
+  optional_skills_dir: "~/.lingshu/optional-skills"  # mirrored from Hermes
   optional_skills_enabled: []                           # explicit opt-in list
 ```
 
-When a user runs `/plugins install <name>` for an optional built-in, EdgeCrab MUST copy
+When a user runs `/plugins install <name>` for an optional built-in, Lingshu MUST copy
 the skill from `optional_skills_dir` into `skills_dir` (not fetch from network).
 
 An optional skill's `SKILL.md` uses identical format to a normal skill; there is no
@@ -875,7 +875,7 @@ frontmatter difference.
 ## 10. Data Flow Diagram
 
 ```
-Hermes SKILL.md                          EdgeCrab SkillManifest
+Hermes SKILL.md                          Lingshu SkillManifest
 --------------------                     --------------------------
 name: github-issues       parse          name: "github-issues"
 description: "..."   ------------->      description: "..."
@@ -902,13 +902,13 @@ metadata.hermes.
 | ID | Invariant | Verification |
 |----|-----------|-------------|
 | COMPAT-0 | Body after frontmatter must be non-empty after strip. | Unit test: SKILL.md with only frontmatter → `Err(EmptyBody)`. |
-| COMPAT-1 | Every SKILL.md that passes Hermes validation also passes EdgeCrab validation. | Unit test: load all skills from hermes-agent fixture dir. |
-| COMPAT-2 | SKILL.md files are never modified by EdgeCrab. | Test: checksum before/after load. |
-| COMPAT-3 | `lock.json` written by EdgeCrab is readable by Hermes without modification. | Integration test: round-trip read by Python fixture. |
-| COMPAT-4 | Trust level Hermes aliases are accepted in all EdgeCrab APIs. | Unit test: parse "trusted" → Trusted, "community" → Community, etc. |
+| COMPAT-1 | Every SKILL.md that passes Hermes validation also passes Lingshu validation. | Unit test: load all skills from hermes-agent fixture dir. |
+| COMPAT-2 | SKILL.md files are never modified by Lingshu. | Test: checksum before/after load. |
+| COMPAT-3 | `lock.json` written by Lingshu is readable by Hermes without modification. | Integration test: round-trip read by Python fixture. |
+| COMPAT-4 | Trust level Hermes aliases are accepted in all Lingshu APIs. | Unit test: parse "trusted" → Trusted, "community" → Community, etc. |
 | COMPAT-5 | Platform exclusion matches Hermes behaviour for all three OS values. | Property test: every combination of `platforms:` list and OS. |
 | COMPAT-6 | Size limits are bit-identical to Hermes constants. | Compile-time `static_assert`-style check in test module. |
-| COMPAT-7 | `~/.hermes/` references in skill body are translated before prompt injection. | Unit test: skill body with `~/.hermes/` emits `~/.edgecrab/`. |
+| COMPAT-7 | `~/.hermes/` references in skill body are translated before prompt injection. | Unit test: skill body with `~/.hermes/` emits `~/.lingshu/`. |
 | COMPAT-8 | `setup.collect_secrets` triggers credential wizard in interactive mode; `UNSUPPORTED` in remote backends. | Integration test with mock terminal + mock backend env var. |
 | COMPAT-9 | `metadata.hermes.related_skills` appears in `/plugins info` output. | CLI snapshot test. |
 | COMPAT-10 | `scripts/` is an allowed subdir and its contents are not blocked. | Unit test: security scan passes a skill with `scripts/helper.sh`. |
@@ -917,7 +917,7 @@ metadata.hermes.
 | COMPAT-13 | A guide-style Hermes plugin can read bundled data files and execute `post_tool_call`. | CLI E2E test runs calculator plugin and verifies hook side effect. |
 | COMPAT-14 | A real upstream Hermes plugin installs and executes through the CLI. | CLI E2E test installs `plugins/memory/holographic`. |
 | COMPAT-15 | A pip-installed Hermes entry-point plugin is discovered through the selected Python runtime. | CLI E2E test installs a local wheel into a temp venv and verifies `plugins list`. |
-| COMPAT-16 | `ctx.register_cli_command()` is exposed as a real top-level EdgeCrab CLI command. | CLI E2E test runs `edgecrab entry-demo status`. |
+| COMPAT-16 | `ctx.register_cli_command()` is exposed as a real top-level Lingshu CLI command. | CLI E2E test runs `lingshu entry-demo status`. |
 | COMPAT-17 | Hermes `pre_api_request` and `post_api_request` hooks fire around provider calls. | Core integration test records both hooks from a Hermes plugin. |
 | COMPAT-18 | CLI session boundary hooks fire for reset/finalize. | Core integration test verifies `on_session_reset` and `on_session_finalize`. |
 | COMPAT-19 | Hermes memory-provider `cli.py register_cli(subparser)` is exposed through the compatibility bridge. | Integration test invokes real upstream `honcho` CLI help through the installed bundle. |
@@ -929,7 +929,7 @@ metadata.hermes.
 
 ## 12. Implementation Checklist
 
-Use this checklist when submitting a PR for the compatibility layer in `edgecrab-plugins`:
+Use this checklist when submitting a PR for the compatibility layer in `lingshu-plugins`:
 
 - [ ] `SkillManifest` struct has all fields from §3
 - [ ] `parse_skill_manifest()` normalises `prerequisites.env_vars` into `required_environment_variables` 
@@ -957,11 +957,11 @@ Use this checklist when submitting a PR for the compatibility layer in `edgecrab
 - [ ] `setup.help` used as fallback when individual entry has no help/url (§3.6, D-11)
 - [ ] `SkillReadinessStatus` enum: Available/SetupNeeded/Unsupported (§3.6, D-9)
 - [ ] `REMOTE_ENV_BACKENDS` suppresses wizard and marks `Unsupported` (§3.6, D-10)
-- [ ] `edgecrab_env_access` threat pattern present in scanner (§7.4, D-12)
+- [ ] `lingshu_env_access` threat pattern present in scanner (§7.4, D-12)
 - [ ] Non-empty body required after frontmatter (§7.4, D-7)
 - [ ] `metadata.hermes.related_skills` displayed in info command (§3.7)
 - [ ] Hermes entry-point plugins discovered from `hermes_agent.plugins`
-- [ ] `ctx.register_cli_command()` surfaced as `edgecrab <plugin-command> ...`
+- [ ] `ctx.register_cli_command()` surfaced as `lingshu <plugin-command> ...`
 - [ ] Hermes `VALID_HOOKS` set wired in CLI runtime
 - [ ] Hermes hub indexing includes upstream `plugins/...` directories
 - [ ] All 23 COMPAT-* invariants covered by tests
@@ -982,7 +982,7 @@ Use this checklist when submitting a PR for the compatibility layer in `edgecrab
 | `007_registry.md` | PluginRegistry — how skills are loaded at runtime |
 | `009_discovery_hub.md` | Hub protocol — download, index, cache |
 | `011_config_schema.md` | `plugins:` config section, env var resolution |
-| `012_crate_structure.md` | `edgecrab-plugins` crate, module layout |
+| `012_crate_structure.md` | `lingshu-plugins` crate, module layout |
 | hermes `tools/skills_tool.py` | Ground truth for SKILL.md parsing logic |
 | hermes `tools/skills_hub.py` | Ground truth for hub file layout and SkillBundle |
 | hermes `tools/skills_guard.py` | Ground truth for trust levels and threat patterns |

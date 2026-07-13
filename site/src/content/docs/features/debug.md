@@ -1,11 +1,11 @@
 ---
 title: Debug & Dump
-description: Diagnostic dump for EdgeCrab sessions, configuration, and API key status. Grounded in crates/edgecrab-cli/src/dump_cmd.rs.
+description: Diagnostic dump for Lingshu sessions, configuration, and API key status. Grounded in crates/lingshu-cli/src/dump_cmd.rs.
 sidebar:
   order: 15
 ---
 
-The `/dump` (aliased as `/debug`) slash command produces a comprehensive diagnostic snapshot of the current EdgeCrab session state.
+The `/dump` (aliased as `/debug`) slash command produces a comprehensive diagnostic snapshot of the current Lingshu session state.
 
 ---
 
@@ -59,6 +59,6 @@ Dump output is intentionally plain text (no ANSI escape codes) so it can be copy
 The dump is also available via the CLI subcommand:
 
 ```bash
-edgecrab dump              # print to stdout
-edgecrab dump --show-keys  # include redacted key values
+lingshu dump              # print to stdout
+lingshu dump --show-keys  # include redacted key values
 ```

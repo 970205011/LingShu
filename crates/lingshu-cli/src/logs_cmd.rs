@@ -9,7 +9,7 @@ use crate::logging::{
 };
 
 pub fn run(command: LogsCommand) -> anyhow::Result<()> {
-    let home = edgecrab_core::edgecrab_home();
+    let home = lingshu_core::lingshu_home();
     match command {
         LogsCommand::List => list_logs(&home),
         LogsCommand::Path { name } => {
@@ -76,7 +76,7 @@ fn tail_log(home: &std::path::Path, name: Option<&str>, lines: usize) -> anyhow:
     {
         let _ = lines;
         anyhow::bail!(
-            "Live log following is only supported on Unix in this build. Use `edgecrab logs show` instead."
+            "Live log following is only supported on Unix in this build. Use `lingshu logs show` instead."
         )
     }
 }

@@ -1,18 +1,18 @@
 ---
 title: Configuration
-description: Complete configuration reference for EdgeCrab — directory layout, config precedence, all config.yaml sections, and LINGSHU_* environment variables. Grounded in crates/edgecrab-core/src/config.rs.
+description: Complete configuration reference for Lingshu — directory layout, config precedence, all config.yaml sections, and LINGSHU_* environment variables. Grounded in crates/lingshu-core/src/config.rs.
 sidebar:
   order: 2
 ---
 
-All EdgeCrab settings live in `~/.edgecrab/`. Configuration is layered — later entries override earlier ones, so you can set-and-forget in `config.yaml` and override per-invocation from the shell.
+All Lingshu settings live in `~/.lingshu/`. Configuration is layered — later entries override earlier ones, so you can set-and-forget in `config.yaml` and override per-invocation from the shell.
 
 ---
 
 ## Directory Structure
 
 ```
-~/.edgecrab/
+~/.lingshu/
 ├── config.yaml       # All settings (model, terminal, compression, memory, etc.)
 ├── .env              # API keys and secrets
 ├── SOUL.md           # Primary agent identity (slot #1 in system prompt)
@@ -31,7 +31,7 @@ All EdgeCrab settings live in `~/.edgecrab/`. Configuration is layered — later
 Override the home directory with `LINGSHU_HOME`:
 
 ```bash
-export LINGSHU_HOME=/opt/edgecrab
+export LINGSHU_HOME=/opt/lingshu
 ```
 
 ---
@@ -39,11 +39,11 @@ export LINGSHU_HOME=/opt/edgecrab
 ## Managing Configuration
 
 ```bash
-edgecrab config show         # print active config as YAML
-edgecrab config edit         # open config.yaml in $EDITOR
-edgecrab config set <key> <value>
-edgecrab config path         # print path to config.yaml
-edgecrab config env-path     # print path to .env
+lingshu config show         # print active config as YAML
+lingshu config edit         # open config.yaml in $EDITOR
+lingshu config set <key> <value>
+lingshu config path         # print path to config.yaml
+lingshu config env-path     # print path to .env
 ```
 
 The `set` command routes automatically — non-secret values go to `config.yaml`, API keys and tokens go to `.env`.
@@ -55,7 +55,7 @@ The `set` command routes automatically — non-secret values go to `config.yaml`
 Settings resolve from lowest to highest priority:
 
 1. **Compiled defaults** — `AppConfig::default()` in `config.rs`
-2. **`~/.edgecrab/config.yaml`** — your primary config file
+2. **`~/.lingshu/config.yaml`** — your primary config file
 3. **`LINGSHU_*` environment variables** — override specific keys at runtime
 4. **CLI flags** — `--model`, `--toolset`, etc. (highest priority, per-invocation)
 
@@ -68,7 +68,7 @@ Secrets (API keys, bot tokens) go in `.env`. Everything else goes in `config.yam
 ## Model Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 model:
   default: "openai/gpt-4o"  # Default model
   max_iterations: 90           # Max tool call iterations per conversation
@@ -115,8 +115,8 @@ last-chance expert and aggregator fallback if a saved MoA roster is stale.
 Override model per-invocation:
 
 ```bash
-edgecrab --model copilot/gpt-4.1-mini "quick question"
-edgecrab -m ollama/llama3.3 "offline task"
+lingshu --model copilot/gpt-4.1-mini "quick question"
+lingshu -m ollama/llama3.3 "offline task"
 ```
 
 ---
@@ -140,9 +140,9 @@ tools:
 Override toolsets per-invocation:
 
 ```bash
-edgecrab --toolset coding "implement the feature"
-edgecrab --toolset file,terminal "run tests and fix"
-edgecrab --toolset all "maximum capability"
+lingshu --toolset coding "implement the feature"
+lingshu --toolset file,terminal "run tests and fix"
+lingshu --toolset all "maximum capability"
 ```
 
 ---
@@ -169,7 +169,7 @@ memory:
 Disable memory for a single session:
 
 ```bash
-edgecrab --skip-memory "no memory this session"
+lingshu --skip-memory "no memory this session"
 ```
 
 ---
@@ -313,16 +313,16 @@ mcp_servers:
 Manage without editing YAML:
 
 ```bash
-edgecrab mcp list
-edgecrab mcp add github npx -y @modelcontextprotocol/server-github
-edgecrab mcp remove github
+lingshu mcp list
+lingshu mcp add github npx -y @modelcontextprotocol/server-github
+lingshu mcp remove github
 ```
 
 ---
 
 ## Context Compression
 
-EdgeCrab automatically compresses long conversations to stay within the model's context window:
+Lingshu automatically compresses long conversations to stay within the model's context window:
 
 ```yaml
 compression:
@@ -380,7 +380,7 @@ display:
   show_status_bar: true        # show the bottom status bar
   check_for_updates: true      # show startup notice when a newer release exists
   update_check_interval_hours: 24  # refresh cadence for background update checks
-  skin: "default"              # skin name from ~/.edgecrab/skin.yaml
+  skin: "default"              # skin name from ~/.lingshu/skin.yaml
 ```
 
 Built-in personalities: `helpful`, `concise`, `technical`, `kawaii`, `pirate`, `philosopher`, `hype`, `shakespeare`, `noir`, `catgirl`, `creative`, `teacher`, `surfer`, `uwu`.
@@ -552,7 +552,7 @@ Key `LINGSHU_*` variables (applied via `apply_env_overrides` in `config.rs`):
 | `LINGSHU_TTS_PROVIDER` | `tts.provider` | TTS provider override |
 | `LINGSHU_TTS_VOICE` | `tts.voice` | TTS voice override |
 | `LINGSHU_REASONING_EFFORT` | `reasoning_effort` | Reasoning effort level |
-| `LINGSHU_HOME` | — | Override `~/.edgecrab` home directory |
+| `LINGSHU_HOME` | — | Override `~/.lingshu` home directory |
 | `LINGSHU_MANAGED` | `security.managed_mode` | Block config writes (`1` to enable) |
 | `TELEGRAM_BOT_TOKEN` | `gateway.telegram.enabled` | Auto-enable Telegram |
 | `DISCORD_BOT_TOKEN` | `gateway.discord.enabled` | Auto-enable Discord |

@@ -49,7 +49,7 @@ sidebar:
 
 ```rust
 //! examples/multi_agent.rs
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
@@ -110,7 +110,7 @@ async fn main() -> Result<(), SdkError> {
 ```python
 # examples/multi_agent_pipeline.py
 import asyncio
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 async def main():
     coordinator = AsyncAgent(
@@ -163,7 +163,7 @@ if __name__ == "__main__":
 
 ```typescript
 // examples/multi_agent_pipeline.mjs
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const coordinator = new Agent({
   model: 'openai/gpt-4o',

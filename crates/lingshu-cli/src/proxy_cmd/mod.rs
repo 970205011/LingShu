@@ -1,4 +1,4 @@
-//! `edgecrab proxy` — polished CLI for the OpenAI-compatible inference bridge.
+//! `lingshu proxy` — polished CLI for the OpenAI-compatible inference bridge.
 
 mod context;
 mod doctor;
@@ -6,8 +6,8 @@ mod print;
 mod setup;
 
 use anyhow::{Context, Result, bail};
-use edgecrab_proxy::write_proxy_token;
-use edgecrab_proxy::{ProxyRunOptions, client_snippet, resolve_recipe, run_server};
+use lingshu_proxy::write_proxy_token;
+use lingshu_proxy::{ProxyRunOptions, client_snippet, resolve_recipe, run_server};
 
 use crate::cli_args::{ProxyCommand, ProxyTokenCommand};
 
@@ -37,7 +37,7 @@ fn run_overview() -> Result<()> {
     println!();
     let session = ProxySession::load()?;
     println!("{}", crate::proxy_hub::format_status(&session));
-    println!("\nTip: /proxy in TUI  ·  edgecrab proxy setup grok");
+    println!("\nTip: /proxy in TUI  ·  lingshu proxy setup grok");
     Ok(())
 }
 
@@ -54,14 +54,14 @@ async fn run_start(
     let forward_only = if let Some(p) = provider {
         let key = p.trim().to_ascii_lowercase();
         if let Some(recipe) = resolve_recipe(&key) {
-            edgecrab_proxy::apply_recipe(&mut session.app.proxy, recipe);
+            lingshu_proxy::apply_recipe(&mut session.app.proxy, recipe);
             session.save_mut().ok();
         }
         if !session.proxy().forward_upstreams.contains_key(&key) {
             let available = session.upstream_keys().join(", ");
             bail!(
-                "unknown forward upstream '{key}'. Run `edgecrab proxy enable {key}` or \
-                 `edgecrab proxy setup`. Configured: [{available}]"
+                "unknown forward upstream '{key}'. Run `lingshu proxy enable {key}` or \
+                 `lingshu proxy setup`. Configured: [{available}]"
             );
         }
         session.app.proxy.default_forward_upstream = Some(key.clone());
@@ -112,7 +112,7 @@ async fn run_start(
 
     eprintln!(
         "\n╔══════════════════════════════════════════════════════╗\n\
-         ║  EdgeCrab proxy                                      ║\n\
+         ║  Lingshu proxy                                      ║\n\
          ╚══════════════════════════════════════════════════════╝\n\
          \x20 Listen:  {}\n\
          \x20 Mode:    {mode_hint}\n\
@@ -148,7 +148,7 @@ async fn run_start(
 fn run_status() -> Result<()> {
     let session = ProxySession::load()?;
     println!("{}", crate::proxy_hub::format_status(&session));
-    println!("TUI: /proxy  ·  CLI: edgecrab proxy doctor | setup grok | start --provider xai");
+    println!("TUI: /proxy  ·  CLI: lingshu proxy doctor | setup grok | start --provider xai");
     Ok(())
 }
 
@@ -158,17 +158,17 @@ fn run_upstreams() -> Result<()> {
     if keys.is_empty() {
         println!("No forward upstreams in config.\n");
         println!("Quick enable:");
-        for line in edgecrab_proxy::builtin_upstream_catalog_lines() {
+        for line in lingshu_proxy::builtin_upstream_catalog_lines() {
             println!("{line}");
         }
         return Ok(());
     }
     println!("Forward upstreams (Mode A):\n");
-    for line in edgecrab_proxy::format_upstream_status_table(session.proxy()) {
+    for line in lingshu_proxy::format_upstream_status_table(session.proxy()) {
         println!("{line}");
     }
     println!(
-        "\nStart: edgecrab proxy start --provider <name>\n\
+        "\nStart: lingshu proxy start --provider <name>\n\
          Alias: proxy.model_aliases.<name> → forward:<name>"
     );
     Ok(())
@@ -187,17 +187,17 @@ fn run_token(command: ProxyTokenCommand) -> Result<()> {
         ProxyTokenCommand::Show { show } => {
             if !path.exists() {
                 bail!(
-                    "no proxy token at {} — run `edgecrab proxy token set`",
+                    "no proxy token at {} — run `lingshu proxy token set`",
                     path.display()
                 );
             }
             if show {
                 let value =
-                    edgecrab_proxy::load_proxy_token(path).map_err(|e| anyhow::anyhow!("{e}"))?;
+                    lingshu_proxy::load_proxy_token(path).map_err(|e| anyhow::anyhow!("{e}"))?;
                 println!("{value}");
             } else {
                 println!(
-                    "Proxy token at {} (use `edgecrab proxy token show --show`)",
+                    "Proxy token at {} (use `lingshu proxy token show --show`)",
                     path.display()
                 );
             }

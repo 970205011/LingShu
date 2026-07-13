@@ -11,8 +11,8 @@ use anyhow::{Context, Result, bail};
 use serde_json::{Map, Value, json};
 
 const VSCODE_SETTINGS_KEY: &str = "acpClient.agents";
-const ACP_AGENT_DISPLAY_NAME: &str = "EdgeCrab";
-const ACP_AGENT_COMMAND: &str = "edgecrab";
+const ACP_AGENT_DISPLAY_NAME: &str = "Lingshu";
+const ACP_AGENT_COMMAND: &str = "lingshu";
 
 pub fn run_init(workspace: Option<PathBuf>, force: bool) -> Result<()> {
     let workspace = resolve_workspace(workspace)?;
@@ -70,7 +70,7 @@ fn resolve_workspace(workspace: Option<PathBuf>) -> Result<PathBuf> {
 }
 
 fn init_workspace(workspace: &Path, force: bool) -> Result<InitPlan> {
-    let registry_dir = workspace.join(".edgecrab").join("acp_registry");
+    let registry_dir = workspace.join(".lingshu").join("acp_registry");
     let manifest_path = registry_dir.join("agent.json");
     let settings_path = workspace.join(".vscode").join("settings.json");
 
@@ -122,7 +122,7 @@ fn init_workspace(workspace: &Path, force: bool) -> Result<InitPlan> {
 fn build_manifest() -> Value {
     json!({
         "name": ACP_AGENT_DISPLAY_NAME,
-        "description": "EdgeCrab — an ACP-compatible agent with file, terminal, and skill tools. Launched as a child process and communicates via JSON-RPC 2.0 over stdio.",
+        "description": "Lingshu — an ACP-compatible agent with file, terminal, and skill tools. Launched as a child process and communicates via JSON-RPC 2.0 over stdio.",
         "version": env!("CARGO_PKG_VERSION"),
         "launch": {
             "type": "command",
@@ -146,7 +146,7 @@ fn build_manifest() -> Value {
                 "example": [
                     {
                         "name": ACP_AGENT_DISPLAY_NAME,
-                        "registryDir": "/path/to/workspace/.edgecrab/acp_registry"
+                        "registryDir": "/path/to/workspace/.lingshu/acp_registry"
                     }
                 ]
             }
@@ -202,7 +202,7 @@ fn upsert_vscode_agent(mut settings: Value, registry_dir: &Path) -> Value {
     existing_agents.retain(|agent| {
         !matches!(
             agent.get("name").and_then(Value::as_str),
-            Some("edgecrab" | "EdgeCrab")
+            Some("lingshu" | "Lingshu")
         )
     });
     existing_agents.push(entry);
@@ -239,7 +239,7 @@ mod tests {
         )
         .expect("manifest json");
         assert_eq!(manifest["name"], ACP_AGENT_DISPLAY_NAME);
-        assert_eq!(manifest["launch"]["command"], "edgecrab acp");
+        assert_eq!(manifest["launch"]["command"], "lingshu acp");
 
         let settings: Value = serde_json::from_str(
             &fs::read_to_string(&result.settings_path).expect("settings text"),
@@ -254,7 +254,7 @@ mod tests {
             agents[0]["registryDir"],
             workspace
                 .path()
-                .join(".edgecrab")
+                .join(".lingshu")
                 .join("acp_registry")
                 .to_string_lossy()
                 .as_ref()
@@ -272,8 +272,8 @@ mod tests {
   "editor.formatOnSave": true,
   "acpClient.agents": [
     {"name": "existing", "registryDir": "/tmp/existing"},
-    {"name": "edgecrab", "registryDir": "/tmp/old"},
-    {"name": "EdgeCrab", "registryDir": "/tmp/older"}
+    {"name": "lingshu", "registryDir": "/tmp/old"},
+    {"name": "Lingshu", "registryDir": "/tmp/older"}
   ]
 }
 "#,

@@ -2,7 +2,7 @@
 
 ## Functional
 
-- [x] `edgecrab proxy start --port 11434` starts a localhost server.
+- [x] `lingshu proxy start --port 11434` starts a localhost server.
 - [x] `curl http://127.0.0.1:11434/v1/models` returns OpenAI-shape JSON
       with the configured aliases (e2e + unit).
 - [ ] OpenAI Python SDK against live Anthropic backend (manual / CI with keys).
@@ -27,8 +27,8 @@
 
 ## Code Quality
 
-- [x] `cargo clippy -p edgecrab-proxy -- -D warnings`.
-- [x] `cargo test -p edgecrab-proxy` — incl. Nous quarantine e2e + grok/xAI OAuth + CLI/slash e2e.
+- [x] `cargo clippy -p lingshu-proxy -- -D warnings`.
+- [x] `cargo test -p lingshu-proxy` — incl. Nous quarantine e2e + grok/xAI OAuth + CLI/slash e2e.
 - [x] Nous Hermes parity: inference URL allowlist, terminal refresh quarantine, auth.json flock, start preflight.
 - [x] Wire translators pure in `wire/messages.rs`, `wire/sse.rs` (no I/O).
 

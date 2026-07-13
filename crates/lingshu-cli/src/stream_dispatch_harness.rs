@@ -2,7 +2,7 @@
 
 use std::time::Instant;
 
-use edgecrab_core::StreamEvent;
+use lingshu_core::StreamEvent;
 
 use crate::stream_bridge::{
     apply_activity_notice, apply_llm_wait_progress, apply_reasoning_delta, apply_subagent_detail,
@@ -11,7 +11,7 @@ use crate::stream_bridge::{
 };
 use crate::tool_display::extract_tool_preview;
 use crate::turn_activity::{ActivityTone, TurnActivityState};
-use edgecrab_tools::tool_progress_tail::format_tail_from_text;
+use lingshu_tools::tool_progress_tail::format_tail_from_text;
 
 /// Test harness: `StreamEvent` → shelf activity (Hermes `turnController` unit tests).
 #[allow(dead_code)] // consumed by `#[cfg(test)]` module in this binary crate
@@ -139,7 +139,7 @@ impl TurnStreamHarness {
                     &provider,
                     elapsed_secs,
                     has_tools,
-                    edgecrab_tools::tool_progress_tail::LlmWaitContext {
+                    lingshu_tools::tool_progress_tail::LlmWaitContext {
                         prompt_tokens_estimated,
                         context_length,
                         prefill_pct,
@@ -190,7 +190,7 @@ mod tests {
 
         let stdout = (1..=6)
             .map(|n| format!("line{n}"))
-            .chain(["   Compiling edgecrab v0.9.0".into()])
+            .chain(["   Compiling lingshu v0.9.0".into()])
             .collect::<Vec<_>>()
             .join("\n");
         h.apply(
@@ -206,7 +206,7 @@ mod tests {
             .tool_row("tc1")
             .and_then(|r| r.detail.as_deref())
             .unwrap_or("");
-        assert!(detail.contains("Compiling edgecrab"));
+        assert!(detail.contains("Compiling lingshu"));
         assert!(!detail.contains("line1"));
 
         h.apply(

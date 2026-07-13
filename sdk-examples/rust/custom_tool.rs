@@ -4,11 +4,11 @@
 //! cargo run --example custom_tool
 //! ```
 
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 /// Get the current weather for a city.
-#[edgecrab_tool(name = "get_weather", toolset = "demo", emoji = "🌤️")]
-async fn get_weather(city: String) -> Result<String, edgecrab_types::ToolError> {
+#[lingshu_tool(name = "get_weather", toolset = "demo", emoji = "🌤️")]
+async fn get_weather(city: String) -> Result<String, lingshu_types::ToolError> {
     Ok(format!("The weather in {city} is sunny and 22°C."))
 }
 

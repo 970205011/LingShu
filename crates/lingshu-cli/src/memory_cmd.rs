@@ -14,7 +14,7 @@ pub fn run(command: MemoryCommand) -> anyhow::Result<()> {
 }
 
 fn memories_dir() -> PathBuf {
-    edgecrab_core::edgecrab_home().join("memories")
+    lingshu_core::lingshu_home().join("memories")
 }
 
 fn resolve_targets(target: Option<&str>) -> anyhow::Result<Vec<(&'static str, PathBuf)>> {
@@ -56,7 +56,7 @@ fn edit_memory(target: Option<&str>) -> anyhow::Result<()> {
     let target = target.unwrap_or("memory");
     let targets = resolve_targets(Some(target))?;
     if targets.len() != 1 {
-        anyhow::bail!("`edgecrab memory edit` accepts one target: memory or user");
+        anyhow::bail!("`lingshu memory edit` accepts one target: memory or user");
     }
     let (_, path) = &targets[0];
     if let Some(parent) = path.parent() {

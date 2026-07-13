@@ -1,12 +1,12 @@
 # Spec 14: Stale Stream Detection
 
 **Priority:** P1 — High
-**Crate:** `edgecrab-core` (conversation.rs)
+**Crate:** `lingshu-core` (conversation.rs)
 **Cross-ref:** [09-assessment-round2.md](09-assessment-round2.md) Gap 5
 
 ## Problem
 
-EdgeCrab has `STREAM_FIRST_CHUNK_TIMEOUT = 20s` for the first chunk, but
+Lingshu has `STREAM_FIRST_CHUNK_TIMEOUT = 20s` for the first chunk, but
 **no timeout between subsequent chunks**. A hung connection after the first
 chunk holds the loop forever.
 
@@ -53,7 +53,7 @@ const STREAM_INTER_CHUNK_TIMEOUT: Duration = Duration::from_millis(100);
 
 ## Implementation
 
-**File:** `crates/edgecrab-core/src/conversation.rs`
+**File:** `crates/lingshu-core/src/conversation.rs`
 **Location:** Inside the streaming chunk collection loop.
 
 The streaming loop already uses `tokio::select!` with the first-chunk

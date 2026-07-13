@@ -4,21 +4,21 @@ use std::sync::Arc;
 
 use pyo3::prelude::*;
 
-use edgecrab_sdk_core::{MemoryManager, SdkAgent};
+use lingshu_sdk_core::{MemoryManager, SdkAgent};
 
 use crate::config::PyConfig;
 use crate::error::sdk_err;
 use crate::types::{PyConversationResult, PySessionSearchHit, PySessionSummary, PyStreamEvent};
 
 /// Extract text content from a Message's content field.
-fn content_to_string(content: &Option<edgecrab_sdk_core::Content>) -> Option<String> {
+fn content_to_string(content: &Option<lingshu_sdk_core::Content>) -> Option<String> {
     match content {
-        Some(edgecrab_sdk_core::Content::Text(s)) => Some(s.clone()),
-        Some(edgecrab_sdk_core::Content::Parts(parts)) => {
+        Some(lingshu_sdk_core::Content::Text(s)) => Some(s.clone()),
+        Some(lingshu_sdk_core::Content::Parts(parts)) => {
             let texts: Vec<&str> = parts
                 .iter()
                 .filter_map(|p| match p {
-                    edgecrab_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
+                    lingshu_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
                     _ => None,
                 })
                 .collect();
@@ -32,7 +32,7 @@ fn content_to_string(content: &Option<edgecrab_sdk_core::Content>) -> Option<Str
     }
 }
 
-/// The EdgeCrab Agent — build and interact with autonomous AI agents.
+/// The Lingshu Agent — build and interact with autonomous AI agents.
 ///
 /// Usage (sync):
 ///     agent = Agent("anthropic/claude-sonnet-4")
@@ -359,7 +359,7 @@ impl PyAgent {
         // Convert simple string messages into user Messages
         let hist = history.map(|msgs| {
             msgs.into_iter()
-                .map(|text| edgecrab_sdk_core::Message::user(&text))
+                .map(|text| lingshu_sdk_core::Message::user(&text))
                 .collect::<Vec<_>>()
         });
         let result = self

@@ -1,11 +1,11 @@
 ---
 title: HTTP Proxy
-description: Configure outbound HTTP proxy for EdgeCrab. Grounded in crates/edgecrab-security/src/proxy.rs.
+description: Configure outbound HTTP proxy for Lingshu. Grounded in crates/lingshu-security/src/proxy.rs.
 sidebar:
   order: 11
 ---
 
-EdgeCrab supports routing outbound HTTP requests through an HTTP/HTTPS proxy. This is useful for corporate networks, VPNs, or when you need to inspect/audit outbound traffic.
+Lingshu supports routing outbound HTTP requests through an HTTP/HTTPS proxy. This is useful for corporate networks, VPNs, or when you need to inspect/audit outbound traffic.
 
 ---
 
@@ -24,7 +24,7 @@ All outbound requests from web tools, gateway adapters, and LLM API calls will r
 
 ## How It Works
 
-The proxy configuration is applied at the `edgecrab-security` crate level via `build_ssrf_client()`. This ensures:
+The proxy configuration is applied at the `lingshu-security` crate level via `build_ssrf_client()`. This ensures:
 
 - All HTTP clients share the same proxy settings
 - SSRF guards still apply (requests to private IPs are blocked even through a proxy)

@@ -6,7 +6,7 @@ Multi-platform delivery: adapters, session model, operator features.
 
 ## Built-in platform adapters
 
-### EdgeCrab (`edgecrab-gateway/src/`)
+### Lingshu (`lingshu-gateway/src/`)
 
 17 `PlatformAdapter` implementations:
 
@@ -53,7 +53,7 @@ Multi-platform delivery: adapters, session model, operator features.
 
 ## Platform coverage verdict
 
-| Region / channel | Hermes | EdgeCrab |
+| Region / channel | Hermes | Lingshu |
 |------------------|--------|----------|
 | Western chat (TG/Discord/Slack) | A | A |
 | WhatsApp / Signal / SMS | A | A |
@@ -73,7 +73,7 @@ Multi-platform delivery: adapters, session model, operator features.
 
 ## Gateway subsystems
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Session manager | `gateway/session.py` | `session.rs` |
 | Stream editing (typing…) | Yes | `stream_consumer.rs` (300ms throttle) |
@@ -82,7 +82,7 @@ Multi-platform delivery: adapters, session model, operator features.
 | DM pairing codes | `pairing.py` | `pairing.rs` |
 | Cross-session mirror | `mirror.py` | `mirror.rs` |
 | Channel directory | Partial | `channel_directory.rs` |
-| Lifecycle hooks | `hooks.py` + scripts | `hooks.rs` + `~/.edgecrab/hooks/` |
+| Lifecycle hooks | `hooks.py` + scripts | `hooks.rs` + `~/.lingshu/hooks/` |
 | Voice delivery (TTS) | Yes | `voice_delivery.rs` |
 | Webhook subscriptions | Partial | `webhook_subscriptions.rs` |
 | **Circuit breaker / pause platform** | **`/platform pause`** | Partial |
@@ -91,7 +91,7 @@ Multi-platform delivery: adapters, session model, operator features.
 | Second message mode | `/busy` | `second_message_mode` config |
 | Session handoff CLI→chat | `/handoff` | `platform_handoff.rs` (spec 005) |
 
-**Verdict:** **Hermes leads resilience ops** (circuit breaker, backfill). **EdgeCrab leads handoff + stream consumer polish**.
+**Verdict:** **Hermes leads resilience ops** (circuit breaker, backfill). **Lingshu leads handoff + stream consumer polish**.
 
 ---
 
@@ -110,18 +110,18 @@ Both support:
 
 ## Gateway config split
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Separate gateway yaml | `gateway-config.yaml` | Unified `config.yaml` `gateway:` |
 | Profile-scoped gateway | Yes | Profiles supported |
 
-**Verdict:** **≠** — Hermes separates operator config; EdgeCrab simplifies.
+**Verdict:** **≠** — Hermes separates operator config; Lingshu simplifies.
 
 ---
 
 ## Grades
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Core platforms | A | A |
 | Long-tail platforms | A | C |

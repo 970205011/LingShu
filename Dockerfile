@@ -19,22 +19,22 @@ WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
 
 # Copy all crate manifests for dependency resolution
-COPY crates/edgecrab-command-catalog/Cargo.toml crates/edgecrab-command-catalog/
-COPY crates/edgecrab-types/Cargo.toml           crates/edgecrab-types/
-COPY crates/edgecrab-security/Cargo.toml        crates/edgecrab-security/
-COPY crates/edgecrab-state/Cargo.toml           crates/edgecrab-state/
-COPY crates/edgecrab-plugins/Cargo.toml         crates/edgecrab-plugins/
-COPY crates/edgecrab-cron/Cargo.toml            crates/edgecrab-cron/
-COPY crates/edgecrab-lsp/Cargo.toml             crates/edgecrab-lsp/
-COPY crates/edgecrab-tools/Cargo.toml           crates/edgecrab-tools/
-COPY crates/edgecrab-core/Cargo.toml            crates/edgecrab-core/
-COPY crates/edgecrab-cli/Cargo.toml             crates/edgecrab-cli/
-COPY crates/edgecrab-gateway/Cargo.toml         crates/edgecrab-gateway/
-COPY crates/edgecrab-acp/Cargo.toml             crates/edgecrab-acp/
-COPY crates/edgecrab-migrate/Cargo.toml         crates/edgecrab-migrate/
-COPY crates/edgecrab-sdk-core/Cargo.toml        crates/edgecrab-sdk-core/
-COPY crates/edgecrab-sdk-macros/Cargo.toml      crates/edgecrab-sdk-macros/
-COPY crates/edgecrab-sdk/Cargo.toml             crates/edgecrab-sdk/
+COPY crates/lingshu-command-catalog/Cargo.toml crates/lingshu-command-catalog/
+COPY crates/lingshu-types/Cargo.toml           crates/lingshu-types/
+COPY crates/lingshu-security/Cargo.toml        crates/lingshu-security/
+COPY crates/lingshu-state/Cargo.toml           crates/lingshu-state/
+COPY crates/lingshu-plugins/Cargo.toml         crates/lingshu-plugins/
+COPY crates/lingshu-cron/Cargo.toml            crates/lingshu-cron/
+COPY crates/lingshu-lsp/Cargo.toml             crates/lingshu-lsp/
+COPY crates/lingshu-tools/Cargo.toml           crates/lingshu-tools/
+COPY crates/lingshu-core/Cargo.toml            crates/lingshu-core/
+COPY crates/lingshu-cli/Cargo.toml             crates/lingshu-cli/
+COPY crates/lingshu-gateway/Cargo.toml         crates/lingshu-gateway/
+COPY crates/lingshu-acp/Cargo.toml             crates/lingshu-acp/
+COPY crates/lingshu-migrate/Cargo.toml         crates/lingshu-migrate/
+COPY crates/lingshu-sdk-core/Cargo.toml        crates/lingshu-sdk-core/
+COPY crates/lingshu-sdk-macros/Cargo.toml      crates/lingshu-sdk-macros/
+COPY crates/lingshu-sdk/Cargo.toml             crates/lingshu-sdk/
 COPY sdks/python/Cargo.toml                     sdks/python/
 COPY sdks/nodejs-native/Cargo.toml              sdks/nodejs-native/
 
@@ -42,13 +42,13 @@ COPY sdks/nodejs-native/Cargo.toml              sdks/nodejs-native/
 RUN for dir in crates/*/ sdks/python/ sdks/nodejs-native/; do \
       mkdir -p "$dir/src"; \
       name=$(basename "$dir"); \
-      if [ "$name" = "edgecrab-cli" ]; then \
+      if [ "$name" = "lingshu-cli" ]; then \
         echo 'fn main() {}' > "$dir/src/main.rs"; \
       else \
         echo '' > "$dir/src/lib.rs"; \
       fi; \
     done \
-    && cargo build --release -p edgecrab-cli 2>/dev/null || true \
+    && cargo build --release -p lingshu-cli 2>/dev/null || true \
     && rm -rf crates/*/src sdks/python/src sdks/nodejs-native/src
 
 # Copy real source and rebuild
@@ -57,7 +57,7 @@ COPY skills/ skills/
 COPY sdks/python/ sdks/python/
 COPY sdks/nodejs-native/ sdks/nodejs-native/
 RUN find crates/ sdks/python/ sdks/nodejs-native/ -name '*.rs' -exec touch {} + \
-    && cargo build --release -p edgecrab-cli
+    && cargo build --release -p lingshu-cli
 
 # ─── Stage 2: Runtime ─────────────────────────────────────────────────────────
 FROM debian:bookworm-slim AS runtime
@@ -65,18 +65,18 @@ FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd -r -s /bin/false -d /home/edgecrab -m edgecrab
+    && useradd -r -s /bin/false -d /home/lingshu -m lingshu
 
-COPY --from=builder /build/target/release/edgecrab /usr/local/bin/edgecrab
+COPY --from=builder /build/target/release/lingshu /usr/local/bin/lingshu
 
 # Create data directory for config/state
-RUN mkdir -p /home/edgecrab/.edgecrab && chown -R edgecrab:edgecrab /home/edgecrab
+RUN mkdir -p /home/lingshu/.lingshu && chown -R lingshu:lingshu /home/lingshu
 
-USER edgecrab
-WORKDIR /home/edgecrab
+USER lingshu
+WORKDIR /home/lingshu
 
 # Gateway default port
 EXPOSE 8642
 
-ENTRYPOINT ["/usr/local/bin/edgecrab"]
+ENTRYPOINT ["/usr/local/bin/lingshu"]
 CMD ["gateway", "start", "--foreground"]

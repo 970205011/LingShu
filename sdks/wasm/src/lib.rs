@@ -1,6 +1,6 @@
-//! # EdgeCrab WASM SDK
+//! # Lingshu WASM SDK
 //!
-//! Lite WASM bindings for the EdgeCrab AI agent runtime.
+//! Lite WASM bindings for the Lingshu AI agent runtime.
 //! Designed for browser and edge environments (Cloudflare Workers, Deno, Vercel Edge).
 //!
 //! This is a **lite** variant: it provides the agent core loop with custom JS-native
@@ -10,7 +10,7 @@
 //! ## Usage (JavaScript/TypeScript)
 //!
 //! ```js
-//! import init, { Agent, Tool, Message, Role } from "@edgecrab/wasm";
+//! import init, { Agent, Tool, Message, Role } from "@lingshu/wasm";
 //! await init();
 //!
 //! const agent = new Agent("openai/gpt-4o", { apiKey: "sk-..." });

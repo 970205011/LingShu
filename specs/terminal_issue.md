@@ -6,8 +6,8 @@ This case was reopened because the original TUI-stream bridge fix was not suffic
 
 There are two distinct issues:
 
-1. A previously fixed TUI bridge reliability bug in `crates/edgecrab-cli/src/app.rs`.
-2. A newly isolated pre-LLM stall in `crates/edgecrab-core/src/prompt_builder.rs` when EdgeCrab is launched from `~` in Apple Terminal or iTerm2.
+1. A previously fixed TUI bridge reliability bug in `crates/lingshu-cli/src/app.rs`.
+2. A newly isolated pre-LLM stall in `crates/lingshu-core/src/prompt_builder.rs` when Lingshu is launched from `~` in Apple Terminal or iTerm2.
 
 The reopened user report is explained by issue 2.
 
@@ -22,7 +22,7 @@ Follow-up investigation found three adjacent classes of terminal-facing latency 
 Start from facts that do not depend on theory:
 
 1. VS Code works reliably.
-2. Apple Terminal and iTerm2 fail when EdgeCrab is launched from the home directory.
+2. Apple Terminal and iTerm2 fail when Lingshu is launched from the home directory.
 3. The spinner continues animating, so the TUI event loop is alive.
 4. Some failing runs never reach `api_call_with_retry`.
 5. Running the same installed binary from `~` in quiet mode times out before any API request.
@@ -46,19 +46,19 @@ Observed evidence:
 - User screenshots:
   - iTerm2 shows `waiting for first token`
   - VS Code displays a normal reply
-- TUI log evidence from `~/.edgecrab/profiles/homelab/logs/agent.log`:
+- TUI log evidence from `~/.lingshu/profiles/homelab/logs/agent.log`:
   - `TUI: dispatching prompt to agent task`
   - `execute_loop: acquired conversation_lock`
   - repeated `browser_is_available: true`
   - then, in the failing case, no `execute_loop: entering main conversation_loop`
 - Quiet-mode reproduction from `/Users/raphaelmansuy` with the installed binary:
   - command:
-    `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug timeout 20 ~/.cargo/bin/edgecrab -p homelab --quiet --debug 'Hello World !'`
+    `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug timeout 20 ~/.cargo/bin/lingshu -p homelab --quiet --debug 'Hello World !'`
   - result: timeout after 20 seconds
   - last logs stop after `execute_loop: acquired conversation_lock` and browser availability checks
 - Control experiment with context files disabled:
   - command:
-    `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug LINGSHU_SKIP_CONTEXT_FILES=1 timeout 40 ~/.cargo/bin/edgecrab -p homelab --quiet --debug 'Hello World !'`
+    `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug LINGSHU_SKIP_CONTEXT_FILES=1 timeout 40 ~/.cargo/bin/lingshu -p homelab --quiet --debug 'Hello World !'`
   - result: success
   - logs show:
     - `execute_loop: entering main conversation_loop`
@@ -66,8 +66,8 @@ Observed evidence:
     - `Raw API response status=200 OK`
   - assistant reply prints normally
 - PTY TUI verification with the installed binary and context files disabled:
-  - `TERM_PROGRAM=iTerm.app ... ~/.cargo/bin/edgecrab -p homelab --debug`
-  - `TERM_PROGRAM=Apple_Terminal ... ~/.cargo/bin/edgecrab -p homelab --debug`
+  - `TERM_PROGRAM=iTerm.app ... ~/.cargo/bin/lingshu -p homelab --debug`
+  - `TERM_PROGRAM=Apple_Terminal ... ~/.cargo/bin/lingshu -p homelab --debug`
   - both runs rendered the assistant reply in the terminal
   - both logs reached `TUI→agent: forwarding done`
 
@@ -76,13 +76,13 @@ Observed evidence:
 The critical environment difference is not the terminal emulator by itself.
 It is the launch directory.
 
-When EdgeCrab is launched from a VS Code workspace, `cwd` is normally a bounded project directory.
+When Lingshu is launched from a VS Code workspace, `cwd` is normally a bounded project directory.
 When launched from Apple Terminal or iTerm2, `cwd` is often `/Users/<user>`.
 
 `PromptBuilder::build()` calls `discover_context_files(cwd)`.
 That function previously treated `cwd` as a project root and recursively scanned subdirectories for `AGENTS.md`.
 
-From `~`, that means EdgeCrab tries to walk the user's home tree before the first LLM request.
+From `~`, that means Lingshu tries to walk the user's home tree before the first LLM request.
 On macOS this is pathological because:
 
 - `~/Library` is extremely large
@@ -110,7 +110,7 @@ This preserves project-context behavior while preventing home-directory scans.
 
 ### Act
 
-Implemented in `crates/edgecrab-core/src/prompt_builder.rs`:
+Implemented in `crates/lingshu-core/src/prompt_builder.rs`:
 
 - `discover_context_files(...)` now decides whether recursive AGENTS scanning is allowed
 - added `agents_scan_root(...)`
@@ -121,7 +121,7 @@ Implemented in `crates/edgecrab-core/src/prompt_builder.rs`:
   - `agents_md_does_not_recurse_outside_project_root`
   - `agents_md_uses_git_root_when_called_from_subdir`
 
-The earlier TUI bridge hardening in `crates/edgecrab-cli/src/app.rs` remains valid, but it does not solve this reopened case by itself because this failure occurs before the first API call.
+The earlier TUI bridge hardening in `crates/lingshu-cli/src/app.rs` remains valid, but it does not solve this reopened case by itself because this failure occurs before the first API call.
 
 ## Follow-Up OODA: Similar Pause Cases
 
@@ -160,17 +160,17 @@ Apply the minimum correction at each boundary:
 
 Implemented follow-up hardening:
 
-- `crates/edgecrab-core/src/conversation.rs`
+- `crates/lingshu-core/src/conversation.rs`
   - plugin discovery is now reused instead of re-run later in the same turn
   - native streaming now has a first-chunk timeout
   - if streaming stalls before any visible output, the request recovers instead of appearing to wait forever
   - smart-routed model failures can retry the primary model before escalating to fallback
-- `crates/edgecrab-cli/src/app.rs`
+- `crates/lingshu-cli/src/app.rs`
   - terminal behavior now uses capability profiles rather than a single Apple-only branch
   - `Standard`: full UX
   - `ReducedMotion`: live output stays on, but redraw churn is throttled and cosmetic animation is suppressed
   - `BasicCompat`: live token painting is buffered, mouse capture is disabled, redraw rate is heavily throttled
-- `crates/edgecrab-tools/src/macos_permissions.rs`
+- `crates/lingshu-tools/src/macos_permissions.rs`
   - Accessibility preflight stays enabled because `AXIsProcessTrusted()` is cheap and safe
   - AppleEvents / AED probing stays disabled in the hot path because the probe itself can block terminal hosts
 
@@ -269,7 +269,7 @@ More precisely:
 
 In short:
 
-> EdgeCrab was recursively scanning the user's home directory for project context before sending the LLM request.
+> Lingshu was recursively scanning the user's home directory for project context before sending the LLM request.
 
 ## Why This Fits The Evidence
 
@@ -290,7 +290,7 @@ No TUI-only theory explains why `LINGSHU_SKIP_CONTEXT_FILES=1` flips the outcome
 Failing quiet-mode run from `/Users/raphaelmansuy`:
 
 - command:
-  `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug timeout 20 ~/.cargo/bin/edgecrab -p homelab --quiet --debug 'Hello World !'`
+  `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug timeout 20 ~/.cargo/bin/lingshu -p homelab --quiet --debug 'Hello World !'`
 - logs show:
   - `execute_loop: acquired conversation_lock`
   - repeated `browser_is_available: true`
@@ -305,7 +305,7 @@ That proves the stall occurs before the provider request.
 Control run from the same directory with only context files disabled:
 
 - command:
-  `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug LINGSHU_SKIP_CONTEXT_FILES=1 timeout 40 ~/.cargo/bin/edgecrab -p homelab --quiet --debug 'Hello World !'`
+  `TERM_PROGRAM=iTerm.app LINGSHU_LOG_FILTER=debug LINGSHU_SKIP_CONTEXT_FILES=1 timeout 40 ~/.cargo/bin/lingshu -p homelab --quiet --debug 'Hello World !'`
 - logs show:
   - `execute_loop: entering main conversation_loop`
   - `api_call_with_retry: sending API request`
@@ -319,8 +319,8 @@ That is causal evidence, not just correlation.
 
 PTY TUI runs from `/Users/raphaelmansuy` with the installed binary:
 
-- `TERM_PROGRAM=iTerm.app LINGSHU_SKIP_CONTEXT_FILES=1 ~/.cargo/bin/edgecrab -p homelab --debug`
-- `TERM_PROGRAM=Apple_Terminal LINGSHU_SKIP_CONTEXT_FILES=1 ~/.cargo/bin/edgecrab -p homelab --debug`
+- `TERM_PROGRAM=iTerm.app LINGSHU_SKIP_CONTEXT_FILES=1 ~/.cargo/bin/lingshu -p homelab --debug`
+- `TERM_PROGRAM=Apple_Terminal LINGSHU_SKIP_CONTEXT_FILES=1 ~/.cargo/bin/lingshu -p homelab --debug`
 
 Observed outcome:
 
@@ -336,7 +336,7 @@ Observed outcome:
 
 Code-level verification added:
 
-- `crates/edgecrab-core/src/prompt_builder.rs`
+- `crates/lingshu-core/src/prompt_builder.rs`
   - `agents_md_does_not_recurse_outside_project_root`
   - `agents_md_uses_git_root_when_called_from_subdir`
 
@@ -349,17 +349,17 @@ Runtime verification completed with the installed binary:
 
 Additional verification added for the follow-up hardening:
 
-- `crates/edgecrab-core/src/conversation.rs`
+- `crates/lingshu-core/src/conversation.rs`
   - `api_call_with_retry_falls_back_after_stream_stalls_before_first_chunk`
-- `crates/edgecrab-cli/src/app.rs`
+- `crates/lingshu-cli/src/app.rs`
   - terminal profile tests for Apple Terminal, Linux desktop terminals, fast terminals, and multiplexed terms
   - `model_selector_page_down_pages_list_in_split_view`
   - `raw_ctrl_f_and_ctrl_b_page_model_selector_list_without_page_keys`
   - `model_selector_fullscreen_esc_returns_to_split_view`
 - syntax validation on edited Rust files:
-  - `rustfmt --edition 2024 --check crates/edgecrab-cli/src/app.rs`
-  - `rustfmt --edition 2024 --check crates/edgecrab-core/src/conversation.rs`
-  - `rustfmt --check crates/edgecrab-tools/src/macos_permissions.rs crates/edgecrab-cli/src/permissions.rs`
+  - `rustfmt --edition 2024 --check crates/lingshu-cli/src/app.rs`
+  - `rustfmt --edition 2024 --check crates/lingshu-core/src/conversation.rs`
+  - `rustfmt --check crates/lingshu-tools/src/macos_permissions.rs crates/lingshu-cli/src/permissions.rs`
 
 The full cargo compile in this environment remains intermittently blocked by sleeping `cargo/rustc` processes, so targeted syntax and unit-test coverage were used as the reliable evidence path for this pass.
 
@@ -383,7 +383,7 @@ That combination makes a received key look indistinguishable from a dropped key.
 
 ### Code Evidence
 
-Before the fix, the simple split selectors in `crates/edgecrab-cli/src/app.rs` all mapped page intent to detail scroll in split view:
+Before the fix, the simple split selectors in `crates/lingshu-cli/src/app.rs` all mapped page intent to detail scroll in split view:
 
 - model selector
 - vision model selector

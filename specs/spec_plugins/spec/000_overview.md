@@ -1,4 +1,4 @@
-# EdgeCrab Plugin System — Overview & Motivation
+# Lingshu Plugin System — Overview & Motivation
 
 **Status:** PROPOSED  
 **Version:** 0.1.0  
@@ -10,17 +10,17 @@
 
 ## 1. Executive Summary
 
-EdgeCrab is a production-grade Rust agent with a compile-time tool registry (`inventory!`).
+Lingshu is a production-grade Rust agent with a compile-time tool registry (`inventory!`).
 This is fast and safe, but **cannot be extended at runtime without recompiling the binary**.
 
 The Plugin System bridges that gap: a **runtime-extensible layer** that follows the same
-security-first, layered approach already present in edgecrab-tools, while matching the
+security-first, layered approach already present in lingshu-tools, while matching the
 community experience that hermes-agent delivers with its Python registry pattern.
 
 ```
 Before (static)                    After (static + runtime plugins)
 ─────────────────                  ──────────────────────────────────
-edgecrab binary                    edgecrab binary
+lingshu binary                    lingshu binary
   └── inventory! tools (fixed)       ├── inventory! tools (fixed, fast)
                                      └── PluginRegistry (runtime, extensible)
                                            ├── skill plugins  (markdown)
@@ -32,9 +32,9 @@ edgecrab binary                    edgecrab binary
 
 ## 2. Problem Statement
 
-### 2.1 What hermes-agent has that edgecrab lacks
+### 2.1 What hermes-agent has that lingshu lacks
 
-| Capability | hermes-agent | edgecrab (today) | Gap |
+| Capability | hermes-agent | lingshu (today) | Gap |
 |---|---|---|---|
 | Skill injection into prompt | ✅ SKILL.md | ✅ SKILL.md | None |
 | Runtime tool registration | ✅ Python `registry.register()` | ❌ compile-time only | **CRITICAL** |
@@ -56,7 +56,7 @@ edgecrab binary                    edgecrab binary
    - _Liskov_: Every `PluginKind` is a valid `Plugin` — no "unsupported operation" panics.
    - _Interface Segregation_: Consumers that only need tool dispatch don't depend on
      install/security code.
-   - _Dependency Inversion_: `edgecrab-core` depends on traits in `edgecrab-plugins`,
+   - _Dependency Inversion_: `lingshu-core` depends on traits in `lingshu-plugins`,
      not concrete implementations.
 
 ---
@@ -73,8 +73,8 @@ edgecrab binary                    edgecrab binary
 - CLI commands: `/plugins` (list, install, remove, enable, disable, info, search, browse, hub)
 - Interactive remote plugin browser with parity to the remote skills browser
 - Config schema (`plugins:` section in `config.yaml`)
-- New crate: `edgecrab-plugins`
-- Integration: `edgecrab-core` prompt injection + tool dispatch routing
+- New crate: `lingshu-plugins`
+- Integration: `lingshu-core` prompt injection + tool dispatch routing
 
 ### 3.2 Explicitly Out-of-Scope (Phase 2+)
 
@@ -95,14 +95,14 @@ edgecrab binary                    edgecrab binary
                                    │ /plugins install, /plugins list, etc.
                                    ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  edgecrab-cli / edgecrab-gateway (UI layer)                                 │
+│  lingshu-cli / lingshu-gateway (UI layer)                                 │
 │                                                                             │
 │   PluginCommands  ──────────────── /plugins (46 slash commands)             │
 └──────────────────────────────────┬──────────────────────────────────────────┘
                                    │
                                    ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│  edgecrab-plugins (NEW CRATE)                                               │
+│  lingshu-plugins (NEW CRATE)                                               │
 │                                                                             │
 │   ┌────────────────┐  ┌──────────────────┐  ┌──────────────────────────┐   │
 │   │ PluginRegistry │  │ PluginLifecycle  │  │    PluginSecurityScanner │   │
@@ -121,7 +121,7 @@ edgecrab binary                    edgecrab binary
           ┌──────────┴──────────┐
           │                     │
           ▼                     ▼
-  edgecrab-core           edgecrab-tools
+  lingshu-core           lingshu-tools
   (PromptBuilder)         (ToolRegistry +
   (Agent loop)             inventory! tools)
 ```
@@ -137,8 +137,8 @@ INV-1: Plugin subprocess death MUST NOT kill the agent process.
 INV-2: A plugin tool call timeout MUST NOT block other tool calls.
 INV-3: A quarantined plugin MUST NOT execute any code.
 INV-4: compile-time inventory! tools take priority over plugin tools with the same name.
-INV-5: All file paths within plugins MUST pass edgecrab_security path validation.
-INV-6: All network requests from plugins MUST pass edgecrab_security SSRF check.
+INV-5: All file paths within plugins MUST pass lingshu_security path validation.
+INV-6: All network requests from plugins MUST pass lingshu_security SSRF check.
 INV-7: Plugin manifests failing SHA-256 integrity check MUST NOT be installed.
 INV-8: Disabled plugins MUST NOT appear in the tool list sent to the LLM.
 INV-9: Plugin install MUST be idempotent (re-install same version = no-op).
@@ -162,7 +162,7 @@ INV-10: Plugin state MUST persist across agent restarts.
 | [009_discovery_hub.md] | Hub protocol, index format, trust propagation |
 | [010_cli_commands.md] | `/plugins` slash command spec |
 | [011_config_schema.md] | `plugins:` section in `config.yaml` |
-| [012_crate_structure.md] | `edgecrab-plugins` crate module layout |
+| [012_crate_structure.md] | `lingshu-plugins` crate module layout |
 | [013_edge_cases.md] | Failure modes, race conditions, security edge cases |
 | [014_implementation_plan.md] | Phased rollout, milestones, test strategy |
 | [017_plugin_tui.md] | Local installed-plugin toggle overlay |
@@ -182,5 +182,5 @@ INV-10: Plugin state MUST persist across agent restarts.
 | **Quarantine** | Temporary staging directory where downloaded plugins await scan |
 | **Trust Level** | `builtin` > `trusted` > `community` — affects install policy |
 | **Capability** | A declared permission a plugin needs from the host (e.g. `host:memory`) |
-| **Host API** | Functions the edgecrab runtime exposes to plugin processes |
+| **Host API** | Functions the lingshu runtime exposes to plugin processes |
 | **PluginRegistry** | Runtime table of active plugins and their exposed tools |

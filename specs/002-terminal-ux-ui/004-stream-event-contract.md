@@ -1,6 +1,6 @@
 # 004 — StreamEvent Contract (Producers × Consumers)
 
-`StreamEvent` lives in [agent.rs](../../crates/edgecrab-core/src/agent.rs) — re-exported as `edgecrab_core::StreamEvent`.
+`StreamEvent` lives in [agent.rs](../../crates/lingshu-core/src/agent.rs) — re-exported as `lingshu_core::StreamEvent`.
 
 Maps every variant: who emits it, who consumes it, and wiring status after `feat/terminal-ux-live-progress`.
 
@@ -8,8 +8,8 @@ Maps every variant: who emits it, who consumes it, and wiring status after `feat
 
 | Consumer | Entry point | Notes |
 |----------|-------------|-------|
-| CLI TUI | [app.rs `forward_stream_event_to_tui`](../../crates/edgecrab-cli/src/app.rs) | Full match; in-place tool progress |
-| Gateway | [event_processor.rs](../../crates/edgecrab-gateway/src/event_processor.rs) | Throttled status + stream consumer |
+| CLI TUI | [app.rs `forward_stream_event_to_tui`](../../crates/lingshu-cli/src/app.rs) | Full match; in-place tool progress |
+| Gateway | [event_processor.rs](../../crates/lingshu-gateway/src/event_processor.rs) | Throttled status + stream consumer |
 | SDK (Python/Node) | Subset + new variants | tool_progress, activity_notice, bg process, steer |
 
 ## Variant catalog
@@ -40,7 +40,7 @@ ToolContext.emit_progress(msg)
   → TUI check_responses / gateway event_processor
 ```
 
-Parallel dispatch clones `tool_progress_tx` into spawned tasks ([conversation.rs](../../crates/edgecrab-core/src/conversation.rs)).
+Parallel dispatch clones `tool_progress_tx` into spawned tasks ([conversation.rs](../../crates/lingshu-core/src/conversation.rs)).
 
 ### Background processes
 
@@ -57,7 +57,7 @@ Parallel dispatch clones `tool_progress_tx` into spawned tasks ([conversation.rs
 |---------|----------|----------|
 | `ActivityNotice(String)` | ✅ | Compression start/done, circuit breaker, approval waiting, watch pattern match |
 
-Formatters live in [`tool_progress_tail.rs`](../../crates/edgecrab-tools/src/tool_progress_tail.rs) and [`process_table.rs`](../../crates/edgecrab-tools/src/process_table.rs) (`format_watch_activity_notice`).
+Formatters live in [`tool_progress_tail.rs`](../../crates/lingshu-tools/src/tool_progress_tail.rs) and [`process_table.rs`](../../crates/lingshu-tools/src/process_table.rs) (`format_watch_activity_notice`).
 
 ### Turn completion
 

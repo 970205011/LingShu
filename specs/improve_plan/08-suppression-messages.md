@@ -27,7 +27,7 @@ TARGET SUPPRESSION MESSAGE:
 
 ## Implementation
 
-### File: `crates/edgecrab-core/src/conversation.rs`
+### File: `crates/lingshu-core/src/conversation.rs`
 
 #### Change 1: Store original error in suppression state
 

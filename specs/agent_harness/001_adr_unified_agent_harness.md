@@ -1,23 +1,23 @@
-# ADR-001: Unified Progress and Completion Harness for EdgeCrab
+# ADR-001: Unified Progress and Completion Harness for Lingshu
 
 Status: proposed
 Date: 2026-04-19
 
 ## Context
 
-EdgeCrab already has a strong typed event transport for user-visible progress.
+Lingshu already has a strong typed event transport for user-visible progress.
 
 Evidence from the current implementation:
 
-- the loop emits structured progress events from [../../crates/edgecrab-core/src/conversation.rs](../../crates/edgecrab-core/src/conversation.rs)
-- the gateway maps those events to delivery behavior in [../../crates/edgecrab-gateway/src/event_processor.rs](../../crates/edgecrab-gateway/src/event_processor.rs)
-- session-level planning survives compression via [../../crates/edgecrab-tools/src/tools/todo.rs](../../crates/edgecrab-tools/src/tools/todo.rs)
+- the loop emits structured progress events from [../../crates/lingshu-core/src/conversation.rs](../../crates/lingshu-core/src/conversation.rs)
+- the gateway maps those events to delivery behavior in [../../crates/lingshu-gateway/src/event_processor.rs](../../crates/lingshu-gateway/src/event_processor.rs)
+- session-level planning survives compression via [../../crates/lingshu-tools/src/tools/todo.rs](../../crates/lingshu-tools/src/tools/todo.rs)
 
 This is already better separated than Hermes Agent, where callbacks, CLI printing, and loop logic are more tightly coupled.
 
 However, the study also found a critical semantic gap:
 
-EdgeCrab is good at knowing when a **stream** is done, but not yet rigorous enough at knowing when a **task** is truly done.
+Lingshu is good at knowing when a **stream** is done, but not yet rigorous enough at knowing when a **task** is truly done.
 
 Today, the meaning of “done” is spread across multiple surfaces:
 
@@ -42,7 +42,7 @@ From first principles, an agent harness must answer all of the following explici
 4. Has the requested task actually been completed?
 5. If the run stopped, why did it stop?
 
-The current EdgeCrab harness answers question 1 well, but only partially answers questions 2–5.
+The current Lingshu harness answers question 1 well, but only partially answers questions 2–5.
 
 ### Specific weaknesses discovered
 
@@ -56,7 +56,7 @@ The current EdgeCrab harness answers question 1 well, but only partially answers
 
 ## Decision
 
-EdgeCrab will introduce a **Unified Agent Harness** with four dedicated responsibilities:
+Lingshu will introduce a **Unified Agent Harness** with four dedicated responsibilities:
 
 1. **LoopEngine** — runs the ReAct/tool loop.
 2. **ProgressBus** — emits normalized progress/state events.
@@ -65,7 +65,7 @@ EdgeCrab will introduce a **Unified Agent Harness** with four dedicated responsi
 
 ### Core rule
 
-EdgeCrab must no longer treat “non-empty final response” as sufficient proof of task completion.
+Lingshu must no longer treat “non-empty final response” as sufficient proof of task completion.
 
 Instead, task completion must be decided by an explicit **completion policy** that inspects:
 

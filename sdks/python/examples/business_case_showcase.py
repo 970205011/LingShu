@@ -1,4 +1,4 @@
-"""Business-oriented EdgeCrab Python SDK example.
+"""Business-oriented Lingshu Python SDK example.
 
 Run with:
     python3 examples/business_case_showcase.py
@@ -6,13 +6,13 @@ Run with:
 
 import asyncio
 
-from edgecrab import AsyncAgent, ModelCatalog
+from lingshu import AsyncAgent, ModelCatalog
 
 MODEL = "ollama/gemma4:latest"
 
 
 async def main() -> None:
-    print("EdgeCrab Python SDK — Business Case Showcase")
+    print("Lingshu Python SDK — Business Case Showcase")
     print(f"Model: {MODEL}")
 
     catalog = ModelCatalog()

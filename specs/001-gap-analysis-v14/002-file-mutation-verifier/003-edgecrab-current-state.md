@@ -1,11 +1,11 @@
-# 002 — EdgeCrab Current State
+# 002 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| `file_write` tool | `crates/edgecrab-tools/src/tools/file_write.rs` |
-| `file_patch` tool | `crates/edgecrab-tools/src/tools/file_patch.rs` |
-| `ToolContext` (shared per loop) | `crates/edgecrab-tools/src/registry.rs` |
-| Streaming display | `crates/edgecrab-cli/src/app.rs` |
+| `file_write` tool | `crates/lingshu-tools/src/tools/file_write.rs` |
+| `file_patch` tool | `crates/lingshu-tools/src/tools/file_patch.rs` |
+| `ToolContext` (shared per loop) | `crates/lingshu-tools/src/registry.rs` |
+| Streaming display | `crates/lingshu-cli/src/app.rs` |
 
 ## What Is Missing
 

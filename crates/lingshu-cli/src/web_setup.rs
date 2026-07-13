@@ -1,7 +1,7 @@
-//! Web search / extract setup wizard — shares logic with `/web` via edgecrab-tools::setup.
+//! Web search / extract setup wizard — shares logic with `/web` via lingshu-tools::setup.
 //!
 //! ```text
-//! edgecrab setup web     ← multi-step CLI wizard
+//! lingshu setup web     ← multi-step CLI wizard
 //! /web                   ← in-TUI chain editor (web_setup_tui.rs)
 //! ```
 
@@ -15,7 +15,7 @@ use crate::gateway_setup::save_env_key;
 
 const BANNER: &str = r"
 ╔══════════════════════════════════════════════════════╗
-║        EdgeCrab — Web Search & Extract Setup         ║
+║        Lingshu — Web Search & Extract Setup         ║
 ╚══════════════════════════════════════════════════════╝
 ";
 
@@ -29,7 +29,7 @@ fn dialoguer_err(e: impl std::fmt::Display) -> io::Error {
 
 /// Rich status block for wizard header (shared with `/web` overlay).
 pub fn status_report_text() -> String {
-    edgecrab_tools::render_web_dashboard()
+    lingshu_tools::render_web_dashboard()
 }
 
 fn print_banner_and_status() {
@@ -38,7 +38,7 @@ fn print_banner_and_status() {
     println!();
 }
 
-/// Interactive multi-step wizard — entry point for `edgecrab setup web`.
+/// Interactive multi-step wizard — entry point for `lingshu setup web`.
 pub fn run(config_path: &Path) -> anyhow::Result<()> {
     loop {
         print_banner_and_status();
@@ -62,27 +62,27 @@ pub fn run(config_path: &Path) -> anyhow::Result<()> {
             1 => split_backend_flow(config_path)?,
             2 => configure_search_chain_flow(config_path)?,
             3 => {
-                edgecrab_tools::reset_web_to_auto(config_path)?;
-                println!("\n  ✓ Auto mode — EdgeCrab picks the best configured backends.\n");
+                lingshu_tools::reset_web_to_auto(config_path)?;
+                println!("\n  ✓ Auto mode — Lingshu picks the best configured backends.\n");
             }
             4 => {}
             _ => break,
         }
     }
     println!("\n✅ Web setup complete.");
-    println!("   Run `edgecrab doctor` to verify search + extract readiness.");
+    println!("   Run `lingshu doctor` to verify search + extract readiness.");
     Ok(())
 }
 
 fn configure_search_chain_flow(config_path: &Path) -> anyhow::Result<()> {
-    let mut editor = edgecrab_tools::WebChainEditor::load_from_disk();
+    let mut editor = lingshu_tools::WebChainEditor::load_from_disk();
     println!(
         "\n  Current chain ({}): {}\n",
         editor.mode_label(),
         editor.summary_arrow()
     );
     println!("  Tip: run `/web` in the TUI for visual reordering.\n");
-    if let Some(w) = edgecrab_tools::search_override_warning() {
+    if let Some(w) = lingshu_tools::search_override_warning() {
         println!("  {w}\n");
     }
 
@@ -115,23 +115,23 @@ fn configure_search_chain_flow(config_path: &Path) -> anyhow::Result<()> {
     editor.order = parsed;
     editor.is_auto = false;
 
-    let disk = edgecrab_tools::load_web_search_config_from_disk();
+    let disk = lingshu_tools::load_web_search_config_from_disk();
     let timeout: u64 = Input::with_theme(&wizard_theme())
         .with_prompt("Request timeout (seconds)")
         .default(disk.timeout_secs.max(1))
         .interact_text()
         .map_err(dialoguer_err)?;
 
-    edgecrab_tools::persist_search_chain_with_timeout(config_path, &editor.order, timeout)?;
+    lingshu_tools::persist_search_chain_with_timeout(config_path, &editor.order, timeout)?;
 
-    let summary = edgecrab_tools::chain_summary_after_save(config_path);
+    let summary = lingshu_tools::chain_summary_after_save(config_path);
     println!("\n  ✓ Saved search chain: {summary}");
     println!("  ✓ Config: {}\n", config_path.display());
     Ok(())
 }
 
 fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
-    let catalog = edgecrab_tools::WebPickerCatalog::load();
+    let catalog = lingshu_tools::WebPickerCatalog::load();
     if catalog.rows.is_empty() {
         anyhow::bail!("No web search providers registered");
     }
@@ -139,7 +139,7 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
     let labels: Vec<String> = catalog
         .rows
         .iter()
-        .map(edgecrab_tools::format_picker_label)
+        .map(lingshu_tools::format_picker_label)
         .collect();
     let label_refs: Vec<&str> = labels.iter().map(String::as_str).collect();
 
@@ -151,7 +151,7 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         .map_err(dialoguer_err)?;
 
     let row = &catalog.rows[idx];
-    edgecrab_tools::print_provider_detail_cli(row);
+    lingshu_tools::print_provider_detail_cli(row);
 
     let backend_id = row["id"]
         .as_str()
@@ -194,12 +194,12 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
 
     match routing {
         1 => {
-            edgecrab_tools::persist_search_backend_as_chain(config_path, backend_id)?;
+            lingshu_tools::persist_search_backend_as_chain(config_path, backend_id)?;
         }
         2 => {
-            edgecrab_tools::persist_web_section_in_config(
+            lingshu_tools::persist_web_section_in_config(
                 config_path,
-                &edgecrab_tools::WebSectionUpdate {
+                &lingshu_tools::WebSectionUpdate {
                     backend: Some(String::new()),
                     search_backend: Some(String::new()),
                     extract_backend: Some(backend_id.to_string()),
@@ -207,10 +207,10 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
             )?;
         }
         _ => {
-            edgecrab_tools::persist_search_backend_as_chain(config_path, backend_id)?;
-            edgecrab_tools::persist_web_section_in_config(
+            lingshu_tools::persist_search_backend_as_chain(config_path, backend_id)?;
+            lingshu_tools::persist_web_section_in_config(
                 config_path,
-                &edgecrab_tools::WebSectionUpdate {
+                &lingshu_tools::WebSectionUpdate {
                     backend: Some(String::new()),
                     search_backend: Some(String::new()),
                     extract_backend: Some(backend_id.to_string()),
@@ -224,7 +224,7 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
 }
 
 fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
-    let catalog = edgecrab_tools::WebPickerCatalog::load();
+    let catalog = lingshu_tools::WebPickerCatalog::load();
     let search_rows: Vec<_> = catalog
         .rows
         .iter()
@@ -238,7 +238,7 @@ fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
 
     let search_labels: Vec<String> = search_rows
         .iter()
-        .map(|r| edgecrab_tools::format_picker_label(r))
+        .map(|r| lingshu_tools::format_picker_label(r))
         .collect();
     let search_refs: Vec<&str> = search_labels.iter().map(String::as_str).collect();
     let search_idx = Select::with_theme(&wizard_theme())
@@ -253,7 +253,7 @@ fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
 
     let extract_labels: Vec<String> = extract_rows
         .iter()
-        .map(|r| edgecrab_tools::format_picker_label(r))
+        .map(|r| lingshu_tools::format_picker_label(r))
         .collect();
     let extract_refs: Vec<&str> = extract_labels.iter().map(String::as_str).collect();
     let extract_idx = Select::with_theme(&wizard_theme())
@@ -271,16 +271,16 @@ fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         prompt_and_save_env_vars(extract_rows[extract_idx])?;
     }
 
-    edgecrab_tools::persist_search_backend_as_chain(config_path, search_id)?;
-    edgecrab_tools::persist_web_section_in_config(
+    lingshu_tools::persist_search_backend_as_chain(config_path, search_id)?;
+    lingshu_tools::persist_web_section_in_config(
         config_path,
-        &edgecrab_tools::WebSectionUpdate {
+        &lingshu_tools::WebSectionUpdate {
             backend: Some(String::new()),
             search_backend: Some(String::new()),
             extract_backend: Some(extract_id.to_string()),
         },
     )?;
-    let chain = edgecrab_tools::chain_summary_after_save(config_path);
+    let chain = lingshu_tools::chain_summary_after_save(config_path);
     println!("\n  ✓ search chain: {chain}  extract={extract_id}\n");
     Ok(())
 }
@@ -316,7 +316,7 @@ fn prompt_and_save_env_vars(row: &Value) -> anyhow::Result<()> {
             .map_err(dialoguer_err)?;
         let value = value.trim();
         if value.is_empty() {
-            println!("  ⚠ Skipped {key} — add to ~/.edgecrab/.env later");
+            println!("  ⚠ Skipped {key} — add to ~/.lingshu/.env later");
             continue;
         }
         save_env_key(key, value)?;

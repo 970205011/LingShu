@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 
 /**
- * CLI entry point for the EdgeCrab Node.js SDK.
+ * CLI entry point for the Lingshu Node.js SDK.
  *
  * Usage:
- *   edgecrab chat "Hello, what can you do?"
- *   edgecrab chat --model gpt-4 --system "You are a Rust expert" "How to use traits?"
- *   edgecrab models
- *   edgecrab health
+ *   lingshu chat "Hello, what can you do?"
+ *   lingshu chat --model gpt-4 --system "You are a Rust expert" "How to use traits?"
+ *   lingshu models
+ *   lingshu health
  */
 
 import { parseArgs } from 'node:util';
-import { EdgeCrabClient, EdgeCrabError } from './client.js';
+import { LingshuClient, LingshuError } from './client.js';
 import { Agent } from './agent.js';
 
 const { values, positionals } = parseArgs({
@@ -31,7 +31,7 @@ const { values, positionals } = parseArgs({
 if (values.version) {
   // Read version from package.json at runtime
   const pkg = await import('../package.json', { with: { type: 'json' } }).catch(() => ({ default: { version: '0.1.0' } }));
-  console.log(`edgecrab-sdk ${pkg.default.version}`);
+  console.log(`lingshu-sdk ${pkg.default.version}`);
   process.exit(0);
 }
 
@@ -40,7 +40,7 @@ const messageArgs = positionals.slice(1);
 
 if (values.help || !command) {
   console.log(`\
-Usage: edgecrab <command> [options] [args...]
+Usage: lingshu <command> [options] [args...]
 
 Commands:
   chat <message>    Send a message to the agent
@@ -96,7 +96,7 @@ try {
     }
 
     case 'models': {
-      const client = new EdgeCrabClient(clientOpts);
+      const client = new LingshuClient(clientOpts);
       const models = await client.listModels();
       for (const m of models) {
         console.log(`  ${m.id}${m.owned_by ? `  (by ${m.owned_by})` : ''}`);
@@ -105,7 +105,7 @@ try {
     }
 
     case 'health': {
-      const client = new EdgeCrabClient(clientOpts);
+      const client = new LingshuClient(clientOpts);
       const h = await client.health();
       console.log(JSON.stringify(h, null, 2));
       break;
@@ -116,7 +116,7 @@ try {
       process.exit(1);
   }
 } catch (err: unknown) {
-  if (err instanceof EdgeCrabError) {
+  if (err instanceof LingshuError) {
     console.error(`Error: ${err.message}`);
   } else {
     console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);

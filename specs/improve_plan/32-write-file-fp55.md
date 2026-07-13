@@ -23,7 +23,7 @@
 ```
 
 The agent (`openrouter/nvidia/nemotron-3-super-120b`) issued a `write_file`
-expecting to create a new file. The path already existed. EdgeCrab
+expecting to create a new file. The path already existed. Lingshu
 rejected with the FP51 content preview — but the model still had to
 issue a second `read_file` round trip to satisfy the freshness guard
 before retrying.
@@ -75,7 +75,7 @@ case (drops the preview).
 ### 3.1 Schema change
 
 ```jsonc
-// crates/edgecrab-tools/src/tools/file_write.rs
+// crates/lingshu-tools/src/tools/file_write.rs
 {
   "type": "object",
   "additionalProperties": false,
@@ -298,7 +298,7 @@ happy path**.
 ## 5. Test plan
 
 ```
-crates/edgecrab-tools/src/tools/file_write.rs   (unit tests)
+crates/lingshu-tools/src/tools/file_write.rs   (unit tests)
   test_write_new_file_default_mode_succeeds        (case 1)
   test_write_new_file_abort_mode_succeeds          (case 2)
   test_existing_empty_scaffold_allowed_either_mode (case 3)
@@ -322,7 +322,7 @@ crates/edgecrab-tools/src/tools/file_write.rs   (unit tests)
 ```
 
 E2E coverage already provided by:
-- `cargo test -p edgecrab-tools --lib write_file`
+- `cargo test -p lingshu-tools --lib write_file`
 - `cargo test --workspace` (cross-tool freshness + read-tracker tests)
 
 Run order: clippy first (catch type errors fast), then targeted file
@@ -342,6 +342,6 @@ tests, then full workspace.
 ## 7. Cross-references
 
 - Predecessor FP51 (preview-in-error): [29-assessment-round12.md](29-assessment-round12.md)
-- Read-tracker module: `crates/edgecrab-tools/src/read_tracker.rs`
+- Read-tracker module: `crates/lingshu-tools/src/read_tracker.rs`
 - Harness comparison: [31-harness-deep-comparison.md](31-harness-deep-comparison.md)
 - Re-assessment after implementation: [33-assessment-round14.md](33-assessment-round14.md)

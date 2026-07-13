@@ -5,21 +5,21 @@
 | Status      | Proposed                                               |
 | Date        | 2026-04-14                                             |
 | Implements  | hermes-agent PR #7635                                  |
-| Crate       | `edgecrab-tools`                                       |
-| Files       | `crates/edgecrab-tools/src/tools/process.rs` (modify)  |
-|             | `crates/edgecrab-tools/src/process_table.rs` (modify)  |
+| Crate       | `lingshu-tools`                                       |
+| Files       | `crates/lingshu-tools/src/tools/process.rs` (modify)  |
+|             | `crates/lingshu-tools/src/process_table.rs` (modify)  |
 
 ---
 
 ## 1. Context
 
-EdgeCrab's `process.rs` already manages background processes with a ring
+Lingshu's `process.rs` already manages background processes with a ring
 buffer for stdout/stderr. hermes-agent v0.9.0 adds `watch_patterns` — the
 ability to set regex/substring patterns to watch for in background process
 output and deliver real-time notifications when they match (errors, "listening
 on port", build completion, etc.).
 
-Current EdgeCrab background process flow:
+Current Lingshu background process flow:
 ```
 run_process("cargo watch") -> ProcessTable.register() -> proc-1
   tokio::spawn drains stdout/stderr into ring buffer
@@ -231,12 +231,12 @@ WatchEvent received in gateway event loop:
 
 | File                                          | Change                                     |
 |-----------------------------------------------|---------------------------------------------|
-| `crates/edgecrab-tools/src/process_table.rs`  | Add `WatchState`, `WatchEvent` structs      |
-| `crates/edgecrab-tools/src/tools/process.rs`  | Add `watch_patterns` param to `run_process` |
-| `crates/edgecrab-tools/src/tools/process.rs`  | Add `check_watch_patterns()` in drain loop  |
-| `crates/edgecrab-tools/src/registry.rs`       | Add `watch_notification_sink` to ToolContext|
-| `crates/edgecrab-cli/src/app.rs`              | Drain watch events in event loop            |
-| `crates/edgecrab-gateway/src/run.rs`          | Drain watch events in gateway dispatch      |
+| `crates/lingshu-tools/src/process_table.rs`  | Add `WatchState`, `WatchEvent` structs      |
+| `crates/lingshu-tools/src/tools/process.rs`  | Add `watch_patterns` param to `run_process` |
+| `crates/lingshu-tools/src/tools/process.rs`  | Add `check_watch_patterns()` in drain loop  |
+| `crates/lingshu-tools/src/registry.rs`       | Add `watch_notification_sink` to ToolContext|
+| `crates/lingshu-cli/src/app.rs`              | Drain watch events in event loop            |
+| `crates/lingshu-gateway/src/run.rs`          | Drain watch events in gateway dispatch      |
 
 ### 8.2 Test Matrix
 
@@ -264,4 +264,4 @@ WatchEvent received in gateway event loop:
 - [ ] Matched output trimmed to 20 lines / 2000 chars max
 - [ ] Suppressed count bundled into next successful delivery
 - [ ] `execute_code` tool blocks `watch_patterns` parameter
-- [ ] All tests pass: `cargo test -p edgecrab-tools -- watch`
+- [ ] All tests pass: `cargo test -p lingshu-tools -- watch`

@@ -2,7 +2,7 @@
 
 > **Build the best AI agent UI ever.**
 >
-> EdgeCrab's event system exposes every heartbeat of the agent lifecycle — token streaming, tool orchestration, sub-agent delegation, cost tracking, context pressure, and interactive approvals — through a single, typed event bus. No other agent SDK gives UI developers this level of visibility.
+> Lingshu's event system exposes every heartbeat of the agent lifecycle — token streaming, tool orchestration, sub-agent delegation, cost tracking, context pressure, and interactive approvals — through a single, typed event bus. No other agent SDK gives UI developers this level of visibility.
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## 1. Why a Dedicated Event System
 
-Most agent SDKs treat observability as an afterthought — a log file, a callback, or a third-party integration you bolt on. EdgeCrab treats it as **architecture**.
+Most agent SDKs treat observability as an afterthought — a log file, a callback, or a third-party integration you bolt on. Lingshu treats it as **architecture**.
 
 **The problem with existing approaches:**
 
@@ -39,17 +39,17 @@ Most agent SDKs treat observability as an afterthought — a log file, a callbac
 | Callback hooks | Google ADK | Imperative, hard to compose; no event replay |
 | No observability | Most open-source agents | Black box — impossible to debug or build UIs |
 
-**EdgeCrab's approach:**
+**Lingshu's approach:**
 
 ```
 +------------------------------------------------------------------+
-|                    The EdgeCrab Difference                        |
+|                    The Lingshu Difference                        |
 +------------------------------------------------------------------+
 |                                                                  |
 |  Other SDKs:     Agent ──→ Text Output                           |
 |                           (black box)                            |
 |                                                                  |
-|  EdgeCrab:       Agent ──→ StreamEvent Bus ──→ Rich UI           |
+|  Lingshu:       Agent ──→ StreamEvent Bus ──→ Rich UI           |
 |                    │                             │               |
 |                    │    21 typed event variants   │               |
 |                    │    Real-time streaming       │               |
@@ -405,7 +405,7 @@ Agent                UI                     User
 
 ## 5. Transport Layers
 
-The event bus is transport-agnostic. EdgeCrab supports (or will support) multiple ways to deliver events to consumers:
+The event bus is transport-agnostic. Lingshu supports (or will support) multiple ways to deliver events to consumers:
 
 ### 5.1 In-Process (Current — TUI, Gateway)
 
@@ -552,9 +552,9 @@ type WireEvent =
 ### 6.1 Python SDK — Async Iterator
 
 ```python
-import edgecrab
+import lingshu
 
-agent = edgecrab.Agent(model="anthropic/claude-sonnet-4-20250514")
+agent = lingshu.Agent(model="anthropic/claude-sonnet-4-20250514")
 
 # Simple streaming (text only)
 async for token in agent.stream("Explain quicksort"):
@@ -563,22 +563,22 @@ async for token in agent.stream("Explain quicksort"):
 # Full event stream (all 21 event types)
 async for event in agent.stream_events("Explain quicksort"):
     match event:
-        case edgecrab.TokenEvent(text=text):
+        case lingshu.TokenEvent(text=text):
             print(text, end="", flush=True)
-        case edgecrab.ToolExecEvent(name=name, tool_call_id=cid):
+        case lingshu.ToolExecEvent(name=name, tool_call_id=cid):
             print(f"\n🔧 Running {name}...", end="")
-        case edgecrab.ToolDoneEvent(name=name, duration_ms=ms, is_error=err):
+        case lingshu.ToolDoneEvent(name=name, duration_ms=ms, is_error=err):
             print(f" {'❌' if err else '✅'} ({ms}ms)")
-        case edgecrab.ContextPressureEvent(estimated=est, threshold=thr):
+        case lingshu.ContextPressureEvent(estimated=est, threshold=thr):
             print(f"\n⚠️ Context {est}/{thr} tokens ({100*est//thr}%)")
-        case edgecrab.DoneEvent():
+        case lingshu.DoneEvent():
             print("\n--- Done ---")
 ```
 
 ### 6.2 Node.js SDK — EventEmitter + AsyncIterator
 
 ```typescript
-import { Agent, StreamEvent } from "@edgecrab/sdk";
+import { Agent, StreamEvent } from "@lingshu/sdk";
 
 const agent = new Agent({ model: "anthropic/claude-sonnet-4-20250514" });
 
@@ -604,7 +604,7 @@ for await (const event of agent.streamEvents("Explain quicksort")) {
 ### 6.3 Rust SDK — Direct Channel
 
 ```rust
-use edgecrab_core::{Agent, AgentBuilder, StreamEvent};
+use lingshu_core::{Agent, AgentBuilder, StreamEvent};
 use tokio::sync::mpsc;
 
 let agent = AgentBuilder::new("anthropic/claude-sonnet-4-20250514")
@@ -633,7 +633,7 @@ while let Some(event) = rx.recv().await {
 ### 6.4 WASM SDK — Browser Callbacks
 
 ```typescript
-import init, { WasmAgent } from "@edgecrab/wasm";
+import init, { WasmAgent } from "@lingshu/wasm";
 
 await init();
 
@@ -725,7 +725,7 @@ await agent.chat("Analyze this repository");
 
 ```tsx
 import { useState, useEffect, useRef } from "react";
-import type { WireEvent } from "@edgecrab/sdk";
+import type { WireEvent } from "@lingshu/sdk";
 
 interface ToolExecution {
   tool_call_id: string;
@@ -953,7 +953,7 @@ export function SubAgentProgress({ events }: { events: WireEvent[] }) {
 
 ### 7.5 React Hook: useAgentStream
 
-The central hook that connects a React app to the EdgeCrab event stream:
+The central hook that connects a React app to the Lingshu event stream:
 
 ```tsx
 import { useReducer, useCallback, useRef } from "react";
@@ -1109,7 +1109,7 @@ The `Approval` event carries a `oneshot::Sender<ApprovalChoice>` that suspends t
 |--------|----------|-------------|
 | `Once` | Execute this single invocation | None |
 | `Session` | Auto-approve this command pattern for the rest of the session | In-memory |
-| `Always` | Persist to `~/.edgecrab/approvals.yaml` | Across sessions |
+| `Always` | Persist to `~/.lingshu/approvals.yaml` | Across sessions |
 | `Deny` | Refuse execution; agent receives error and adapts | None |
 
 ### 8.2 Clarify Dialog
@@ -1266,7 +1266,7 @@ for await (const event of stream) {
 await recorder.save("session_2025-01-15_14-30.jsonl");
 
 // Integrate with trajectory system
-// (EdgeCrab already saves full trajectories to ~/.edgecrab/trajectories/)
+// (Lingshu already saves full trajectories to ~/.lingshu/trajectories/)
 ```
 
 ### 10.2 Event Replay
@@ -1360,7 +1360,7 @@ class EventReplayer {
 
 ### 10.4 Integration with Trajectory System
 
-EdgeCrab already saves full conversation trajectories to `~/.edgecrab/trajectories/trajectory_samples.jsonl` when `save_trajectories = true`. The event recording system complements this:
+Lingshu already saves full conversation trajectories to `~/.lingshu/trajectories/trajectory_samples.jsonl` when `save_trajectories = true`. The event recording system complements this:
 
 | System | What it captures | Granularity | Use case |
 |--------|-----------------|-------------|----------|
@@ -1375,7 +1375,7 @@ Both can be enabled simultaneously. Event recordings include everything trajecto
 
 ### 11.1 OpenTelemetry Integration
 
-EdgeCrab events map naturally to OpenTelemetry spans:
+Lingshu events map naturally to OpenTelemetry spans:
 
 ```
 Trace: agent_conversation (session_id)
@@ -1407,7 +1407,7 @@ Trace: agent_conversation (session_id)
 use opentelemetry::{global, trace::{Tracer, SpanKind}};
 
 fn emit_otel_span(event: &StreamEvent) {
-    let tracer = global::tracer("edgecrab");
+    let tracer = global::tracer("lingshu");
 
     match event {
         StreamEvent::ToolExec { tool_call_id, name, .. } => {
@@ -1430,7 +1430,7 @@ fn emit_otel_span(event: &StreamEvent) {
 
 ### 11.2 Cost Analytics
 
-EdgeCrab's pricing engine (`pricing.rs`) provides real-time cost tracking:
+Lingshu's pricing engine (`pricing.rs`) provides real-time cost tracking:
 
 ```typescript
 // Derived from ConversationResult after each turn
@@ -1615,7 +1615,7 @@ A typical 10-turn conversation generates ~500-2000 events, using ~100-400 KB of 
 
 ### 13.1 Feature Matrix
 
-| Feature | EdgeCrab | OpenAI Agents SDK | Pydantic AI | LangChain | Google ADK |
+| Feature | Lingshu | OpenAI Agents SDK | Pydantic AI | LangChain | Google ADK |
 |---------|----------|-------------------|-------------|-----------|------------|
 | **Real-time event streaming** | ✅ 21 typed variants | ❌ Post-hoc traces only | ❌ Post-hoc spans | ❌ Callbacks | ⚠️ Lifecycle hooks |
 | **Tool execution timeline** | ✅ ToolExec→Progress→Done | ❌ function_span (post-hoc) | ❌ tool span | ⚠️ on_tool_start/end | ⚠️ on_tool_use |
@@ -1638,19 +1638,19 @@ A typical 10-turn conversation generates ~500-2000 events, using ~100-400 KB of 
 ### 13.2 Key Differentiators
 
 **1. Real-time vs. Post-hoc:**
-OpenAI Agents SDK and Pydantic AI use a trace/span model — events are collected, batched, and exported to a backend (OpenAI Traces, Logfire) after execution. You cannot drive a real-time UI from their event system. EdgeCrab streams events as they happen.
+OpenAI Agents SDK and Pydantic AI use a trace/span model — events are collected, batched, and exported to a backend (OpenAI Traces, Logfire) after execution. You cannot drive a real-time UI from their event system. Lingshu streams events as they happen.
 
 **2. Interactive bidirectional events:**
-Only EdgeCrab supports bidirectional flow control through the event bus. When the agent needs approval, the UI receives an `Approval` event with a response channel. The agent **suspends** until the UI responds. No other SDK has this.
+Only Lingshu supports bidirectional flow control through the event bus. When the agent needs approval, the UI receives an `Approval` event with a response channel. The agent **suspends** until the UI responds. No other SDK has this.
 
 **3. Tool progress:**
-Only EdgeCrab has `ToolProgress` events — live status updates from running tools (e.g., download progress, test output). Others only know "tool started" and "tool finished".
+Only Lingshu has `ToolProgress` events — live status updates from running tools (e.g., download progress, test output). Others only know "tool started" and "tool finished".
 
 **4. Sub-agent hierarchy:**
-EdgeCrab emits 4 event types for sub-agent delegation with `task_index/task_count` correlation. OpenAI creates nested traces (post-hoc only). Others have no sub-agent visibility.
+Lingshu emits 4 event types for sub-agent delegation with `task_index/task_count` correlation. OpenAI creates nested traces (post-hoc only). Others have no sub-agent visibility.
 
 **5. Context pressure:**
-Only EdgeCrab warns the UI when context window usage is approaching the compression threshold. This lets UIs show a "memory pressure" gauge — critical for long-running agent sessions.
+Only Lingshu warns the UI when context window usage is approaching the compression threshold. This lets UIs show a "memory pressure" gauge — critical for long-running agent sessions.
 
 ---
 
@@ -1677,7 +1677,7 @@ export function AgentDashboard() {
     <div className="agent-dashboard">
       {/* Header */}
       <header className="dashboard-header">
-        <h1>EdgeCrab Agent</h1>
+        <h1>Lingshu Agent</h1>
         <div className="dashboard-status">
           <span className={`status-badge status-badge--${state.status}`}>
             {state.status}
@@ -1829,15 +1829,15 @@ export function AgentDashboard() {
 
 | Feature | Status | Location |
 |---------|--------|----------|
-| 21 StreamEvent variants | ✅ Production | `crates/edgecrab-core/src/agent.rs` |
+| 21 StreamEvent variants | ✅ Production | `crates/lingshu-core/src/agent.rs` |
 | Unbounded channel bus | ✅ Production | `tokio::sync::mpsc` |
-| TUI consumer | ✅ Production | `crates/edgecrab-cli/src/app.rs` |
-| Gateway stream consumer | ✅ Production | `crates/edgecrab-gateway/src/stream_consumer.rs` |
-| ACP consumer (VS Code) | ✅ Production | `crates/edgecrab-acp/` |
-| HookRegistry (24 events) | ✅ Production | `crates/edgecrab-gateway/src/hooks.rs` |
-| Trajectory recording | ✅ Production | `crates/edgecrab-types/src/trajectory.rs` |
-| Pricing engine | ✅ Production | `crates/edgecrab-core/src/pricing.rs` |
-| ApprovalChoice (4 variants) | ✅ Production | `crates/edgecrab-core/src/agent.rs` |
+| TUI consumer | ✅ Production | `crates/lingshu-cli/src/app.rs` |
+| Gateway stream consumer | ✅ Production | `crates/lingshu-gateway/src/stream_consumer.rs` |
+| ACP consumer (VS Code) | ✅ Production | `crates/lingshu-acp/` |
+| HookRegistry (24 events) | ✅ Production | `crates/lingshu-gateway/src/hooks.rs` |
+| Trajectory recording | ✅ Production | `crates/lingshu-types/src/trajectory.rs` |
+| Pricing engine | ✅ Production | `crates/lingshu-core/src/pricing.rs` |
+| ApprovalChoice (4 variants) | ✅ Production | `crates/lingshu-core/src/agent.rs` |
 | Interactive events (oneshot) | ✅ Production | Clarify, Approval, SecretRequest |
 
 ### What Needs to Be Built
@@ -1865,13 +1865,13 @@ export function AgentDashboard() {
 | No batch export to external backends | Limits enterprise adoption | OpenTelemetry integration (P1) bridges this |
 | No built-in web server | Users need their own HTTP layer | Provide axum/actix integration examples |
 
-### Why EdgeCrab Wins Anyway
+### Why Lingshu Wins Anyway
 
-1. **Real-time streaming beats post-hoc traces.** You can build a live dashboard with EdgeCrab. You can't with OpenAI Agents SDK or Pydantic AI — their events are exported in batches after execution.
+1. **Real-time streaming beats post-hoc traces.** You can build a live dashboard with Lingshu. You can't with OpenAI Agents SDK or Pydantic AI — their events are exported in batches after execution.
 
 2. **Bidirectional events are unique.** No other SDK has interactive approval/clarify/secret events that suspend the agent and wait for UI response.
 
-3. **The data is already there.** All 21 event types are implemented in production Rust code. Competitors would need to add event types; EdgeCrab just needs transport layers and client libraries.
+3. **The data is already there.** All 21 event types are implemented in production Rust code. Competitors would need to add event types; Lingshu just needs transport layers and client libraries.
 
 4. **Type safety.** Rust enum → TypeScript discriminated union → no runtime surprises. Compare to LangChain's dict-based callbacks where anything can be anything.
 
@@ -1888,4 +1888,4 @@ export function AgentDashboard() {
 
 ---
 
-*This document specifies the event system that makes EdgeCrab the most observable agent SDK ever built. The runtime already emits 21 typed events through a production-grade async channel. What remains is transport layers (SSE, WebSocket), client libraries (TypeScript, Python), and reference UI components — all straightforward engineering on top of a solid foundation.*
+*This document specifies the event system that makes Lingshu the most observable agent SDK ever built. The runtime already emits 21 typed events through a production-grade async channel. What remains is transport layers (SSE, WebSocket), client libraries (TypeScript, Python), and reference UI components — all straightforward engineering on top of a solid foundation.*

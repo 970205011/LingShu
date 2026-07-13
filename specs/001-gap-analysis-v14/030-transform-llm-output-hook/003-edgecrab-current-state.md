@@ -1,9 +1,9 @@
-# 030 — EdgeCrab Current State
+# 030 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Plugin system | `crates/edgecrab-plugins/` (WASM + Lua) |
-| Output redaction | end-of-turn pipeline in `edgecrab-core` |
+| Plugin system | `crates/lingshu-plugins/` (WASM + Lua) |
+| Output redaction | end-of-turn pipeline in `lingshu-core` |
 | Streaming | `StreamEvent` channel from agent.rs |
 
 ## What Is Missing

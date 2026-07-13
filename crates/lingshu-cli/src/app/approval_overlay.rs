@@ -3,7 +3,7 @@
 use super::*;
 
 impl App {
-    pub(super) fn apply_approval_choice(&mut self, choice: edgecrab_core::ApprovalChoice) {
+    pub(super) fn apply_approval_choice(&mut self, choice: lingshu_core::ApprovalChoice) {
         let full_command =
             if let DisplayState::WaitingForApproval { full_command, .. } = &self.display_state {
                 Some(full_command.clone())
@@ -13,7 +13,7 @@ impl App {
 
         if matches!(
             choice,
-            edgecrab_core::ApprovalChoice::Session | edgecrab_core::ApprovalChoice::Always
+            lingshu_core::ApprovalChoice::Session | lingshu_core::ApprovalChoice::Always
         ) && let Some(full_command) = full_command.as_deref()
         {
             use std::hash::{Hash, Hasher};
@@ -24,7 +24,7 @@ impl App {
         }
 
         if let Some(tx) = self.approval_pending_tx.take() {
-            let is_deny = choice == edgecrab_core::ApprovalChoice::Deny;
+            let is_deny = choice == lingshu_core::ApprovalChoice::Deny;
             let _ = tx.send(choice);
             self.display_state = if is_deny {
                 DisplayState::Idle
@@ -38,22 +38,22 @@ impl App {
         }
     }
 
-    pub(super) fn handle_approval_choice_command(&mut self, choice: edgecrab_core::ApprovalChoice) {
+    pub(super) fn handle_approval_choice_command(&mut self, choice: lingshu_core::ApprovalChoice) {
         if self.approval_pending_tx.is_some() {
             let text = match &choice {
-                edgecrab_core::ApprovalChoice::Once => "Approved current command once.",
-                edgecrab_core::ApprovalChoice::Session => {
+                lingshu_core::ApprovalChoice::Once => "Approved current command once.",
+                lingshu_core::ApprovalChoice::Session => {
                     "Approved current command for the rest of this session."
                 }
-                edgecrab_core::ApprovalChoice::Always => "Approved current command permanently.",
-                edgecrab_core::ApprovalChoice::Deny => "Denied current command.",
+                lingshu_core::ApprovalChoice::Always => "Approved current command permanently.",
+                lingshu_core::ApprovalChoice::Deny => "Denied current command.",
             };
             self.apply_approval_choice(choice);
             self.push_output(text, OutputRole::System);
             return;
         }
 
-        if choice == edgecrab_core::ApprovalChoice::Deny && self.clarify_pending_tx.is_some() {
+        if choice == lingshu_core::ApprovalChoice::Deny && self.clarify_pending_tx.is_some() {
             let tx = self.clarify_pending_tx.take();
             self.flush_abandoned_clarify("cancelled");
             if let Some(tx) = tx {
@@ -69,7 +69,7 @@ impl App {
         }
 
         self.push_output(
-            "No pending approval prompt. Use /deny only when EdgeCrab is explicitly waiting for approval or clarification.",
+            "No pending approval prompt. Use /deny only when Lingshu is explicitly waiting for approval or clarification.",
             OutputRole::System,
         );
     }
@@ -132,7 +132,7 @@ impl App {
                 }
             }
             crate::approval_overlay::ApprovalOverlayAction::Deny => {
-                self.apply_approval_choice(edgecrab_core::ApprovalChoice::Deny);
+                self.apply_approval_choice(lingshu_core::ApprovalChoice::Deny);
             }
             crate::approval_overlay::ApprovalOverlayAction::Choose(index) => {
                 if index < crate::approval_overlay::APPROVAL_CHOICE_COUNT {

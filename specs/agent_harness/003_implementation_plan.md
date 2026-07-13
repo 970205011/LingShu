@@ -6,7 +6,7 @@ Related: [001_adr_unified_agent_harness.md](./001_adr_unified_agent_harness.md),
 
 ## Objective
 
-Implement the Unified Agent Harness in EdgeCrab so that transport completion is no longer conflated with task completion.
+Implement the Unified Agent Harness in Lingshu so that transport completion is no longer conflated with task completion.
 
 This implementation targets the highest-value phases first:
 
@@ -22,7 +22,7 @@ This implementation targets the highest-value phases first:
 
 The current runtime already has strong building blocks:
 
-- typed stream transport in `edgecrab-core`
+- typed stream transport in `lingshu-core`
 - gateway event processing and delivery separation
 - a session-scoped todo store that survives compression
 - subagent progress events and structured results
@@ -105,24 +105,24 @@ Prompt guidance will explicitly instruct the model to use this tool for major mi
 
 ### Core runtime
 
-- `crates/edgecrab-types/src/lib.rs`
-- `crates/edgecrab-core/src/agent.rs`
-- `crates/edgecrab-core/src/conversation.rs`
-- `crates/edgecrab-core/src/sub_agent_runner.rs`
-- `crates/edgecrab-core/src/lib.rs`
+- `crates/lingshu-types/src/lib.rs`
+- `crates/lingshu-core/src/agent.rs`
+- `crates/lingshu-core/src/conversation.rs`
+- `crates/lingshu-core/src/sub_agent_runner.rs`
+- `crates/lingshu-core/src/lib.rs`
 
 ### Tooling
 
-- `crates/edgecrab-tools/src/registry.rs`
-- `crates/edgecrab-tools/src/toolsets.rs`
-- `crates/edgecrab-tools/src/tools/todo.rs`
-- `crates/edgecrab-tools/src/tools/mod.rs`
-- `crates/edgecrab-tools/src/tools/report_task_status.rs`
+- `crates/lingshu-tools/src/registry.rs`
+- `crates/lingshu-tools/src/toolsets.rs`
+- `crates/lingshu-tools/src/tools/todo.rs`
+- `crates/lingshu-tools/src/tools/mod.rs`
+- `crates/lingshu-tools/src/tools/report_task_status.rs`
 
 ### Gateway / integration
 
-- `crates/edgecrab-gateway/src/event_processor.rs`
-- `crates/edgecrab-gateway/src/run.rs`
+- `crates/lingshu-gateway/src/event_processor.rs`
+- `crates/lingshu-gateway/src/run.rs`
 
 ---
 
@@ -197,7 +197,7 @@ Before considering the feature complete:
 
 ## Success definition
 
-This plan is complete when EdgeCrab can truthfully answer all of the following without heuristic guessing:
+This plan is complete when Lingshu can truthfully answer all of the following without heuristic guessing:
 
 1. What happened?
 2. Why did the run stop?

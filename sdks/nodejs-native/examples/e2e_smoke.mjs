@@ -1,5 +1,5 @@
 /**
- * EdgeCrab Node.js SDK — E2E Smoke Test
+ * Lingshu Node.js SDK — E2E Smoke Test
  *
  * Exercises the core Node.js SDK API against local Ollama.
  *
@@ -64,7 +64,7 @@ function expectContains(text, expected) {
 }
 
 async function main() {
-  console.log('EdgeCrab Node.js SDK — E2E Smoke Test');
+  console.log('Lingshu Node.js SDK — E2E Smoke Test');
   console.log(`Model: ${MODEL}`);
   console.log('═══════════════════════════════════════');
 

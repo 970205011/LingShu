@@ -23,7 +23,7 @@ description: A skill.
 **Expected:** REJECTED at install time.  
 **Error:** `"SKILL.md must have content after the frontmatter."`  
 **Source:** `skill_manager_tool.py _validate_frontmatter()`  
-**EdgeCrab impl:** `body.trim().is_empty()` → `Err(ManifestError::EmptyBody)`
+**Lingshu impl:** `body.trim().is_empty()` → `Err(ManifestError::EmptyBody)`
 
 ---
 
@@ -88,7 +88,7 @@ and uppercase IS allowed there.
 ### EC-06 — `name` is 65 characters (exceeds MAX_NAME_LENGTH)
 
 **Expected:** REJECTED. `MAX_NAME_LENGTH = 64`.  
-**EdgeCrab impl:** `if name.len() > 64 { return Err(...) }`
+**Lingshu impl:** `if name.len() > 64 { return Err(...) }`
 
 ---
 
@@ -407,7 +407,7 @@ plugins:
 
 ### EC-35 — External dir resolves to same path as main plugins dir
 
-**Expected:** Silently de-duplicated. Main `~/.edgecrab/plugins/` is never in the external dirs list.
+**Expected:** Silently de-duplicated. Main `~/.lingshu/plugins/` is never in the external dirs list.
 
 ---
 
@@ -430,7 +430,7 @@ Origin hash in `.bundled_manifest` differs from current user copy hash.
 
 ### EC-38 — User deleted a bundled skill
 
-Skill in manifest, absent from user `~/.edgecrab/plugins/`.  
+Skill in manifest, absent from user `~/.lingshu/plugins/`.  
 **Expected:** Deletion is RESPECTED. Skill is NOT re-synced.  
 **Source:** `skills_sync.py`: `DELETED by user (in manifest, absent from user dir): respected, not re-added.`
 

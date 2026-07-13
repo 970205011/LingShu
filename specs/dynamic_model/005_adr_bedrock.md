@@ -10,7 +10,7 @@ The existing `edgequake-llm` Bedrock provider is runtime-oriented. It does not
 expose a model-listing method. Bedrock model enumeration lives in the AWS
 control-plane API, not the runtime API.
 
-That means EdgeCrab cannot get dynamic Bedrock discovery "for free" by calling
+That means Lingshu cannot get dynamic Bedrock discovery "for free" by calling
 the existing provider.
 
 ## Decision
@@ -20,8 +20,8 @@ the default workspace build.
 
 Feature switches:
 
-- `edgecrab-core/bedrock-model-discovery`
-- propagated by `edgecrab-cli/bedrock-model-discovery`
+- `lingshu-core/bedrock-model-discovery`
+- propagated by `lingshu-cli/bedrock-model-discovery`
 
 Why the switches still exist:
 
@@ -44,7 +44,7 @@ Why the switches still exist:
 - Bedrock availability is region-dependent.
 - Marketplace or account entitlements can change visible inventory.
 - Some entries may be technically listable but not invokable without additional
-  setup. That is an AWS platform property, not an EdgeCrab heuristic problem.
+  setup. That is an AWS platform property, not an Lingshu heuristic problem.
 
 ## Consequences
 

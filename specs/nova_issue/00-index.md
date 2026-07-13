@@ -1,7 +1,7 @@
 # Bedrock Nova Premature Stop — Specification Index
 
 > **Status:** Analysis + Implementation + Architectural Evolution
-> **Scope:** edgecrab-core, edgequake-llm
+> **Scope:** lingshu-core, edgequake-llm
 
 ## Documents in this Series
 
@@ -21,7 +21,7 @@
 ### Phase 1 — Nova Heuristic (docs 01–05, implemented)
 
 Amazon Bedrock Nova is allowed to return `stopReason = end_turn` after a tool
-result even when the higher-level user task is still unfinished. EdgeCrab must
+result even when the higher-level user task is still unfinished. Lingshu must
 therefore distinguish **"model stopped generating"** from **"task is actually
 complete"**.
 

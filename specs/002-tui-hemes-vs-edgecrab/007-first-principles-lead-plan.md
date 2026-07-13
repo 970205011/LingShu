@@ -1,4 +1,4 @@
-# 007 — First Principles Plan: EdgeCrab Leads on TUI Overall
+# 007 — First Principles Plan: Lingshu Leads on TUI Overall
 
 **Status:** Phase 1 + partial Phase 0/2/3 **shipped** (June 2026 pass)
 
@@ -79,7 +79,7 @@
 
 ---
 
-## Definition of “EdgeCrab leads on TUI” — checklist
+## Definition of “Lingshu leads on TUI” — checklist
 
 - [x] `/agents` ships with interrupt path (STOP steer)
 - [x] Anti-stuck rows ≥ A− (live tail preserved)

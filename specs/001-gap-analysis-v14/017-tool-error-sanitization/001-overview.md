@@ -14,12 +14,12 @@ runs every tool error through a redactor before the LLM ever sees it.
 
 ## The Gap
 
-EdgeCrab has `redaction` for assistant *output* before display, but
+Lingshu has `redaction` for assistant *output* before display, but
 **tool errors are not redacted** before being returned to the LLM
 loop. A failing `terminal` command can leak the full env (`env: AWS_*`,
 `OPENAI_API_KEY=sk-...` in error messages).
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 A `file_read` error like `Permission denied: /Users/alice/.ssh/id_rsa`
 goes straight into context. The LLM may surface "I can't read your SSH
@@ -29,6 +29,6 @@ user's home directory, OS, and file structure to chat history.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

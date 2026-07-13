@@ -45,7 +45,7 @@ and most secure plugin kind — no code runs, no subprocess is spawned.
 ### 2.2 Directory Structure
 
 ```
-~/.edgecrab/plugins/<name>/
+~/.lingshu/plugins/<name>/
     plugin.toml
     SKILL.md         ← REQUIRED: main prompt content
     references/      ← OPTIONAL: extra .md files listed in read_files
@@ -87,7 +87,7 @@ PromptBuilder::build()
   3. datetime
   4. context files (SOUL.md, AGENTS.md)
   5. memory (MEMORY.md, USER.md)
-  6. skills summary       ← existing SKILL.md (edgecrab-tools)
+  6. skills summary       ← existing SKILL.md (lingshu-tools)
   7. [NEW] plugin skills  ← SkillPlugin content, appended here
   8. guidance constants
 ```
@@ -98,7 +98,7 @@ caching validity — the system prompt is stable across calls.
 ### 2.5 Enabling / Disabling
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 plugins:
   disabled:
     - "rust-patterns"  # SkillPlugin: simply omitted from PromptBuilder
@@ -180,7 +180,7 @@ it can crash, hang, or be killed without affecting the agent process.
 
 ```
  ┌─────────────────────────────────────────────────────────────┐
- │  edgecrab agent process                                     │
+ │  lingshu agent process                                     │
  │                                                             │
  │  ToolServerPlugin {                                         │
  │      stdin_writer:  Arc<Mutex<ChildStdin>>,                 │
@@ -348,7 +348,7 @@ Agent: "Create a plugin that converts temperatures"
     tools: [{ name: "convert_temperature", description: "..." }],
     capabilities: { host: [] }
 })
-→ writes plugin.toml + main.rhai to ~/.edgecrab/plugins/temp-converter/
+→ writes plugin.toml + main.rhai to ~/.lingshu/plugins/temp-converter/
 → security scans the rhai code
 → registers with PluginRegistry (no restart needed)
 ```

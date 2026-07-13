@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use edgecrab_core::Agent;
+use lingshu_core::Agent;
 use tokio::sync::mpsc;
 
 use super::AgentResponse;
@@ -28,10 +28,10 @@ pub(super) struct RecoveredAssistantTurn {
 }
 
 pub(super) fn recover_latest_assistant_turn(
-    messages: &[edgecrab_types::Message],
+    messages: &[lingshu_types::Message],
 ) -> Option<RecoveredAssistantTurn> {
     messages.iter().rev().find_map(|message| {
-        if message.role != edgecrab_types::Role::Assistant {
+        if message.role != lingshu_types::Role::Assistant {
             return None;
         }
 
@@ -49,14 +49,14 @@ pub(super) fn recover_latest_assistant_turn(
 }
 
 async fn forward_stream_event_to_tui(
-    event: edgecrab_core::agent::StreamEvent,
+    event: lingshu_core::agent::StreamEvent,
     tx: &mpsc::UnboundedSender<AgentResponse>,
-    hook_registry: &edgecrab_gateway::hooks::HookRegistry,
+    hook_registry: &lingshu_gateway::hooks::HookRegistry,
     saw_token_event: &mut bool,
     saw_reasoning_event: &mut bool,
     saw_terminal_event: &mut bool,
 ) -> bool {
-    use edgecrab_core::agent::StreamEvent;
+    use lingshu_core::agent::StreamEvent;
 
     match event {
         StreamEvent::Token(text) => {
@@ -281,7 +281,7 @@ async fn forward_stream_event_to_tui(
         } => {
             tracing::info!(hook = %event, "TUI→agent: handling hook event");
             if let Ok(ctx) =
-                serde_json::from_str::<edgecrab_gateway::hooks::HookContext>(&context_json)
+                serde_json::from_str::<lingshu_gateway::hooks::HookContext>(&context_json)
             {
                 hook_registry.emit(&event, &ctx).await;
             } else {
@@ -379,16 +379,16 @@ async fn forward_stream_event_to_tui(
 
 pub(super) async fn forward_agent_stream_to_tui(
     agent: Arc<Agent>,
-    mut chunk_rx: mpsc::UnboundedReceiver<edgecrab_core::agent::StreamEvent>,
-    mut agent_task: tokio::task::JoinHandle<Result<(), edgecrab_types::AgentError>>,
+    mut chunk_rx: mpsc::UnboundedReceiver<lingshu_core::agent::StreamEvent>,
+    mut agent_task: tokio::task::JoinHandle<Result<(), lingshu_types::AgentError>>,
     tx: mpsc::UnboundedSender<AgentResponse>,
-    hook_registry: Arc<edgecrab_gateway::hooks::HookRegistry>,
+    hook_registry: Arc<lingshu_gateway::hooks::HookRegistry>,
 ) {
     let mut saw_terminal_event = false;
     let mut saw_token_event = false;
     let mut saw_reasoning_event = false;
     let mut agent_result: Option<
-        Result<Result<(), edgecrab_types::AgentError>, tokio::task::JoinError>,
+        Result<Result<(), lingshu_types::AgentError>, tokio::task::JoinError>,
     > = None;
 
     loop {

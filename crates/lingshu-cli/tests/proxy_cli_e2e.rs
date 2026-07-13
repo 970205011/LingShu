@@ -1,12 +1,12 @@
-//! E2E: `edgecrab proxy` CLI (grok / xAI presets, non-interactive).
+//! E2E: `lingshu proxy` CLI (grok / xAI presets, non-interactive).
 
 use std::fs;
 use std::process::Command;
 
 use tempfile::tempdir;
 
-fn edgecrab(home: &std::path::Path, config_path: &std::path::Path) -> Command {
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_edgecrab"));
+fn lingshu(home: &std::path::Path, config_path: &std::path::Path) -> Command {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_lingshu"));
     cmd.arg("--config").arg(config_path).env("HOME", home);
     cmd
 }
@@ -22,12 +22,12 @@ proxy:
 #[test]
 fn proxy_overview_prints_grok_quick_start() {
     let home = tempdir().expect("home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(&config_path, minimal_proxy_config()).expect("write");
 
-    let output = edgecrab(home.path(), &config_path)
+    let output = lingshu(home.path(), &config_path)
         .args(["proxy"])
         .output()
         .expect("run");
@@ -45,12 +45,12 @@ fn proxy_overview_prints_grok_quick_start() {
 #[test]
 fn proxy_enable_grok_writes_xai_upstream_and_alias() {
     let home = tempdir().expect("home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(&config_path, minimal_proxy_config()).expect("write");
 
-    let output = edgecrab(home.path(), &config_path)
+    let output = lingshu(home.path(), &config_path)
         .args(["proxy", "enable", "grok"])
         .output()
         .expect("run");
@@ -78,12 +78,12 @@ fn proxy_enable_grok_writes_xai_upstream_and_alias() {
 #[test]
 fn proxy_setup_grok_yes_is_non_interactive() {
     let home = tempdir().expect("home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(&config_path, minimal_proxy_config()).expect("write");
 
-    let output = edgecrab(home.path(), &config_path)
+    let output = lingshu(home.path(), &config_path)
         .args(["proxy", "setup", "grok", "--yes"])
         .output()
         .expect("run");
@@ -107,18 +107,18 @@ fn proxy_setup_grok_yes_is_non_interactive() {
 #[test]
 fn proxy_doctor_and_client_after_enable_grok() {
     let home = tempdir().expect("home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(&config_path, minimal_proxy_config()).expect("write");
 
-    let enable = edgecrab(home.path(), &config_path)
+    let enable = lingshu(home.path(), &config_path)
         .args(["proxy", "enable", "grok"])
         .output()
         .expect("enable");
     assert!(enable.status.success());
 
-    let doctor = edgecrab(home.path(), &config_path)
+    let doctor = lingshu(home.path(), &config_path)
         .args(["proxy", "doctor"])
         .output()
         .expect("doctor");
@@ -126,13 +126,13 @@ fn proxy_doctor_and_client_after_enable_grok() {
     let doctor_out = String::from_utf8_lossy(&doctor.stdout);
     assert!(doctor_out.contains("doctor"));
 
-    let token = edgecrab(home.path(), &config_path)
+    let token = lingshu(home.path(), &config_path)
         .args(["proxy", "token", "set", "cli-e2e-token"])
         .output()
         .expect("token set");
     assert!(token.status.success());
 
-    let client = edgecrab(home.path(), &config_path)
+    let client = lingshu(home.path(), &config_path)
         .args(["proxy", "client", "--show-token"])
         .output()
         .expect("client");

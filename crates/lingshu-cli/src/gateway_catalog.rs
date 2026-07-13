@@ -1,4 +1,4 @@
-use edgecrab_core::AppConfig;
+use lingshu_core::AppConfig;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlatformState {
@@ -391,7 +391,7 @@ const EMAIL_FIELDS: &[EnvField] = &[
     EnvField {
         key: "EMAIL_FROM",
         prompt: "From address",
-        help: "Example: edgecrab@example.com",
+        help: "Example: lingshu@example.com",
         required: true,
         kind: FieldKind::Text,
         default_value: None,
@@ -612,7 +612,7 @@ const PLATFORMS: &[GatewayPlatformDef] = &[
         instructions: &[
             "Create a custom app in Feishu or Lark with bot and event permissions.",
             "Collect the App ID and App Secret.",
-            "Point the platform event callback at your EdgeCrab Feishu webhook route.",
+            "Point the platform event callback at your Lingshu Feishu webhook route.",
         ],
         env_fields: FEISHU_FIELDS,
     },
@@ -682,7 +682,7 @@ const PLATFORMS: &[GatewayPlatformDef] = &[
         instructions: &[
             "Create a Twilio project with SMS enabled.",
             "Use a Twilio phone number in E.164 format.",
-            "Point Twilio inbound webhooks at your EdgeCrab gateway.",
+            "Point Twilio inbound webhooks at your Lingshu gateway.",
         ],
         env_fields: SMS_FIELDS,
     },
@@ -962,7 +962,7 @@ fn whatsapp_platform(def: &GatewayPlatformDef, config: &AppConfig) -> PlatformDi
         .whatsapp
         .session_path
         .clone()
-        .unwrap_or_else(edgecrab_gateway::whatsapp::WhatsAppAdapter::default_session_path);
+        .unwrap_or_else(lingshu_gateway::whatsapp::WhatsAppAdapter::default_session_path);
     let paired = session_path.join("creds.json").exists();
     let enabled = config
         .gateway

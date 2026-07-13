@@ -2,15 +2,15 @@
 
 ## Test coverage (re-assessed)
 
-| Metric | Hermes `ui-tui` | EdgeCrab `edgecrab-cli` |
+| Metric | Hermes `ui-tui` | Lingshu `lingshu-cli` |
 |--------|-----------------|-------------------------|
 | UI-focused test **files** | **71** under `src/__tests__/` | shelf modules have inline `#[test]` blocks |
 | Event handler isolation | `createGatewayEventHandler.test.ts` (~1100+ lines) | **none** — logic in `app.rs` |
 | Turn / shelf unit tests | `turnControllerNotice.test.ts`, `subagentTree.test.ts`, … | `turn_activity.rs` **9 tests**, `activity_shelf.rs` **6 tests**, `shelf_visual.rs` **7 tests** |
 | Slash dispatch tests | `slashParity.test.ts`, `createSlashHandler.test.ts` | `commands.rs` — **79** test functions (mostly dispatch strings) |
-| Total `#[test]` in `edgecrab-cli/src` | — | **~762** (includes CLI args, auth, setup — not TUI render paths) |
+| Total `#[test]` in `lingshu-cli/src` | — | **~762** (includes CLI args, auth, setup — not TUI render paths) |
 
-**Verdict:** EdgeCrab has strong **CLI crate** test volume; stream→shelf harness now covers parallel tools + generating lifecycle (**6** tests). Hermes still leads on full gateway handler isolation (~1500 lines). **Grade: Hermes A− · EdgeCrab A−** (TUI-specific — was B)
+**Verdict:** Lingshu has strong **CLI crate** test volume; stream→shelf harness now covers parallel tools + generating lifecycle (**6** tests). Hermes still leads on full gateway handler isolation (~1500 lines). **Grade: Hermes A− · Lingshu A−** (TUI-specific — was B)
 
 ---
 
@@ -22,7 +22,7 @@
 
 Supporting tooling: `memoryMonitor.ts` + tests, virtual height cache to avoid remeasuring every frame.
 
-### EdgeCrab
+### Lingshu
 
 - Rust ownership avoids Node render-tree OOM class
 - **`app.rs` 23,902 lines** (+ **~12.5k** in `app/` submodules) — **37%** down from 38,243 baseline
@@ -32,7 +32,7 @@ Supporting tooling: `memoryMonitor.ts` + tests, virtual height cache to avoid re
 
 ## Maintainability scorecard
 
-| Principle | Hermes | EdgeCrab |
+| Principle | Hermes | Lingshu |
 |-----------|--------|----------|
 | Single responsibility | A− (~202 UI files) | **B** (`app/` **18** submodules ~12.4k; core ~24.0k) |
 | DRY progress formatting | B (Python + TS + gateway) | **A** (`tool_progress_tail.rs`) |
@@ -44,14 +44,14 @@ Supporting tooling: `memoryMonitor.ts` + tests, virtual height cache to avoid re
 
 ## Operational complexity
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
-| `hermes --tui` | spawn Node + Python `tui_gateway` | `edgecrab` / `cargo run` |
+| `hermes --tui` | spawn Node + Python `tui_gateway` | `lingshu` / `cargo run` |
 | Failure modes | stdin EOF if Node OOM (#34095) | single process panic |
 | Desktop / web PTY | shared gateway | CLI-first; gateway separate |
 | Debug UI | limited Ink introspection | `tracing`, `/debug` |
 
-**Tradeoff:** Hermes pays **process** complexity for product breadth; EdgeCrab pays **monolith** complexity inside one binary.
+**Tradeoff:** Hermes pays **process** complexity for product breadth; Lingshu pays **monolith** complexity inside one binary.
 
 ---
 
@@ -111,4 +111,4 @@ Suggested extraction targets (see [007](007-first-principles-lead-plan.md)):
 | `delegation_state.rs` | Hermes `delegate_tool.set_spawn_paused` |
 | `app.rs` | monolith (~24.0k + ~12.4k in `app/`) |
 | EC shelf tests | `activity_shelf.rs`, `turn_activity.rs` `#[cfg(test)]` |
-| EC progress DRY | `edgecrab-tools/src/tool_progress_tail.rs` |
+| EC progress DRY | `lingshu-tools/src/tool_progress_tail.rs` |

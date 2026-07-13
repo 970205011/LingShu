@@ -28,7 +28,7 @@ HERMES SCHEMA (content required string):
 
 ## Implementation
 
-### File: `crates/edgecrab-tools/src/tools/file_write.rs`
+### File: `crates/lingshu-tools/src/tools/file_write.rs`
 
 #### Change 1: Args struct
 

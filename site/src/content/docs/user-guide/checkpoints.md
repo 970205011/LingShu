@@ -1,20 +1,20 @@
 ---
 title: Checkpoints & Rollback
-description: Automatic filesystem snapshots via shadow git — how EdgeCrab checkpoints before destructive operations and how to roll back. Grounded in crates/edgecrab-tools/src/tools/checkpoint.rs.
+description: Automatic filesystem snapshots via shadow git — how Lingshu checkpoints before destructive operations and how to roll back. Grounded in crates/lingshu-tools/src/tools/checkpoint.rs.
 sidebar:
   order: 8
 ---
 
-EdgeCrab automatically creates filesystem checkpoints before any destructive file operation — `write_file`, `patch`, and certain terminal commands. Checkpoints are stored as commits in a shadow git repository scoped to your working directory. If something goes wrong, you can roll back to any prior checkpoint.
+Lingshu automatically creates filesystem checkpoints before any destructive file operation — `write_file`, `patch`, and certain terminal commands. Checkpoints are stored as commits in a shadow git repository scoped to your working directory. If something goes wrong, you can roll back to any prior checkpoint.
 
 ---
 
 ## How Checkpoints Work
 
-Before every destructive operation, EdgeCrab:
+Before every destructive operation, Lingshu:
 
 1. Checks if `checkpoints.enabled` is `true` (default)
-2. Resolves the shadow git repository path: `~/.edgecrab/checkpoints/<sha256_of_cwd>/`
+2. Resolves the shadow git repository path: `~/.lingshu/checkpoints/<sha256_of_cwd>/`
 3. Stages all tracked files in the working directory
 4. Creates a commit with a label like `checkpoint: before write_file src/main.rs`
 
@@ -25,7 +25,7 @@ The shadow repo is fully isolated from your project's git history — it tracks 
 ## Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 checkpoints:
   enabled: true          # master switch (default: true)
   max_snapshots: 50      # max checkpoints per working directory
@@ -34,7 +34,7 @@ checkpoints:
 Enable/disable per-session:
 
 ```bash
-edgecrab --checkpoints    # (flag not yet in v0.x; use config)
+lingshu --checkpoints    # (flag not yet in v0.x; use config)
 ```
 
 Disable globally:
@@ -60,7 +60,7 @@ This shows a numbered list of available checkpoints with their labels and timest
 
 ## Rolling Back
 
-From the TUI, after `/rollback`, select the checkpoint number to restore to. EdgeCrab:
+From the TUI, after `/rollback`, select the checkpoint number to restore to. Lingshu:
 
 1. Shows a diff of what will change
 2. Asks for confirmation
@@ -107,7 +107,7 @@ Or use the slash command:
 
 ## Checkpoint Storage
 
-Checkpoints are stored in `~/.edgecrab/checkpoints/<sha256_of_cwd>/` — one shadow git repo per working directory. This means:
+Checkpoints are stored in `~/.lingshu/checkpoints/<sha256_of_cwd>/` — one shadow git repo per working directory. This means:
 
 - Working on `~/project-a` keeps its checkpoints separate from `~/project-b`
 - The shadow repos are never visible in your project's git log
@@ -145,7 +145,7 @@ When disabled, no shadow git repos are created or written. Previously created ch
 
 **Use `/rollback` interactively.** Don't try to remember checkpoint IDs. `/rollback` in the TUI shows a list of checkpoints with timestamps and labels — pick the one you want.
 
-**Checkpoints are per-directory.** They track the directory where EdgeCrab was running, not a project name. Always start EdgeCrab from your project root for consistent checkpoint scoping.
+**Checkpoints are per-directory.** They track the directory where Lingshu was running, not a project name. Always start Lingshu from your project root for consistent checkpoint scoping.
 
 ---
 
@@ -153,7 +153,7 @@ When disabled, no shadow git repos are created or written. Previously created ch
 
 **Q: How is this different from `git stash` or git branches?**
 
-Checkpoints are completely transparent to your git history. They live in a shadow git repo in `~/.edgecrab/checkpoints/` and never appear in your project's `git log`. You can use checkpoints and git branches simultaneously.
+Checkpoints are completely transparent to your git history. They live in a shadow git repo in `~/.lingshu/checkpoints/` and never appear in your project's `git log`. You can use checkpoints and git branches simultaneously.
 
 **Q: Will checkpoints save large binary files?**
 
@@ -165,7 +165,7 @@ Watch the TUI — a `⚙ checkpoint` line appears before every file write. The c
 
 **Q: Can I create a checkpoint via CLI (not TUI)?**
 
-Yes, the agent can create one: `edgecrab "create a checkpoint before we start"`. There's no dedicated `edgecrab checkpoint` CLI subcommand — it's managed through the agent loop.
+Yes, the agent can create one: `lingshu "create a checkpoint before we start"`. There's no dedicated `lingshu checkpoint` CLI subcommand — it's managed through the agent loop.
 
 **Q: Checkpoints are taking up a lot of disk space. How do I clean them?**
 
@@ -175,7 +175,7 @@ checkpoints:
 ```
 Or manually delete the shadow repos:
 ```bash
-rm -rf ~/.edgecrab/checkpoints/
+rm -rf ~/.lingshu/checkpoints/
 ```
 This deletes all checkpoint history. Existing project files are unaffected.
 

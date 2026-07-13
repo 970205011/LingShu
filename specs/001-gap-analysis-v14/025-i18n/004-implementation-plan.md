@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/i18n/ (NEW module)                       │
+   │       lingshu-core/src/i18n/ (NEW module)                       │
    │                                                                  │
    │   mod.rs              language selection + global accessor       │
    │   catalog.rs          Catalog struct: HashMap<key, String>       │
@@ -39,9 +39,9 @@
 
 | Action | Path |
 |--------|------|
-| **New crate module** | `crates/edgecrab-core/src/i18n/` |
-| **Locales** | `crates/edgecrab-core/src/i18n/locales/*.toml` (16 files) |
-| **`t!` macro** | exported from `edgecrab-core`; consumers use `t!("identity.default")` |
+| **New crate module** | `crates/lingshu-core/src/i18n/` |
+| **Locales** | `crates/lingshu-core/src/i18n/locales/*.toml` (16 files) |
+| **`t!` macro** | exported from `lingshu-core`; consumers use `t!("identity.default")` |
 | **Language selection** | `LINGSHU_LANG` env → `config.lang` → system locale → fallback `en` |
 | **System locale detection** | use `sys-locale` crate |
 | **Slash command** | `/lang <code>` to switch at runtime; persists to config |

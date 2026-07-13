@@ -11,8 +11,8 @@ appended to every assistant turn that touched the filesystem:
 
 ```
 ─── files-mutated this turn ───────────────────────
-M  crates/edgecrab-core/src/agent.rs       +12 −3
-A  crates/edgecrab-core/src/goals/mod.rs   +84
+M  crates/lingshu-core/src/agent.rs       +12 −3
+A  crates/lingshu-core/src/goals/mod.rs   +84
 D  legacy/old.rs                            −210
 ───────────────────────────────────────────────────
 ```
@@ -22,11 +22,11 @@ This closes the hallucination loop without any extra LLM tokens.
 
 ## The Gap
 
-EdgeCrab's `file_write`, `file_patch`, `file_read` tools return JSON
+Lingshu's `file_write`, `file_patch`, `file_read` tools return JSON
 results to the model only. The user sees streamed token output and a
 tool-prefix indicator — but no consolidated mutation log per turn.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 You can scroll back through 80 turns and have no idea which files changed,
 in what order, with what net diff. The model on turn N+1 has no
@@ -36,7 +36,7 @@ tool-result echoes.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Related: [003-lsp-write-diagnostics/](../003-lsp-write-diagnostics/)

@@ -9,31 +9,31 @@ os.makedirs(f"{BASE}/reference", exist_ok=True)
 # ─── developer/architecture.md ────────────────────────────────────────
 architecture_md = r"""---
 title: Architecture
-description: Workspace layout, crate dependency chain, key design decisions, and runtime data-flow for EdgeCrab. Grounded in the Cargo workspace at edgecrab/.
+description: Workspace layout, crate dependency chain, key design decisions, and runtime data-flow for Lingshu. Grounded in the Cargo workspace at lingshu/.
 sidebar:
   order: 1
 ---
 
-EdgeCrab is a Rust 2024 edition workspace. Every crate has a single responsibility and the dependency graph is a strict DAG — no circular dependencies, no feature flags that reverse the graph.
+Lingshu is a Rust 2024 edition workspace. Every crate has a single responsibility and the dependency graph is a strict DAG — no circular dependencies, no feature flags that reverse the graph.
 
 ---
 
 ## Workspace Layout
 
 ```
-edgecrab/
+lingshu/
 ├── Cargo.toml              # workspace manifest
 └── crates/
-    ├── edgecrab-types/     # shared types (no deps on other crates)
-    ├── edgecrab-security/  # SSRF, path-safety, injection scanning
-    ├── edgecrab-state/     # SQLite WAL session storage
-    ├── edgecrab-cron/      # cron scheduler engine
-    ├── edgecrab-tools/     # tool registry, toolsets, all tool implementations
-    ├── edgecrab-core/      # agent loop, config, context, compression, LLM client
-    ├── edgecrab-cli/       # ratatui TUI, CLI arg parsing, commands, theming
-    ├── edgecrab-gateway/   # messaging gateway (Telegram, Discord, Slack, Signal, WhatsApp)
-    ├── edgecrab-acp/       # ACP (Agent Communication Protocol) adapter
-    └── edgecrab-migrate/   # database migrations + one-shot migration CLI
+    ├── lingshu-types/     # shared types (no deps on other crates)
+    ├── lingshu-security/  # SSRF, path-safety, injection scanning
+    ├── lingshu-state/     # SQLite WAL session storage
+    ├── lingshu-cron/      # cron scheduler engine
+    ├── lingshu-tools/     # tool registry, toolsets, all tool implementations
+    ├── lingshu-core/      # agent loop, config, context, compression, LLM client
+    ├── lingshu-cli/       # ratatui TUI, CLI arg parsing, commands, theming
+    ├── lingshu-gateway/   # messaging gateway (Telegram, Discord, Slack, Signal, WhatsApp)
+    ├── lingshu-acp/       # ACP (Agent Communication Protocol) adapter
+    └── lingshu-migrate/   # database migrations + one-shot migration CLI
 ```
 
 ---
@@ -43,58 +43,58 @@ edgecrab/
 Dependency arrows point from dependent → dependency:
 
 ```
-edgecrab-cli ──────┐
-edgecrab-gateway ──┤
-edgecrab-acp ──────┤──→ edgecrab-core
-edgecrab-migrate ──┘         │
-                              ├──→ edgecrab-tools
+lingshu-cli ──────┐
+lingshu-gateway ──┤
+lingshu-acp ──────┤──→ lingshu-core
+lingshu-migrate ──┘         │
+                              ├──→ lingshu-tools
                               │         │
-                              │         ├──→ edgecrab-security
-                              │         ├──→ edgecrab-state
-                              │         ├──→ edgecrab-cron
-                              │         └──→ edgecrab-types
+                              │         ├──→ lingshu-security
+                              │         ├──→ lingshu-state
+                              │         ├──→ lingshu-cron
+                              │         └──→ lingshu-types
                               │
-                              ├──→ edgecrab-security
-                              ├──→ edgecrab-state
-                              └──→ edgecrab-types
+                              ├──→ lingshu-security
+                              ├──→ lingshu-state
+                              └──→ lingshu-types
 ```
 
-**Key constraint:** `edgecrab-types` has no edgecrab dependencies. `edgecrab-security` depends only on `types`. This ensures the security layer can never accidentally bypass compile-time type checks.
+**Key constraint:** `lingshu-types` has no lingshu dependencies. `lingshu-security` depends only on `types`. This ensures the security layer can never accidentally bypass compile-time type checks.
 
 ---
 
 ## Crate Responsibilities
 
-### `edgecrab-types`
+### `lingshu-types`
 Shared data structures: `Message`, `ToolCall`, `ToolResult`, `ModelResponse`, `Provider`, `Session`, `ContentBlock`, etc. No business logic — pure `serde`-serializable types.
 
-### `edgecrab-security`
+### `lingshu-security`
 - URL safety checker (SSRF guard, private IP blocking, metadata endpoint blocking)
 - Path safety checker (path traversal, outside-of-allowed-roots)
 - Prompt injection scanner (heuristic + pattern-matching on tool results)
 - Command allowlist/blocklist evaluation
 
-### `edgecrab-state`
+### `lingshu-state`
 SQLite WAL-mode session database:
 - Session CRUD (create, read, update, delete)
 - Message storage and retrieval
 - FTS5 full-text search index over message content
 - Checkpoint metadata storage
-- Schema migrations (applied by `edgecrab-migrate`)
+- Schema migrations (applied by `lingshu-migrate`)
 
-### `edgecrab-cron`
+### `lingshu-cron`
 - Cron expression parser and scheduler
-- Job storage in `~/.edgecrab/cron/*.json`
+- Job storage in `~/.lingshu/cron/*.json`
 - Spawns agent loop invocations for scheduled tasks
 - Timezone-aware scheduling via `chrono-tz`
 
-### `edgecrab-tools`
+### `lingshu-tools`
 - **Tool registry:** `ToolRegistry` with `get_definitions()` for LLM schema, `dispatch()` for invocation
 - **Toolsets:** `toolsets.rs` — alias resolution, `CORE_TOOLS`, `ACP_TOOLS`, expansion logic
 - **All tool implementations:** file, terminal, web, browser, memory, skills, MCP, delegation, code_execution, session, checkpoint, cron, Honcho, TTS/STT/vision, Home Assistant
 - **MCP client:** JSON-RPC 2.0 over stdio or HTTP with SSE
 
-### `edgecrab-core`
+### `lingshu-core`
 - `AppConfig` — config loading, env override resolution, profile isolation
 - `ContextBuilder` — assembles system prompt from SOUL.md, AGENTS.md, memories, Honcho context
 - `AgentLoop` — ReAct iteration: call LLM → parse tool calls → dispatch → inject results → repeat
@@ -102,7 +102,7 @@ SQLite WAL-mode session database:
 - `CompressionEngine` — context window compression (summarization when threshold reached)
 - Provider setup (`setup.rs`): detect API keys, build `ModelConfig` for 13 providers
 
-### `edgecrab-cli`
+### `lingshu-cli`
 - `CliArgs` (clap) — all CLI subcommands and flags
 - `App` — ratatui TUI main loop
 - `CommandHandler` — 42 slash commands
@@ -110,20 +110,20 @@ SQLite WAL-mode session database:
 - Background session manager
 - Worktree creation and cleanup
 
-### `edgecrab-gateway`
+### `lingshu-gateway`
 - HTTP API server (Axum) with session routing
 - Platform adapters: Telegram (teloxide), Discord (twilight), Slack (Socket Mode), Signal (signal-cli HTTP), WhatsApp (bridge HTTP)
 - Approval workflow (inline buttons on Telegram/Discord)
 - Proactive home-channel messaging
 
-### `edgecrab-acp`
+### `lingshu-acp`
 - ACP (Agent Communication Protocol) JSON-RPC 2.0 adapter over stdio
-- Exposes the EdgeCrab agent to editor extensions (VS Code, Neovim, JetBrains)
+- Exposes the Lingshu agent to editor extensions (VS Code, Neovim, JetBrains)
 - ACP_TOOLS subset (no `clarify`, `send_message`, `generate_image`, `text_to_speech`)
 
-### `edgecrab-migrate`
+### `lingshu-migrate`
 - SQLite schema migration engine
-- `edgecrab migrate` CLI subcommand
+- `lingshu migrate` CLI subcommand
 - Idempotent — safe to run on every startup
 
 ---
@@ -181,13 +181,13 @@ Session saved to SQLite
 
 **1. Single binary.** Everything compiles into one statically-linked executable. No runtime dependencies except the OS and optional Chrome for browser tools.
 
-**2. Security at the type level.** `SanitizedPath` and `SafeUrl` are distinct Rust types in `edgecrab-types`. Functions that require filesystem access accept `SanitizedPath`, not `String` — making unsafe paths a compile error.
+**2. Security at the type level.** `SanitizedPath` and `SafeUrl` are distinct Rust types in `lingshu-types`. Functions that require filesystem access accept `SanitizedPath`, not `String` — making unsafe paths a compile error.
 
 **3. SQLite over file-based state.** WAL mode provides concurrent reads with atomic writes. FTS5 enables instant full-text search across all session history without an external search service.
 
 **4. Toolset as policy, not registry.** The tool registry owns what tools exist. Toolsets own which tools are active per session. This separation means changing policy never requires touching tool implementations.
 
-**5. No Python.** The original Hermes Agent is Python. EdgeCrab is a ground-up Rust rewrite. The result: 38 ms cold start vs 1.2 s, 14 MB vs 87 MB resident memory, no GC pauses.
+**5. No Python.** The original Hermes Agent is Python. Lingshu is a ground-up Rust rewrite. The result: 38 ms cold start vs 1.2 s, 14 MB vs 87 MB resident memory, no GC pauses.
 """
 
 with open(f"{BASE}/developer/architecture.md", "w") as f:
@@ -197,7 +197,7 @@ print("developer/architecture.md written")
 # ─── developer/contributing.md ────────────────────────────────────────
 contributing_md = r"""---
 title: Contributing
-description: How to build EdgeCrab from source, run tests, add a tool, and submit a pull request.
+description: How to build Lingshu from source, run tests, add a tool, and submit a pull request.
 sidebar:
   order: 2
 ---
@@ -215,8 +215,8 @@ sidebar:
 
 ```bash
 # Clone
-git clone https://github.com/NousResearch/edgecrab
-cd edgecrab
+git clone https://github.com/NousResearch/lingshu
+cd lingshu
 
 # Debug build (fast compile)
 cargo build
@@ -225,7 +225,7 @@ cargo build
 cargo build --release
 
 # The binary is at:
-./target/release/edgecrab
+./target/release/lingshu
 ```
 
 ---
@@ -240,7 +240,7 @@ cargo test --workspace
 cargo nextest run --workspace
 
 # Single crate
-cargo test -p edgecrab-tools
+cargo test -p lingshu-tools
 
 # With output
 cargo test --workspace -- --nocapture
@@ -257,19 +257,19 @@ Before working on a feature, read the crate that owns it:
 
 | Feature | Crate |
 |---------|-------|
-| New tool | `edgecrab-tools/src/tools/` |
-| Config option | `edgecrab-core/src/config.rs` |
-| Slash command | `edgecrab-cli/src/commands.rs` |
-| CLI flag | `edgecrab-cli/src/cli_args.rs` |
-| Platform adapter | `edgecrab-gateway/src/` |
-| Security rule | `edgecrab-security/src/` |
-| Database schema | `edgecrab-state/src/` + `edgecrab-migrate/` |
+| New tool | `lingshu-tools/src/tools/` |
+| Config option | `lingshu-core/src/config.rs` |
+| Slash command | `lingshu-cli/src/commands.rs` |
+| CLI flag | `lingshu-cli/src/cli_args.rs` |
+| Platform adapter | `lingshu-gateway/src/` |
+| Security rule | `lingshu-security/src/` |
+| Database schema | `lingshu-state/src/` + `lingshu-migrate/` |
 
 ---
 
 ## Adding a Tool
 
-1. Create `crates/edgecrab-tools/src/tools/your_tool.rs`
+1. Create `crates/lingshu-tools/src/tools/your_tool.rs`
 2. Implement the `Tool` trait:
    ```rust
    pub struct YourTool;
@@ -281,18 +281,18 @@ Before working on a feature, read the crate that owns it:
        async fn call(&self, args: serde_json::Value, ctx: &ToolContext) -> ToolResult { ... }
    }
    ```
-3. Register in `crates/edgecrab-tools/src/registry.rs`:
+3. Register in `crates/lingshu-tools/src/registry.rs`:
    ```rust
    registry.register(Arc::new(YourTool));
    ```
 4. Add to the appropriate toolset in `toolsets.rs`
-5. Add tests in `crates/edgecrab-tools/tests/`
+5. Add tests in `crates/lingshu-tools/tests/`
 
 ---
 
 ## Adding a Config Option
 
-1. Add the field to the appropriate struct in `edgecrab-core/src/config.rs`
+1. Add the field to the appropriate struct in `lingshu-core/src/config.rs`
 2. Set a sensible `Default` value
 3. Add env var override in `apply_env_overrides()` if needed
 4. Document in [Configuration Reference](/reference/configuration/)
@@ -339,7 +339,7 @@ print("developer/contributing.md written")
 # ─── reference/environment-variables.md ──────────────────────────────
 env_vars_md = r"""---
 title: Environment Variables
-description: Complete reference for all LINGSHU_* environment variables and platform-specific env vars. Grounded in crates/edgecrab-core/src/config.rs apply_env_overrides().
+description: Complete reference for all LINGSHU_* environment variables and platform-specific env vars. Grounded in crates/lingshu-core/src/config.rs apply_env_overrides().
 sidebar:
   order: 4
 ---
@@ -352,7 +352,7 @@ All `LINGSHU_*` variables are applied via `apply_env_overrides()` in `config.rs`
 
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
-| `LINGSHU_HOME` | path | `~/.edgecrab` | Override the EdgeCrab home directory |
+| `LINGSHU_HOME` | path | `~/.lingshu` | Override the Lingshu home directory |
 | `LINGSHU_MODEL` | string | `anthropic/claude-sonnet-4-20250514` | Default LLM model |
 | `LINGSHU_MAX_ITERATIONS` | integer | `90` | Max tool call iterations per session |
 | `LINGSHU_TIMEZONE` | string | (system) | IANA timezone (e.g. `America/New_York`) |
@@ -484,7 +484,7 @@ print("reference/environment-variables.md written")
 # ─── reference/slash-commands.md ──────────────────────────────────────
 slash_commands_md = r"""---
 title: Slash Commands
-description: All 42 EdgeCrab TUI slash commands with descriptions and arguments. Grounded in crates/edgecrab-cli/src/commands.rs CommandResult enum.
+description: All 42 Lingshu TUI slash commands with descriptions and arguments. Grounded in crates/lingshu-cli/src/commands.rs CommandResult enum.
 sidebar:
   order: 3
 ---
@@ -498,11 +498,11 @@ Type any slash command at the `❯` prompt. All commands start with `/`.
 | Command | Description |
 |---------|-------------|
 | `/help` | Show the help overlay with all available commands |
-| `/quit` | Exit EdgeCrab (saves session first) |
+| `/quit` | Exit Lingshu (saves session first) |
 | `/clear` | Clear the screen and session display (does not reset session) |
 | `/new` | Start a new session (clears current context) |
 | `/status` | Show session status: model, provider, iteration count, cost |
-| `/version` | Print EdgeCrab version and build info |
+| `/version` | Print Lingshu version and build info |
 
 ---
 
@@ -589,7 +589,7 @@ Type any slash command at the `❯` prompt. All commands start with `/`.
 
 | Command | Description |
 |---------|-------------|
-| `/theme [name]` | Switch to a named skin (from `~/.edgecrab/skins/`) |
+| `/theme [name]` | Switch to a named skin (from `~/.lingshu/skins/`) |
 | `/paste` | Enter multi-line paste mode |
 
 ---
@@ -602,7 +602,7 @@ Type any slash command at the `❯` prompt. All commands start with `/`.
 | `/approve` | Approve a pending security confirmation |
 | `/deny` | Deny a pending security confirmation |
 | `/sethome` | Set the current messaging channel as the home channel |
-| `/update` | Check for and install EdgeCrab updates |
+| `/update` | Check for and install Lingshu updates |
 | `/cron` | Open the cron job manager UI |
 | `/voice [on\|off\|tts]` | Toggle voice input/output |
 | `/doctor` | Run diagnostics: check all providers, tools, and platform connections |
@@ -638,15 +638,15 @@ print("reference/slash-commands.md written")
 # ─── reference/configuration.md ───────────────────────────────────────
 reference_config_md = r"""---
 title: Configuration Reference
-description: Complete config.yaml reference for EdgeCrab — all sections, fields, types, and defaults. Grounded in crates/edgecrab-core/src/config.rs AppConfig struct.
+description: Complete config.yaml reference for Lingshu — all sections, fields, types, and defaults. Grounded in crates/lingshu-core/src/config.rs AppConfig struct.
 sidebar:
   order: 2
 ---
 
-This is the complete configuration reference. All fields are optional — unset fields use their compiled defaults. The file lives at `~/.edgecrab/config.yaml`.
+This is the complete configuration reference. All fields are optional — unset fields use their compiled defaults. The file lives at `~/.lingshu/config.yaml`.
 
 :::tip
-Run `edgecrab config show` to print your active resolved configuration (after env override merging).
+Run `lingshu config show` to print your active resolved configuration (after env override merging).
 :::
 
 ---
@@ -654,7 +654,7 @@ Run `edgecrab config show` to print your active resolved configuration (after en
 ## Full Annotated config.yaml
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 
 # ── Model ──────────────────────────────────────────────────────────────
 model:
@@ -898,14 +898,14 @@ print("reference/configuration.md written")
 # ─── reference/cli-commands.md ────────────────────────────────────────
 cli_commands_md = r"""---
 title: CLI Commands
-description: Complete reference for all edgecrab CLI subcommands and global flags. Grounded in crates/edgecrab-cli/src/cli_args.rs.
+description: Complete reference for all lingshu CLI subcommands and global flags. Grounded in crates/lingshu-cli/src/cli_args.rs.
 sidebar:
   order: 1
 ---
 
 ## Global Flags
 
-These flags apply to the main `edgecrab` command and most subcommands:
+These flags apply to the main `lingshu` command and most subcommands:
 
 | Flag | Short | Description |
 |------|-------|-------------|
@@ -926,152 +926,152 @@ These flags apply to the main `edgecrab` command and most subcommands:
 ## Running the Agent
 
 ```bash
-edgecrab [FLAGS] [MESSAGE]
+lingshu [FLAGS] [MESSAGE]
 ```
 
 | Form | Behavior |
 |------|----------|
-| `edgecrab` | Start interactive TUI session |
-| `edgecrab "message"` | Start with initial message |
-| `edgecrab -q "message"` | One-shot quiet mode |
-| `edgecrab -` | Read message from stdin |
+| `lingshu` | Start interactive TUI session |
+| `lingshu "message"` | Start with initial message |
+| `lingshu -q "message"` | One-shot quiet mode |
+| `lingshu -` | Read message from stdin |
 
 ---
 
-## `edgecrab config`
+## `lingshu config`
 
-Manage the `~/.edgecrab/config.yaml` file.
+Manage the `~/.lingshu/config.yaml` file.
 
 ```bash
-edgecrab config show                  # Print active config as YAML
-edgecrab config edit                  # Open in $EDITOR
-edgecrab config set <key> <value>     # Set any config key
-edgecrab config path                  # Print path to config.yaml
-edgecrab config env-path              # Print path to .env
-edgecrab config edit-soul             # Open SOUL.md in $EDITOR
+lingshu config show                  # Print active config as YAML
+lingshu config edit                  # Open in $EDITOR
+lingshu config set <key> <value>     # Set any config key
+lingshu config path                  # Print path to config.yaml
+lingshu config env-path              # Print path to .env
+lingshu config edit-soul             # Open SOUL.md in $EDITOR
 ```
 
 ---
 
-## `edgecrab session`
+## `lingshu session`
 
 Manage session history.
 
 ```bash
-edgecrab session list                  # List recent sessions
-edgecrab session show <id>             # Show session messages
-edgecrab session search <query>        # Full-text search (FTS5)
-edgecrab session delete <id>           # Delete a session
-edgecrab session export <id> [format]  # Export as markdown, json, or text
+lingshu session list                  # List recent sessions
+lingshu session show <id>             # Show session messages
+lingshu session search <query>        # Full-text search (FTS5)
+lingshu session delete <id>           # Delete a session
+lingshu session export <id> [format]  # Export as markdown, json, or text
 ```
 
 ---
 
-## `edgecrab profile`
+## `lingshu profile`
 
 Manage named profiles with isolated configurations.
 
 ```bash
-edgecrab profile list                  # List all profiles
-edgecrab profile create <name>         # Create a new profile
-edgecrab profile create <name> --clone <from>   # Clone existing profile
-edgecrab profile use <name>            # Switch active profile
-edgecrab profile show [name]           # Show profile info
-edgecrab profile path [name]           # Print profile home path
-edgecrab profile delete <name>         # Delete a profile
+lingshu profile list                  # List all profiles
+lingshu profile create <name>         # Create a new profile
+lingshu profile create <name> --clone <from>   # Clone existing profile
+lingshu profile use <name>            # Switch active profile
+lingshu profile show [name]           # Show profile info
+lingshu profile path [name]           # Print profile home path
+lingshu profile delete <name>         # Delete a profile
 ```
 
 ---
 
-## `edgecrab gateway`
+## `lingshu gateway`
 
 Manage the messaging gateway.
 
 ```bash
-edgecrab gateway start                 # Start gateway daemon
-edgecrab gateway stop                  # Stop gateway daemon
-edgecrab gateway status               # Show daemon + platform status
-edgecrab gateway logs                  # Follow gateway logs
-edgecrab gateway restart              # Restart daemon
+lingshu gateway start                 # Start gateway daemon
+lingshu gateway stop                  # Stop gateway daemon
+lingshu gateway status               # Show daemon + platform status
+lingshu gateway logs                  # Follow gateway logs
+lingshu gateway restart              # Restart daemon
 ```
 
 Platform flags (override config):
 
 ```bash
-edgecrab gateway start --telegram
-edgecrab gateway start --discord
-edgecrab gateway start --slack
-edgecrab gateway start --whatsapp
+lingshu gateway start --telegram
+lingshu gateway start --discord
+lingshu gateway start --slack
+lingshu gateway start --whatsapp
 ```
 
 ---
 
-## `edgecrab skills`
+## `lingshu skills`
 
 Manage the skills system.
 
 ```bash
-edgecrab skills list                   # List installed skills
-edgecrab skills install <url>          # Install a skill from URL or path
-edgecrab skills install <name>         # Install from skills hub
-edgecrab skills uninstall <name>       # Remove a skill
-edgecrab skills update                 # Update all installed skills
-edgecrab skills update <name>          # Update a specific skill
-edgecrab skills show <name>            # Display a skill's SKILL.md
-edgecrab skills search <query>         # Search the skills hub
+lingshu skills list                   # List installed skills
+lingshu skills install <url>          # Install a skill from URL or path
+lingshu skills install <name>         # Install from skills hub
+lingshu skills uninstall <name>       # Remove a skill
+lingshu skills update                 # Update all installed skills
+lingshu skills update <name>          # Update a specific skill
+lingshu skills show <name>            # Display a skill's SKILL.md
+lingshu skills search <query>         # Search the skills hub
 ```
 
 ---
 
-## `edgecrab mcp`
+## `lingshu mcp`
 
 Manage MCP server connections.
 
 ```bash
-edgecrab mcp list                      # List configured MCP servers
-edgecrab mcp add <name> <command>      # Add an MCP server
-edgecrab mcp remove <name>             # Remove an MCP server
-edgecrab mcp test <name>               # Test connection to MCP server
-edgecrab mcp logs <name>               # Show MCP server logs
+lingshu mcp list                      # List configured MCP servers
+lingshu mcp add <name> <command>      # Add an MCP server
+lingshu mcp remove <name>             # Remove an MCP server
+lingshu mcp test <name>               # Test connection to MCP server
+lingshu mcp logs <name>               # Show MCP server logs
 ```
 
 ---
 
-## `edgecrab cron`
+## `lingshu cron`
 
 Manage scheduled agent jobs.
 
 ```bash
-edgecrab cron list                     # List all cron jobs
-edgecrab cron add <schedule> <task>    # Add a new job
-edgecrab cron add --name <n> <schedule> <task>
-edgecrab cron enable <name>            # Enable a job
-edgecrab cron disable <name>           # Disable a job
-edgecrab cron delete <name>            # Delete a job
-edgecrab cron run <name>               # Run a job immediately
-edgecrab cron logs <name>              # Show last run output
+lingshu cron list                     # List all cron jobs
+lingshu cron add <schedule> <task>    # Add a new job
+lingshu cron add --name <n> <schedule> <task>
+lingshu cron enable <name>            # Enable a job
+lingshu cron disable <name>           # Disable a job
+lingshu cron delete <name>            # Delete a job
+lingshu cron run <name>               # Run a job immediately
+lingshu cron logs <name>              # Show last run output
 ```
 
 ---
 
-## `edgecrab migrate`
+## `lingshu migrate`
 
 Database migration tool.
 
 ```bash
-edgecrab migrate                       # Run all pending migrations
-edgecrab migrate status               # Show migration status
-edgecrab migrate rollback             # Roll back the last migration
+lingshu migrate                       # Run all pending migrations
+lingshu migrate status               # Show migration status
+lingshu migrate rollback             # Roll back the last migration
 ```
 
 ---
 
-## `edgecrab doctor`
+## `lingshu doctor`
 
 Run a full diagnostic check.
 
 ```bash
-edgecrab doctor                       # Check all APIs, tools, platforms
+lingshu doctor                       # Check all APIs, tools, platforms
 ```
 
 Checks:
@@ -1084,24 +1084,24 @@ Checks:
 
 ---
 
-## `edgecrab update`
+## `lingshu update`
 
-Update to the latest EdgeCrab version.
+Update to the latest Lingshu version.
 
 ```bash
-edgecrab update                       # Check and install updates
-edgecrab update --check               # Check without installing
+lingshu update                       # Check and install updates
+lingshu update --check               # Check without installing
 ```
 
 ---
 
-## `edgecrab version`
+## `lingshu version`
 
 Print version information.
 
 ```bash
-edgecrab version                      # Print version, git hash, build date
-edgecrab --version                    # Same
+lingshu version                      # Print version, git hash, build date
+lingshu --version                    # Same
 ```
 """
 

@@ -1,19 +1,19 @@
-# 033 — EdgeCrab Current State (Code Is Law)
+# 033 — Lingshu Current State (Code Is Law)
 
 ## What the skill system does today
 
 | Capability | Code path |
 |------------|-----------|
-| Discover + stat skills | [crates/edgecrab-core/src/prompt_builder.rs](../../../crates/edgecrab-core/src/prompt_builder.rs#L66) `SkillsManifest::build` (one level deep) |
-| Inject compact skill index | [crates/edgecrab-core/src/prompt_builder.rs](../../../crates/edgecrab-core/src/prompt_builder.rs#L1926) `load_skill_summary()` |
-| Encourage saving skills | [crates/edgecrab-core/src/prompt_builder.rs](../../../crates/edgecrab-core/src/prompt_builder.rs#L657) `SKILLS_GUIDANCE` |
-| List / view / install / remove | [crates/edgecrab-cli/src/plugins.rs](../../../crates/edgecrab-cli/src/plugins.rs) `/skills` command (`list`/`view`/`install`/`remove`/`hub`) |
-| Install-time bundle metadata | [crates/edgecrab-plugins/src/manifest.rs](../../../crates/edgecrab-plugins/src/manifest.rs#L347) `write_bundle_install_metadata` / `read_bundle_install_metadata` |
-| Skill bodies | individual `SKILL.md` under `~/.edgecrab/skills/`, read on demand via the `skills` tool |
+| Discover + stat skills | [crates/lingshu-core/src/prompt_builder.rs](../../../crates/lingshu-core/src/prompt_builder.rs#L66) `SkillsManifest::build` (one level deep) |
+| Inject compact skill index | [crates/lingshu-core/src/prompt_builder.rs](../../../crates/lingshu-core/src/prompt_builder.rs#L1926) `load_skill_summary()` |
+| Encourage saving skills | [crates/lingshu-core/src/prompt_builder.rs](../../../crates/lingshu-core/src/prompt_builder.rs#L657) `SKILLS_GUIDANCE` |
+| List / view / install / remove | [crates/lingshu-cli/src/plugins.rs](../../../crates/lingshu-cli/src/plugins.rs) `/skills` command (`list`/`view`/`install`/`remove`/`hub`) |
+| Install-time bundle metadata | [crates/lingshu-plugins/src/manifest.rs](../../../crates/lingshu-plugins/src/manifest.rs#L347) `write_bundle_install_metadata` / `read_bundle_install_metadata` |
+| Skill bodies | individual `SKILL.md` under `~/.lingshu/skills/`, read on demand via the `skills` tool |
 
 ## Code is law: no runtime bundle concept
 
-The word "bundle" in EdgeCrab refers to **install packaging** — a
+The word "bundle" in Lingshu refers to **install packaging** — a
 downloaded archive of files (`manifest.rs#L347`). It answers "what was
 installed together," not "load these N skills into my session now."
 

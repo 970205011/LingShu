@@ -1,9 +1,9 @@
 # 014 — Improve Local Inference Harness (LM Studio / Ollama)
 
-**Status:** Active · **Profile under study:** `~/.edgecrab/profiles/homelab`  
+**Status:** Active · **Profile under study:** `~/.lingshu/profiles/homelab`  
 **Model:** `lmstudio/qwen/qwen3.6-35b-a3b` · **Task archetype:** tool-heavy agent (PPT build)
 
-This spec formalizes **why** EdgeCrab appears “stuck” on local providers, what official APIs guarantee (and do not), and a **first-principles remediation plan** with code anchors and homelab evidence.
+This spec formalizes **why** Lingshu appears “stuck” on local providers, what official APIs guarantee (and do not), and a **first-principles remediation plan** with code anchors and homelab evidence.
 
 ---
 
@@ -14,7 +14,7 @@ This spec formalizes **why** EdgeCrab appears “stuck” on local providers, wh
 | [002-first-principles-why.md](./002-first-principles-why.md) | Physics of one local tool turn; three failure layers; ASCII causality |
 | [003-official-references.md](./003-official-references.md) | LM Studio, OpenAI, Qwen3, vLLM — authoritative external grounding |
 | [004-homelab-evidence.md](./004-homelab-evidence.md) | Logs + SQLite sessions; quantitative failure signatures |
-| [005-code-anchors.md](./005-code-anchors.md) | EdgeCrab / edgequake-llm implementation cross-ref |
+| [005-code-anchors.md](./005-code-anchors.md) | Lingshu / edgequake-llm implementation cross-ref |
 | [006-solution-plan.md](./006-solution-plan.md) | **Verified plan** (P0–P9 complete) |
 | [007-acceptance-criteria.md](./007-acceptance-criteria.md) | CI gates LH-01..LH-64 |
 
@@ -57,7 +57,7 @@ This spec formalizes **why** EdgeCrab appears “stuck” on local providers, wh
 |------|---------|
 | **Prefill** | Server processes full prompt into KV cache before generating |
 | **Tool turn** | ReAct iteration where `tools` non-empty and model must emit `tool_calls` |
-| **Non-streaming tool turn** | Single HTTP response after full generation (EdgeCrab policy for LM Studio) |
+| **Non-streaming tool turn** | Single HTTP response after full generation (Lingshu policy for LM Studio) |
 | **Output budget** | `max_tokens` cap on completion stream (includes reasoning on some stacks) |
 | **Arg budget** | Max JSON argument bytes derivable from output budget (~27852 B local @ 8192 tok) |
 | **Structural prefill prune** | `prune_tool_outputs` + spill — no LLM summarization |
@@ -75,4 +75,4 @@ This spec formalizes **why** EdgeCrab appears “stuck” on local providers, wh
 | `local_inference.max_tool_turn_tokens` | `8192` | Absolute completion cap (env overrides) |
 | `LINGSHU_LOCAL_TOOL_MAX_TOKENS` | `8192` | Env override for absolute completion cap |
 | `LMSTUDIO_TIMEOUT_SECONDS` | `600` | HTTP client timeout (no retry on local) |
-| `RUST_LOG=edgecrab::local_llm=info` | — | Structured investigation logs |
+| `RUST_LOG=lingshu::local_llm=info` | — | Structured investigation logs |

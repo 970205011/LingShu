@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-The plugin system adds a new top-level `plugins:` key to `~/.edgecrab/config.yaml`.
+The plugin system adds a new top-level `plugins:` key to `~/.lingshu/config.yaml`.
 
 This document specifies:
 1. The full YAML schema for `plugins:`
@@ -39,8 +39,8 @@ plugins:
   #   - experimental-plugin
 
   # ── Installation directory ──────────────────────────────────
-  install_dir: "~/.edgecrab/plugins"    # Where plugins are stored
-  quarantine_dir: "~/.edgecrab/plugins/.quarantine"  # Staging during install
+  install_dir: "~/.lingshu/plugins"    # Where plugins are stored
+  quarantine_dir: "~/.lingshu/plugins/.quarantine"  # Staging during install
 
   # ── Security settings ───────────────────────────────────────
   security:
@@ -59,7 +59,7 @@ plugins:
     sources: []                     # Additional hub sources (beyond built-ins)
     # Example:
     # sources:
-    #   - url:            "https://mycompany.com/edgecrab-plugins/index.json"
+    #   - url:            "https://mycompany.com/lingshu-plugins/index.json"
     #     name:           "corp-internal"
     #     trust_override: "community"   # unverified | community (community is max)
 
@@ -87,7 +87,7 @@ plugins:
 ## 3. Rust Structs
 
 ```rust
-// In edgecrab-plugins/src/config.rs
+// In lingshu-plugins/src/config.rs
 
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[serde(default)]
@@ -114,8 +114,8 @@ impl Default for PluginsConfig {
             call_timeout_secs:    60,
             startup_timeout_secs: 10,
             disabled:             vec![],
-            install_dir:          home.join(".edgecrab/plugins"),
-            quarantine_dir:       home.join(".edgecrab/plugins/.quarantine"),
+            install_dir:          home.join(".lingshu/plugins"),
+            quarantine_dir:       home.join(".lingshu/plugins/.quarantine"),
             security:             PluginsSecurityConfig::default(),
             hub:                  PluginsHubConfig::default(),
             host_api:             HostApiLimitsConfig::default(),
@@ -206,7 +206,7 @@ pub struct PluginOverrideConfig {
 ## 4. Integration into AppConfig
 
 ```rust
-// In edgecrab-core/src/config.rs — add one field
+// In lingshu-core/src/config.rs — add one field
 
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize, Default)]
 pub struct AppConfig {
@@ -216,11 +216,11 @@ pub struct AppConfig {
 }
 ```
 
-The `PluginsConfig` type lives in `edgecrab-plugins` and is re-exported from `edgecrab-core` to avoid circular dependencies:
+The `PluginsConfig` type lives in `lingshu-plugins` and is re-exported from `lingshu-core` to avoid circular dependencies:
 
 ```rust
-// edgecrab-core/src/config.rs
-pub use edgecrab_plugins::config::PluginsConfig;
+// lingshu-core/src/config.rs
+pub use lingshu_plugins::config::PluginsConfig;
 ```
 
 ---
@@ -302,9 +302,9 @@ It remains the configuration for the legacy Skill files that are not plugins.
 
 The new `plugins:` section covers the plugin system from this spec.
 The `SkillPlugin` type internally converts SKILL.md files to plugins, but they are
-discovered from `~/.edgecrab/plugins/<name>/SKILL.md` rather than `~/.edgecrab/skills/`.
+discovered from `~/.lingshu/plugins/<name>/SKILL.md` rather than `~/.lingshu/skills/`.
 
-Migration note: Users who have existing SKILL.md files in `~/.edgecrab/skills/` will
+Migration note: Users who have existing SKILL.md files in `~/.lingshu/skills/` will
 continue to use those via the existing `skills:` mechanism. They can optionally
 wrap them as SkillPlugins by creating a `plugin.toml` alongside the SKILL.md.
 There is NO automatic migration of existing skill files to plugins.

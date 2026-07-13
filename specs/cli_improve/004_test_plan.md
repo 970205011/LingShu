@@ -29,19 +29,19 @@ Status: accepted
 - `app::tests::cheap_model_command_updates_agent_and_config`
 - `app::tests::moa_reference_selector_tracks_saved_selection`
 - manual smoke:
-  - `target/debug/edgecrab --help`
-  - `target/debug/edgecrab --version`
-  - `target/debug/edgecrab version`
-  - `target/debug/edgecrab status`
-  - `target/debug/edgecrab <top-level-subcommand> --help` for every documented binary subcommand
-  - `target/debug/edgecrab config --help`
-  - `target/debug/edgecrab mcp --help`
+  - `target/debug/lingshu --help`
+  - `target/debug/lingshu --version`
+  - `target/debug/lingshu version`
+  - `target/debug/lingshu status`
+  - `target/debug/lingshu <top-level-subcommand> --help` for every documented binary subcommand
+  - `target/debug/lingshu config --help`
+  - `target/debug/lingshu mcp --help`
 
 ## Verification sequence
 
-1. `cargo test -p edgecrab-cli`
+1. `cargo test -p lingshu-cli`
 2. `cargo fmt --all --check`
-3. `cargo clippy -p edgecrab-cli -- -D warnings`
+3. `cargo clippy -p lingshu-cli -- -D warnings`
 4. `cargo test`
 
 ## Known verification risk

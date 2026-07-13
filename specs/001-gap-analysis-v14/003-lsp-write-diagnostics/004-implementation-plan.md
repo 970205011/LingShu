@@ -4,7 +4,7 @@
 
 ```
    ┌────────────────────────────────────────────────────────────────┐
-   │                      edgecrab-tools                            │
+   │                      lingshu-tools                            │
    │                                                                │
    │   ┌──────────────┐ success ┌──────────────────────────────┐    │
    │   │ file_write   │────────►│  LspGate (trait)             │    │
@@ -16,7 +16,7 @@
                                        │ impl
                                        ▼
    ┌────────────────────────────────────────────────────────────────┐
-   │                     edgecrab-lsp                               │
+   │                     lingshu-lsp                               │
    │                                                                │
    │   ┌──────────────────────┐    ┌────────────────────────────┐   │
    │   │ LanguageRouter       │───►│ServerPool                  │   │
@@ -31,10 +31,10 @@
 
 | Action | Path |
 |--------|------|
-| **New trait** | `crates/edgecrab-tools/src/lsp_gate.rs` — `LspGate { async fn pull_diagnostics(&self, path: &Path, timeout: Duration) -> Vec<Diagnostic> }` |
-| **Wiring** | `crates/edgecrab-tools/src/registry.rs` — `ToolContext` gains `lsp_gate: Option<Arc<dyn LspGate>>` |
-| **Default impl** | `crates/edgecrab-lsp/src/gate.rs` — `LspGateImpl { router, pool }` |
-| **Language router** | `crates/edgecrab-lsp/src/router.rs` — extension → server config (configurable via `~/.edgecrab/config.yaml` `lsp.servers`) |
+| **New trait** | `crates/lingshu-tools/src/lsp_gate.rs` — `LspGate { async fn pull_diagnostics(&self, path: &Path, timeout: Duration) -> Vec<Diagnostic> }` |
+| **Wiring** | `crates/lingshu-tools/src/registry.rs` — `ToolContext` gains `lsp_gate: Option<Arc<dyn LspGate>>` |
+| **Default impl** | `crates/lingshu-lsp/src/gate.rs` — `LspGateImpl { router, pool }` |
+| **Language router** | `crates/lingshu-lsp/src/router.rs` — extension → server config (configurable via `~/.lingshu/config.yaml` `lsp.servers`) |
 | **Tool integration** | `file_write.rs` and `file_patch.rs` — after successful write, call `if let Some(gate) = &ctx.lsp_gate { gate.pull_diagnostics(...).await }` with a 1.5 s default timeout |
 | **Tool result schema** | extend success JSON: `{ ok: true, path, diagnostics: [...] }` |
 | **Config** | `lsp.enabled: true`, `lsp.timeout_ms: 1500`, `lsp.servers: { rust: ["rust-analyzer"], py: ["pylsp"] }` |
@@ -43,8 +43,8 @@
 
 - **SRP:** `LspGate` only fetches diagnostics for a path; spawning servers
   is `ServerPool`'s job; mapping extensions is `LanguageRouter`'s.
-- **DIP:** `edgecrab-tools` depends on the `LspGate` *trait*, not on
-  `edgecrab-lsp` directly. The trait lives in `edgecrab-tools` to keep the
+- **DIP:** `lingshu-tools` depends on the `LspGate` *trait*, not on
+  `lingshu-lsp` directly. The trait lives in `lingshu-tools` to keep the
   dependency arrow correct.
 - **OCP:** new languages add a router entry, no code changes.
 - **Graceful degradation:** when `lsp_gate` is `None` or `timeout` elapses,

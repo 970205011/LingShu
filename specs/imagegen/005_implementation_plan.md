@@ -24,7 +24,7 @@
           ├── gemini.rs                  GeminiImageGenProvider (native API)
           └── mock.rs                    MockImageGenProvider
 
-  edgecrab-tools/src/tools/
+  lingshu-tools/src/tools/
   └── imagegen.rs                        NEW tool: generate_image
 ```
 
@@ -534,12 +534,12 @@ impl ImageGenFactory {
 
 ---
 
-## 3. `generate_image` Tool (edgecrab-tools)
+## 3. `generate_image` Tool (lingshu-tools)
 
 ### 3.1 Tool Skeleton
 
 ```rust
-// edgecrab-tools/src/tools/imagegen.rs
+// lingshu-tools/src/tools/imagegen.rs
 
 use async_trait::async_trait;
 use serde::Deserialize;
@@ -548,7 +548,7 @@ use edgequake_llm::imagegen::types::{
     ImageGenRequest, ImageGenOptions, AspectRatio, ImageFormat,
     SafetyLevel, ImageData,
 };
-use edgecrab_types::{ToolError, ToolSchema};
+use lingshu_types::{ToolError, ToolSchema};
 use crate::registry::{ToolContext, ToolHandler};
 
 pub struct GenerateImageTool;
@@ -652,7 +652,7 @@ impl ToolHandler for GenerateImageTool {
         })?;
 
         // Save images to cache; build output JSON
-        let cache_dir = edgecrab_core::config::gateway_image_cache_dir();
+        let cache_dir = lingshu_core::config::gateway_image_cache_dir();
         let mut result_images = Vec::new();
 
         for img in &resp.images {
@@ -747,7 +747,7 @@ tokio-util = "0.7"      # already in workspace
 ```
 
 No new external dependencies needed. `base64` is already in the workspace
-(`edgecrab/Cargo.toml`). `reqwest` is also present.
+(`lingshu/Cargo.toml`). `reqwest` is also present.
 
 ---
 
@@ -806,7 +806,7 @@ No new external dependencies needed. `base64` is already in the workspace
   [ ] Implement ImageGenFactory::from_env() (all 4 providers)
   [ ] Add factory tests with env var mocking
 
-  Phase 5 — Tool integration (edgecrab-tools)
+  Phase 5 — Tool integration (lingshu-tools)
   [ ] Add image_gen: Option<Arc<dyn ImageGenProvider>> to ToolContext
   [ ] Update ToolContext construction sites (AgentBuilder, tests)
   [ ] Implement generate_image ToolHandler (add resolution, thinking_level,
@@ -814,7 +814,7 @@ No new external dependencies needed. `base64` is already in the workspace
   [ ] Register tool in toolsets.rs
   [ ] Integration tests with MockImageGenProvider
 
-  Phase 6 — CLI wiring (edgecrab-cli)
+  Phase 6 — CLI wiring (lingshu-cli)
   [ ] Call ImageGenFactory::from_env() in agent builder
   [ ] Inject into ToolContext
   [ ] Update config.yaml docs
@@ -836,7 +836,7 @@ No new external dependencies needed. `base64` is already in the workspace
       |  tool call: generate_image
       |  { "prompt": "a cat on a mountain", "aspect_ratio": "16:9" }
       v
-  edgecrab-tools / GenerateImageTool.handle()
+  lingshu-tools / GenerateImageTool.handle()
       |
       |  ctx.image_gen.generate(ImageGenRequest { ... })
       v
@@ -860,7 +860,7 @@ No new external dependencies needed. `base64` is already in the workspace
       |
       v
   GenerateImageTool saves to
-  ~/.edgecrab/image_cache/{uuid}.jpg
+  ~/.lingshu/image_cache/{uuid}.jpg
       |
       v
   JSON result to LLM:

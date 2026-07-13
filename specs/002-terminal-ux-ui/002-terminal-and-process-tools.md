@@ -4,7 +4,7 @@ Deep audit of shell execution visibility. **Code is law:** the terminal tool is 
 
 ## Foreground `terminal` tool
 
-**Entry:** [terminal.rs](../../crates/edgecrab-tools/src/tools/terminal.rs) `TerminalTool::execute` L197+
+**Entry:** [terminal.rs](../../crates/lingshu-tools/src/tools/terminal.rs) `TerminalTool::execute` L197+
 
 ### Args that affect visibility
 
@@ -33,13 +33,13 @@ detect_file_io_antipattern (soft warning appended to result)
 
 The LLM and `format_terminal_result` depend on this prefix:
 
-```73:83:crates/edgecrab-tools/src/tools/terminal.rs
+```73:83:crates/lingshu-tools/src/tools/terminal.rs
 fn terminal_result_header(...) -> String {
     format!("[terminal_result status={status} backend={} cwd={} exit_code={exit_code}]", ...)
 }
 ```
 
-TUI compacts to `✓ 0  first-output-line` via [tool_display.rs L1823–1858](../../crates/edgecrab-cli/src/tool_display.rs).
+TUI compacts to `✓ 0  first-output-line` via [tool_display.rs L1823–1858](../../crates/lingshu-cli/src/tool_display.rs).
 
 ### What the user sees vs what the LLM gets
 
@@ -49,13 +49,13 @@ TUI compacts to `✓ 0  first-output-line` via [tool_display.rs L1823–1858](..
 | Done | One-line preview + duration in placeholder upgrade | Full stdout/stderr (possibly truncated) |
 | Verbose mode | Extra lines via `build_tool_verbose_lines_width` | Same |
 
-Truncation: `max_terminal_output` config; truncation noted in header ([terminal.rs L362–390](../../crates/edgecrab-tools/src/tools/terminal.rs)).
+Truncation: `max_terminal_output` config; truncation noted in header ([terminal.rs L362–390](../../crates/lingshu-tools/src/tools/terminal.rs)).
 
 ## Background processes
 
 ### Registration & drain
 
-[start_background_process](../../crates/edgecrab-tools/src/tools/process.rs) L120–205:
+[start_background_process](../../crates/lingshu-tools/src/tools/process.rs) L120–205:
 
 1. Optional approval gate
 2. `ProcessTable::register`
@@ -64,7 +64,7 @@ Truncation: `max_terminal_output` config; truncation noted in header ([terminal.
 
 ### ProcessTable ring buffer
 
-[process_table.rs](../../crates/edgecrab-tools/src/process_table.rs):
+[process_table.rs](../../crates/lingshu-tools/src/process_table.rs):
 
 | Constant / behavior | Value | UX impact |
 |---------------------|-------|-----------|
@@ -74,7 +74,7 @@ Truncation: `max_terminal_output` config; truncation noted in header ([terminal.
 
 PTY carriage-return handling (progress bars in background):
 
-```546:565:crates/edgecrab-tools/src/process_table.rs
+```546:565:crates/lingshu-tools/src/process_table.rs
 '\r' => {
     if matches!(chars.peek(), Some('\n')) { ... }
     else { rec.carriage_return_pending = true; }
@@ -90,15 +90,15 @@ PTY carriage-return handling (progress bars in background):
 | `list_processes` | No | None |
 | `kill_process` | Brief | None |
 
-`wait_for_process` loop ([process.rs L947–988](../../crates/edgecrab-tools/src/tools/process.rs)): 500ms sleep, respects `ctx.cancel`, returns snapshot at end or timeout message.
+`wait_for_process` loop ([process.rs L947–988](../../crates/lingshu-tools/src/tools/process.rs)): 500ms sleep, respects `ctx.cancel`, returns snapshot at end or timeout message.
 
 ### Watch patterns — implemented, unwired
 
-`run_process` accepts `watch_patterns` and passes `ctx.watch_notification_tx` ([process.rs L189](../../crates/edgecrab-tools/src/tools/process.rs)).
+`run_process` accepts `watch_patterns` and passes `ctx.watch_notification_tx` ([process.rs L189](../../crates/lingshu-tools/src/tools/process.rs)).
 
 But production context always sets:
 
-```390:390:crates/edgecrab-core/src/conversation.rs
+```390:390:crates/lingshu-core/src/conversation.rs
         watch_notification_tx: None,
 ```
 
@@ -108,7 +108,7 @@ So `WatchEvent` notifications from background drains **never reach TUI or gatewa
 
 ### Local persistent shell
 
-[backends/local.rs L438–477](../../crates/edgecrab-tools/src/tools/backends/local.rs):
+[backends/local.rs L438–477](../../crates/lingshu-tools/src/tools/backends/local.rs):
 
 - Reads until fence sentinel
 - Checks cancel + timeout on each 500ms read slice
@@ -119,33 +119,33 @@ So `WatchEvent` notifications from background drains **never reach TUI or gatewa
 
 ### Local PTY
 
-[local_pty.rs L108–148](../../crates/edgecrab-tools/src/local_pty.rs):
+[local_pty.rs L108–148](../../crates/lingshu-tools/src/local_pty.rs):
 
 - 25ms poll loop
 - Same batch return semantics
 
-Tool schema explicitly warns: *"Full-screen terminal UIs remain unsupported because the agent does not observe screen state."* ([terminal.rs L156–157](../../crates/edgecrab-tools/src/tools/terminal.rs))
+Tool schema explicitly warns: *"Full-screen terminal UIs remain unsupported because the agent does not observe screen state."* ([terminal.rs L156–157](../../crates/lingshu-tools/src/tools/terminal.rs))
 
 ### Remote backends
 
-Background remote processes poll log file every **2 seconds** ([process.rs L497–514](../../crates/edgecrab-tools/src/tools/process.rs)). Agent-visible snapshots lag; user sees nothing unless agent polls.
+Background remote processes poll log file every **2 seconds** ([process.rs L497–514](../../crates/lingshu-tools/src/tools/process.rs)). Agent-visible snapshots lag; user sees nothing unless agent polls.
 
 ## Approval gate visibility
 
-Dangerous commands block at [approval_runtime.rs](../../crates/edgecrab-tools/src/approval_runtime.rs) before any execution starts.
+Dangerous commands block at [approval_runtime.rs](../../crates/lingshu-tools/src/approval_runtime.rs) before any execution starts.
 
 TUI: `DisplayState::WaitingForApproval` — user sees approval overlay, not partial execution. This is correct safety UX but adds perceived “stuck” time with no progress indicator beyond overlay state.
 
 ## ToolProgress API (unused for shell)
 
-```424:443:crates/edgecrab-tools/src/registry.rs
+```424:443:crates/lingshu-tools/src/registry.rs
 pub fn emit_progress(&self, message: impl Into<String>) {
     let Some(tx) = &self.tool_progress_tx else { return; };
     // ... sends ToolProgressUpdate → StreamEvent::ToolProgress
 }
 ```
 
-**Grep result:** zero calls from `terminal.rs`, `process.rs`, `web.rs`, `browser.rs`, etc. Only [mixture_of_agents.rs L367](../../crates/edgecrab-tools/src/tools/mixture_of_agents.rs) sends progress directly.
+**Grep result:** zero calls from `terminal.rs`, `process.rs`, `web.rs`, `browser.rs`, etc. Only [mixture_of_agents.rs L367](../../crates/lingshu-tools/src/tools/mixture_of_agents.rs) sends progress directly.
 
 ## Honest capability matrix
 

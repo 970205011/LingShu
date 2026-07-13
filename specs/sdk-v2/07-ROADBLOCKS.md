@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Roadblocks, Edge Cases & Risk Analysis
+# Lingshu SDK — Roadblocks, Edge Cases & Risk Analysis
 
 > **Cross-references:** [ADR](05-ADR.md) | [IMPL](06-IMPLEMENTATION.md) | [SPEC](02-SPEC.md)
 
@@ -114,7 +114,7 @@ Worse:   Ctrl+C during FFI call = potential segfault
 |                    |       |         | but slower              |
 +----------------------------------------------------------------+
 |                                                                |
-|  EdgeCrab links:                                               |
+|  Lingshu links:                                               |
 |  - openssl-sys (for HTTPS in web tools)                        |
 |  - sqlite3 (for session storage)                               |
 |  - ring (for crypto in security crate)                         |
@@ -128,7 +128,7 @@ Worse:   Ctrl+C during FFI call = potential segfault
 - Use `ring` with static linking
 - Build in Docker containers matching each manylinux target
 - Test wheels in clean Docker containers before publishing
-- Have fallback: pure HTTP client (`edgecrab-client`) for environments where native fails
+- Have fallback: pure HTTP client (`lingshu-client`) for environments where native fails
 
 ### 2.2 macOS Universal Binary
 
@@ -157,7 +157,7 @@ Alternative: Ship separate arm64 and x86_64 wheels
 PROBLEM: Windows has unique issues
 
 1. Path separators: \ vs /
-   - All path validation in edgecrab-security uses /
+   - All path validation in lingshu-security uses /
    - Windows paths may use \ or mixed
    - Must normalize before validation
 
@@ -337,7 +337,7 @@ async def read_env(name: str) -> str:
 ```
 
 **Mitigation:**
-- Redaction pipeline in edgecrab-core already catches API key patterns
+- Redaction pipeline in lingshu-core already catches API key patterns
 - Document: "Tool results pass through the LLM — do not return secrets"
 - Consider opt-in tool result redaction: `@Tool("read_env", redact=True)`
 
@@ -348,8 +348,8 @@ async def read_env(name: str) -> str:
 ### 6.1 SDK Version vs Runtime Version
 
 ```
-PROBLEM: SDK v0.2.0 built against edgecrab-core v0.6.0
-         User has edgecrab CLI v0.7.0 installed
+PROBLEM: SDK v0.2.0 built against lingshu-core v0.6.0
+         User has lingshu CLI v0.7.0 installed
          Are sessions compatible? Are tool schemas compatible?
 
 Scenario:
@@ -379,7 +379,7 @@ Timeline:
 
 **Mitigation:**
 - Allow custom model strings that bypass catalog validation
-- Support `~/.edgecrab/models.yaml` for user-added models (already works in CLI)
+- Support `~/.lingshu/models.yaml` for user-added models (already works in CLI)
 - Publish SDK patch releases when new models drop (automated CI)
 - Catalog validation is a warning, not an error — unknown models still work
 
@@ -440,7 +440,7 @@ In Jupyter:
   import asyncio
   asyncio.get_event_loop()  # Already running!
 
-  from edgecrab import Agent
+  from lingshu import Agent
   agent = Agent()
   await agent.chat("hello")
   # Works! (top-level await in IPython)
@@ -457,7 +457,7 @@ In Jupyter:
 ### 8.2 Docker / Container Deployment
 
 ```
-PROBLEM: EdgeCrab writes to ~/.edgecrab/ by default
+PROBLEM: Lingshu writes to ~/.lingshu/ by default
          Containers are ephemeral — state lost on restart
 
 Also:
@@ -467,7 +467,7 @@ Also:
 
 **Mitigation:**
 - Support `LINGSHU_HOME` env var for custom state directory
-- Document: mount volume at `/app/.edgecrab` or set `LINGSHU_HOME`
+- Document: mount volume at `/app/.lingshu` or set `LINGSHU_HOME`
 - Provide official Docker image with SDK pre-installed
 - Provide `Agent(state_dir="/app/data")` constructor parameter
 

@@ -1,6 +1,6 @@
 //! # Batch + Set Model — Parallel prompts and hot-swapping models
 
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {

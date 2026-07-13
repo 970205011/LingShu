@@ -1,13 +1,13 @@
 # Agent Architecture & Implementation
 
-**File:** `crates/edgecrab-core/src/agent.rs` (2594 lines)  
+**File:** `crates/lingshu-core/src/agent.rs` (2594 lines)  
 **Purpose:** Core entry point for multi-turn conversation execution, model hot-swapping, session management, and dependency injection.
 
 ---
 
 ## Executive Summary
 
-The `Agent` is the primary interface for running conversations in EdgeCrab. It combines:
+The `Agent` is the primary interface for running conversations in Lingshu. It combines:
 
 - **Builder pattern** for 10+ dependency injection points (provider, tools, state DB, etc.)
 - **RwLock-based hot-swap** for real-time model and provider switching
@@ -533,7 +533,7 @@ Result: No contention on hot path; runaway loops still capped
 
 ```
 ┌──────────────────┐
-│ edgecrab-cli     │
+│ lingshu-cli     │
 │ TUI main         │
 └────────┬─────────┘
          │
@@ -556,7 +556,7 @@ Result: No contention on hot path; runaway loops still capped
 
 
 ┌──────────────────┐
-│ edgecrab-gateway │
+│ lingshu-gateway │
 │ (messaging)      │
 └────────┬─────────┘
          │

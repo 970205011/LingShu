@@ -7,7 +7,7 @@ Cross-reference: [00-index](00-index.md) | [02-cache-architecture](02-cache-arch
 ## Summary of Changes
 
 Three concrete improvements were made to
-`crates/edgecrab-core/src/prompt_builder.rs` in a single commit on branch
+`crates/lingshu-core/src/prompt_builder.rs` in a single commit on branch
 `feat/agent-harness-next-release`.
 
 | ID | Change | Impact |
@@ -236,7 +236,7 @@ All 93 prompt_builder tests pass. Full workspace suite (657 tests): all pass.
 
 | Priority | Task | Notes |
 |----------|------|-------|
-| HIGH | Add `cache_control` support in `edgecrab-core/src/conversation.rs` | Call `build_blocks()` and set `cache_control: ephemeral` on the `stable` block when provider == Anthropic |
+| HIGH | Add `cache_control` support in `lingshu-core/src/conversation.rs` | Call `build_blocks()` and set `cache_control: ephemeral` on the `stable` block when provider == Anthropic |
 | MED | Add `PromptBlocks` to ACP adapter | So VS Code Copilot agent also benefits |
 | LOW | Add `cache_control` to Hermes hermes-agent (Python port) | Hermes datetime bug is identical — same fix applies |
 | LOW | Add skills cache manifest to Hermes | Hermes already has `_build_skills_manifest()` in `agent/prompt_builder.py` but it is not connected to the main cache |

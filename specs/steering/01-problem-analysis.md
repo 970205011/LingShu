@@ -11,7 +11,7 @@ reasoning…), the user may observe that:
 - The agent should **stop a specific sub-task** but continue the session
 - The **mission has changed** mid-flight
 
-Currently in EdgeCrab the only option is **Ctrl+C** (hard cancel), which:
+Currently in Lingshu the only option is **Ctrl+C** (hard cancel), which:
 1. Destroys the entire ongoing conversation turn
 2. Loses all tool results accumulated so far
 3. Requires the user to re-state their full intent
@@ -81,7 +81,7 @@ continuation. No interruption placeholder needed.
 
 **Missing:** No "non-aborting hint injection" — you still kill the current turn.
 
-### 2.3 EdgeCrab (Rust, current state)
+### 2.3 Lingshu (Rust, current state)
 
 ```rust
 // agent.rs
@@ -99,7 +99,7 @@ if cancel.is_cancelled() {
 // Exists in ToolContext but never populated from outside
 ```
 
-**Key insight:** EdgeCrab already has:
+**Key insight:** Lingshu already has:
 1. `CancellationToken` for hard-stop
 2. `injected_messages` arc-mutex in ToolContext (populated as `None` currently)
 3. Tool-boundary checks for cancellation
@@ -115,7 +115,7 @@ if cancel.is_cancelled() {
 ## 3. Comparative Analysis
 
 ```
-Feature                  Hermes      Claude Code    EdgeCrab (now)
+Feature                  Hermes      Claude Code    Lingshu (now)
 ─────────────────────────────────────────────────────────────────
 Hard cancel              ✓           ✓              ✓ (Ctrl+C)
 Queue next message       ✓ (/queue)  ✓              ✓ (/queue)

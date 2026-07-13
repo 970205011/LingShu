@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-cli/src/render/osc8.rs (NEW)                │
+   │             lingshu-cli/src/render/osc8.rs (NEW)                │
    │                                                                  │
    │   fn supports_osc8() -> bool                                     │
    │       match TERM_PROGRAM (iTerm.app, WezTerm, Ghostty, vscode)   │
@@ -21,7 +21,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-cli/src/views/messages.rs                   │
+   │             lingshu-cli/src/views/messages.rs                   │
    │                                                                  │
    │   when emitting a paragraph: if supports_osc8, linkify(text)     │
    │   before passing to ratatui Text/Paragraph widget.               │
@@ -35,7 +35,7 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-cli/src/render/osc8.rs` |
+| **New module** | `crates/lingshu-cli/src/render/osc8.rs` |
 | **Capability detect** | `supports_osc8()` reads `TERM_PROGRAM`, `TERM`, `WT_SESSION` (Windows Terminal), `KITTY_WINDOW_ID`, `ALACRITTY_LOG`; logs detected result once |
 | **Workspace resolver** | helper to expand `relative/path:line` → absolute path using session CWD |
 | **Editor scheme config** | `cli.editor_scheme: "vscode"` (default) / `"cursor"` / `"sublime"` / `"file"` |

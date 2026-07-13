@@ -1,16 +1,16 @@
-//! CLI-only proxy output (`edgecrab proxy` help). Status/doctor/client text lives in `proxy_hub`.
+//! CLI-only proxy output (`lingshu proxy` help). Status/doctor/client text lives in `proxy_hub`.
 
 pub fn print_help() {
     println!(
-        "edgecrab proxy — OpenAI-compatible local bridge for Aider, Cline, OpenAI SDK\n\
+        "lingshu proxy — OpenAI-compatible local bridge for Aider, Cline, OpenAI SDK\n\
          \n\
          Quick start (Grok / xAI OAuth):\n\
-           edgecrab proxy setup grok\n\
-           edgecrab proxy start --provider xai\n\
+           lingshu proxy setup grok\n\
+           lingshu proxy start --provider xai\n\
          \n\
          Commands:\n\
            setup [grok|nous|xai]   guided config + token + client snippet\n\
-           enable <grok|nous|xai>  add upstream to ~/.edgecrab/config.yaml\n\
+           enable <grok|nous|xai>  add upstream to ~/.lingshu/config.yaml\n\
            doctor                  preflight checks\n\
            client                  print env vars for OpenAI clients\n\
            start [--provider KEY]  run server (Ctrl+C to stop)\n\

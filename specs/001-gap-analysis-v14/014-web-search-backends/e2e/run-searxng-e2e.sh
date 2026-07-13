@@ -37,7 +37,7 @@ export LINGSHU_SEARXNG_DOCKER_E2E=1
 
 echo "==> Running SearXNG E2E tests..."
 cd "${REPO_ROOT}"
-cargo test -p edgecrab-tools --test web_search_e2e \
+cargo test -p lingshu-tools --test web_search_e2e \
   e2e_searxng_docker \
   -- --include-ignored --test-threads=1 --nocapture
 

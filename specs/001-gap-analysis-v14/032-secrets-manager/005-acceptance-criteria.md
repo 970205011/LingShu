@@ -2,7 +2,7 @@
 
 ## Resolver seam
 
-- [ ] `crates/edgecrab-security/src/secrets.rs` exports `SecretResolver`,
+- [ ] `crates/lingshu-security/src/secrets.rs` exports `SecretResolver`,
       `SecretBackend`, and a zeroizing `SecretString`.
 - [ ] All provider-key reads in `model_router.rs` and gateway adapters go
       through `SecretResolver::resolve` — no direct `std::env::var` for
@@ -12,7 +12,7 @@
 
 - [ ] With no backend configured, `resolve("ANTHROPIC_API_KEY")` returns
       the same value as `std::env::var` does today.
-- [ ] An existing `~/.edgecrab/.env`-only setup runs unchanged with zero
+- [ ] An existing `~/.lingshu/.env`-only setup runs unchanged with zero
       config edits.
 
 ## Vault / keychain backends
@@ -30,12 +30,12 @@
 - [ ] `SecretString` zeroizes on drop and has no `Debug`/`Display` that
       prints the value.
 - [ ] A resolved secret accidentally logged is masked by
-      [redact.rs](../../../crates/edgecrab-security/src/redact.rs) (regression test).
+      [redact.rs](../../../crates/lingshu-security/src/redact.rs) (regression test).
 - [ ] Any on-disk cache file is created `0o600` (mirrors `mcp-tokens`).
 
 ## CLI
 
-- [ ] `edgecrab secret set/get/list` work against the active backend.
+- [ ] `lingshu secret set/get/list` work against the active backend.
 - [ ] A migration path moves existing `.env` keys into the chosen backend.
 
 ## Non-regression

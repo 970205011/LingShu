@@ -1,9 +1,9 @@
-# 029 — EdgeCrab Current State
+# 029 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Model router | `crates/edgecrab-core/src/model_router.rs` (provider factory only — no routing logic) |
-| Cost tracking | `crates/edgecrab-core/src/pricing.rs` |
+| Model router | `crates/lingshu-core/src/model_router.rs` (provider factory only — no routing logic) |
+| Cost tracking | `crates/lingshu-core/src/pricing.rs` |
 | `/model` command | manual switch |
 
 ## What Is Missing

@@ -24,7 +24,7 @@ A reviewer can mark this feature **done** when **all** of the following pass:
 ## Code Quality
 
 - [x] `cargo clippy --workspace -- -D warnings` clean.
-- [x] `cargo test -p edgecrab-core goals::` passes ≥ 8 tests
+- [x] `cargo test -p lingshu-core goals::` passes ≥ 8 tests
       covering: empty store, set, push/pop ordering, two-session
       isolation, JSON round-trip, render block, compression survival,
       cache hash unchanged.

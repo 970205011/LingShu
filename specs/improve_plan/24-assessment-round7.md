@@ -1,7 +1,7 @@
 # Round 7 — Brutal Honest Assessment: Session Management, Prompt Directives, Prompt Pipeline
 
 Cross-reference: [README.md](README.md) | [23-assessment-round6.md](23-assessment-round6.md)
-Target crate: `edgecrab-core` (`prompt_builder.rs`, `conversation.rs`)
+Target crate: `lingshu-core` (`prompt_builder.rs`, `conversation.rs`)
 
 ---
 
@@ -30,9 +30,9 @@ Code Is Law: every claim below is backed by a line reference.
 
 ```
 Hermes ref: hermes-agent/agent/prompt_builder.py
-EdgeCrab ref: crates/edgecrab-core/src/prompt_builder.rs
+Lingshu ref: crates/lingshu-core/src/prompt_builder.rs
 Hermes loop: hermes-agent/run_agent.py (_build_system_prompt, ~line 2908)
-EdgeCrab loop: crates/edgecrab-core/src/conversation.rs (~line 734)
+Lingshu loop: crates/lingshu-core/src/conversation.rs (~line 734)
 ```
 
 ---
@@ -41,7 +41,7 @@ EdgeCrab loop: crates/edgecrab-core/src/conversation.rs (~line 734)
 
 ```
 +---+-------+----------------------------------------------+----------+----------+
-| # | FP    | Gap                                          | Hermes   | EdgeCrab |
+| # | FP    | Gap                                          | Hermes   | Lingshu |
 +---+-------+----------------------------------------------+----------+----------+
 | 1 | FP22  | No TOOL_USE_ENFORCEMENT_GUIDANCE             | YES ✅   | NO  ❌  |
 |   |       | "describe not act" — most common failure     |          |          |
@@ -71,7 +71,7 @@ EdgeCrab loop: crates/edgecrab-core/src/conversation.rs (~line 734)
 |   |       | Missing: "scan before replying" directive    |          |          |
 +---+-------+----------------------------------------------+----------+----------+
 | 7 | FP28  | Truncation marker is vague                   | YES ✅   | partial  |
-|   |       | EdgeCrab: "... [N chars omitted] ..."        |          |          |
+|   |       | Lingshu: "... [N chars omitted] ..."        |          |          |
 |   |       | Hermes: "[…truncated filename: kept N+M …    |          |          |
 |   |       | Use file tools to read the full file.]"      |          |          |
 +---+-------+----------------------------------------------+----------+----------+
@@ -230,7 +230,7 @@ EDGE CASES:
   - Very large files → regex is O(n) same as contains() for linear patterns
   - OnceLock<Vec<Regex>> for compile-once-reuse semantics
 
-cargo add regex (already in edgecrab-core Cargo.toml? check first)
+cargo add regex (already in lingshu-core Cargo.toml? check first)
 ```
 
 ---
@@ -360,7 +360,7 @@ FP28: test_truncation_marker_contains_filename()
 
 ## 8. Cross-References
 
-| FP | Hermes source | EdgeCrab target |
+| FP | Hermes source | Lingshu target |
 |----|--------------|-----------------|
 | FP22 | run_agent.py:TOOL_USE_ENFORCEMENT_GUIDANCE | prompt_builder.rs:TOOL_USE_ENFORCEMENT_GUIDANCE |
 | FP23 | prompt_builder.py:OPENAI_MODEL_EXECUTION_GUIDANCE | prompt_builder.rs:OPENAI_MODEL_EXECUTION_GUIDANCE |

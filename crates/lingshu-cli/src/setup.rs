@@ -3,13 +3,13 @@
 //! Supports first-run and reconfiguration workflows:
 //!
 //! ```text
-//! edgecrab setup                 ← full wizard (reconfigure menu if existing)
-//! edgecrab setup model           ← reconfigure model & provider only
-//! edgecrab setup tools           ← reconfigure toolsets
-//! edgecrab setup web             ← web search/extract backend picker
-//! edgecrab setup gateway         ← configure messaging platforms
-//! edgecrab setup agent           ← agent settings (iterations, etc.)
-//! edgecrab setup --force         ← overwrite config from scratch
+//! lingshu setup                 ← full wizard (reconfigure menu if existing)
+//! lingshu setup model           ← reconfigure model & provider only
+//! lingshu setup tools           ← reconfigure toolsets
+//! lingshu setup web             ← web search/extract backend picker
+//! lingshu setup gateway         ← configure messaging platforms
+//! lingshu setup agent           ← agent settings (iterations, etc.)
+//! lingshu setup --force         ← overwrite config from scratch
 //! ```
 //!
 //! WHY reconfiguration: Users frequently need to change providers,
@@ -78,7 +78,7 @@ const SETUP_SECTIONS: &[(&str, &str)] = &[
 
 /// Default model per provider — delegates to `ModelCatalog`.
 fn default_model(provider: &str) -> String {
-    edgecrab_core::ModelCatalog::default_model_for(provider)
+    lingshu_core::ModelCatalog::default_model_for(provider)
         .unwrap_or_else(|| "ollama/gemma4:latest".to_string())
 }
 
@@ -106,11 +106,11 @@ fn copilot_auth_available() -> bool {
     false
 }
 
-/// Returns the default edgecrab home directory (~/.edgecrab/).
-pub fn edgecrab_home() -> PathBuf {
+/// Returns the default lingshu home directory (~/.lingshu/).
+pub fn lingshu_home() -> PathBuf {
     home_dir()
         .unwrap_or_else(|| PathBuf::from("."))
-        .join(".edgecrab")
+        .join(".lingshu")
 }
 
 // ─── Shared wizard helpers ────────────────────────────────────────────
@@ -152,7 +152,7 @@ fn sanitize_input(s: String) -> String {
 ///
 /// Called from `main.rs` with the parsed CLI args.
 pub fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()> {
-    let home = edgecrab_home();
+    let home = lingshu_home();
     let config_path = home.join("config.yaml");
     let is_existing = config_path.exists();
 
@@ -197,10 +197,10 @@ pub fn run() -> anyhow::Result<()> {
 
 fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     println!("\n╔══════════════════════════════════════════════════════╗");
-    println!("║         Welcome to EdgeCrab — AI terminal agent       ║");
+    println!("║         Welcome to Lingshu — AI terminal agent       ║");
     println!("╚══════════════════════════════════════════════════════╝\n");
     println!("Step 1 of 2: Model & Provider\n");
-    println!("You can always re-run: edgecrab setup");
+    println!("You can always re-run: lingshu setup");
     println!("Or edit directly:     {}\n", config_path.display());
 
     // Detect already-configured providers from environment
@@ -304,26 +304,26 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     // ── Step 2: Messaging Platforms (optional) ──────────────────────────────
     println!("\n──────────────────────────────────────────────────────────");
     println!("Step 2 of 2: Messaging Platforms (optional)\n");
-    println!("  Connect EdgeCrab to Telegram, Discord, Slack, and 12 more platforms.");
+    println!("  Connect Lingshu to Telegram, Discord, Slack, and 12 more platforms.");
     println!("  Tip: Nous Hermes 3 (NousResearch) works great inside these channels.");
-    println!("  You can skip this step and run `edgecrab gateway configure` later.\n");
+    println!("  You can skip this step and run `lingshu gateway configure` later.\n");
 
     if prompt_yes_no("  Configure messaging platforms now?", false)? {
         crate::gateway_setup::configure_for_path(config_path, None)
             .map_err(|e| anyhow::anyhow!("gateway setup: {e}"))?;
     } else {
-        println!("  Skipped. Run `edgecrab gateway configure` when ready.");
+        println!("  Skipped. Run `lingshu gateway configure` when ready.");
     }
 
     println!("\n============================================================");
     println!("  Setup complete!");
     println!("============================================================");
     println!("  Quick start:");
-    println!("    edgecrab                      - interactive chat");
-    println!("    edgecrab -q \"explain Rust async\"  - headless query");
-    println!("    edgecrab doctor               - verify configuration");
-    println!("    edgecrab gateway configure    - add messaging platforms");
-    println!("    edgecrab migrate              - import from hermes-agent");
+    println!("    lingshu                      - interactive chat");
+    println!("    lingshu -q \"explain Rust async\"  - headless query");
+    println!("    lingshu doctor               - verify configuration");
+    println!("    lingshu gateway configure    - add messaging platforms");
+    println!("    lingshu migrate              - import from hermes-agent");
     println!();
     println!("  Using OpenRouter? Try Nous Hermes 3 (NousResearch):");
     println!("    model: nousresearch/hermes-3-llama-3.1-405b");
@@ -336,7 +336,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 
 fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     println!("\n╔══════════════════════════════════════════════════════╗");
-    println!("║         EdgeCrab — Setup & Reconfiguration            ║");
+    println!("║         Lingshu — Setup & Reconfiguration            ║");
     println!("╚══════════════════════════════════════════════════════╝\n");
     println!("✓ Config loaded from: {}\n", config_path.display());
 
@@ -382,7 +382,7 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
             run_fresh_setup(home, config_path)?;
         }
         _ => {
-            println!("✓ No changes made. Run `edgecrab setup` again when ready.");
+            println!("✓ No changes made. Run `lingshu setup` again when ready.");
         }
     }
 
@@ -686,9 +686,9 @@ fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
 fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyhow::Result<()> {
     // Load AppConfig for rich status display from the full platform catalog.
     let app_config = if config_path.exists() {
-        edgecrab_core::AppConfig::load_from(config_path).unwrap_or_default()
+        lingshu_core::AppConfig::load_from(config_path).unwrap_or_default()
     } else {
-        edgecrab_core::AppConfig::default()
+        lingshu_core::AppConfig::default()
     };
 
     // Show all platforms using the full catalog (not a hardcoded subset).
@@ -747,7 +747,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
             config.gateway_platforms = enabled;
             println!();
             println!("  For tokens and detailed settings, run:");
-            println!("    edgecrab gateway configure");
+            println!("    lingshu gateway configure");
         }
         2 => {
             let new_host = prompt_line(&format!("  Gateway host [{}]", config.gateway_host))?;
@@ -763,7 +763,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
             }
         }
         _ => {
-            println!("  ✓ Gateway setup skipped. Run `edgecrab gateway configure` later.");
+            println!("  ✓ Gateway setup skipped. Run `lingshu gateway configure` later.");
         }
     }
 
@@ -797,7 +797,7 @@ fn setup_agent_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
 /// Simplified view of the config for the setup wizard.
 ///
-/// WHY not AppConfig directly: setup.rs lives in edgecrab-cli and we
+/// WHY not AppConfig directly: setup.rs lives in lingshu-cli and we
 /// want a lightweight YAML round-trip that preserves unknown keys.
 struct CurrentConfig {
     model: Option<String>,
@@ -1305,9 +1305,9 @@ fn save_current_config(
         .map_err(|e| anyhow::anyhow!("failed to serialize config: {e}"))?;
 
     // Prepend a helpful header comment
-    let header = "# EdgeCrab configuration\n\
+    let header = "# Lingshu configuration\n\
                   # Edit this file to customize your setup.\n\
-                  # Run `edgecrab doctor` to validate.\n\n";
+                  # Run `lingshu doctor` to validate.\n\n";
     std::fs::write(config_path, format!("{header}{yaml}"))?;
 
     Ok(())
@@ -1407,10 +1407,10 @@ fn choose_provider_interactively() -> anyhow::Result<String> {
     }
 }
 
-/// Save an API key to the ~/.edgecrab/.env file.
+/// Save an API key to the ~/.lingshu/.env file.
 fn save_env_key(env_var: &str, key: &str) -> anyhow::Result<()> {
-    let env_path = edgecrab_home().join(".env");
-    std::fs::create_dir_all(edgecrab_home())?;
+    let env_path = lingshu_home().join(".env");
+    std::fs::create_dir_all(lingshu_home())?;
     let entry = format!("{env_var}={key}\n");
     if env_path.exists() {
         use std::io::Read;
@@ -1544,9 +1544,9 @@ fn write_config(
     std::fs::create_dir_all(home.join("skills"))?;
 
     let yaml = format!(
-        r#"# EdgeCrab configuration
+        r#"# Lingshu configuration
 # Edit this file to customize your setup.
-# Run `edgecrab doctor` to validate.
+# Run `lingshu doctor` to validate.
 
 model:
   default: "{model}"

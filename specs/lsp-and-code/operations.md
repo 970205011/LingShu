@@ -1,4 +1,4 @@
-# EdgeCrab LSP — Operations Reference
+# Lingshu LSP — Operations Reference
 
 Each operation is listed with: tier, inputs, outputs, capability guard, and a concise Rust
 implementation sketch. All tool schemas are expressed as JSON Schema (OpenAI function-calling
@@ -519,7 +519,7 @@ Ok(json!({ "diagnostics": diags.iter().map(format_diagnostic).collect::<Vec<_>>(
 
 ---
 
-## Tier 3 — EdgeCrab Unique (3 operations)
+## Tier 3 — Lingshu Unique (3 operations)
 
 ### `lsp_enrich_diagnostics`
 
@@ -633,7 +633,7 @@ fn format_diagnostic(d: &Diagnostic) -> Value {
 
 ## Max File Size Guard
 
-Claude Code enforces `MAX_LSP_FILE_SIZE_BYTES = 10_000_000`. EdgeCrab matches this at sync time:
+Claude Code enforces `MAX_LSP_FILE_SIZE_BYTES = 10_000_000`. Lingshu matches this at sync time:
 
 ```rust
 const MAX_LSP_FILE_BYTES: u64 = 10_000_000;

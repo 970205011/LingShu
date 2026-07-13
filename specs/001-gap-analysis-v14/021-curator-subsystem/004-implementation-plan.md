@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │           edgecrab-core/src/curator/ (NEW module)                │
+   │           lingshu-core/src/curator/ (NEW module)                │
    │                                                                  │
    │   mod.rs       — Curator struct + entrypoint                     │
    │   trigger.rs   — write counter + time-based decision             │
@@ -20,7 +20,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │           edgecrab-tools/src/tools/memory.rs (hook)              │
+   │           lingshu-tools/src/tools/memory.rs (hook)              │
    │                                                                  │
    │   on successful memory write: increment trigger counter;         │
    │     spawn curator::maybe_run as detached task (non-blocking).    │
@@ -31,10 +31,10 @@
 
 | Action | Path |
 |--------|------|
-| **Module** | `crates/edgecrab-core/src/curator/{mod,trigger,prompt,apply}.rs` |
-| **State file** | `~/.edgecrab/curator/state.json` (last_run_ts, writes_since_last_run) |
-| **Diff log** | `~/.edgecrab/curator/runs/<ts>.json` (input hash, plan, archive list) |
-| **Archive dir** | `~/.edgecrab/memories/archive/MEMORY-archive-<ts>.md` |
+| **Module** | `crates/lingshu-core/src/curator/{mod,trigger,prompt,apply}.rs` |
+| **State file** | `~/.lingshu/curator/state.json` (last_run_ts, writes_since_last_run) |
+| **Diff log** | `~/.lingshu/curator/runs/<ts>.json` (input hash, plan, archive list) |
+| **Archive dir** | `~/.lingshu/memories/archive/MEMORY-archive-<ts>.md` |
 | **Curator model** | `config.curator.model` (default: cheap model from catalog) |
 | **Trigger thresholds** | `config.curator.writes_between_runs: 20`, `config.curator.min_interval_secs: 86400` |
 | **Slash command** | `/curator run` (force), `/curator status`, `/curator revert [N]` |

@@ -1,10 +1,10 @@
-# 016 — EdgeCrab Current State
+# 016 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Discord adapter | `crates/edgecrab-gateway/src/platforms/discord.rs` |
-| Session manager | `crates/edgecrab-gateway/src/session.rs` |
-| Channel directory | `crates/edgecrab-gateway/src/channel_directory.rs` |
+| Discord adapter | `crates/lingshu-gateway/src/platforms/discord.rs` |
+| Session manager | `crates/lingshu-gateway/src/session.rs` |
+| Channel directory | `crates/lingshu-gateway/src/channel_directory.rs` |
 
 ## What Is Missing
 

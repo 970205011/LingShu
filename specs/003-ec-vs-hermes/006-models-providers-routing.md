@@ -6,7 +6,7 @@ Who you can call, how credentials work, how requests get routed.
 
 ## Provider counts
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Registry entries | 30+ in `PROVIDER_REGISTRY` + auto-extended plugins | 19 in `model_catalog_default.yaml` |
 | OAuth subscription routes | nous, openai-codex, xai-oauth, qwen-oauth, google-gemini-cli, copilot, minimax-oauth, … | claude-pro, chatgpt-pro, super-grok, copilot, nous (via proxy/auth) |
@@ -28,7 +28,7 @@ Hermes `run_agent.py` supports three internal API shapes:
 | `codex_responses` | OpenAI Codex / xAI OAuth |
 | `anthropic_messages` | Anthropic + Bedrock converse |
 
-EdgeCrab routes via `edgequake-llm` with provider-specific adapters in `model_router.rs`.
+Lingshu routes via `edgequake-llm` with provider-specific adapters in `model_router.rs`.
 
 **Verdict:** **≠** — same outcomes, different internal wiring.
 
@@ -36,7 +36,7 @@ EdgeCrab routes via `edgequake-llm` with provider-specific adapters in `model_ro
 
 ## Routing features
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Cheap model routing | Heuristics + config | `model_router.rs` keyword/heuristic |
 | Fallback provider chain | `fallback_providers` | `FallbackConfig` |
@@ -50,23 +50,23 @@ EdgeCrab routes via `edgequake-llm` with provider-specific adapters in `model_ro
 | **Codex app-server runtime** | Optional subprocess | **No** |
 | **Nous Portal Tool Gateway** | Managed tool routing | Separate proxy shape |
 
-**Verdict:** **Hermes leads provider ops** (pools, fast mode, Codex runtime). **EdgeCrab leads cost guard UX** (`model_cost_guard.rs`).
+**Verdict:** **Hermes leads provider ops** (pools, fast mode, Codex runtime). **Lingshu leads cost guard UX** (`model_cost_guard.rs`).
 
 ---
 
 ## Subscription OAuth
 
-| Target | Hermes CLI | EdgeCrab CLI |
+| Target | Hermes CLI | Lingshu CLI |
 |--------|------------|--------------|
-| Nous Portal | `hermes auth add nous` | `edgecrab auth add nous` |
-| xAI Grok | `hermes auth add xai-oauth` | `edgecrab auth add grok` |
-| Claude Pro | OAuth paths | `edgecrab auth add claude-pro` |
-| ChatGPT/Codex | `openai-codex` | `edgecrab auth add chatgpt-pro` |
-| Copilot | `copilot` / device flow | `edgecrab auth login copilot` |
+| Nous Portal | `hermes auth add nous` | `lingshu auth add nous` |
+| xAI Grok | `hermes auth add xai-oauth` | `lingshu auth add grok` |
+| Claude Pro | OAuth paths | `lingshu auth add claude-pro` |
+| ChatGPT/Codex | `openai-codex` | `lingshu auth add chatgpt-pro` |
+| Copilot | `copilot` / device flow | `lingshu auth login copilot` |
 | Qwen OAuth | Yes | No |
 | Google Gemini CLI OAuth | Yes | No |
 
-Storage: both use `~/.hermes/auth.json` / `~/.edgecrab/auth.json` (Hermes-compatible shape in migrate).
+Storage: both use `~/.hermes/auth.json` / `~/.lingshu/auth.json` (Hermes-compatible shape in migrate).
 
 **Verdict:** **Hermes leads OAuth breadth**; **parity on Western subscription triad** (Claude/OpenAI/Copilot/Grok).
 
@@ -76,32 +76,32 @@ Storage: both use `~/.hermes/auth.json` / `~/.edgecrab/auth.json` (Hermes-compat
 
 Both expose local `/v1/chat/completions` for external tools (Aider, Continue, etc.).
 
-| | Hermes (`hermes_cli/proxy/`) | EdgeCrab (`edgecrab-proxy/`) |
+| | Hermes (`hermes_cli/proxy/`) | Lingshu (`lingshu-proxy/`) |
 |---|------------------------------|------------------------------|
 | Purpose | Subscription credential bridge | Mode A forward + Mode B provider bridge |
 | Adapters | nous, xai | static, hermes_auth, nous_portal, xai_oauth |
-| CLI | `hermes proxy start` | `edgecrab proxy start` |
+| CLI | `hermes proxy start` | `lingshu proxy start` |
 | Distinct from gateway API | Yes | Yes |
 
-**Verdict:** **Parity (B+)** — EdgeCrab spec 008 still marked OPEN in roadmap but code exists; verify deployment docs.
+**Verdict:** **Parity (B+)** — Lingshu spec 008 still marked OPEN in roadmap but code exists; verify deployment docs.
 
 ---
 
 ## Model catalog maintenance
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Source | `website/static/api/model-catalog.json` + plugins | Embedded YAML + user `models.yaml` merge |
-| User overrides | config | `~/.edgecrab/models.yaml` |
+| User overrides | config | `~/.lingshu/models.yaml` |
 | Pricing in catalog | Yes | `pricing.rs` |
 
-**Verdict:** **Hermes leads update velocity** (web catalog generation); **EdgeCrab leads compile-time consistency**.
+**Verdict:** **Hermes leads update velocity** (web catalog generation); **Lingshu leads compile-time consistency**.
 
 ---
 
 ## Grades
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Provider breadth | A | B |
 | OAuth/subscription | A | B+ |

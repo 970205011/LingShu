@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use edgecrab_core::safe_truncate;
+use lingshu_core::safe_truncate;
 
 /// Long-run gentle hint after this many seconds on one tool (Hermes charms ~8s).
 pub const LONG_RUN_HINT_SECS: u64 = 8;
@@ -239,12 +239,12 @@ impl TurnActivityState {
         provider: &str,
         elapsed_secs: u64,
         has_tools: bool,
-        ctx: edgecrab_tools::tool_progress_tail::LlmWaitContext,
+        ctx: lingshu_tools::tool_progress_tail::LlmWaitContext,
     ) {
-        let detail = edgecrab_tools::tool_progress_tail::llm_wait_progress_label(
+        let detail = lingshu_tools::tool_progress_tail::llm_wait_progress_label(
             provider, elapsed_secs, has_tools, ctx,
         );
-        self.llm_wait_compact = Some(edgecrab_tools::tool_progress_tail::llm_wait_status_compact(
+        self.llm_wait_compact = Some(lingshu_tools::tool_progress_tail::llm_wait_status_compact(
             provider, has_tools, ctx,
         ));
         self.llm_wait_detail = Some(detail.clone());
@@ -542,7 +542,7 @@ impl TurnActivityState {
                 if let Some(detail) = self.llm_wait_label() {
                     Some(format!(
                         "{} ({elapsed}s)",
-                        edgecrab_core::safe_truncate(detail, 72)
+                        lingshu_core::safe_truncate(detail, 72)
                     ))
                 } else {
                     Some(format!("awaiting model response ({elapsed}s)"))
@@ -568,7 +568,7 @@ impl TurnActivityState {
             let elapsed = self.phase_started.elapsed().as_secs();
             return Some(format!(
                 "{} ({elapsed}s)",
-                edgecrab_core::safe_truncate(detail, 72)
+                lingshu_core::safe_truncate(detail, 72)
             ));
         }
         if let Some(text) = self.generating_caption() {
@@ -624,7 +624,7 @@ impl TurnActivityState {
             Some(p) => format!("preparing {label} · {p}{elapsed_suffix}"),
             None => format!(
                 "preparing {label} · {}{elapsed_suffix}",
-                edgecrab_tools::tool_progress_tail::format_streaming_args_progress(
+                lingshu_tools::tool_progress_tail::format_streaming_args_progress(
                     self.generating_args_bytes
                 )
             ),
@@ -669,7 +669,7 @@ impl TurnActivityState {
                     .generating_preview
                     .clone()
                     .unwrap_or_else(|| {
-                        edgecrab_tools::tool_progress_tail::format_streaming_args_progress(
+                        lingshu_tools::tool_progress_tail::format_streaming_args_progress(
                             self.generating_args_bytes,
                         )
                     }),

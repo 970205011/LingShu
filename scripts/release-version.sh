@@ -53,7 +53,7 @@ set_workspace_version() {
 
 set_workspace_dependency_versions() {
   local version="$1"
-  perl -0pi -e 's/^(edgecrab-(?:command-catalog|types|security|state|plugins|cron|lsp|tools|core|gateway|proxy|acp|migrate|sdk-core|sdk-macros|sdk) = \{ path = "(?:crates|sdks)\/[^"]+", version = )"[^"]+"/${1}"'"$version"'"/mg' \
+  perl -0pi -e 's/^(lingshu-(?:command-catalog|types|security|state|plugins|cron|lsp|tools|core|gateway|proxy|acp|migrate|sdk-core|sdk-macros|sdk) = \{ path = "(?:crates|sdks)\/[^"]+", version = )"[^"]+"/${1}"'"$version"'"/mg' \
     Cargo.toml
 }
 
@@ -65,12 +65,12 @@ sync_versions() {
     sdks/nodejs-native/package.json
 
   if [[ -f sdks/node/package-lock.json ]]; then
-    perl -0pi -e 's/^(\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/m; s/("packages":\s*\{\s*"":\s*\{\s*"name":\s*"edgecrab-sdk",\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/s' \
+    perl -0pi -e 's/^(\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/m; s/("packages":\s*\{\s*"":\s*\{\s*"name":\s*"lingshu-sdk",\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/s' \
       sdks/node/package-lock.json
   fi
 
   if [[ -f sdks/nodejs-native/package-lock.json ]]; then
-    perl -0pi -e 's/^(\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/m; s/("packages":\s*\{\s*"":\s*\{\s*"name":\s*"edgecrab",\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/s' \
+    perl -0pi -e 's/^(\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/m; s/("packages":\s*\{\s*"":\s*\{\s*"name":\s*"lingshu",\s*"version":\s*)"[^"]+"/${1}"'"$version"'"/s' \
       sdks/nodejs-native/package-lock.json
   fi
 
@@ -87,7 +87,7 @@ sync_versions() {
       sdks/wasm/package.json
   fi
 
-  printf '__version__ = "%s"\n' "$version" > sdks/pypi-cli/edgecrab_cli/_version.py
+  printf '__version__ = "%s"\n' "$version" > sdks/pypi-cli/lingshu_cli/_version.py
 
   perl -0pi -e 's/^(version = )"[^"]+"/${1}"'"$version"'"/m' sdks/python/pyproject.toml
 }
@@ -109,7 +109,7 @@ read_node_sdk_lock_version() {
 }
 
 read_pypi_cli_version() {
-  sed -n 's/^__version__ = "\([^"]*\)"$/\1/p' sdks/pypi-cli/edgecrab_cli/_version.py
+  sed -n 's/^__version__ = "\([^"]*\)"$/\1/p' sdks/pypi-cli/lingshu_cli/_version.py
 }
 
 read_python_sdk_version() {
@@ -137,7 +137,7 @@ check_synced() {
     awk '
       /^\[workspace\.dependencies\]/ { in_section=1; next }
       /^\[/ { in_section=0 }
-      in_section && /^edgecrab-(command-catalog|types|security|state|plugins|cron|lsp|tools|core|gateway|proxy|acp|migrate|sdk-core|sdk-macros|sdk) = \{ path = "(crates|sdks)\// {
+      in_section && /^lingshu-(command-catalog|types|security|state|plugins|cron|lsp|tools|core|gateway|proxy|acp|migrate|sdk-core|sdk-macros|sdk) = \{ path = "(crates|sdks)\// {
         line=$0
         sub(/^.*version = "/, "", line)
         sub(/".*$/, "", line)
@@ -193,7 +193,7 @@ check_synced() {
   local pypi_cli_version
   pypi_cli_version="$(read_pypi_cli_version)"
   if [[ "$pypi_cli_version" != "$version" ]]; then
-    echo "Version drift: sdks/pypi-cli/edgecrab_cli/_version.py is $pypi_cli_version, expected $version" >&2
+    echo "Version drift: sdks/pypi-cli/lingshu_cli/_version.py is $pypi_cli_version, expected $version" >&2
     failed=1
   fi
 

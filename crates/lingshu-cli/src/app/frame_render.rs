@@ -305,7 +305,7 @@ impl App {
             terminal_glyph_profile: self.terminal_glyph_profile,
             status_indicator: self.status_indicator,
             spawn_hud_caps: crate::spawn_hud::SpawnHudCaps::from_config(
-                edgecrab_core::AppConfig::load()
+                lingshu_core::AppConfig::load()
                     .map(|c| c.delegation.max_subagents)
                     .unwrap_or(3),
             ),

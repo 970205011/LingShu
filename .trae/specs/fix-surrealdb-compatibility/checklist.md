@@ -1,4 +1,4 @@
-- [ ] edgecrab-tools/session_search.rs 使用 .await 替代 spawn_blocking
-- [ ] edgecrab-migrate 编译通过
+- [ ] lingshu-tools/session_search.rs 使用 .await 替代 spawn_blocking
+- [ ] lingshu-migrate 编译通过
 - [ ] refactor/surrealdb-storage 分支 cargo check 通过
 - [ ] feature/vector-search 分支 cargo check 通过

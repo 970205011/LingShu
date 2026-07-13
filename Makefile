@@ -1,5 +1,5 @@
 # ==============================================================================
-#  EdgeCrab — Makefile
+#  Lingshu — Makefile
 #
 #  Quick start:
 #    make build          # release binary
@@ -41,7 +41,7 @@ DIM    := \033[2m
 RESET  := \033[0m
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
-BINARY := target/release/edgecrab
+BINARY := target/release/lingshu
 
 # ── Version (read from the canonical release-version helper) ──────────────────
 VERSION := $(shell ./scripts/release-version.sh print)
@@ -64,8 +64,8 @@ endef
 #  HELP
 # ══════════════════════════════════════════════════════════════════════════════
 help: ## Show this help screen
-	@printf "\n$(BOLD)EdgeCrab$(RESET) — Rust-native autonomous coding agent\n"
-	@printf "$(DIM)https://github.com/raphaelmansuy/edgecrab$(RESET)\n\n"
+	@printf "\n$(BOLD)Lingshu$(RESET) — Rust-native autonomous coding agent\n"
+	@printf "$(DIM)https://github.com/970205011/lingshu$(RESET)\n\n"
 	@printf "$(BOLD)Usage$(RESET)\n"
 	@printf "  make $(CYAN)<target>$(RESET)\n\n"
 	@printf "$(BOLD)Targets$(RESET)\n"
@@ -80,46 +80,46 @@ help: ## Show this help screen
 # ══════════════════════════════════════════════════════════════════════════════
 
 build: ## Build optimised portable release binary (full LTO, single CGU). Use for distribution.
-	$(call log,cargo build --release -p edgecrab-cli)
-	@cargo build --release -p edgecrab-cli
+	$(call log,cargo build --release -p lingshu-cli)
+	@cargo build --release -p lingshu-cli
 	$(call ok,Binary ready: $(BINARY))
 	@printf "$(DIM)  Size: %s\n$(RESET)" "$$(du -h $(BINARY) | cut -f1)"
 
 build-fast: ## Release-grade binary without LTO (faster link; ~5-10%% slower runtime). Use during release-mode iteration.
-	$(call log,cargo build --profile release-fast -p edgecrab-cli)
-	@cargo build --profile release-fast -p edgecrab-cli
-	$(call ok,Binary ready: target/release-fast/edgecrab)
+	$(call log,cargo build --profile release-fast -p lingshu-cli)
+	@cargo build --profile release-fast -p lingshu-cli
+	$(call ok,Binary ready: target/release-fast/lingshu)
 
 build-native: ## Maximum-perf release binary tuned for THIS machine's CPU (NOT PORTABLE).
-	$(call log,cargo build --release -p edgecrab-cli  [RUSTFLAGS=-C target-cpu=native])
-	@RUSTFLAGS="-C target-cpu=native" cargo build --release -p edgecrab-cli
+	$(call log,cargo build --release -p lingshu-cli  [RUSTFLAGS=-C target-cpu=native])
+	@RUSTFLAGS="-C target-cpu=native" cargo build --release -p lingshu-cli
 	$(call ok,Binary ready: $(BINARY)  (do not ship — uses host-specific instructions))
 
 dev: ## Fast debug build of CLI only (preferred during development)
-	$(call log,cargo build -p edgecrab-cli)
-	@cargo build -p edgecrab-cli
-	$(call ok,Debug binary ready: target/debug/edgecrab)
+	$(call log,cargo build -p lingshu-cli)
+	@cargo build -p lingshu-cli
+	$(call ok,Debug binary ready: target/debug/lingshu)
 
 build-debug: ## Build debug binary (alias for dev)
-	$(call log,cargo build -p edgecrab-cli)
-	@cargo build -p edgecrab-cli
+	$(call log,cargo build -p lingshu-cli)
+	@cargo build -p lingshu-cli
 
 build-termux: ## Cross-compile for Termux/Android (aarch64-linux-android)
 	$(call log,cargo build --release --target aarch64-linux-android --features termux)
 	@cargo build --release --target aarch64-linux-android --features termux
-	$(call ok,Termux binary ready: target/aarch64-linux-android/release/edgecrab)
+	$(call ok,Termux binary ready: target/aarch64-linux-android/release/lingshu)
 
-run: ## Run the edgecrab CLI from the workspace root (debug build). Pass ARGS='...'
-	$(call log,cargo run -p edgecrab-cli --bin edgecrab -- $(ARGS))
-	@cargo run -p edgecrab-cli --bin edgecrab -- $(ARGS)
+run: ## Run the lingshu CLI from the workspace root (debug build). Pass ARGS='...'
+	$(call log,cargo run -p lingshu-cli --bin lingshu -- $(ARGS))
+	@cargo run -p lingshu-cli --bin lingshu -- $(ARGS)
 
-run-release: ## Run the edgecrab CLI from the workspace root (release build). Pass ARGS='...'
-	$(call log,cargo run --release -p edgecrab-cli --bin edgecrab -- $(ARGS))
-	@cargo run --release -p edgecrab-cli --bin edgecrab -- $(ARGS)
+run-release: ## Run the lingshu CLI from the workspace root (release build). Pass ARGS='...'
+	$(call log,cargo run --release -p lingshu-cli --bin lingshu -- $(ARGS))
+	@cargo run --release -p lingshu-cli --bin lingshu -- $(ARGS)
 
 check: ## Fast compile-check of CLI (no binary produced)
-	$(call log,cargo check -p edgecrab-cli)
-	@cargo check -p edgecrab-cli
+	$(call log,cargo check -p lingshu-cli)
+	@cargo check -p lingshu-cli
 
 # ══════════════════════════════════════════════════════════════════════════════
 ## Code quality
@@ -142,14 +142,14 @@ test: ## Run all Rust unit and integration tests across the workspace
 	@cargo test --workspace
 
 test-lsp: ## Run the dedicated LSP crate tests and integration coverage
-	$(call log,cargo test -p edgecrab-lsp)
-	@cargo test -p edgecrab-lsp
+	$(call log,cargo test -p lingshu-lsp)
+	@cargo test -p lingshu-lsp
 
 test-web-search-e2e: ## Web search E2E: mock edge cases + Docker SearXNG live test
 	$(call log,web search unit + mock integration tests)
-	@cargo test -p edgecrab-tools --lib web::search -- --test-threads=1 --nocapture
-	@cargo test -p edgecrab-tools --test web_search_e2e_edge --test web_search_e2e_config --test web_search_e2e_setup --test web_search_e2e_setup_web --test web_search_e2e_wizard --test web_search_e2e_chain --test web_search_e2e_doctor --test web_search_ddgs_e2e --test web_search_ddgs_edge_e2e --test file_write_tmp_e2e --test web_extract_backend_e2e --test web_extract_config_e2e --test web_extract_registry_e2e --test web_extract_policy_e2e -- --test-threads=1 --nocapture
-	@cargo test -p edgecrab-tools --test web_search_e2e -- --test-threads=1 --nocapture
+	@cargo test -p lingshu-tools --lib web::search -- --test-threads=1 --nocapture
+	@cargo test -p lingshu-tools --test web_search_e2e_edge --test web_search_e2e_config --test web_search_e2e_setup --test web_search_e2e_setup_web --test web_search_e2e_wizard --test web_search_e2e_chain --test web_search_e2e_doctor --test web_search_ddgs_e2e --test web_search_ddgs_edge_e2e --test file_write_tmp_e2e --test web_extract_backend_e2e --test web_extract_config_e2e --test web_extract_registry_e2e --test web_extract_policy_e2e -- --test-threads=1 --nocapture
+	@cargo test -p lingshu-tools --test web_search_e2e -- --test-threads=1 --nocapture
 	$(call log,Docker SearXNG live E2E)
 	@specs/001-gap-analysis-v14/014-web-search-backends/e2e/run-searxng-e2e.sh
 	$(call ok,Web search E2E passed)
@@ -161,24 +161,24 @@ ci: fmt-check lint test-lsp test test-sdks ## Full CI gate: fmt → lint → LSP
 ## Install
 # ══════════════════════════════════════════════════════════════════════════════
 
-install: ## Install edgecrab to ~/.cargo/bin using the full release profile (LTO, slowest build, fastest runtime)
-	$(call log,cargo install --path crates/edgecrab-cli --locked)
-	@cargo install --path crates/edgecrab-cli --locked
-	$(call ok,Installed: $$(which edgecrab))
+install: ## Install lingshu to ~/.cargo/bin using the full release profile (LTO, slowest build, fastest runtime)
+	$(call log,cargo install --path crates/lingshu-cli --locked)
+	@cargo install --path crates/lingshu-cli --locked
+	$(call ok,Installed: $$(which lingshu))
 
-install-fast: ## Install edgecrab to ~/.cargo/bin using release-fast (no LTO; ~3-4x faster build, ~5-10%% slower runtime)
-	$(call log,cargo install --path crates/edgecrab-cli --profile release-fast --locked)
-	@cargo install --path crates/edgecrab-cli --profile release-fast --locked
-	$(call ok,Installed: $$(which edgecrab)  [release-fast profile])
+install-fast: ## Install lingshu to ~/.cargo/bin using release-fast (no LTO; ~3-4x faster build, ~5-10%% slower runtime)
+	$(call log,cargo install --path crates/lingshu-cli --profile release-fast --locked)
+	@cargo install --path crates/lingshu-cli --profile release-fast --locked
+	$(call ok,Installed: $$(which lingshu)  [release-fast profile])
 
-install-native: ## Install edgecrab to ~/.cargo/bin tuned for THIS machine's CPU (NOT PORTABLE — local-only)
-	$(call log,RUSTFLAGS='-C target-cpu=native' cargo install --path crates/edgecrab-cli --locked)
-	@RUSTFLAGS="-C target-cpu=native" cargo install --path crates/edgecrab-cli --locked
-	$(call ok,Installed: $$(which edgecrab)  [native CPU tuning])
+install-native: ## Install lingshu to ~/.cargo/bin tuned for THIS machine's CPU (NOT PORTABLE — local-only)
+	$(call log,RUSTFLAGS='-C target-cpu=native' cargo install --path crates/lingshu-cli --locked)
+	@RUSTFLAGS="-C target-cpu=native" cargo install --path crates/lingshu-cli --locked
+	$(call ok,Installed: $$(which lingshu)  [native CPU tuning])
 
-uninstall: ## Remove edgecrab from ~/.cargo/bin
-	$(call warn,Removing edgecrab from ~/.cargo/bin ...)
-	@cargo uninstall edgecrab-cli || true
+uninstall: ## Remove lingshu from ~/.cargo/bin
+	$(call warn,Removing lingshu from ~/.cargo/bin ...)
+	@cargo uninstall lingshu-cli || true
 
 # ══════════════════════════════════════════════════════════════════════════════
 ## SDK Tests
@@ -206,7 +206,7 @@ test-sdks: test-python test-node ## Run all SDK test suites
 # workspace path deps don't cause false failures locally.
 publish-rust-dry: ## Dry-run: verify all 12 crates package cleanly
 	$(call log,Dry-run: all Rust crates ...)
-	@for crate in edgecrab-types edgecrab-security edgecrab-state edgecrab-cron edgecrab-tools edgecrab-plugins edgecrab-lsp edgecrab-core edgecrab-gateway edgecrab-acp edgecrab-migrate edgecrab-cli; do \
+	@for crate in lingshu-types lingshu-security lingshu-state lingshu-cron lingshu-tools lingshu-plugins lingshu-lsp lingshu-core lingshu-gateway lingshu-acp lingshu-migrate lingshu-cli; do \
 	  printf " $(CYAN)→$(RESET) cargo publish -p $$crate --dry-run\n"; \
 	  cargo publish -p $$crate --dry-run --allow-dirty --no-verify 2>&1 | grep -v 'Uploading' || true; \
 	done
@@ -217,8 +217,8 @@ publish-rust-dry: ## Dry-run: verify all 12 crates package cleanly
 # dependent crate is submitted.  Errors due to "already published" are
 # treated as non-fatal; all other errors abort immediately.
 publish-rust: ## Publish all 12 crates to crates.io (dependency order)
-	$(call log,Publishing edgecrab-types ...)
-	@OUTPUT=$$(cargo publish -p edgecrab-types 2>&1); STATUS=$$?; \
+	$(call log,Publishing lingshu-types ...)
+	@OUTPUT=$$(cargo publish -p lingshu-types 2>&1); STATUS=$$?; \
 	 echo "$$OUTPUT"; \
 	 if [ $$STATUS -ne 0 ]; then \
 	   echo "$$OUTPUT" | grep -q 'already exists' && echo '  (already published — skipping)' || exit 1; \
@@ -226,7 +226,7 @@ publish-rust: ## Publish all 12 crates to crates.io (dependency order)
 	$(call log,Waiting 30 s for index propagation ...)
 	@sleep 30
 	$(call log,Publishing remaining crates ...)
-	@for crate in edgecrab-security edgecrab-state edgecrab-cron edgecrab-tools edgecrab-plugins edgecrab-lsp edgecrab-core edgecrab-gateway edgecrab-acp edgecrab-migrate edgecrab-cli; do \
+	@for crate in lingshu-security lingshu-state lingshu-cron lingshu-tools lingshu-plugins lingshu-lsp lingshu-core lingshu-gateway lingshu-acp lingshu-migrate lingshu-cli; do \
 	  printf " $(CYAN)→$(RESET) cargo publish -p $$crate --no-verify\n"; \
 	  OUTPUT=$$(cargo publish -p $$crate --no-verify 2>&1); STATUS=$$?; \
 	  echo "$$OUTPUT"; \
@@ -255,7 +255,7 @@ publish-python-local: ## Build Python SDK wheel and install it locally with pip
 	$(call log,Building Python SDK wheel ...)
 	@cd sdks/python && python -m build
 	$(call log,Installing Python SDK locally ...)
-	@pip install --force-reinstall sdks/python/dist/edgecrab-*.whl
+	@pip install --force-reinstall sdks/python/dist/lingshu-*.whl
 	$(call ok,Python SDK installed locally)
 
 # ── Node.js / npm ────────────────────────────────────────────────────────────
@@ -277,9 +277,9 @@ publish-node-local: ## Build Node.js SDK, pack it, and install it locally via np
 	@cd sdks/node && npm ci && npm run build
 	$(call log,Linking Node.js SDK locally ...)
 	@cd sdks/node && npm link --force
-	$(call ok,Node.js SDK linked locally — use 'npm link edgecrab-sdk' in your project)
+	$(call ok,Node.js SDK linked locally — use 'npm link lingshu-sdk' in your project)
 
-# ── npm CLI (edgecrab-cli wrapper) ───────────────────────────────────────────
+# ── npm CLI (lingshu-cli wrapper) ───────────────────────────────────────────
 publish-npm-cli-dry: ## Dry-run: pack npm CLI wrapper package
 	$(call log,npm CLI dry-run pack)
 	@cd sdks/npm-cli && npm pack --dry-run
@@ -293,9 +293,9 @@ publish-npm-cli: ## Publish npm CLI wrapper to npm registry
 publish-npm-cli-local: ## Pack npm CLI wrapper and install it globally via npm link
 	$(call log,Linking npm CLI wrapper locally ...)
 	@cd sdks/npm-cli && npm link
-	$(call ok,npm CLI linked globally — 'edgecrab' command now available)
+	$(call ok,npm CLI linked globally — 'lingshu' command now available)
 
-# ── PyPI CLI (edgecrab-cli wrapper) ──────────────────────────────────────────
+# ── PyPI CLI (lingshu-cli wrapper) ──────────────────────────────────────────
 publish-pypi-cli-dry: ## Dry-run: build PyPI CLI wrapper and check with twine
 	$(call log,Building PyPI CLI wrapper [dry-run])
 	@cd sdks/pypi-cli && python -m build --sdist
@@ -313,7 +313,7 @@ publish-pypi-cli-local: ## Build PyPI CLI wrapper wheel and install it locally w
 	$(call log,Building PyPI CLI wrapper wheel ...)
 	@cd sdks/pypi-cli && python -m build
 	$(call log,Installing PyPI CLI wrapper locally ...)
-	@pip install --force-reinstall sdks/pypi-cli/dist/edgecrab_cli-*.whl
+	@pip install --force-reinstall sdks/pypi-cli/dist/lingshu_cli-*.whl
 	$(call ok,PyPI CLI installed locally)
 
 # ── Publish all ───────────────────────────────────────────────────────────────
@@ -331,11 +331,11 @@ publish-local: publish-python-local publish-node-local publish-npm-cli-local pub
 verify-release: ## Verify public release publication. Usage: make verify-release VERSION=0.7.0
 	@[ -n "$(VERSION)" ] || (printf "$(RED)ERROR: VERSION is required. Example: make verify-release VERSION=0.7.0$(RESET)\n"; exit 1)
 	$(call log,Verifying npm publication for $(VERSION) ...)
-	@./scripts/release-verify.sh npm edgecrab-sdk "$(VERSION)"
+	@./scripts/release-verify.sh npm lingshu-sdk "$(VERSION)"
 	$(call log,Verifying PyPI publication for $(VERSION) ...)
-	@./scripts/release-verify.sh pypi edgecrab "$(VERSION)"
+	@./scripts/release-verify.sh pypi lingshu "$(VERSION)"
 	$(call log,Verifying GHCR publication for $(VERSION) ...)
-	@./scripts/release-verify.sh ghcr ghcr.io/raphaelmansuy/edgecrab "$(VERSION)" linux/amd64 linux/arm64
+	@./scripts/release-verify.sh ghcr ghcr.io/raphaelmansuy/lingshu "$(VERSION)" linux/amd64 linux/arm64
 	$(call ok,All public release assets verified)
 
 # ── Version bump ──────────────────────────────────────────────────────────────
@@ -389,10 +389,10 @@ site-preview: site-build ## Build then preview the production site locally
 	$(call log,Previewing production build → http://localhost:4321)
 	@cd $(SITE_DIR) && pnpm preview
 
-site-deploy: ## Trigger GitHub Pages deployment via workflow_dispatch (pushes live to www.edgecrab.com)
+site-deploy: ## Trigger GitHub Pages deployment via workflow_dispatch (pushes live to www.lingshu.com)
 	$(call log,Triggering GitHub Pages deployment ...)
 	@GH_PAGER='' gh workflow run deploy-site.yml --ref main
-	$(call ok,Deployment triggered — monitor at: https://github.com/raphaelmansuy/edgecrab/actions/workflows/deploy-site.yml)
+	$(call ok,Deployment triggered — monitor at: https://github.com/970205011/lingshu/actions/workflows/deploy-site.yml)
 
 site-deploy-status: ## Check the latest GitHub Pages deployment status
 	$(call log,Checking latest deployment status ...)
@@ -409,7 +409,7 @@ clean: ## Remove Rust build artifacts
 clean-all: clean ## Remove all build artifacts (Rust + SDKs + site)
 	@rm -rf sdks/node/dist sdks/node/node_modules
 	@rm -rf sdks/python/dist sdks/python/*.egg-info
-	@rm -rf sdks/npm-cli/bin/edgecrab sdks/npm-cli/bin/edgecrab.exe
-	@rm -rf sdks/pypi-cli/dist sdks/pypi-cli/*.egg-info sdks/pypi-cli/edgecrab_cli/_bin
+	@rm -rf sdks/npm-cli/bin/lingshu sdks/npm-cli/bin/lingshu.exe
+	@rm -rf sdks/pypi-cli/dist sdks/pypi-cli/*.egg-info sdks/pypi-cli/lingshu_cli/_bin
 	@rm -rf $(SITE_DIR)/dist $(SITE_DIR)/.astro
 	$(call ok,All build artifacts removed)

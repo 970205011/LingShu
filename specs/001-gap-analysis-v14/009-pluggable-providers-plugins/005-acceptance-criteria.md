@@ -4,7 +4,7 @@
 
 - [ ] A third-party crate implementing `Plugin` and providing a new
       `LLMProvider` can be loaded at runtime via
-      `edgecrab plugins install`, and `/model my-provider/foo` uses it.
+      `lingshu plugins install`, and `/model my-provider/foo` uses it.
 - [ ] `tool_override` can wrap `web_search` so that all calls are routed
       through the wrapper (asserted by a counter inside the plugin).
 - [ ] Inside a plugin event handler, `ctx.llm.complete("hello")` returns
@@ -15,16 +15,16 @@
 ## Trust
 
 - [ ] Loading an untrusted native plugin requires
-      `edgecrab plugins trust <name>` first; otherwise the host refuses
+      `lingshu plugins trust <name>` first; otherwise the host refuses
       with a clear error.
 - [ ] SHA-256 mismatch on a trusted plugin file → refuse load + warn.
 
 ## Code Quality
 
 - [ ] `cargo clippy --workspace -- -D warnings`.
-- [ ] `cargo test -p edgecrab-plugins` includes a CI step that compiles
+- [ ] `cargo test -p lingshu-plugins` includes a CI step that compiles
       `tests/fixtures/test_plugin/` and loads it dynamically.
-- [ ] Public API in `edgecrab-sdk-core` is `#[non_exhaustive]` where
+- [ ] Public API in `lingshu-sdk-core` is `#[non_exhaustive]` where
       reasonable to allow growth without breakage.
 - [ ] No `unwrap()` in plugin host code paths.
 

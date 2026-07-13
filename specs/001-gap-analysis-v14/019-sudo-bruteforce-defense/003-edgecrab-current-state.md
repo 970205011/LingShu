@@ -1,9 +1,9 @@
-# 019 — EdgeCrab Current State
+# 019 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| `terminal` tool | `crates/edgecrab-tools/src/tools/terminal.rs` |
-| Command scanner | `crates/edgecrab-security/src/command_scan.rs` |
+| `terminal` tool | `crates/lingshu-tools/src/tools/terminal.rs` |
+| Command scanner | `crates/lingshu-security/src/command_scan.rs` |
 | `--yolo` flag | global agent config |
 
 ## What Is Missing

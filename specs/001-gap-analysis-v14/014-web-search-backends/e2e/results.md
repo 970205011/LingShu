@@ -16,7 +16,7 @@ Generated: 2026-05-30 (search fallback chain wizard + tools→web hook)
 ```bash
 make test-web-search-e2e
 cargo fmt --all -- --check
-cargo clippy -p edgecrab-tools -p edgecrab-security -p edgecrab-core -p edgecrab-cli -- -D warnings
+cargo clippy -p lingshu-tools -p lingshu-security -p lingshu-core -p lingshu-cli -- -D warnings
 ```
 
 ## This pass — search fallback chain + tools hook
@@ -28,17 +28,17 @@ cargo clippy -p edgecrab-tools -p edgecrab-security -p edgecrab-core -p edgecrab
 | **Wizard menu: configure search chain** | Primary picker + comma fallbacks + timeout |
 | **Wizard: reset chain to auto** | Clears primary/fallbacks, keeps backend keys |
 | **`/web chain`** | TUI overlay with primary → fallbacks + override note |
-| **`edgecrab setup tools` → web wizard** | Offers wizard when web toolset newly enabled |
+| **`lingshu setup tools` → web wizard** | Offers wizard when web toolset newly enabled |
 | **E2E `web_search_e2e_chain.rs`** | Persist, clear, diagnostics chain line |
 | **fmt + clippy** | `-D warnings` clean on web crates |
 
 ## Brutally honest vs Hermes
 
-### EdgeCrab ahead
+### Lingshu ahead
 
 - **Explicit `web_search` fallback chain** with persist API + wizard + `/web chain` — Hermes uses implicit legacy walk only (no `primary`/`fallbacks` YAML wizard)
 - Multi-backend fallback + per-backend RPS + 429 cooldown
-- **`edgecrab doctor` web lines** (Hermes doctor ignores web)
+- **`lingshu doctor` web lines** (Hermes doctor ignores web)
 - **Dedicated `/web` TUI command** with status / setup / chain / doctor overlays
 - Split search/extract config + chain config in one focused wizard
 - Docker SearXNG E2E with non-empty result gate
@@ -46,9 +46,9 @@ cargo clippy -p edgecrab-tools -p edgecrab-security -p edgecrab-core -p edgecrab
 
 ### Parity
 
-| Hermes | EdgeCrab |
+| Hermes | Lingshu |
 |--------|----------|
-| `hermes setup tools` web picker | `edgecrab setup web` + `/web setup` + tools hook |
+| `hermes setup tools` web picker | `lingshu setup web` + `/web setup` + tools hook |
 | `web.backend` / split overrides | ✅ |
 | `get_setup_schema()` | ✅ |
 | 8 search + 4 extract providers | ✅ |
@@ -76,9 +76,9 @@ cargo clippy -p edgecrab-tools -p edgecrab-security -p edgecrab-core -p edgecrab
 | Misleading single-engine error | Aggregate all engine failures in metasearch |
 
 ```bash
-cargo test -p edgecrab-tools --lib web::search::backends::ddgs -- --nocapture
-cargo test -p edgecrab-tools --test web_search_ddgs_edge_e2e --test web_search_ddgs_e2e --test file_write_tmp_e2e -- --nocapture
-cargo test -p edgecrab-tools --test web_search_e2e e2e_ddgs_search_without_api_key -- --include-ignored --nocapture
+cargo test -p lingshu-tools --lib web::search::backends::ddgs -- --nocapture
+cargo test -p lingshu-tools --test web_search_ddgs_edge_e2e --test web_search_ddgs_e2e --test file_write_tmp_e2e -- --nocapture
+cargo test -p lingshu-tools --test web_search_e2e e2e_ddgs_search_without_api_key -- --include-ignored --nocapture
 ```
 
 Live proof (2026-05-30): `e2e_ddgs_search_without_api_key` returns 3 Bing results for "Rust programming language".
@@ -87,4 +87,4 @@ Live proof (2026-05-30): `e2e_ddgs_search_without_api_key` returns 3 Bing result
 
 ### Verdict
 
-**Feature parity ~100% on providers, config, dispatch, and setup.** EdgeCrab now **exceeds Hermes on search chain configurability** (`web_search.primary` + ordered fallbacks + timeout wizard) while Hermes still wins on **unified cross-tool setup menu** and **DDGS implementation quality**. Remaining work is consolidation (`extract_crawl.rs` split), not missing backends.
+**Feature parity ~100% on providers, config, dispatch, and setup.** Lingshu now **exceeds Hermes on search chain configurability** (`web_search.primary` + ordered fallbacks + timeout wizard) while Hermes still wins on **unified cross-tool setup menu** and **DDGS implementation quality**. Remaining work is consolidation (`extract_crawl.rs` split), not missing backends.

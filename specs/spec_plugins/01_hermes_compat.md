@@ -40,7 +40,7 @@ Required and commonly used fields from `plugin.yaml`:
 - `register_cli_command(...)`
 - `inject_message(...)`
 
-For EdgeCrab compatibility, the minimum supported Hermes behaviors are:
+For Lingshu compatibility, the minimum supported Hermes behaviors are:
 
 - discover user and project plugin directories
 - load `plugin.yaml` + `__init__.py register(ctx)`
@@ -70,7 +70,7 @@ Hermes defines these plugin hooks:
 - `on_session_finalize`
 - `on_session_reset`
 
-Current EdgeCrab parity:
+Current Lingshu parity:
 
 - `requires_env` setup-needed gating
 - `pre_tool_call`
@@ -93,9 +93,9 @@ Hermes source behavior:
 - user plugins: `~/.hermes/plugins/`
 - project plugins: `./.hermes/plugins/` gated by `HERMES_ENABLE_PROJECT_PLUGINS`
 
-EdgeCrab compatibility behavior:
+Lingshu compatibility behavior:
 
-- keep native discovery roots under `~/.edgecrab/plugins/` and `./.edgecrab/plugins/`
+- keep native discovery roots under `~/.lingshu/plugins/` and `./.lingshu/plugins/`
 - additionally discover Hermes roots so existing Hermes plugins can run without repackaging
 
 ## Operator UX
@@ -103,7 +103,7 @@ EdgeCrab compatibility behavior:
 To keep Hermes-compatible plugins practical to adopt, the CLI must support:
 
 - remote plugin search from the normal `plugins` command surface
-- official EdgeCrab repo examples indexed from the repository `plugins/` tree
+- official Lingshu repo examples indexed from the repository `plugins/` tree
 - explicit source selection for Hermes-oriented searches
 - install-ready `hub:<source>/<plugin>` references in search results
 
@@ -111,12 +111,12 @@ Implementation proof now includes:
 
 - official repo examples `plugins/productivity/calculator` and `plugins/developer/json-toolbox`
 - local end-to-end install and runtime execution for those examples
-- official search visibility for those examples through `edgecrab plugins search --source edgecrab ...`
+- official search visibility for those examples through `lingshu plugins search --source lingshu ...`
 
 ## Non-goals
 
 - automatic execution of Claude Code prompt-shell blocks embedded in standalone skills
 - automatic Claude-style forked skill-agent invocation from skill frontmatter
-- replacing EdgeCrab-native `skill`, `tool-server`, or `script` plugins
+- replacing Lingshu-native `skill`, `tool-server`, or `script` plugins
 
 This spec supersedes the earlier study doc as the compatibility baseline. `00_study.md` should be treated as example ideas, not the precise contract.

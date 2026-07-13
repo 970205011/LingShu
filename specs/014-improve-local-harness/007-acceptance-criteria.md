@@ -13,18 +13,18 @@ Cross-ref: [006-solution-plan.md](./006-solution-plan.md) · [005-code-anchors.m
 ```text
   PHASE   LH IDs              Test command
   ─────   ──────              ────────────
-  P0      LH-01 .. LH-05      cargo test -p edgecrab-core -p edgecrab-tools (unit)
+  P0      LH-01 .. LH-05      cargo test -p lingshu-core -p lingshu-tools (unit)
           LH-10               edgequake-llm unit (serialization)
-  P1a     LH-06 .. LH-09      cargo test -p edgecrab-core --test local_prefill_prune_e2e
+  P1a     LH-06 .. LH-09      cargo test -p lingshu-core --test local_prefill_prune_e2e
           LH-30 .. LH-31      lh30 lh31
   P1b     LH-11               lh11
-  P2      LH-20               cargo test -p edgecrab-tools lh20_length
-  P3      LH-32 .. LH-33      cargo test -p edgecrab-core --test local_prefill_prune_e2e lh3
-  P4      LH-40               cargo test -p edgecrab-tools lh40
-  P5      LH-50 .. LH-51      cargo test -p edgecrab-tools lh5
-  P6-P8   LH-60 .. LH-64      cargo test -p edgecrab-core --test local_harness_geometry_e2e
-                               cargo test -p edgecrab-tools --lib lh64 all_exported_tool
-  P9      LH-63               cargo test -p edgecrab-core --test local_prefill_prune_e2e lh63
+  P2      LH-20               cargo test -p lingshu-tools lh20_length
+  P3      LH-32 .. LH-33      cargo test -p lingshu-core --test local_prefill_prune_e2e lh3
+  P4      LH-40               cargo test -p lingshu-tools lh40
+  P5      LH-50 .. LH-51      cargo test -p lingshu-tools lh5
+  P6-P8   LH-60 .. LH-64      cargo test -p lingshu-core --test local_harness_geometry_e2e
+                               cargo test -p lingshu-tools --lib lh64 all_exported_tool
+  P9      LH-63               cargo test -p lingshu-core --test local_prefill_prune_e2e lh63
   BACKLOG B6                  optional AGENTS.md link
 ```
 
@@ -72,10 +72,10 @@ Failure of live e2e does **not** revert verified plan — fix provider/model sta
 ### P1a CI block
 
 ```bash
-cargo test -p edgecrab-core --test local_prefill_prune_e2e
-cargo test -p edgecrab-core prefill structural_prefill
-cargo test -p edgecrab-tools local_prefill
-cargo clippy -p edgecrab-core -p edgecrab-tools -- -D warnings
+cargo test -p lingshu-core --test local_prefill_prune_e2e
+cargo test -p lingshu-core prefill structural_prefill
+cargo test -p lingshu-tools local_prefill
+cargo clippy -p lingshu-core -p lingshu-tools -- -D warnings
 ```
 
 ---
@@ -93,7 +93,7 @@ cargo clippy -p edgecrab-core -p edgecrab-tools -- -D warnings
 Same as P1a:
 
 ```bash
-cargo test -p edgecrab-core --test local_prefill_prune_e2e
+cargo test -p lingshu-core --test local_prefill_prune_e2e
 ```
 
 ---
@@ -105,7 +105,7 @@ cargo test -p edgecrab-core --test local_prefill_prune_e2e
 | **LH-20** | Recovery cites exact `max_tool_argument_bytes()` and `finish_reason=length` (not stream-interrupt text) | `mutation_turn_policy::lh20_length_without_tools_recovery_message_cites_exact_max_bytes` |
 
 ```bash
-cargo test -p edgecrab-tools lh20_length
+cargo test -p lingshu-tools lh20_length
 ```
 
 ---
@@ -132,8 +132,8 @@ cargo test -p edgecrab-tools lh20_length
 | **LH-64** | Every exported tool has top-level `type: "object"` (no `oneOf` on wire) | `registry::all_exported_tool_definitions_have_provider_safe_top_level_schemas`, `registry::lh64_*`, `registry::openai_compatible_tool_parameters_*` |
 
 ```bash
-cargo test -p edgecrab-core --test local_harness_geometry_e2e
-cargo test -p edgecrab-tools --lib all_exported_tool_definitions lh64 openai_compatible
+cargo test -p lingshu-core --test local_harness_geometry_e2e
+cargo test -p lingshu-tools --lib all_exported_tool_definitions lh64 openai_compatible
 ```
 
 ---
@@ -144,7 +144,7 @@ cargo test -p edgecrab-tools --lib all_exported_tool_definitions lh64 openai_com
 |----|-----------|------|
 | **LH-40** | Nested path succeeds when `local_write_create_dirs=true` and flag omitted | `file_write::lh40_local_write_create_dirs_default_writes_nested_path` |
 
-Config key: `local_inference.write_create_dirs: true` in `~/.edgecrab/config.yaml`.
+Config key: `local_inference.write_create_dirs: true` in `~/.lingshu/config.yaml`.
 
 ---
 

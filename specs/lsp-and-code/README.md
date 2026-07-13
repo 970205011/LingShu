@@ -1,4 +1,4 @@
-# EdgeCrab LSP Specification
+# Lingshu LSP Specification
 
 > **Goal**: Design an LSP subsystem that definitively exceeds Claude Code's 9-operation LSP
 > implementation. Ground every decision in First Principles, enforce DRY and SOLID throughout,
@@ -8,8 +8,8 @@
 
 ## Why This Spec Exists
 
-Claude Code (as of the edgecrab-vs-claude-v2 analysis) scores **10/10** on LSP tooling.
-EdgeCrab scores **0/10** — the capability does not exist. This spec closes the gap and
+Claude Code (as of the lingshu-vs-claude-v2 analysis) scores **10/10** on LSP tooling.
+Lingshu scores **0/10** — the capability does not exist. This spec closes the gap and
 goes further: 20+ operations vs 9, enrichment features Claude Code cannot offer, and
 a layered architecture that is safe to maintain and extend.
 
@@ -17,7 +17,7 @@ a layered architecture that is safe to maintain and extend.
 
 ## Feature Comparison: Target State
 
-| Capability                       | Claude Code | EdgeCrab Target | Notes                              |
+| Capability                       | Claude Code | Lingshu Target | Notes                              |
 |----------------------------------|:-----------:|:---------------:|------------------------------------|
 | Go to definition                 | ✅          | ✅              | Tier 1 parity                      |
 | Find references                  | ✅          | ✅              | Tier 1 parity                      |
@@ -40,11 +40,11 @@ a layered architecture that is safe to maintain and extend.
 | Pull diagnostics (document)      | ❌          | ✅              | Tier 2 — LSP 3.17                  |
 | Pull diagnostics (workspace)     | ❌          | ✅              | Tier 2 — LSP 3.17                  |
 | Linked editing range             | ❌          | ✅              | Tier 2 — rename-as-you-type mirror |
-| LLM-enriched diagnostics         | ❌          | ✅              | Tier 3 — EdgeCrab unique           |
-| LLM-guided code action selection | ❌          | ✅              | Tier 3 — EdgeCrab unique           |
-| Workspace-wide type error scan   | ❌          | ✅              | Tier 3 — EdgeCrab unique           |
+| LLM-enriched diagnostics         | ❌          | ✅              | Tier 3 — Lingshu unique           |
+| LLM-guided code action selection | ❌          | ✅              | Tier 3 — Lingshu unique           |
+| Workspace-wide type error scan   | ❌          | ✅              | Tier 3 — Lingshu unique           |
 
-**Score when complete**: EdgeCrab 24 / Claude Code 9.
+**Score when complete**: Lingshu 24 / Claude Code 9.
 
 ---
 
@@ -83,11 +83,11 @@ These five axioms drive every structural decision.
 
 ## Crate Design
 
-A new workspace crate `edgecrab-lsp` is introduced (see Architecture doc for rationale).
+A new workspace crate `lingshu-lsp` is introduced (see Architecture doc for rationale).
 
 ```
 crates/
-  edgecrab-lsp/
+  lingshu-lsp/
     Cargo.toml
     src/
       lib.rs
@@ -126,7 +126,7 @@ crates/
 | [architecture.md](./architecture.md) | ASCII diagrams, crate design, async-lsp integration, process lifecycle |
 | [operations.md](./operations.md) | All 20+ operations with Rust code examples |
 | [adr/ADR-001-async-lsp-vs-tower-lsp.md](./adr/ADR-001-async-lsp-vs-tower-lsp.md) | Library selection |
-| [adr/ADR-002-separate-crate.md](./adr/ADR-002-separate-crate.md) | New crate vs edgecrab-tools |
+| [adr/ADR-002-separate-crate.md](./adr/ADR-002-separate-crate.md) | New crate vs lingshu-tools |
 | [adr/ADR-003-document-sync-strategy.md](./adr/ADR-003-document-sync-strategy.md) | Full vs incremental sync |
 | [adr/ADR-004-server-lifecycle.md](./adr/ADR-004-server-lifecycle.md) | Process management |
 | [adr/ADR-005-diagnostic-model.md](./adr/ADR-005-diagnostic-model.md) | Push vs pull diagnostics |
@@ -143,13 +143,13 @@ async-lsp  = { version = "0.2.3", features = ["omni-trait", "tokio"] }
 lsp-types  = { version = "0.97.0", features = ["proposed"] }
 
 # workspace Cargo.toml — [workspace.members]  (addition)
-"crates/edgecrab-lsp",
+"crates/lingshu-lsp",
 ```
 
 ```toml
-# crates/edgecrab-lsp/Cargo.toml
+# crates/lingshu-lsp/Cargo.toml
 [package]
-name    = "edgecrab-lsp"
+name    = "lingshu-lsp"
 version = "0.1.0"
 edition.workspace = true
 
@@ -166,9 +166,9 @@ thiserror      = { workspace = true }
 tracing        = { workspace = true }
 url            = "2"
 
-edgecrab-types    = { path = "../edgecrab-types" }
-edgecrab-security = { path = "../edgecrab-security" }
-edgecrab-tools    = { path = "../edgecrab-tools" }
+lingshu-types    = { path = "../lingshu-types" }
+lingshu-security = { path = "../lingshu-security" }
+lingshu-tools    = { path = "../lingshu-tools" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

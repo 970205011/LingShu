@@ -1,26 +1,26 @@
-# ADR-0608: `edgecrab backup` & `edgecrab import`
+# ADR-0608: `lingshu backup` & `lingshu import`
 
 | Field       | Value                                                   |
 |-------------|---------------------------------------------------------|
 | Status      | Implemented                                             |
 | Date        | 2026-04-14                                              |
 | Implements  | hermes-agent PR #7997                                   |
-| Crate       | `edgecrab-cli`                                          |
-| File        | `crates/edgecrab-cli/src/backup.rs` (NEW)               |
+| Crate       | `lingshu-cli`                                          |
+| File        | `crates/lingshu-cli/src/backup.rs` (NEW)               |
 
 ---
 
 ## 1. Context
 
-Users need to backup and restore their EdgeCrab configuration, sessions,
+Users need to backup and restore their Lingshu configuration, sessions,
 skills, and memory before major changes or when migrating between machines.
 hermes-agent v0.9.0 ships `hermes backup` / `hermes import` via
 `hermes_cli/profiles.py:export_profile()` and `import_profile()`.
 
-EdgeCrab state lives in `~/.edgecrab/`:
+Lingshu state lives in `~/.lingshu/`:
 
 ```
-~/.edgecrab/
+~/.lingshu/
   config.yaml            # settings
   .env                   # API keys (EXCLUDED from backup)
   sessions.db            # SQLite session store
@@ -49,17 +49,17 @@ EdgeCrab state lives in `~/.edgecrab/`:
 
 ```
 +-------------------------------------------------------------------+
-|                     edgecrab backup                                |
+|                     lingshu backup                                |
 |                                                                    |
-|  edgecrab backup [--output <path>]                                 |
+|  lingshu backup [--output <path>]                                 |
 |    |                                                               |
-|    +-- 1. Resolve LINGSHU_HOME (~/.edgecrab/)                     |
+|    +-- 1. Resolve LINGSHU_HOME (~/.lingshu/)                     |
 |    +-- 2. Walk directory, collect files                            |
 |    +-- 3. EXCLUDE: .env, mcp-tokens/, sessions.db, processes.json  |
 |    +-- 4. Create .tar.gz archive                                   |
-|    +-- 5. Write to output path (default: edgecrab-backup-<date>)   |
+|    +-- 5. Write to output path (default: lingshu-backup-<date>)   |
 |                                                                    |
-|  edgecrab import <archive> [--name <profile>]                      |
+|  lingshu import <archive> [--name <profile>]                      |
 |    |                                                               |
 |    +-- 1. Validate archive (tar.gz)                                |
 |    +-- 2. Security: path traversal check on every member           |
@@ -93,15 +93,15 @@ const BACKUP_EXCLUDE: &[&str] = &[
 
 ```
 USAGE:
-    edgecrab backup [OPTIONS]
-    edgecrab import <ARCHIVE> [OPTIONS]
+    lingshu backup [OPTIONS]
+    lingshu import <ARCHIVE> [OPTIONS]
 
 BACKUP OPTIONS:
-    --output <PATH>     Output file path (default: ./edgecrab-backup-YYYY-MM-DD.tar.gz)
+    --output <PATH>     Output file path (default: ./lingshu-backup-YYYY-MM-DD.tar.gz)
     --include-sessions  Include sessions.db in backup (default: excluded)
 
 IMPORT OPTIONS:
-    --target <PATH>     Target directory (default: ~/.edgecrab/)
+    --target <PATH>     Target directory (default: ~/.lingshu/)
     --dry-run           Show what would be extracted without writing
     --force             Overwrite existing files (default: skip conflicts)
 ```
@@ -109,8 +109,8 @@ IMPORT OPTIONS:
 ### 4.3 Archive Format
 
 ```
-edgecrab-backup-2026-04-14.tar.gz
-  edgecrab/
+lingshu-backup-2026-04-14.tar.gz
+  lingshu/
     config.yaml
     models.yaml
     skin.yaml
@@ -196,7 +196,7 @@ for entry in archive.entries()? {
 | 7  | Large sessions.db in archive           | `--include-sessions` opt-in only                     | `profiles.py:export_profile()`  |
 | 8  | mcp-tokens with chmod 0o600            | Always excluded from both backup and import          | Security: credential isolation  |
 | 9  | Relative path in --output              | Resolve to absolute before creating archive          | Standard path handling          |
-| 10 | Import as "default" would overwrite    | Block import when target is `~/.edgecrab/` directly  | `profiles.py:import_profile()`  |
+| 10 | Import as "default" would overwrite    | Block import when target is `~/.lingshu/` directly  | `profiles.py:import_profile()`  |
 
 ---
 
@@ -206,14 +206,14 @@ for entry in archive.entries()? {
 
 | File                                     | Purpose                               |
 |------------------------------------------|---------------------------------------|
-| `crates/edgecrab-cli/src/backup.rs`      | Backup/import subcommand handlers     |
+| `crates/lingshu-cli/src/backup.rs`      | Backup/import subcommand handlers     |
 
 ### 7.2 Files to Modify
 
 | File                                     | Change                                |
 |------------------------------------------|---------------------------------------|
-| `crates/edgecrab-cli/src/main.rs`        | Add `backup` and `import` subcommands |
-| `Cargo.toml` (edgecrab-cli)             | Add `tar`, `flate2` dependencies      |
+| `crates/lingshu-cli/src/main.rs`        | Add `backup` and `import` subcommands |
+| `Cargo.toml` (lingshu-cli)             | Add `tar`, `flate2` dependencies      |
 
 ### 7.3 Dependencies
 
@@ -246,13 +246,13 @@ flate2 = "1"         # gzip compression/decompression
 
 ## 8. Acceptance Criteria
 
-- [ ] `edgecrab backup` creates a `.tar.gz` archive of `~/.edgecrab/`
+- [ ] `lingshu backup` creates a `.tar.gz` archive of `~/.lingshu/`
 - [ ] Credentials excluded: `.env`, `mcp-tokens/`, API keys
-- [ ] `edgecrab import` extracts archive with path traversal protection
+- [ ] `lingshu import` extracts archive with path traversal protection
 - [ ] Symlinks in archive rejected (not extracted)
 - [ ] `--dry-run` shows what would be extracted without writing
 - [ ] `--force` flag for overwriting existing files
 - [ ] `--include-sessions` opt-in for session database
 - [ ] Atomic extraction: temp dir → rename
 - [ ] Version warning when config format differs
-- [ ] All tests pass: `cargo test -p edgecrab-cli -- backup`
+- [ ] All tests pass: `cargo test -p lingshu-cli -- backup`

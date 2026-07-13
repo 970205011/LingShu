@@ -6,16 +6,16 @@ What each runtime assumes about the user, the model, and the network.
 
 ## Defense layers (both implement)
 
-| Layer | Hermes | EdgeCrab |
+| Layer | Hermes | Lingshu |
 |-------|--------|----------|
-| Path traversal jail | `file_operations.py` | `edgecrab-security/path_jail.rs` |
+| Path traversal jail | `file_operations.py` | `lingshu-security/path_jail.rs` |
 | SSRF on URLs | `url_safety.py` | `url_safety.rs`, hardened HTTP client |
 | Command injection scan | `approval.py` patterns | `command_scan.rs` (~30 patterns) |
 | Context file injection | `memory_manager.sanitize_context` | `injection.rs` → block file |
 | Memory write injection | Yes | Yes |
 | Output redaction | Yes | `redact.rs` pipeline |
 | Skills external scan | `skills_guard.py` | `skills_guard.rs` (23+ patterns) |
-| Cron prompt injection | `cron/scheduler.py` | `edgecrab-cron/scan.rs` |
+| Cron prompt injection | `cron/scheduler.py` | `lingshu-cron/scan.rs` |
 | MCP env filtering | `mcp_tool.py` | MCP client isolation |
 | Gateway webhook crypto | Twilio, Weixin XML | Same modules |
 
@@ -25,7 +25,7 @@ What each runtime assumes about the user, the model, and the network.
 
 ## Approval modes
 
-| Mode | Hermes | EdgeCrab |
+| Mode | Hermes | Lingshu |
 |------|--------|----------|
 | manual | Yes | Yes |
 | smart (LLM risk score) | Yes | **Yes** — `smart_approval.rs`, `approvals.mode=smart`, `/approvals` |
@@ -34,23 +34,23 @@ What each runtime assumes about the user, the model, and the network.
 | Cron headless mode | `approvals.cron_mode` | Similar |
 | Native confirm UI (gateway) | Partial | Gap 015 |
 
-**Verdict:** **Parity on approval modes.** EdgeCrab adds LSP/shadow verification on top; Hermes still leads **gateway native confirm UI** (gap 015).
+**Verdict:** **Parity on approval modes.** Lingshu adds LSP/shadow verification on top; Hermes still leads **gateway native confirm UI** (gap 015).
 
 ---
 
 ## Write approval gates (Hermes-only pattern)
 
-| Surface | Hermes | EdgeCrab |
+| Surface | Hermes | Lingshu |
 |---------|--------|----------|
 | Memory writes | Staging + `/memory approve` | **Yes** — `memory.write_approval` + shared `pending_store` |
 | Skill installs | Staging + `/skills approve` | Quarantine→scan→install + write approval |
 | Dashboard env writer denylist | `_ENV_VAR_NAME_DENYLIST` | N/A (no dashboard) |
 
-**Verdict:** **Parity on human-in-the-loop persistence gates.** EdgeCrab exceeds on skills trust (hash-bound dangerous approvals + TUI inspector). **Parity on smart terminal approval** (aux LLM pre-screen + escalate to manual).
+**Verdict:** **Parity on human-in-the-loop persistence gates.** Lingshu exceeds on skills trust (hash-bound dangerous approvals + TUI inspector). **Parity on smart terminal approval** (aux LLM pre-screen + escalate to manual).
 
 ---
 
-## EdgeCrab-only trust mechanisms
+## Lingshu-only trust mechanisms
 
 | Mechanism | Module | Purpose |
 |-----------|--------|---------|
@@ -58,18 +58,18 @@ What each runtime assumes about the user, the model, and the network.
 | File mutation footer | `mutations.rs` | Ground-truth A/M/D per turn |
 | LSP write gate | `lsp_gate.rs` | Block/commit on type errors |
 | Edit contract limits | `edit_contract.rs` | Cap patch payload sizes |
-| Plugin bundle guard | `edgecrab-plugins/guard.rs` | Scan external plugins |
+| Plugin bundle guard | `lingshu-plugins/guard.rs` | Scan external plugins |
 | Steering injection scan | `steering.rs` | Scan steer text |
 
-**Verdict:** **EdgeCrab leads automated coding integrity**; tradeoff is complexity + extra LLM calls.
+**Verdict:** **Lingshu leads automated coding integrity**; tradeoff is complexity + extra LLM calls.
 
 ---
 
 ## Supply chain & audit
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
-| `doctor` / health | `hermes doctor` | `edgecrab doctor` |
+| `doctor` / health | `hermes doctor` | `lingshu doctor` |
 | Security audit CLI | `hermes security audit` + OSV | `doctor` subset |
 | Dependency scanning | `tools/osv_check.py` | `cargo audit` (manual) |
 | Tirith patterns | `tirith_security.py` | Partial overlap in injection |
@@ -80,11 +80,11 @@ What each runtime assumes about the user, the model, and the network.
 
 ## Secrets management
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | `.env` file | Yes | Yes |
 | Bitwarden integration | `hermes secrets` | Gap 032 |
-| MCP token store | Yes | `~/.edgecrab/mcp-tokens/` chmod 600 |
+| MCP token store | Yes | `~/.lingshu/mcp-tokens/` chmod 600 |
 | Redaction in logs | Yes | Yes |
 
 **Verdict:** **Hermes leads** secrets UX; **parity on local secret files**.
@@ -95,13 +95,13 @@ What each runtime assumes about the user, the model, and the network.
 
 Both agents ** intentionally run arbitrary shell commands** when approved. Neither is a sandbox by default unless docker/modal/ssh backend selected.
 
-**Brutal truth:** Smart approval reduces accidents; it does not eliminate prompt injection → tool exfil chains. EdgeCrab shadow judge adds another LLM judgment layer — not a proof.
+**Brutal truth:** Smart approval reduces accidents; it does not eliminate prompt injection → tool exfil chains. Lingshu shadow judge adds another LLM judgment layer — not a proof.
 
 ---
 
 ## Grades
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Baseline guards | A | A |
 | Human-in-the-loop | A | **A** (memory + skills staging + smart mode) |

@@ -1,4 +1,4 @@
-# 000 — Overview: Hermes vs EdgeCrab TUI (Brutal Honest)
+# 000 — Overview: Hermes vs Lingshu TUI (Brutal Honest)
 
 **Repos surveyed:** June 2026  
 **Last implementation pass:** global spawn pause (`p` in `/agents`) — Hermes `delegation.pause` parity
@@ -7,13 +7,13 @@
 
 ## One-sentence verdict
 
-**EdgeCrab leads on liveness and matches Hermes on delegation control + replay. Full product leadership still blocked by `app.rs` core size (~23.9k).**
+**Lingshu leads on liveness and matches Hermes on delegation control + replay. Full product leadership still blocked by `app.rs` core size (~23.9k).**
 
 ---
 
 ## Composite grades (post-implementation)
 
-| Layer | Hermes | EdgeCrab | Δ since prior doc |
+| Layer | Hermes | Lingshu | Δ since prior doc |
 |-------|--------|----------|-------------------|
 | **Liveness / anti-stuck** | B | **A−** | unchanged |
 | **Live shelf semantics** | A− | **A−** | + phase spinners |
@@ -25,9 +25,9 @@
 | **TUI-focused tests** | **A−** | **A−** | harness **6** tests + stream_bridge **9** |
 | **Deploy / runtime** | B− | **A** | unchanged |
 
-**Overall TUI product level: Hermes ~A− · EdgeCrab ~A (EdgeCrab leads unweighted matrix ~2.95 vs ~2.7)**
+**Overall TUI product level: Hermes ~A− · Lingshu ~A (Lingshu leads unweighted matrix ~2.95 vs ~2.7)**
 
-**Anti-stuck mission: EdgeCrab ~A · Hermes ~B** (unchanged lead)
+**Anti-stuck mission: Lingshu ~A · Hermes ~B** (unchanged lead)
 
 ---
 
@@ -78,7 +78,7 @@
 | Parallel tool shelf | `activity_shelf.rs` `SHELF_MAX_TOOL_ROWS_FULL=12` | Hermes all `activeTools[]` rows |
 | `/model` instant switch | `Agent::switch_model_fast` + `spawn_fast_model_switch` | Hermes `config.set` RPC |
 | Expensive model guard | `model_cost_guard.rs` + picker confirm overlay | Hermes `model_cost_guard.py` |
-| `/transfer-model` brief path | `spawn_model_transfer` → `perform_model_transfer` | EdgeCrab-only enhancement |
+| `/transfer-model` brief path | `spawn_model_transfer` → `perform_model_transfer` | Lingshu-only enhancement |
 | Subagent depth tree | `subagent_tree.rs` + `SubAgentStart { agent_id, parent_id, depth }` | Hermes `subagentTree.ts` |
 | In-memory + disk spawn replay | `/replay` + `spawn_tree_store.rs` | Hermes `spawn_tree.save/list/load` |
 | Key dispatch module | `app/key_dispatch.rs` (~2.7k) | Hermes `useInputHandlers.ts` |
@@ -86,7 +86,7 @@
 | SpawnHud cap warnings | `spawn_hud.rs` + `status_bar.rs` | Hermes `SpawnHud` in `appChrome.tsx` |
 | Gantt delegate timeline | `gantt_strip.rs` + `/agents` overlay | Hermes `GanttStrip` |
 | `/indicator` status styles | `status_indicator.rs` + YAML `display.status_indicator` | Hermes `/indicator` slash |
-| Mistral tool-call history fix | `edgequake-llm` `convert_messages` preserves `tool_calls` | — (EdgeCrab-only bugfix) |
+| Mistral tool-call history fix | `edgequake-llm` `convert_messages` preserves `tool_calls` | — (Lingshu-only bugfix) |
 | Global spawn pause | `delegation_state.rs` + `/agents` `p` + status bar chip | Hermes `delegation.pause` / `set_spawn_paused` |
 
 ---

@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use edgecrab_tools::macos_permissions::MacosConsentState;
+use lingshu_tools::macos_permissions::MacosConsentState;
 
 const AUTOMATION_SETTINGS_URL: &str =
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation";
@@ -46,7 +46,7 @@ pub(crate) fn collect_permission_snapshot() -> PermissionSnapshot {
         notes_automation: MacosConsentState::Unknown,
         system_events_automation: MacosConsentState::Unknown,
         accessibility: if cfg!(target_os = "macos") {
-            edgecrab_tools::macos_permissions::accessibility_consent_status()
+            lingshu_tools::macos_permissions::accessibility_consent_status()
                 .unwrap_or(MacosConsentState::Unknown)
         } else {
             MacosConsentState::Unknown

@@ -3,7 +3,7 @@
 // Wall-clock time becomes the slowest call, not the sum. ~5× throughput.
 // See: site/src/content/docs/tutorials/02-parallel-research.md
 
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const QUERIES = [
   'Summarize the Rust borrow checker in one sentence.',

@@ -1,11 +1,11 @@
 ---
 title: Home Assistant Setup
-description: Connect EdgeCrab to Home Assistant via WebSocket and REST API for smart home automation. Grounded in crates/edgecrab-gateway/src/homeassistant.rs.
+description: Connect Lingshu to Home Assistant via WebSocket and REST API for smart home automation. Grounded in crates/lingshu-gateway/src/homeassistant.rs.
 sidebar:
   order: 11
 ---
 
-The Home Assistant adapter connects EdgeCrab to your Home Assistant instance via WebSocket for conversation events and REST API for responses. This enables natural language control of your smart home.
+The Home Assistant adapter connects Lingshu to your Home Assistant instance via WebSocket for conversation events and REST API for responses. This enables natural language control of your smart home.
 
 **Max message length**: 10,000 characters.
 
@@ -34,12 +34,12 @@ The Home Assistant adapter connects EdgeCrab to your Home Assistant instance via
 
 1. In Home Assistant, go to **Profile** (your user icon in the sidebar)
 2. Scroll to **Long-Lived Access Tokens**
-3. Click **Create Token**, name it `edgecrab`, and copy the token
+3. Click **Create Token**, name it `lingshu`, and copy the token
 
 ### 2. Set Environment Variables
 
 ```bash
-# ~/.edgecrab/.env
+# ~/.lingshu/.env
 HA_URL=http://homeassistant.local:8123
 HA_TOKEN=eyJhbGciOiJIUzI1NiIs...
 ```
@@ -47,14 +47,14 @@ HA_TOKEN=eyJhbGciOiJIUzI1NiIs...
 ### 3. Start the Gateway
 
 ```bash
-edgecrab gateway start
+lingshu gateway start
 ```
 
 ---
 
 ## Home Assistant Tools
 
-When `HA_URL` and `HA_TOKEN` are set, EdgeCrab automatically enables Home Assistant tools in the agent:
+When `HA_URL` and `HA_TOKEN` are set, Lingshu automatically enables Home Assistant tools in the agent:
 
 | Tool | Description |
 |------|-------------|
@@ -63,7 +63,7 @@ When `HA_URL` and `HA_TOKEN` are set, EdgeCrab automatically enables Home Assist
 | `ha_list_services` | List available services (domains and service names) |
 | `ha_call_service` | Call a Home Assistant service (e.g. turn on a light) |
 
-These tools are available in any EdgeCrab session (not just the gateway), as long as `HA_URL` and `HA_TOKEN` are set.
+These tools are available in any Lingshu session (not just the gateway), as long as `HA_URL` and `HA_TOKEN` are set.
 
 ### Example Interactions
 
@@ -83,7 +83,7 @@ The HA adapter listens for `conversation_chat` events over the HA WebSocket API 
 To use it as a conversation agent in Home Assistant:
 
 1. In HA, go to **Settings → Voice Assistants → Add Assistant**
-2. Select **EdgeCrab** as the conversation agent (requires the companion HACS integration)
+2. Select **Lingshu** as the conversation agent (requires the companion HACS integration)
 
 ---
 
@@ -99,32 +99,32 @@ To use it as a conversation agent in Home Assistant:
 
 ## Pro Tips
 
-- **HA tools work outside the gateway too.** Because `HA_URL` and `HA_TOKEN` gate the tools at the agent level, you can control your smart home from the CLI TUI without starting the gateway at all. Just set both env vars and run `edgecrab`.
+- **HA tools work outside the gateway too.** Because `HA_URL` and `HA_TOKEN` gate the tools at the agent level, you can control your smart home from the CLI TUI without starting the gateway at all. Just set both env vars and run `lingshu`.
 - **Use specific entity IDs in prompts.** Instead of "turn on the lights", say "turn on `light.kitchen_overhead`" for precise control. Ask the agent to list entities first: "list lights in the kitchen".
-- **Security — scope your HA token:** The Long-Lived Access Token grants full HA admin access. Create a separate HA user account with restricted permissions for the EdgeCrab token if you're concerned about blast radius.
-- **Voice assistant integration:** The gateway HA adapter + `edgecrab tui` in voice mode creates a powerful local voice assistant pipeline entirely within your home network.
+- **Security — scope your HA token:** The Long-Lived Access Token grants full HA admin access. Create a separate HA user account with restricted permissions for the Lingshu token if you're concerned about blast radius.
+- **Voice assistant integration:** The gateway HA adapter + `lingshu tui` in voice mode creates a powerful local voice assistant pipeline entirely within your home network.
 - **Test tools without the gateway:**
   ```bash
   HA_URL=http://homeassistant.local:8123 \
   HA_TOKEN=eyJ... \
-  edgecrab --quiet "list all lights and their current states"
+  lingshu --quiet "list all lights and their current states"
   ```
 
 ---
 
 ## FAQ
 
-**Q: Does EdgeCrab replace the built-in HA conversation agent?**  
-As an optional alternative. When configured as a Voice Assistant conversation agent, EdgeCrab handles requests instead of the built-in LLM. Both can coexist — create separate voice assistants in HA settings.
+**Q: Does Lingshu replace the built-in HA conversation agent?**  
+As an optional alternative. When configured as a Voice Assistant conversation agent, Lingshu handles requests instead of the built-in LLM. Both can coexist — create separate voice assistants in HA settings.
 
-**Q: Can EdgeCrab control entities on a remote HA instance (not local)?**  
+**Q: Can Lingshu control entities on a remote HA instance (not local)?**  
 Yes — any HA instance reachable via `HA_URL` works. Set `HA_URL` to the external URL (e.g. `https://your-ha.duckdns.org`) and a valid token. The same tools apply.
 
 **Q: The `ha_call_service` tool returns success but nothing happens.**  
 Verify the entity ID and service name. Common mistakes: `light.turn_on` should be domain=`light`, service=`turn_on`, entity_id=`light.kitchen`. Use `ha_list_entities` to confirm the exact entity ID.
 
-**Q: Does EdgeCrab see HA state changes in real-time?**  
-Not proactively. EdgeCrab calls `ha_get_state` on demand. For real-time monitoring, use cron jobs to periodically check states and send alerts.
+**Q: Does Lingshu see HA state changes in real-time?**  
+Not proactively. Lingshu calls `ha_get_state` on demand. For real-time monitoring, use cron jobs to periodically check states and send alerts.
 
 **Q: Is the HA HACS integration required?**  
 Only for the "conversation agent" integration in HA's voice assistant settings. The `ha_*` tools work without HACS — you just need `HA_URL` and `HA_TOKEN`.

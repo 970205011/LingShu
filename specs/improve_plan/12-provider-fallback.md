@@ -1,13 +1,13 @@
 # Spec 12: Provider Fallback on Retryable Errors
 
 **Priority:** P1 — High
-**Crate:** `edgecrab-core` (conversation.rs)
+**Crate:** `lingshu-core` (conversation.rs)
 **Cross-ref:** [09-assessment-round2.md](09-assessment-round2.md) Gap 3
 **Status:** ALREADY IMPLEMENTED
 
 ## Discovery
 
-Upon implementation, found that EdgeCrab already has a complete provider
+Upon implementation, found that Lingshu already has a complete provider
 fallback system:
 
 - `FallbackConfig` in `config.rs` (line 689)
@@ -74,7 +74,7 @@ call on the fallback.
 
 ## Implementation
 
-**File:** `crates/edgecrab-core/src/conversation.rs`
+**File:** `crates/lingshu-core/src/conversation.rs`
 **Location:** Inside the API retry loop, after the final retry fails.
 
 The change is ~30 lines: after the `for attempt in 0..MAX_RETRIES` loop
@@ -82,7 +82,7 @@ exits with a retryable error, check `config.model_config.fallback_model`.
 If set, create a provider via `create_provider_for_model` and make one
 call. If that also fails, propagate the original error.
 
-**File:** `crates/edgecrab-core/src/config.rs`
+**File:** `crates/lingshu-core/src/config.rs`
 **Change:** Add `fallback_model: Option<String>` to `ModelConfig`.
 
 ## Edge Cases

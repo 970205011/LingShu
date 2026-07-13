@@ -1,11 +1,11 @@
 ---
 title: Git Worktrees
-description: Run multiple EdgeCrab agents in parallel on the same repository using isolated git worktrees. Grounded in crates/edgecrab-cli/src/cli_args.rs.
+description: Run multiple Lingshu agents in parallel on the same repository using isolated git worktrees. Grounded in crates/lingshu-cli/src/cli_args.rs.
 sidebar:
   order: 7
 ---
 
-Git worktrees let you run multiple EdgeCrab sessions in parallel on the same repository without agents interfering with each other. Each session gets its own branch and working directory.
+Git worktrees let you run multiple Lingshu sessions in parallel on the same repository without agents interfering with each other. Each session gets its own branch and working directory.
 
 ---
 
@@ -25,8 +25,8 @@ Use worktrees when you want to:
 ### Per-invocation
 
 ```bash
-edgecrab -w "refactor the authentication module"
-edgecrab --worktree "add rate limiting to the API"
+lingshu -w "refactor the authentication module"
+lingshu --worktree "add rate limiting to the API"
 ```
 
 Each `-w` invocation creates a new branch and worktree under `.worktrees/` in your current git repository.
@@ -34,7 +34,7 @@ Each `-w` invocation creates a new branch and worktree under `.worktrees/` in yo
 ### Always-on
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 worktree: true
 ```
 
@@ -43,26 +43,26 @@ You can also set `LINGSHU_WORKTREE=1` or use `/worktree on` inside the TUI to pe
 ### One-shot (quiet mode)
 
 ```bash
-edgecrab -w -q "write tests for the parser module" | tee output.txt
+lingshu -w -q "write tests for the parser module" | tee output.txt
 ```
 
 ---
 
 ## How It Works
 
-When you run `edgecrab -w`:
+When you run `lingshu -w`:
 
-1. EdgeCrab creates a new branch: `edgecrab/edgecrab-<short-id>`
-2. Creates a worktree at `.worktrees/edgecrab-<short-id>/`
+1. Lingshu creates a new branch: `lingshu/lingshu-<short-id>`
+2. Creates a worktree at `.worktrees/lingshu-<short-id>/`
 3. Starts the agent session from that worktree directory
-4. **On exit:** If the worktree has no unpushed commits, it is removed automatically. If it contains branch-local commits that have not been pushed, EdgeCrab preserves it for manual recovery.
+4. **On exit:** If the worktree has no unpushed commits, it is removed automatically. If it contains branch-local commits that have not been pushed, Lingshu preserves it for manual recovery.
 
 ```
 my-project/
 ├── src/              # main branch
 ├── .worktrees/
-│   ├── edgecrab-a1b2c3d4/   # agent session 1
-│   └── edgecrab-e5f6a7b8/   # agent session 2
+│   ├── lingshu-a1b2c3d4/   # agent session 1
+│   └── lingshu-e5f6a7b8/   # agent session 2
 ```
 
 ---
@@ -71,22 +71,22 @@ my-project/
 
 ```bash
 # Terminal 1 — refactor auth
-edgecrab -w "refactor authentication to use JWT with refresh tokens"
+lingshu -w "refactor authentication to use JWT with refresh tokens"
 
 # Terminal 2 — add tests
-edgecrab -w "write comprehensive unit tests for the user module"
+lingshu -w "write comprehensive unit tests for the user module"
 
 # Terminal 3 — fix a bug
-edgecrab -w "fix the race condition in the session manager"
+lingshu -w "fix the race condition in the session manager"
 ```
 
 All three agents work in isolation. When done, review each branch, cherry-pick what you want, and clean up:
 
 ```bash
-git branch -a                  # list all edgecrab branches
-git diff main edgecrab/...     # review changes
-git merge edgecrab/...         # merge good work
-git branch -D edgecrab/...     # clean up
+git branch -a                  # list all lingshu branches
+git diff main lingshu/...     # review changes
+git merge lingshu/...         # merge good work
+git branch -D lingshu/...     # clean up
 ```
 
 ---
@@ -117,7 +117,7 @@ Files are handled conservatively:
 Worktree mode is now first-class configuration:
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 worktree: true
 ```
 
@@ -143,8 +143,8 @@ Stale worktrees that weren't cleaned automatically (e.g. the agent crashed):
 git worktree list
 
 # Remove a stale worktree
-git worktree remove .worktrees/edgecrab-a1b2c3d4
-git branch -D edgecrab/edgecrab-a1b2c3d4
+git worktree remove .worktrees/lingshu-a1b2c3d4
+git branch -D lingshu/lingshu-a1b2c3d4
 ```
 
 Or prune all worktrees whose directories no longer exist:
@@ -161,11 +161,11 @@ git worktree prune
 
 **Review the branch diff before merging.** The agent may have made changes you want to cherry-pick rather than merge wholesale:
 ```bash
-git diff main edgecrab/edgecrab-a1b2c3d4 -- src/auth.rs
-git show edgecrab/edgecrab-a1b2c3d4:src/auth.rs
+git diff main lingshu/lingshu-a1b2c3d4 -- src/auth.rs
+git show lingshu/lingshu-a1b2c3d4:src/auth.rs
 ```
 
-**Name sessions when using worktrees.** `edgecrab -w --session auth-refactor` still helps correlate transcripts and saved sessions, even though the git branch name itself remains an auto-generated disposable `edgecrab/edgecrab-<short-id>`.
+**Name sessions when using worktrees.** `lingshu -w --session auth-refactor` still helps correlate transcripts and saved sessions, even though the git branch name itself remains an auto-generated disposable `lingshu/lingshu-<short-id>`.
 
 ---
 
@@ -173,17 +173,17 @@ git show edgecrab/edgecrab-a1b2c3d4:src/auth.rs
 
 **Q: Do worktrees work in repos with submodules?**
 
-Submodules are not automatically initialized in new worktrees. Run `git submodule update --init` in the worktree directory after EdgeCrab creates it.
+Submodules are not automatically initialized in new worktrees. Run `git submodule update --init` in the worktree directory after Lingshu creates it.
 
 **Q: The agent created changes in the worktree but I want them in main. How do I merge?**
 
 ```bash
-git merge edgecrab/edgecrab-a1b2c3d4        # merge all changes
+git merge lingshu/lingshu-a1b2c3d4        # merge all changes
 git cherry-pick <sha>                        # take specific commits
-git diff main edgecrab/... | git apply       # apply as uncommitted changes
+git diff main lingshu/... | git apply       # apply as uncommitted changes
 ```
 
-**Q: I ran `edgecrab -w` but my `.env` file isn't in the worktree. How do I fix this?**
+**Q: I ran `lingshu -w` but my `.env` file isn't in the worktree. How do I fix this?**
 
 Add `.env` to `.worktreeinclude` in your repo root:
 ```
@@ -192,15 +192,15 @@ Add `.env` to `.worktreeinclude` in your repo root:
 .venv/
 node_modules/
 ```
-EdgeCrab copies regular files into new worktrees so secrets are available. Safe directory includes may be symlinked on Unix to avoid expensive duplication.
+Lingshu copies regular files into new worktrees so secrets are available. Safe directory includes may be symlinked on Unix to avoid expensive duplication.
 
 **Q: Can I run multiple agents in parallel worktrees at the same time?**
 
 Yes — that's one of the main use cases. Run three terminals:
 ```bash
-edgecrab -w "explore approach A"
-edgecrab -w "explore approach B"
-edgecrab -w "explore approach C"
+lingshu -w "explore approach A"
+lingshu -w "explore approach B"
+lingshu -w "explore approach C"
 ```
 Each gets its own branch and worktree directory. They don't interfere.
 

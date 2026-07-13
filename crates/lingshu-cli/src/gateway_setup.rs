@@ -7,15 +7,15 @@
 //! - Easy reconfiguration of individual platforms
 //!
 //! ```text
-//! edgecrab gateway configure              ← full interactive wizard
-//! edgecrab gateway configure telegram     ← configure Telegram only
-//! edgecrab gateway configure discord      ← configure Discord only
-//! edgecrab gateway configure slack        ← configure Slack only
-//! edgecrab gateway configure signal       ← configure Signal only
-//! edgecrab gateway configure whatsapp     ← configure WhatsApp only
-//! edgecrab gateway configure sms          ← configure SMS only
-//! edgecrab gateway configure feishu       ← configure Feishu only
-//! edgecrab gateway configure wecom        ← configure WeCom only
+//! lingshu gateway configure              ← full interactive wizard
+//! lingshu gateway configure telegram     ← configure Telegram only
+//! lingshu gateway configure discord      ← configure Discord only
+//! lingshu gateway configure slack        ← configure Slack only
+//! lingshu gateway configure signal       ← configure Signal only
+//! lingshu gateway configure whatsapp     ← configure WhatsApp only
+//! lingshu gateway configure sms          ← configure SMS only
+//! lingshu gateway configure feishu       ← configure Feishu only
+//! lingshu gateway configure wecom        ← configure WeCom only
 //! ```
 
 use std::io::{self, IsTerminal, Read, Write};
@@ -31,8 +31,8 @@ use crossterm::{
     terminal::{self, ClearType},
 };
 use dialoguer::{Confirm, Input, Password, Select, theme::ColorfulTheme};
-use edgecrab_core::config::ensure_edgecrab_home;
-use edgecrab_gateway::auth::validate_user_id_format;
+use lingshu_core::config::ensure_lingshu_home;
+use lingshu_gateway::auth::validate_user_id_format;
 
 use crate::cli_args::CliArgs;
 use crate::gateway_catalog::{
@@ -53,9 +53,9 @@ pub fn configure_for_path(
     platform: Option<&str>,
 ) -> anyhow::Result<()> {
     let mut config = if config_path.exists() {
-        edgecrab_core::AppConfig::load_from(config_path)?
+        lingshu_core::AppConfig::load_from(config_path)?
     } else {
-        edgecrab_core::AppConfig::default()
+        lingshu_core::AppConfig::default()
     };
 
     if let Some(p) = platform {
@@ -88,9 +88,9 @@ pub fn configure_for_path(
 pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
     let config_path = resolve_config_path(args)?;
     let mut config = if config_path.exists() {
-        edgecrab_core::AppConfig::load_from(&config_path)?
+        lingshu_core::AppConfig::load_from(&config_path)?
     } else {
-        edgecrab_core::AppConfig::default()
+        lingshu_core::AppConfig::default()
     };
 
     if let Some(p) = platform {
@@ -102,7 +102,7 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
         println!();
         println!("╔══════════════════════════════════════════════════════╗");
         println!(
-            "║     EdgeCrab Gateway — {} Configuration          ║",
+            "║     Lingshu Gateway — {} Configuration          ║",
             p_lower.to_ascii_uppercase()
         );
         println!("╚══════════════════════════════════════════════════════╝");
@@ -130,23 +130,23 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
         .map(|s| s.running)
         .unwrap_or(false)
     {
-        println!("    edgecrab gateway restart         ← apply updates immediately");
+        println!("    lingshu gateway restart         ← apply updates immediately");
     } else {
-        println!("    edgecrab gateway start           ← start the gateway");
+        println!("    lingshu gateway start           ← start the gateway");
     }
-    println!("    edgecrab gateway status           ← check gateway status");
-    println!("    edgecrab gateway configure <plat> ← reconfigure a platform");
-    println!("    edgecrab doctor                   ← verify configuration");
+    println!("    lingshu gateway status           ← check gateway status");
+    println!("    lingshu gateway configure <plat> ← reconfigure a platform");
+    println!("    lingshu doctor                   ← verify configuration");
 
     Ok(())
 }
 
 // ─── Full wizard ──────────────────────────────────────────────────────
 
-fn run_full_wizard(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
-    print_banner("EdgeCrab Gateway", "Guided Configuration");
+fn run_full_wizard(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
+    print_banner("Lingshu Gateway", "Guided Configuration");
     println!(
-        "Connect EdgeCrab to messaging platforms so you can chat with your AI agent from anywhere."
+        "Connect Lingshu to messaging platforms so you can chat with your AI agent from anywhere."
     );
     println!(
         "Use arrows to move, Enter to confirm, and Esc to cancel a menu. Pasted values are normalized automatically."
@@ -181,7 +181,7 @@ fn run_full_wizard(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> 
     Ok(())
 }
 
-fn configure_gateway_bind(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_gateway_bind(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  Network");
     println!("  ───────");
@@ -207,7 +207,7 @@ fn configure_gateway_bind(config: &mut edgecrab_core::AppConfig) -> anyhow::Resu
     Ok(())
 }
 
-fn configure_platforms_menu(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_platforms_menu(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  Platforms");
     println!("  ─────────");
@@ -261,7 +261,7 @@ fn configure_platforms_menu(config: &mut edgecrab_core::AppConfig) -> anyhow::Re
 
 fn configure_single_platform(
     platform_id: &str,
-    config: &mut edgecrab_core::AppConfig,
+    config: &mut lingshu_core::AppConfig,
 ) -> anyhow::Result<()> {
     let def = find_platform(platform_id)
         .ok_or_else(|| anyhow::anyhow!("Unknown platform: {platform_id}"))?;
@@ -279,7 +279,7 @@ fn configure_single_platform(
 
 fn configure_generic_env_platform(
     def: &GatewayPlatformDef,
-    config: &mut edgecrab_core::AppConfig,
+    config: &mut lingshu_core::AppConfig,
 ) -> anyhow::Result<()> {
     println!();
     println!("  ◆ {} Setup", def.name);
@@ -330,7 +330,7 @@ fn configure_generic_env_platform(
     Ok(())
 }
 
-fn configure_webhook(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_webhook(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  ◆ Webhook Setup");
     println!("  ───────────────");
@@ -434,7 +434,7 @@ fn prompt_optional_port(prompt: &str, default: Option<&str>) -> io::Result<Strin
         .map(sanitize_terminal_input)
 }
 
-fn configure_telegram(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_telegram(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  ◆ Telegram Bot Setup");
     println!("  ─────────────────────");
@@ -529,7 +529,7 @@ fn configure_telegram(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
 
     // Home channel
     println!();
-    println!("  📬 Home Channel: where EdgeCrab delivers cron results & notifications.");
+    println!("  📬 Home Channel: where Lingshu delivers cron results & notifications.");
     println!("    For DMs, use your Telegram user ID (same as above).");
     println!("    You can also set it later with /sethome in your Telegram chat.");
 
@@ -576,7 +576,7 @@ fn configure_telegram(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
     Ok(())
 }
 
-fn configure_discord(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_discord(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  ◆ Discord Bot Setup");
     println!("  ────────────────────");
@@ -650,7 +650,7 @@ fn configure_discord(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()
 
     // Home channel
     println!();
-    println!("  📬 Home Channel: where EdgeCrab delivers cron results & notifications.");
+    println!("  📬 Home Channel: where Lingshu delivers cron results & notifications.");
     println!("    Right-click a channel → Copy Channel ID (Developer Mode required).");
     println!("    You can also set it later with /sethome in your Discord chat.");
 
@@ -684,7 +684,7 @@ fn configure_discord(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()
     Ok(())
 }
 
-fn configure_slack(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_slack(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  ◆ Slack Bot Setup");
     println!("  ──────────────────");
@@ -769,7 +769,7 @@ fn configure_slack(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> 
 
     // Home channel
     println!();
-    println!("  📬 Home Channel: where EdgeCrab delivers cron results & notifications.");
+    println!("  📬 Home Channel: where Lingshu delivers cron results & notifications.");
     println!("    To get a channel ID: right-click channel name → View channel details → copy ID");
     println!("    You can also set it later with /sethome in a Slack channel.");
 
@@ -803,7 +803,7 @@ fn configure_slack(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> 
     Ok(())
 }
 
-fn configure_signal(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_signal(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  ◆ Signal Setup");
     println!("  ───────────────");
@@ -944,7 +944,7 @@ fn configure_signal(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()>
                             } else {
                                 println!("  ⚠ signal-cli is not available on PATH.");
                                 println!("  Install it, then run:");
-                                println!("    signal-cli link -n EdgeCrabAgent");
+                                println!("    signal-cli link -n LingshuAgent");
                             }
                         }
                         SignalBackend::DockerNative => {
@@ -955,10 +955,10 @@ fn configure_signal(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()>
                     println!("  To link manually later:");
                     match backend {
                         SignalBackend::Cli => {
-                            println!("    signal-cli link -n EdgeCrabAgent");
+                            println!("    signal-cli link -n LingshuAgent");
                         }
                         SignalBackend::DockerNative => {
-                            println!("    Use: edgecrab gateway configure signal");
+                            println!("    Use: lingshu gateway configure signal");
                             println!("    Then choose docker-native and link now.");
                         }
                     }
@@ -970,7 +970,7 @@ fn configure_signal(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()>
                 match backend {
                     SignalBackend::Cli => {
                         println!("  If Signal is not working, run this manually:");
-                        println!("    signal-cli link -n EdgeCrabAgent");
+                        println!("    signal-cli link -n LingshuAgent");
                         if prompt_yes_no("  Try linking now anyway?", true)? {
                             run_signal_link_flow(&account)?;
                         }
@@ -995,7 +995,7 @@ fn configure_signal(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()>
 
     // Allowed users / self-chat mode
     println!();
-    println!("  🔒 Security: How do you plan to use Signal with EdgeCrab?");
+    println!("  🔒 Security: How do you plan to use Signal with Lingshu?");
     let current_self_chat = std::env::var("SIGNAL_SELF_CHAT")
         .map(|v| v == "true" || v == "1")
         .unwrap_or(false);
@@ -1113,7 +1113,7 @@ fn check_signal_account_registered_rpc(http_url: &str, account: &str) -> SignalA
     let payload = serde_json::json!({
         "jsonrpc": "2.0",
         "method": "listAccounts",
-        "id": "edgecrab-list-accounts"
+        "id": "lingshu-list-accounts"
     });
     let res = signal_rpc_call(http_url, &payload, 15);
     match res {
@@ -1138,7 +1138,7 @@ fn check_docker_installed() -> bool {
 }
 
 fn ensure_signal_docker_native_running(http_url: &str) -> anyhow::Result<()> {
-    const CONTAINER: &str = "edgecrab-signal-native";
+    const CONTAINER: &str = "lingshu-signal-native";
     const IMAGE: &str = "registry.gitlab.com/packaging/signal-cli/signal-cli-native:latest";
 
     let port = extract_port_from_http_url(http_url).unwrap_or(8090);
@@ -1165,7 +1165,7 @@ fn ensure_signal_docker_native_running(http_url: &str) -> anyhow::Result<()> {
             "--publish",
             &format!("{port}:3000"),
             "--volume",
-            "edgecrab-signal-data:/var/lib/signal-cli",
+            "lingshu-signal-data:/var/lib/signal-cli",
             "--tmpfs",
             "/tmp:exec",
             IMAGE,
@@ -1421,7 +1421,7 @@ fn parse_java_major_version(version_output: &str) -> Option<u32> {
     None
 }
 
-/// Run `signal-cli link -n EdgeCrabAgent`, display the QR code URI, and wait
+/// Run `signal-cli link -n LingshuAgent`, display the QR code URI, and wait
 /// for the user to scan it on their phone.
 fn run_signal_link_flow(_account: &str) -> anyhow::Result<()> {
     println!();
@@ -1432,7 +1432,7 @@ fn run_signal_link_flow(_account: &str) -> anyhow::Result<()> {
     // signal-cli link can write the URI to stdout or stderr depending on
     // wrapper/runtime behavior, so we listen to both streams.
     let mut child = signal_cli_command()
-        .args(["link", "-n", "EdgeCrabAgent"])
+        .args(["link", "-n", "LingshuAgent"])
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
         .spawn()
@@ -1519,7 +1519,7 @@ fn run_signal_link_flow(_account: &str) -> anyhow::Result<()> {
             let code = status.code().unwrap_or(-1);
             println!("  ⚠ signal-cli link exited with code {code}.");
             println!(
-                "  If linking did not complete, run manually: signal-cli link -n EdgeCrabAgent"
+                "  If linking did not complete, run manually: signal-cli link -n LingshuAgent"
             );
         }
     } else {
@@ -1539,7 +1539,7 @@ fn run_signal_link_flow(_account: &str) -> anyhow::Result<()> {
         } else {
             println!("  ⚠ signal-cli did not output a link URI. Last output: {hint}");
         }
-        println!("  Run manually: signal-cli link -n EdgeCrabAgent");
+        println!("  Run manually: signal-cli link -n LingshuAgent");
         println!("  Then on phone: Signal → Settings → Linked Devices → Link New Device");
     }
     Ok(())
@@ -1565,7 +1565,7 @@ fn run_signal_link_flow_rpc(http_url: &str) -> anyhow::Result<()> {
     let start_req = serde_json::json!({
         "jsonrpc": "2.0",
         "method": "startLink",
-        "id": "edgecrab-start-link"
+        "id": "lingshu-start-link"
     });
     let start_res = signal_rpc_call(http_url, &start_req, 15)?;
     let uri = start_res
@@ -1607,10 +1607,10 @@ fn run_signal_link_flow_rpc(http_url: &str) -> anyhow::Result<()> {
     let finish_req = serde_json::json!({
         "jsonrpc": "2.0",
         "method": "finishLink",
-        "id": "edgecrab-finish-link",
+        "id": "lingshu-finish-link",
         "params": {
             "deviceLinkUri": uri,
-            "deviceName": "EdgeCrabAgent"
+            "deviceName": "LingshuAgent"
         }
     });
     // finishLink can block while waiting for phone confirmation.
@@ -1620,7 +1620,7 @@ fn run_signal_link_flow_rpc(http_url: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn configure_whatsapp(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<()> {
+fn configure_whatsapp(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     println!();
     println!("  ◆ WhatsApp Setup");
     println!("  ──────────────────");
@@ -1659,7 +1659,7 @@ fn configure_whatsapp(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
             println!("    ✗ npm not found — usually bundled with Node.js");
         }
         println!();
-        println!("  Install Node.js first, then re-run: edgecrab gateway configure whatsapp");
+        println!("  Install Node.js first, then re-run: lingshu gateway configure whatsapp");
         return Ok(());
     }
 
@@ -1680,7 +1680,7 @@ fn configure_whatsapp(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
     println!();
 
     // ── Mode selection ───────────────────────────────────────────────
-    println!("  How will you use WhatsApp with EdgeCrab?");
+    println!("  How will you use WhatsApp with Lingshu?");
     println!("    1. Separate bot number (recommended for multi-user)");
     println!("    2. Personal number (self-chat — talk to yourself)");
     let current_choice = if config.gateway.whatsapp.mode == "bot" {
@@ -1738,7 +1738,7 @@ fn configure_whatsapp(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
 
     if config.gateway.whatsapp.session_path.is_none() {
         config.gateway.whatsapp.session_path =
-            Some(edgecrab_gateway::whatsapp::WhatsAppAdapter::default_session_path());
+            Some(lingshu_gateway::whatsapp::WhatsAppAdapter::default_session_path());
     }
 
     println!(
@@ -1749,9 +1749,9 @@ fn configure_whatsapp(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
 
     // ── Install bridge dependencies before pairing ───────────────────
     let adapter_cfg =
-        edgecrab_gateway::whatsapp::WhatsappAdapterConfig::from(&config.gateway.whatsapp);
+        lingshu_gateway::whatsapp::WhatsappAdapterConfig::from(&config.gateway.whatsapp);
 
-    match edgecrab_gateway::whatsapp::WhatsAppAdapter::resolve_bridge_assets(&adapter_cfg) {
+    match lingshu_gateway::whatsapp::WhatsAppAdapter::resolve_bridge_assets(&adapter_cfg) {
         Ok(assets) => {
             println!("  Bridge: {}", assets.bridge_script.display());
             println!("  Session: {}", adapter_cfg.session_path.display());
@@ -1799,21 +1799,21 @@ fn configure_whatsapp(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
                 if prompt_yes_no("  Re-pair (scan QR code again)?", false)? {
                     std::fs::remove_dir_all(&adapter_cfg.session_path)?;
                     println!("  Open WhatsApp on the target device and scan the QR code:");
-                    edgecrab_gateway::whatsapp::WhatsAppAdapter::pair(&adapter_cfg)?;
+                    lingshu_gateway::whatsapp::WhatsAppAdapter::pair(&adapter_cfg)?;
                     println!("  ✓ WhatsApp paired successfully");
                 }
             } else if prompt_yes_no("  Pair now (scan QR code)?", true)? {
                 println!("  Open WhatsApp on the target device and scan the QR code:");
-                edgecrab_gateway::whatsapp::WhatsAppAdapter::pair(&adapter_cfg)?;
+                lingshu_gateway::whatsapp::WhatsAppAdapter::pair(&adapter_cfg)?;
                 println!("  ✓ WhatsApp paired successfully");
             } else {
-                println!("  Run `edgecrab whatsapp` later to pair via QR code.");
+                println!("  Run `lingshu whatsapp` later to pair via QR code.");
             }
         }
         Err(e) => {
             println!("  ⚠ Could not locate WhatsApp bridge: {e}");
             println!("  WhatsApp is enabled in config but pairing will need to happen later.");
-            println!("  Run: edgecrab whatsapp");
+            println!("  Run: lingshu whatsapp");
         }
     }
 
@@ -1822,7 +1822,7 @@ fn configure_whatsapp(config: &mut edgecrab_core::AppConfig) -> anyhow::Result<(
 
 // ─── Status display ───────────────────────────────────────────────────
 
-fn print_platform_status(config: &edgecrab_core::AppConfig) {
+fn print_platform_status(config: &lingshu_core::AppConfig) {
     let diagnostics = collect_platform_diagnostics(config);
     let ready = diagnostics
         .iter()
@@ -1860,13 +1860,13 @@ fn print_platform_status(config: &edgecrab_core::AppConfig) {
 // ─── .env file management ─────────────────────────────────────────────
 
 pub(crate) fn env_file_path() -> PathBuf {
-    edgecrab_core::config::edgecrab_home().join(".env")
+    lingshu_core::config::lingshu_home().join(".env")
 }
 
-/// Save a key to ~/.edgecrab/.env, creating or updating as needed.
+/// Save a key to ~/.lingshu/.env, creating or updating as needed.
 pub(crate) fn save_env_key(env_var: &str, value: &str) -> anyhow::Result<()> {
     let env_path = env_file_path();
-    let home = edgecrab_core::config::edgecrab_home();
+    let home = lingshu_core::config::lingshu_home();
     std::fs::create_dir_all(&home)?;
 
     let entry = format!("{env_var}={value}\n");
@@ -1904,7 +1904,7 @@ pub(crate) fn save_env_key(env_var: &str, value: &str) -> anyhow::Result<()> {
     }
 
     // Also set in current process environment so subsequent checks work.
-    // SAFETY: EdgeCrab CLI is single-threaded at setup time; no other
+    // SAFETY: Lingshu CLI is single-threaded at setup time; no other
     // threads are reading the environment concurrently.
     unsafe { std::env::set_var(env_var, value) };
 
@@ -1962,7 +1962,7 @@ pub(crate) fn read_env_key(env_var: &str) -> Option<String> {
 fn resolve_config_path(args: &CliArgs) -> anyhow::Result<PathBuf> {
     match &args.config {
         Some(path) => Ok(PathBuf::from(path)),
-        None => Ok(ensure_edgecrab_home()?.join("config.yaml")),
+        None => Ok(ensure_lingshu_home()?.join("config.yaml")),
     }
 }
 
@@ -2392,7 +2392,7 @@ mod tests {
     use tempfile::tempdir;
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn save_env_key_updates_exact_match_only() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let home = tempdir().expect("temp dir");
@@ -2414,7 +2414,7 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn remove_env_key_deletes_only_target_key() {
         let _guard = crate::gateway_catalog::lock_test_env();
         let home = tempdir().expect("temp dir");

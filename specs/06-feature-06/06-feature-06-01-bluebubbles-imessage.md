@@ -4,10 +4,10 @@
 |-------------|----------------------------------------------------|
 | Status      | Proposed                                           |
 | Date        | 2026-04-14                                         |
-| Depends on  | ADR-0610 (Security Hardening), edgecrab-gateway    |
+| Depends on  | ADR-0610 (Security Hardening), lingshu-gateway    |
 | Implements  | hermes-agent PR #6437, #6460, #6494, #7107         |
-| Crate       | `edgecrab-gateway`                                 |
-| File        | `crates/edgecrab-gateway/src/bluebubbles.rs`       |
+| Crate       | `lingshu-gateway`                                 |
+| File        | `crates/lingshu-gateway/src/bluebubbles.rs`       |
 
 ---
 
@@ -16,7 +16,7 @@
 BlueBubbles is a self-hosted macOS server that exposes Apple iMessage over a
 REST + webhook API. hermes-agent ships a ~920-line Python adapter
 (`gateway/platforms/bluebubbles.py`) providing full iMessage integration.
-EdgeCrab's gateway already has the `PlatformAdapter` trait, `DeliveryRouter`,
+Lingshu's gateway already has the `PlatformAdapter` trait, `DeliveryRouter`,
 and 13 adapters. This ADR specifies the Rust port.
 
 ---
@@ -37,7 +37,7 @@ and 13 adapters. This ADR specifies the Rust port.
 
 ```
 +----------------------------------------------------------------------+
-|                        edgecrab-gateway                              |
+|                        lingshu-gateway                              |
 |                                                                      |
 |  +---------------------+     +----------------------------------+    |
 |  |   DeliveryRouter    |     |     BlueBubblesAdapter           |    |
@@ -68,7 +68,7 @@ and 13 adapters. This ADR specifies the Rust port.
 ### 4.1 Platform Enum Extension
 
 ```rust
-// crates/edgecrab-types/src/config.rs
+// crates/lingshu-types/src/config.rs
 pub enum Platform {
     // ... existing 18 variants ...
     BlueBubbles,   // NEW
@@ -185,23 +185,23 @@ send(chat_id, text)
 
 | File                                          | Purpose                          |
 |-----------------------------------------------|----------------------------------|
-| `crates/edgecrab-gateway/src/bluebubbles.rs`  | Adapter implementation           |
+| `crates/lingshu-gateway/src/bluebubbles.rs`  | Adapter implementation           |
 
 ### 7.2 Files to Modify
 
 | File                                           | Change                              |
 |------------------------------------------------|--------------------------------------|
-| `crates/edgecrab-types/src/config.rs`          | Add `Platform::BlueBubbles`          |
-| `crates/edgecrab-gateway/src/lib.rs`           | Add `pub mod bluebubbles;`           |
-| `crates/edgecrab-gateway/src/run.rs`           | Register adapter in boot sequence    |
-| `crates/edgecrab-cli/src/gateway_catalog.rs`   | Add setup wizard entries             |
+| `crates/lingshu-types/src/config.rs`          | Add `Platform::BlueBubbles`          |
+| `crates/lingshu-gateway/src/lib.rs`           | Add `pub mod bluebubbles;`           |
+| `crates/lingshu-gateway/src/run.rs`           | Register adapter in boot sequence    |
+| `crates/lingshu-cli/src/gateway_catalog.rs`   | Add setup wizard entries             |
 
 ### 7.3 Dependencies
 
 ```toml
 # No new crate deps — reuse existing:
-# reqwest (already in edgecrab-gateway)
-# axum   (already in edgecrab-gateway)
+# reqwest (already in lingshu-gateway)
+# axum   (already in lingshu-gateway)
 # dashmap (already in workspace)
 ```
 
@@ -242,5 +242,5 @@ send(chat_id, text)
 - [ ] Private API: typing indicators, read receipts (graceful skip if unavailable)
 - [ ] Tapback reactions filtered from inbound
 - [ ] HEIC→JPEG, CAF→MP3 media conversion
-- [ ] All tests pass: `cargo test -p edgecrab-gateway -- bluebubbles`
+- [ ] All tests pass: `cargo test -p lingshu-gateway -- bluebubbles`
 - [ ] Setup wizard entry in gateway catalog

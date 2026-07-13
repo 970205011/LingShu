@@ -91,7 +91,7 @@ anything real.
 
 ### 1.6 The Adversarial Update Problem
 
-If a weak model is fine-tuned to work well with EdgeCrab, it will learn to avoid the
+If a weak model is fine-tuned to work well with Lingshu, it will learn to avoid the
 trigger phrases even when deferring work. The heuristic is not robust to model updates.
 It is permanently one step behind model behavior with no principled termination condition.
 

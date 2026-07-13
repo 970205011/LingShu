@@ -15,7 +15,7 @@
 ## Performance
 
 - [x] LSP server is spawned at most once per workspace root per session.
-      _(Existing `edgecrab-lsp` manager; unchanged.)_
+      _(Existing `lingshu-lsp` manager; unchanged.)_
 - [x] Diagnostic fetch returns within `lsp.timeout_ms` (default 1500).
 - [x] No regression in `file_write` latency when LSP is disabled.
       _(Early return in `attach_post_write_diagnostics`.)_
@@ -35,7 +35,7 @@
 ## Code Quality
 
 - [x] `cargo clippy --workspace -- -D warnings`.
-- [x] `cargo test -p edgecrab-tools lsp_gate::` includes a mock `LspGate`
+- [x] `cargo test -p lingshu-tools lsp_gate::` includes a mock `LspGate`
       implementation and a test verifying diagnostics appear in tool result.
 
 ## Cross-References

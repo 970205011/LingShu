@@ -1,9 +1,9 @@
-# 018 — EdgeCrab Current State
+# 018 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Markdown renderer | `crates/edgecrab-cli/src/` (ratatui paragraph renderer) |
-| Skin engine | `crates/edgecrab-cli/src/skin_engine.rs` |
+| Markdown renderer | `crates/lingshu-cli/src/` (ratatui paragraph renderer) |
+| Skin engine | `crates/lingshu-cli/src/skin_engine.rs` |
 | Terminal capability detect | partial — `IS_TERMUX` etc. |
 
 ## What Is Missing

@@ -13,9 +13,9 @@ localisation post-processing, and watermarking.
 
 ## The Gap
 
-EdgeCrab has no plugin hook for the LLM's output.
+Lingshu has no plugin hook for the LLM's output.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 If a user wants to (e.g.) auto-convert every `crate::foo` reference
 into a clickable docs.rs link, they must fork the renderer.
@@ -23,7 +23,7 @@ into a clickable docs.rs link, they must fork the renderer.
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Mirrors `tool_override` from: [../009-pluggable-providers-plugins/](../009-pluggable-providers-plugins/)

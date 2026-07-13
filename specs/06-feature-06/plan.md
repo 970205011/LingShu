@@ -9,17 +9,17 @@ Each checkbox is marked only when the feature is fully implemented, tested, and 
 
 ### ADR-0607: Comprehensive Security Hardening
 - [x] 1.1 SSRF Redirect Guard — `build_ssrf_safe_client()` in `url_safety.rs`
-- [x] 1.2 CRLF Header Injection Guard — `validate_header_value()` in `edgecrab-security/src/lib.rs`
+- [x] 1.2 CRLF Header Injection Guard — `validate_header_value()` in `lingshu-security/src/lib.rs`
 - [x] 1.3 API Server Auth Enforcement — timing-safe Bearer token + bind guard in `api_server.rs`
 - [x] 1.4 Twilio Webhook Signature Validation — `validate_twilio_signature()` in `sms.rs`
 - [x] 1.5 Unit tests for all security hardening (SSRF redirect, CRLF, auth, bind guard)
 - [x] 1.6 Web tools updated to use `build_ssrf_safe_client()`
-- [x] 1.7 Add `subtle` dependency to edgecrab-security Cargo.toml
+- [x] 1.7 Add `subtle` dependency to lingshu-security Cargo.toml
 
 ### ADR-0606: Unified Proxy Support
-- [x] 2.1 Create `proxy.rs` in edgecrab-gateway — `resolve_proxy_url()` + `build_proxy_client()`
+- [x] 2.1 Create `proxy.rs` in lingshu-gateway — `resolve_proxy_url()` + `build_proxy_client()`
 - [x] 2.2 macOS system proxy detection via `scutil --proxy`
-- [x] 2.3 Enable `reqwest` socks feature in edgecrab-gateway Cargo.toml
+- [x] 2.3 Enable `reqwest` socks feature in lingshu-gateway Cargo.toml
 - [x] 2.4 Register `pub mod proxy` in gateway lib.rs
 - [x] 2.5 Unit tests for proxy resolution cascade, SOCKS5, macOS detection
 - [x] 2.6 Integration point notes in web.rs / adapters (lazy adoption)
@@ -38,12 +38,12 @@ Each checkbox is marked only when the feature is fully implemented, tested, and 
 ## Phase 2 — New Platforms
 
 ### ADR-0602: WeChat (Weixin) & WeCom Enhancements
-- [x] 4.1 Add `Platform::Weixin` and `Platform::BlueBubbles` to Platform enum in edgecrab-types
+- [x] 4.1 Add `Platform::Weixin` and `Platform::BlueBubbles` to Platform enum in lingshu-types
 - [x] 4.2 Create `weixin_crypto.rs` — AES-128-ECB CDN crypto helpers
 - [x] 4.3 Create `weixin.rs` — WeixinAdapter implementing PlatformAdapter
 - [x] 4.4 Weixin: long-poll loop, context token echo, markdown reformatting, dedup
 - [x] 4.5 WeCom enhancements: chunked media upload, text batching, AES-256-CBC decrypt
-- [x] 4.6 Add `aes`, `cbc` deps to edgecrab-gateway Cargo.toml
+- [x] 4.6 Add `aes`, `cbc` deps to lingshu-gateway Cargo.toml
 - [x] 4.7 Register modules in gateway lib.rs and run.rs
 - [x] 4.8 Unit tests for crypto, context token, dedup, chunked upload, text batching
 
@@ -61,20 +61,20 @@ Each checkbox is marked only when the feature is fully implemented, tested, and 
 ## Phase 3 — User Tools
 
 ### ADR-0605: Pluggable Context Engine
-- [x] 6.1 Create `context_engine.rs` trait in edgecrab-core
+- [x] 6.1 Create `context_engine.rs` trait in lingshu-core
 - [x] 6.2 `BuiltinCompressorEngine` in same file (wraps compression.rs)
 - [x] 6.3 Add `context_engine` field to Agent/AgentBuilder in agent.rs
 - [x] 6.4 Inject engine tool schemas in conversation.rs + dispatch routing
 - [x] 6.5 Add `context.engine` config key in config.rs
-- [x] 6.6 Create `context.rs` in edgecrab-plugins for manifest discovery
+- [x] 6.6 Create `context.rs` in lingshu-plugins for manifest discovery
 - [x] 6.7 `PluginContextEngine` JSON-RPC stdio adapter in context_engine.rs
 - [x] 6.8 `build_agent()` async + config-driven engine loading in runtime.rs
 - [x] 6.9 Unit tests: default engine, tool injection, fallback, lifecycle, tool cap
 
 ### ADR-0608: Backup & Import
-- [x] 7.1 Create `backup.rs` in edgecrab-cli
-- [x] 7.2 `edgecrab backup` subcommand with exclusions (.env, mcp-tokens, sessions.db)
-- [x] 7.3 `edgecrab import` subcommand with path traversal protection
+- [x] 7.1 Create `backup.rs` in lingshu-cli
+- [x] 7.2 `lingshu backup` subcommand with exclusions (.env, mcp-tokens, sessions.db)
+- [x] 7.3 `lingshu import` subcommand with path traversal protection
 - [x] 7.4 Symlink blocking, dry-run mode, force flag
 - [x] 7.5 Atomic extraction (temp dir → rename)
 - [x] 7.6 Register subcommands in main.rs
@@ -93,8 +93,8 @@ Each checkbox is marked only when the feature is fully implemented, tested, and 
 ## Phase 4 — Platform Support
 
 ### ADR-0603: Termux / Android Support
-- [x] 9.1 Add `is_termux()` + `IS_TERMUX` lazy static in edgecrab-types
-- [x] 9.2 Add `termux` feature flag to edgecrab-cli Cargo.toml
+- [x] 9.1 Add `is_termux()` + `IS_TERMUX` lazy static in lingshu-types
+- [x] 9.2 Add `termux` feature flag to lingshu-cli Cargo.toml
 - [x] 9.3 TUI compact mode for narrow terminals (< 60 cols) + IS_TERMUX BasicCompat
 - [x] 9.4 Doctor command adaptations for Termux (check_termux_storage, feature warnings)
 - [x] 9.5 Path jail: add Termux data directory (/data/data/com.termux/files) in config_ref.rs

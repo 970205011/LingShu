@@ -4,24 +4,24 @@
 
 ```
    ┌───────────────────────────────────────────────────────────────────┐
-   │                       edgecrab-cron                               │
+   │                       lingshu-cron                               │
    │                                                                   │
    │   schedule.rs       (cron expr parsing — existing)                │
    │   store.rs          (SQLite-backed store — existing)              │
    │   scheduler.rs      (tick loop — EXTRACT from TUI)                │
    │   dispatcher.rs     (spawn agent, persist outcome) — NEW          │
-   │   lock.rs           (file lock at ~/.edgecrab/daemon.lock) — NEW  │
+   │   lock.rs           (file lock at ~/.lingshu/daemon.lock) — NEW  │
    └───────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌───────────────────────────────────────────────────────────────────┐
-   │                       edgecrab-cli                                │
+   │                       lingshu-cli                                │
    │                                                                   │
    │   main.rs                                                         │
-   │     edgecrab            (TUI — existing)                          │
-   │     edgecrab daemon     (NEW — runs scheduler in foreground)      │
-   │     edgecrab daemon install   (NEW — writes launchd/systemd unit) │
-   │     edgecrab daemon status    (NEW — shows lock state + pid)      │
-   │     edgecrab daemon stop      (NEW — graceful shutdown)           │
+   │     lingshu            (TUI — existing)                          │
+   │     lingshu daemon     (NEW — runs scheduler in foreground)      │
+   │     lingshu daemon install   (NEW — writes launchd/systemd unit) │
+   │     lingshu daemon status    (NEW — shows lock state + pid)      │
+   │     lingshu daemon stop      (NEW — graceful shutdown)           │
    │                                                                   │
    │   TUI cron view: read-only over the same store                    │
    └───────────────────────────────────────────────────────────────────┘
@@ -31,13 +31,13 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-cron/src/dispatcher.rs` — `async fn dispatch(job, store, app_config) -> JobOutcome` |
-| **Extract** | `crates/edgecrab-cron/src/scheduler.rs` — tick loop currently in TUI |
-| **New module** | `crates/edgecrab-cron/src/lock.rs` — `fs2`-style flock; refuses to start if held |
-| **New migration** | `crates/edgecrab-state/migrations/NNN_cron_runs.sql` — `job_runs` table (job_id, started_at, finished_at, cost_usd, status, output_excerpt) |
-| **New CLI** | `crates/edgecrab-cli/src/daemon.rs` — `edgecrab daemon` + install/status/stop |
-| **Templates** | `crates/edgecrab-cli/templates/launchd.plist.tmpl` + `systemd.service.tmpl` |
-| **TUI** | `crates/edgecrab-cli/src/views/cron.rs` — list jobs + recent runs (read-only when daemon owns the lock) |
+| **New module** | `crates/lingshu-cron/src/dispatcher.rs` — `async fn dispatch(job, store, app_config) -> JobOutcome` |
+| **Extract** | `crates/lingshu-cron/src/scheduler.rs` — tick loop currently in TUI |
+| **New module** | `crates/lingshu-cron/src/lock.rs` — `fs2`-style flock; refuses to start if held |
+| **New migration** | `crates/lingshu-state/migrations/NNN_cron_runs.sql` — `job_runs` table (job_id, started_at, finished_at, cost_usd, status, output_excerpt) |
+| **New CLI** | `crates/lingshu-cli/src/daemon.rs` — `lingshu daemon` + install/status/stop |
+| **Templates** | `crates/lingshu-cli/templates/launchd.plist.tmpl` + `systemd.service.tmpl` |
+| **TUI** | `crates/lingshu-cli/src/views/cron.rs` — list jobs + recent runs (read-only when daemon owns the lock) |
 | **Platform notification** | `dispatcher.rs` resolves `job.notify_on` list and calls `GatewaySender` if available |
 | **Tests** | end-to-end: schedule a job, advance fake clock, assert outcome persisted + notification dispatched |
 
@@ -68,12 +68,12 @@ CREATE INDEX idx_job_runs_job ON job_runs(job_id, started_at DESC);
 
 ## OS Integration
 
-- macOS: `~/Library/LaunchAgents/com.edgecrab.daemon.plist` template
-  with `KeepAlive`, `ProgramArguments=[edgecrab, daemon]`, stdout/stderr
-  to `~/.edgecrab/logs/daemon.log`.
-- Linux: `~/.config/systemd/user/edgecrab-daemon.service` template with
-  `Restart=on-failure`, `StandardOutput=append:%h/.edgecrab/logs/daemon.log`.
-- Windows: `edgecrab daemon install` writes a Task Scheduler XML
+- macOS: `~/Library/LaunchAgents/com.lingshu.daemon.plist` template
+  with `KeepAlive`, `ProgramArguments=[lingshu, daemon]`, stdout/stderr
+  to `~/.lingshu/logs/daemon.log`.
+- Linux: `~/.config/systemd/user/lingshu-daemon.service` template with
+  `Restart=on-failure`, `StandardOutput=append:%h/.lingshu/logs/daemon.log`.
+- Windows: `lingshu daemon install` writes a Task Scheduler XML
   (phase 2, not blocker).
 
 ## DRY / SOLID Notes

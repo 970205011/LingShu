@@ -5,7 +5,7 @@
 
 ## Two distinct features (do not conflate)
 
-Hermes uses the word **handoff** for **cross-platform session transfer**. EdgeCrab previously overloaded `/handoff` for **model transfer with brief**. They are now **separate commands**:
+Hermes uses the word **handoff** for **cross-platform session transfer**. Lingshu previously overloaded `/handoff` for **model transfer with brief**. They are now **separate commands**:
 
 | Command | Scope | What it does |
 |---------|-------|--------------|
@@ -21,7 +21,7 @@ You're deep in a CLI session and want to continue on your phone in Telegram with
 3. The gateway watcher claims it, re-binds the destination chat to the CLI `session_id`, and runs a synthetic confirmation turn on the platform.
 4. The CLI exits cleanly; resume later with `/resume`.
 
-## Why `/transfer-model` matters (EdgeCrab)
+## Why `/transfer-model` matters (Lingshu)
 
 Sometimes Opus is overkill for the next 30 turns, or you hit a rate limit and want a cheaper model. **`/model <provider/model>`** and **`/transfer-model`** both run the same pipeline:
 
@@ -32,6 +32,6 @@ Sometimes Opus is overkill for the next 30 turns, or you hit a rate limit and wa
 
 ## Cross-References
 
-- [002-hermes-reference.md](002-hermes-reference.md) · [003-edgecrab-current-state.md](003-edgecrab-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
+- [002-hermes-reference.md](002-hermes-reference.md) · [003-lingshu-current-state.md](003-lingshu-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Depends on: [004-prompt-prefix-cache/](../004-prompt-prefix-cache/) (model transfer)
 - Composes with: [001-persistent-goals/](../001-persistent-goals/) (both features preserve goals)

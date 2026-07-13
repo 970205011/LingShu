@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Roadmap Status
+# Lingshu SDK — Roadmap Status
 
 > Generated from audit of real codebase vs spec suite (13 documents).
 > Last updated: 2026-04-16
@@ -6,15 +6,15 @@
 
 ---
 
-## Phase 0: Foundation — `edgecrab-sdk-core` crate
+## Phase 0: Foundation — `lingshu-sdk-core` crate
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 0.1 | Create `crates/edgecrab-sdk-core/Cargo.toml` | [x] | Deps: edgecrab-core, tools, state, security, types |
+| 0.1 | Create `crates/lingshu-sdk-core/Cargo.toml` | [x] | Deps: lingshu-core, tools, state, security, types |
 | 0.2 | Define `SdkAgent` wrapping `Agent` with stable public API | [x] | 24 public methods |
 | 0.3 | Define `SdkConfig` with builder pattern | [x] | load/load_from/load_profile/save/set_* (14 methods) |
 | 0.4 | Define `SdkError` enum mirroring AgentError + ToolError | [x] | 6 variants |
-| 0.5 | Define `StreamEvent` re-export (21 variants already in agent.rs) | [x] | Re-exported from edgecrab-core |
+| 0.5 | Define `StreamEvent` re-export (21 variants already in agent.rs) | [x] | Re-exported from lingshu-core |
 | 0.6 | Define `ConversationResult` re-export | [x] | Re-exported |
 | 0.7 | Define `SdkToolRegistry` wrapping ToolRegistry | [x] | 7 methods |
 | 0.8 | Implement From/Into conversions | [x] | SdkError ↔ AgentError, SdkConfig ↔ AppConfig |
@@ -29,14 +29,14 @@
 
 ---
 
-## Phase 1: Rust SDK — `edgecrab-sdk` crate
+## Phase 1: Rust SDK — `lingshu-sdk` crate
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 1.1 | Create `crates/edgecrab-sdk/Cargo.toml` | [x] | Re-exports edgecrab-sdk-core |
+| 1.1 | Create `crates/lingshu-sdk/Cargo.toml` | [x] | Re-exports lingshu-sdk-core |
 | 1.2 | Define `prelude` module | [x] | Agent, Tool, StreamEvent, ConversationResult, etc. |
-| 1.3 | Create `edgecrab-sdk-macros` proc macro crate | [x] | `#[edgecrab_tool]` attribute macro |
-| 1.4 | Implement `#[edgecrab::tool]` macro | [x] | Generates ToolHandler impl from fn signature |
+| 1.3 | Create `lingshu-sdk-macros` proc macro crate | [x] | `#[lingshu_tool]` attribute macro |
+| 1.4 | Implement `#[lingshu::tool]` macro | [x] | Generates ToolHandler impl from fn signature |
 | 1.5 | Write `examples/hello.rs` | [x] | basic_usage.rs |
 | 1.6 | Write `examples/streaming.rs` | [ ] | |
 | 1.7 | Write `examples/custom_tool.rs` | [ ] | |
@@ -107,15 +107,15 @@ Expose existing Rust SDK core methods to Python and Node.js bindings.
 
 ## Phase 6: New SDK Core Capabilities (NEW)
 
-Add capabilities from edgecrab-core that don't yet have SDK wrappers.
+Add capabilities from lingshu-core that don't yet have SDK wrappers.
 
 | # | Task | Status | Code Evidence |
 |---|------|--------|---------------|
-| 6.1 | Agent.compress() — manual compression trigger | [ ] | `Agent::force_compress()` at edgecrab-core/agent.rs:1049 |
+| 6.1 | Agent.compress() — manual compression trigger | [ ] | `Agent::force_compress()` at lingshu-core/agent.rs:1049 |
 | 6.2 | Approval workflow callback | [ ] | `StreamEvent::Approval` with `oneshot::Sender<ApprovalChoice>` |
-| 6.3 | Session.prune() — prune old sessions | [ ] | `SessionDb::prune_sessions()` in edgecrab-state |
-| 6.4 | Session.rename() — rename sessions | [ ] | `SessionDb::update_session_title()` in edgecrab-state |
-| 6.5 | HealthCheck.run() — structured diagnostics | [ ] | `doctor.rs` checks in edgecrab-cli |
+| 6.3 | Session.prune() — prune old sessions | [ ] | `SessionDb::prune_sessions()` in lingshu-state |
+| 6.4 | Session.rename() — rename sessions | [ ] | `SessionDb::update_session_title()` in lingshu-state |
+| 6.5 | HealthCheck.run() — structured diagnostics | [ ] | `doctor.rs` checks in lingshu-cli |
 | 6.6 | ModelCatalog.estimate_cost() | [ ] | Trivial wrapper over pricing() |
 | 6.7 | Context pressure documentation | [ ] | `StreamEvent::ContextPressure` already exists |
 
@@ -127,7 +127,7 @@ Competitive advantage features not in any competitor SDK.
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 7.1 | Agent.batch(messages) — parallel multi-prompt | [ ] | No edgecrab equivalent yet |
+| 7.1 | Agent.batch(messages) — parallel multi-prompt | [ ] | No lingshu equivalent yet |
 | 7.2 | Agent.clone_with(overrides) — config variation | [ ] | Like fork but clean slate |
 | 7.3 | Agent.set_model() — hot-swap model | [ ] | Agent supports this internally |
 | 7.4 | Agent.branch(name) — named fork | [ ] | Persist branch name in session |
@@ -173,6 +173,6 @@ See [12-CLI-SDK-PARITY.md](12-CLI-SDK-PARITY.md) for the complete gap matrix.
 
 2. **Agent fields are behind RwLock** — the Agent is designed for shared concurrent access. The SDK facade should use `&self` methods that acquire locks internally (which Agent already does).
 
-3. **Provider creation requires parsing "provider/model" strings** — `create_provider_for_model()` in edgecrab-tools handles this. The SDK should expose a simple `Agent::new("anthropic/claude-sonnet-4")` that does provider resolution automatically.
+3. **Provider creation requires parsing "provider/model" strings** — `create_provider_for_model()` in lingshu-tools handles this. The SDK should expose a simple `Agent::new("anthropic/claude-sonnet-4")` that does provider resolution automatically.
 
 4. **ToolRegistry uses inventory for compile-time tools** — SDK users can't use `inventory::submit!` from outside the crate. They must use `register_dynamic()`. The proc macro should generate code that calls `register_dynamic()`.

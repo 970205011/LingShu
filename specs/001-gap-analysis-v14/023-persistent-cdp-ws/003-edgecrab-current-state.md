@@ -1,8 +1,8 @@
-# 023 — EdgeCrab Current State
+# 023 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Browser tool | `crates/edgecrab-tools/src/tools/browser.rs` |
+| Browser tool | `crates/lingshu-tools/src/tools/browser.rs` |
 | CDP client | per-call client creation (no pool) |
 | `ToolContext` | already holds per-session state |
 

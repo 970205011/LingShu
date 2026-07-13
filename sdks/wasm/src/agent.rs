@@ -28,7 +28,7 @@ pub struct AgentOptions {
     pub streaming: Option<bool>,
 }
 
-/// The EdgeCrab Agent — lite WASM variant for browser/edge environments.
+/// The Lingshu Agent — lite WASM variant for browser/edge environments.
 ///
 /// Provides the core agent loop with custom JS-native tools.
 /// Built-in tools (file, terminal, browser) are not available in WASM.

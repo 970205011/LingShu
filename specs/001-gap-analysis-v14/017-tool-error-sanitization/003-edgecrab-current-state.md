@@ -1,11 +1,11 @@
-# 017 — EdgeCrab Current State
+# 017 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
 | Output redaction | redaction pipeline applied to assistant final output |
-| `ToolError` enum | `crates/edgecrab-types/src/` |
-| Tool dispatch | `crates/edgecrab-tools/src/registry.rs` `ToolRegistry::dispatch` |
-| Conversation loop | `crates/edgecrab-core/src/conversation.rs` (pushes tool result back) |
+| `ToolError` enum | `crates/lingshu-types/src/` |
+| Tool dispatch | `crates/lingshu-tools/src/registry.rs` `ToolRegistry::dispatch` |
+| Conversation loop | `crates/lingshu-core/src/conversation.rs` (pushes tool result back) |
 
 ## What Is Missing
 

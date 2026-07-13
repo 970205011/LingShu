@@ -5,7 +5,7 @@ Related ADR: [001_adr_unified_agent_harness.md](./001_adr_unified_agent_harness.
 
 ## Objective
 
-Verify that EdgeCrab reports progress and completion truthfully across CLI, gateway, ACP, and subagent paths.
+Verify that Lingshu reports progress and completion truthfully across CLI, gateway, ACP, and subagent paths.
 
 ---
 

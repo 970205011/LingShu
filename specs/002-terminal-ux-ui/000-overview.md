@@ -1,11 +1,11 @@
 # 002 — Terminal & Agent Visibility Audit
 
 **Status:** Audit complete · **P0–P3b implemented** on `feat/terminal-ux-live-progress` (June 2026)  
-**Goal:** Understand exactly how EdgeCrab surfaces agent + terminal activity, and why users sometimes feel the agent is **stuck**.
+**Goal:** Understand exactly how Lingshu surfaces agent + terminal activity, and why users sometimes feel the agent is **stuck**.
 
 ## Problem statement
 
-EdgeCrab’s TUI streams **throttled tail lines** during shell work (local, PTY, Docker live; remote batch on completion). Full stdout still goes to the LLM in tool results. Users no longer stare at a blank spinner for minutes, but this is **not** a full terminal mirror.
+Lingshu’s TUI streams **throttled tail lines** during shell work (local, PTY, Docker live; remote batch on completion). Full stdout still goes to the LLM in tool results. Users no longer stare at a blank spinner for minutes, but this is **not** a full terminal mirror.
 
 The agent never truly “hangs” in most cases — it is blocked on tool I/O — but observability must keep improving for web tools and gateway parity.
 

@@ -3,8 +3,8 @@ use std::process::Command;
 
 use tempfile::tempdir;
 
-fn edgecrab() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+fn lingshu() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_lingshu"))
 }
 
 fn clear_provider_envs(cmd: &mut Command) -> &mut Command {
@@ -92,28 +92,28 @@ fn make_repo_with_remote() -> tempfile::TempDir {
 fn worktree_flag_runs_in_isolated_repo_and_cleans_up() {
     let temp = make_repo_with_remote();
     let repo = temp.path().join("repo");
-    let edgecrab_home = temp.path().join("edgecrab-home");
-    fs::create_dir_all(&edgecrab_home).expect("edgecrab home");
-    fs::write(edgecrab_home.join("config.yaml"), "mcp_servers: {}\n").expect("config");
+    let lingshu_home = temp.path().join("lingshu-home");
+    fs::create_dir_all(&lingshu_home).expect("lingshu home");
+    fs::write(lingshu_home.join("config.yaml"), "mcp_servers: {}\n").expect("config");
 
-    let mut cmd = edgecrab();
+    let mut cmd = lingshu();
     clear_provider_envs(
         cmd.current_dir(&repo)
             .arg("--config")
-            .arg(edgecrab_home.join("config.yaml"))
+            .arg(lingshu_home.join("config.yaml"))
             .arg("--model")
             .arg("mock")
             .arg("-w")
             .arg("-q")
             .arg("say hello")
             .env("HOME", temp.path())
-            .env("LINGSHU_HOME", &edgecrab_home),
+            .env("LINGSHU_HOME", &lingshu_home),
     );
-    let output = cmd.output().expect("run edgecrab");
+    let output = cmd.output().expect("run lingshu");
 
     assert!(
         output.status.success(),
-        "edgecrab -w failed: stdout=\n{}\nstderr=\n{}",
+        "lingshu -w failed: stdout=\n{}\nstderr=\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
@@ -142,24 +142,24 @@ fn worktree_flag_runs_in_isolated_repo_and_cleans_up() {
 #[test]
 fn worktree_flag_refuses_to_run_outside_git_repo() {
     let temp = tempdir().expect("tempdir");
-    let edgecrab_home = temp.path().join("edgecrab-home");
-    fs::create_dir_all(&edgecrab_home).expect("edgecrab home");
-    fs::write(edgecrab_home.join("config.yaml"), "mcp_servers: {}\n").expect("config");
+    let lingshu_home = temp.path().join("lingshu-home");
+    fs::create_dir_all(&lingshu_home).expect("lingshu home");
+    fs::write(lingshu_home.join("config.yaml"), "mcp_servers: {}\n").expect("config");
 
-    let mut cmd = edgecrab();
+    let mut cmd = lingshu();
     clear_provider_envs(
         cmd.current_dir(temp.path())
             .arg("--config")
-            .arg(edgecrab_home.join("config.yaml"))
+            .arg(lingshu_home.join("config.yaml"))
             .arg("--model")
             .arg("mock")
             .arg("-w")
             .arg("-q")
             .arg("say hello")
             .env("HOME", temp.path())
-            .env("LINGSHU_HOME", &edgecrab_home),
+            .env("LINGSHU_HOME", &lingshu_home),
     );
-    let output = cmd.output().expect("run edgecrab");
+    let output = cmd.output().expect("run lingshu");
 
     assert!(
         !output.status.success(),
@@ -181,31 +181,31 @@ fn worktree_flag_refuses_to_run_outside_git_repo() {
 fn config_worktree_mode_runs_without_explicit_flag() {
     let temp = make_repo_with_remote();
     let repo = temp.path().join("repo");
-    let edgecrab_home = temp.path().join("edgecrab-home");
-    fs::create_dir_all(&edgecrab_home).expect("edgecrab home");
+    let lingshu_home = temp.path().join("lingshu-home");
+    fs::create_dir_all(&lingshu_home).expect("lingshu home");
     fs::write(
-        edgecrab_home.join("config.yaml"),
+        lingshu_home.join("config.yaml"),
         "worktree: true\nmcp_servers: {}\n",
     )
     .expect("config");
 
-    let mut cmd = edgecrab();
+    let mut cmd = lingshu();
     clear_provider_envs(
         cmd.current_dir(&repo)
             .arg("--config")
-            .arg(edgecrab_home.join("config.yaml"))
+            .arg(lingshu_home.join("config.yaml"))
             .arg("--model")
             .arg("mock")
             .arg("-q")
             .arg("say hello")
             .env("HOME", temp.path())
-            .env("LINGSHU_HOME", &edgecrab_home),
+            .env("LINGSHU_HOME", &lingshu_home),
     );
-    let output = cmd.output().expect("run edgecrab");
+    let output = cmd.output().expect("run lingshu");
 
     assert!(
         output.status.success(),
-        "edgecrab config worktree failed: stdout=\n{}\nstderr=\n{}",
+        "lingshu config worktree failed: stdout=\n{}\nstderr=\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );

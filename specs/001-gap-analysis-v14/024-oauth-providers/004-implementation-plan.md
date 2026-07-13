@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/providers/oauth/ (NEW module)            │
+   │       lingshu-core/src/providers/oauth/ (NEW module)            │
    │                                                                  │
    │   mod.rs              OAuthProvider trait + registry             │
    │   pkce.rs             PKCE codes (S256 challenge/verifier)       │
@@ -27,14 +27,14 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/model_router.rs                          │
+   │       lingshu-core/src/model_router.rs                          │
    │                                                                  │
    │   when model id is `claude-pro/opus`, route to OAuthProvider     │
    │   (Claude); on 401 → refresh + retry once.                       │
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-cli/src/commands.rs                                │
+   │       lingshu-cli/src/commands.rs                                │
    │                                                                  │
    │   /login claude-pro | chatgpt-pro | super-grok | copilot         │
    │   /logout <provider>                                             │
@@ -46,12 +46,12 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-core/src/providers/oauth/` |
-| **Token store** | `~/.edgecrab/oauth/<provider>.json` chmod 0600 |
+| **New module** | `crates/lingshu-core/src/providers/oauth/` |
+| **Token store** | `~/.lingshu/oauth/<provider>.json` chmod 0600 |
 | **Callback server** | ephemeral random-port HTTP listener; close after first request; opens default browser to provider's auth URL |
 | **Device flow** | for headless / SSH scenarios; print code + URL; poll until granted |
 | **Refresh logic** | wrap each request; on 401 try refresh once; on refresh failure → emit "re-login required" error |
-| **Slash commands** | `/login`, `/logout`, `/providers` in `crates/edgecrab-cli/src/commands.rs` |
+| **Slash commands** | `/login`, `/logout`, `/providers` in `crates/lingshu-cli/src/commands.rs` |
 | **Model IDs** | `claude-pro/sonnet-4.5`, `chatgpt-pro/gpt-5`, `super-grok/grok-4`, `copilot/gpt-5` — routed to OAuth providers via `model_router` |
 | **Catalog** | extend `model_catalog_default.yaml` with `claude-pro` etc. provider blocks |
 | **Rate-limit surfacing** | parse provider rate-limit headers and surface in `/usage` |

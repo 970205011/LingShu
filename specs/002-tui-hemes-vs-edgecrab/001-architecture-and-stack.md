@@ -2,7 +2,7 @@
 
 ## Stack comparison
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | TUI framework | Custom Ink fork (`ui-tui/packages/hermes-ink`) | ratatui + crossterm |
 | Agent coupling | **Out-of-process** JSON-RPC (`tui_gateway/server.py`) | **In-process** `StreamEvent` → `AgentResponse` |
@@ -26,7 +26,7 @@
 - Documented OOM from verbose tool trails → Ink node explosion (`ui-tui/src/config/limits.ts` L6–17, issue #34095)
 - RPC boundary; event batching (`STREAM_BATCH_MS` in `turnController.ts`)
 
-### EdgeCrab (single binary)
+### Lingshu (single binary)
 
 **Pros**
 - No JSON-RPC hop; `forward_stream_event_to_tui` in `app.rs` is direct
@@ -44,14 +44,14 @@
 
 | Artifact | Lines | Role |
 |----------|-------|------|
-| `edgecrab-cli/src/app.rs` | **34,225** | TUI core (shrinking) |
-| `edgecrab-cli/src/app/response_dispatch.rs` | **1,206** | `check_responses` |
-| `edgecrab-cli/src/app/stream_forward.rs` | **462** | StreamEvent → AgentResponse |
-| `edgecrab-cli/src/transcript.rs` | **596** | Transcript render |
-| `edgecrab-cli/src/activity_shelf.rs` | 768 | Shelf renderer |
-| `edgecrab-cli/src/turn_activity.rs` | 776 | Turn-scoped live state |
-| `edgecrab-cli/src/details_panel.rs` | ~488 | `/details` picker overlay |
-| `edgecrab-cli/src/process_tail_panel.rs` | ~67 | `/tail` overlay |
+| `lingshu-cli/src/app.rs` | **34,225** | TUI core (shrinking) |
+| `lingshu-cli/src/app/response_dispatch.rs` | **1,206** | `check_responses` |
+| `lingshu-cli/src/app/stream_forward.rs` | **462** | StreamEvent → AgentResponse |
+| `lingshu-cli/src/transcript.rs` | **596** | Transcript render |
+| `lingshu-cli/src/activity_shelf.rs` | 768 | Shelf renderer |
+| `lingshu-cli/src/turn_activity.rs` | 776 | Turn-scoped live state |
+| `lingshu-cli/src/details_panel.rs` | ~488 | `/details` picker overlay |
+| `lingshu-cli/src/process_tail_panel.rs` | ~67 | `/tail` overlay |
 | `hermes-agent/ui-tui/src/components/thinking.tsx` | 1,224 | Shelf UI |
 | `hermes-agent/ui-tui/src/components/agentsOverlay.tsx` | 1,073 | `/agents` dashboard |
 | `hermes-agent/ui-tui/src/app/turnController.ts` | 1,009 | Turn state |
@@ -59,13 +59,13 @@
 
 Hermes UI: **202** TS/TSX source files, **71** files under `src/__tests__/`.
 
-EdgeCrab extracted shelf modules (good) but **~95% of TUI logic remains in `app.rs`**.
+Lingshu extracted shelf modules (good) but **~95% of TUI logic remains in `app.rs`**.
 
 ---
 
 ## Event vocabulary mapping
 
-| Hermes gateway event | EdgeCrab `StreamEvent` | Primary consumer |
+| Hermes gateway event | Lingshu `StreamEvent` | Primary consumer |
 |---------------------|------------------------|------------------|
 | `tool.generating` | `ToolGenerating` | `turn_activity.rs`, `app.rs` |
 | `tool.start` | `ToolExec` | shelf + transcript placeholder |
@@ -90,9 +90,9 @@ EdgeCrab extracted shelf modules (good) but **~95% of TUI logic remains in `app.
         return
 ```
 
-**EdgeCrab — ToolGenerating emit**
+**Lingshu — ToolGenerating emit**
 
-```3487:3491:../../crates/edgecrab-core/src/conversation.rs
+```3487:3491:../../crates/lingshu-core/src/conversation.rs
                         let _ = event_tx.send(crate::StreamEvent::ToolGenerating {
                             tool_call_id: tool_id,
                             name,
@@ -100,9 +100,9 @@ EdgeCrab extracted shelf modules (good) but **~95% of TUI logic remains in `app.
                         });
 ```
 
-**EdgeCrab — progress throttle constants**
+**Lingshu — progress throttle constants**
 
-```13:18:../../crates/edgecrab-tools/src/tool_progress_tail.rs
+```13:18:../../crates/lingshu-tools/src/tool_progress_tail.rs
 pub const PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(200);
 pub const OUTPUT_TAIL_LINE_COUNT: usize = 3;
 pub const HEARTBEAT_INTERVAL_SECS: u64 = 2;
@@ -138,9 +138,9 @@ def touch_activity_if_due(
 @method("process.list")
 ```
 
-**EdgeCrab — `/tail` 4KB**
+**Lingshu — `/tail` 4KB**
 
-```1:3:../../crates/edgecrab-cli/src/process_tail_panel.rs
+```1:3:../../crates/lingshu-cli/src/process_tail_panel.rs
 //! `/tail` overlay — read-only view of a background process buffer (Hermes `process.list` parity).
 
 pub const TAIL_PANEL_MAX_CHARS: usize = 4096;

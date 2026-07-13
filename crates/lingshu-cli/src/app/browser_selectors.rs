@@ -389,7 +389,7 @@ impl App {
             if entry.install.is_none() {
                 detail_lines.push(Line::from(""));
                 detail_lines.push(Line::from(Span::styled(
-                    "This entry is searchable but not auto-installable with the current EdgeCrab MCP transport support.",
+                    "This entry is searchable but not auto-installable with the current Lingshu MCP transport support.",
                     Style::default().fg(Color::Rgb(255, 180, 120)),
                 )));
             }
@@ -1061,7 +1061,7 @@ impl App {
                 } else {
                     "Remote Skills"
                 },
-                placeholder: "Type to search remote skills from EdgeCrab, Hermes, OpenAI, Anthropic, skills.sh, or a well-known URL",
+                placeholder: "Type to search remote skills from Lingshu, Hermes, OpenAI, Anthropic, skills.sh, or a well-known URL",
                 icon: "🌐",
                 icon_color: Color::Rgb(110, 220, 210),
                 border_color: if browser.inflight_request_id.is_some() {
@@ -1226,7 +1226,7 @@ impl App {
                     .fg(Color::Rgb(110, 220, 210))
                     .add_modifier(Modifier::BOLD),
             )));
-            for source in edgecrab_tools::tools::skills_hub::curated_source_summaries() {
+            for source in lingshu_tools::tools::skills_hub::curated_source_summaries() {
                 detail_lines.push(Line::from(format!(
                     "- {} [{}]",
                     source.label, source.trust_level
@@ -1246,7 +1246,7 @@ impl App {
             detail_lines.push(Line::from("No results for the current query."));
             detail_lines.push(Line::from(""));
             detail_lines.push(Line::from(
-                "Try a broader term, a source name like 'edgecrab', or a full https:// URL for well-known skill discovery.",
+                "Try a broader term, a source name like 'lingshu', or a full https:// URL for well-known skill discovery.",
             ));
         }
 
@@ -1283,7 +1283,7 @@ impl App {
                         } else {
                             "Remote Skills"
                         },
-                        placeholder: "Type to search remote skills from EdgeCrab, Hermes, OpenAI, Anthropic, skills.sh, or a well-known URL",
+                        placeholder: "Type to search remote skills from Lingshu, Hermes, OpenAI, Anthropic, skills.sh, or a well-known URL",
                         icon: "🌐",
                         icon_color: Color::Rgb(110, 220, 210),
                         border_color: if browser.inflight_request_id.is_some() {
@@ -1558,7 +1558,7 @@ impl App {
                     .add_modifier(Modifier::BOLD),
             )));
             let config = self.load_runtime_config();
-            for source in edgecrab_plugins::hub_source_summaries(&config.plugins) {
+            for source in lingshu_plugins::hub_source_summaries(&config.plugins) {
                 detail_lines.push(Line::from(format!(
                     "- {} [{}] — {}",
                     source.label,
@@ -1580,7 +1580,7 @@ impl App {
             detail_lines.push(Line::from("No results for the current query."));
             detail_lines.push(Line::from(""));
             detail_lines.push(Line::from(
-                "Try a broader term, a source name like 'edgecrab' or 'hermes', or use /plugins search --source <name> <query>.",
+                "Try a broader term, a source name like 'lingshu' or 'hermes', or use /plugins search --source <name> <query>.",
             ));
         }
 
@@ -1973,7 +1973,7 @@ impl App {
             Span::styled("Esc ", Style::default().fg(Color::Rgb(110, 220, 210))),
             Span::styled("close  ", Style::default().fg(Color::DarkGray)),
             Span::styled(
-                edgecrab_core::safe_truncate(&footer_summary, 62),
+                lingshu_core::safe_truncate(&footer_summary, 62),
                 Style::default().fg(Color::Rgb(95, 115, 125)),
             ),
         ]);
@@ -2233,7 +2233,7 @@ impl App {
             )));
             detail_lines.push(Line::from(""));
             detail_lines.push(Line::from(
-                "Install a local Hermes plugin with `edgecrab plugins install ./path`, or press R to search remote plugin registries.",
+                "Install a local Hermes plugin with `lingshu plugins install ./path`, or press R to search remote plugin registries.",
             ));
         } else if self.plugin_toggle.query.trim().is_empty() {
             detail_lines.push(Line::from(Span::styled(
@@ -2346,7 +2346,7 @@ impl App {
             Span::styled("Esc ", Style::default().fg(Color::Rgb(210, 190, 110))),
             Span::styled("close  ", Style::default().fg(Color::DarkGray)),
             Span::styled(
-                edgecrab_core::safe_truncate(&footer_summary, 62),
+                lingshu_core::safe_truncate(&footer_summary, 62),
                 Style::default().fg(Color::Rgb(120, 120, 110)),
             ),
         ]);

@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-tools/src/tools/browser/ (refactor into module)   │
+   │       lingshu-tools/src/tools/browser/ (refactor into module)   │
    │                                                                  │
    │   mod.rs                                                         │
    │   cdp_pool.rs        — CdpPool { ws: Option<WsStream>,           │
@@ -22,7 +22,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-tools/src/registry.rs (ToolContext extension)     │
+   │       lingshu-tools/src/registry.rs (ToolContext extension)     │
    │                                                                  │
    │   ToolContext { browser_pool: Arc<CdpPool>, ... }                │
    │   pool created lazily on first browser tool call                 │
@@ -35,11 +35,11 @@
 | Action | Path |
 |--------|------|
 | **Refactor `browser.rs`** | into `browser/` module |
-| **CDP pool** | `crates/edgecrab-tools/src/tools/browser/cdp_pool.rs` — connection holder, `connect_or_reuse()`, keep-alive task |
-| **Client wrapper** | `crates/edgecrab-tools/src/tools/browser/client.rs` — high-level CDP ops over the pool |
+| **CDP pool** | `crates/lingshu-tools/src/tools/browser/cdp_pool.rs` — connection holder, `connect_or_reuse()`, keep-alive task |
+| **Client wrapper** | `crates/lingshu-tools/src/tools/browser/client.rs` — high-level CDP ops over the pool |
 | **Per-tool files** | one file per browser action; each is thin, calls client methods |
 | **`ToolContext::browser_pool`** | `Arc<CdpPool>`; one per `Agent` instance |
-| **Profile dir** | `~/.edgecrab/browser/profile-<session>/`; cleaned on session end (configurable retention) |
+| **Profile dir** | `~/.lingshu/browser/profile-<session>/`; cleaned on session end (configurable retention) |
 | **Crash recovery** | on WS error, next call triggers `connect_or_reuse()` which reconnects; ongoing tool returns transient error so loop retries |
 | **Keep-alive** | spawn 30s interval ping task per pool; cancelled on Agent drop |
 | **Cleanup** | implement `Drop` on `CdpPool` to send WS close + kill spawned Chrome subprocess |

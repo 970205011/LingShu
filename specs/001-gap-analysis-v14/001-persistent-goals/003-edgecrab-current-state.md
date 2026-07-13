@@ -1,19 +1,19 @@
-# 001 — EdgeCrab Current State
+# 001 — Lingshu Current State
 
 ## What Exists
 
-| EdgeCrab capability | File | Gap |
+| Lingshu capability | File | Gap |
 |---------------------|------|-----|
-| Mission Steering (HINT/REDIRECT/STOP) | `crates/edgecrab-core/src/agent.rs` | One-shot; not persistent |
-| Steering channel `steer_sender()` | `crates/edgecrab-core/src/agent.rs` | Drained once per ReAct boundary, then gone |
-| `/queue` next-turn enqueue | `crates/edgecrab-gateway/src/run.rs` (`second_message_mode: queue`) | Fires once |
-| Slash command registry | `crates/edgecrab-cli/src/commands.rs` | No `/goal`, `/subgoal`, `/done` |
+| Mission Steering (HINT/REDIRECT/STOP) | `crates/lingshu-core/src/agent.rs` | One-shot; not persistent |
+| Steering channel `steer_sender()` | `crates/lingshu-core/src/agent.rs` | Drained once per ReAct boundary, then gone |
+| `/queue` next-turn enqueue | `crates/lingshu-gateway/src/run.rs` (`second_message_mode: queue`) | Fires once |
+| Slash command registry | `crates/lingshu-cli/src/commands.rs` | No `/goal`, `/subgoal`, `/done` |
 | Conversation history | `Vec<Message>` in `SessionState` | Goals would be lost in `/compress` |
 
 ## What Is Missing
 
 1. **No persistent goal store.** Goals would need a new struct in
-   `edgecrab-core` (or a new `edgecrab-goals` crate) reachable from both
+   `lingshu-core` (or a new `lingshu-goals` crate) reachable from both
    CLI and gateway.
 2. **No per-turn re-injection hook.** `conversation.rs::execute_loop()`
    builds the message list once and reuses it. There is no extension point
@@ -25,7 +25,7 @@
 
 ## Honest Assessment
 
-EdgeCrab's steering primitive is *technically* sufficient to fake persistent
+Lingshu's steering primitive is *technically* sufficient to fake persistent
 goals from the gateway side by re-sending a HINT each turn — but that:
 
 - Doubles per-turn token cost (HINT text re-sent every turn unbatched).

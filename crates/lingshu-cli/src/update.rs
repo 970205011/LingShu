@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 const UPDATE_CHECK_FILE: &str = "update-check.json";
 const GITHUB_LATEST_RELEASE_URL: &str =
-    "https://api.github.com/repos/raphaelmansuy/edgecrab/releases/latest";
+    "https://api.github.com/repos/raphaelmansuy/lingshu/releases/latest";
 const RELEASE_REQUEST_TIMEOUT_SECS: u64 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -164,16 +164,16 @@ struct GithubLatestRelease {
     draft: bool,
 }
 
-pub fn should_check_for_updates(config: &edgecrab_core::AppConfig) -> bool {
+pub fn should_check_for_updates(config: &lingshu_core::AppConfig) -> bool {
     config.display.check_for_updates
 }
 
-pub fn update_check_interval(config: &edgecrab_core::AppConfig) -> Duration {
+pub fn update_check_interval(config: &lingshu_core::AppConfig) -> Duration {
     Duration::from_secs(config.display.update_check_interval_hours.max(1) * 60 * 60)
 }
 
 pub fn detect_install_context() -> InstallContext {
-    let executable = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("edgecrab"));
+    let executable = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("lingshu"));
     let canonical_executable = executable
         .canonicalize()
         .unwrap_or_else(|_| executable.clone());
@@ -209,7 +209,7 @@ pub fn detect_install_context() -> InstallContext {
     }
 }
 
-pub fn cached_startup_state(config: &edgecrab_core::AppConfig) -> StartupUpdateState {
+pub fn cached_startup_state(config: &lingshu_core::AppConfig) -> StartupUpdateState {
     if !should_check_for_updates(config) {
         return StartupUpdateState {
             cached_notice: None,
@@ -262,7 +262,7 @@ pub fn cached_startup_state(config: &edgecrab_core::AppConfig) -> StartupUpdateS
 }
 
 pub async fn refresh_update_status(
-    config: &edgecrab_core::AppConfig,
+    config: &lingshu_core::AppConfig,
     previous_latest_version: Option<&str>,
 ) -> anyhow::Result<RefreshOutcome> {
     let status = resolve_update_status(config, false).await?;
@@ -280,7 +280,7 @@ pub async fn refresh_update_status(
 }
 
 pub async fn resolve_update_status(
-    config: &edgecrab_core::AppConfig,
+    config: &lingshu_core::AppConfig,
     force_refresh: bool,
 ) -> anyhow::Result<UpdateStatus> {
     let install = detect_install_context();
@@ -358,7 +358,7 @@ pub async fn resolve_update_status(
 
 pub fn render_update_report(status: &UpdateStatus) -> String {
     let mut lines = vec![
-        format!("EdgeCrab v{}", status.current_version_string),
+        format!("Lingshu v{}", status.current_version_string),
         format!("Install method: {}", status.install.method),
         format!(
             "Executable: {}",
@@ -413,7 +413,7 @@ pub fn render_update_report(status: &UpdateStatus) -> String {
 
     match build_update_plan(status) {
         UpdatePlan::Managed { steps } => {
-            lines.push("Action: run `edgecrab update` to apply it automatically.".into());
+            lines.push("Action: run `lingshu update` to apply it automatically.".into());
             lines.push("Planned command(s):".into());
             for step in steps {
                 lines.push(format!("  {}", step.display));
@@ -436,7 +436,7 @@ pub fn render_startup_notice(status: &UpdateStatus) -> Option<String> {
 
     let latest = status.latest_release.as_ref()?;
     Some(format!(
-        "Update available: EdgeCrab v{} -> v{}. Run `edgecrab update`.",
+        "Update available: Lingshu v{} -> v{}. Run `lingshu update`.",
         status.current_version_string, latest.version_string
     ))
 }
@@ -444,7 +444,7 @@ pub fn render_startup_notice(status: &UpdateStatus) -> Option<String> {
 pub fn build_update_plan(status: &UpdateStatus) -> UpdatePlan {
     let Some(release) = &status.latest_release else {
         return UpdatePlan::Guidance {
-            details: "Latest release information is unavailable. Re-run `edgecrab update --check` when network access is available.".into(),
+            details: "Latest release information is unavailable. Re-run `lingshu update --check` when network access is available.".into(),
         };
     };
 
@@ -455,12 +455,12 @@ pub fn build_update_plan(status: &UpdateStatus) -> UpdatePlan {
     match status.install.method {
         InstallMethod::Npm => UpdatePlan::Managed {
             steps: vec![CommandStep {
-                display: format!("npm install -g edgecrab-cli@{}", release.version_string),
+                display: format!("npm install -g lingshu-cli@{}", release.version_string),
                 program: OsString::from("npm"),
                 args: vec![
                     OsString::from("install"),
                     OsString::from("-g"),
-                    OsString::from(format!("edgecrab-cli@{}", release.version_string)),
+                    OsString::from(format!("lingshu-cli@{}", release.version_string)),
                 ],
             }],
         },
@@ -468,13 +468,13 @@ pub fn build_update_plan(status: &UpdateStatus) -> UpdatePlan {
         InstallMethod::Cargo => UpdatePlan::Managed {
             steps: vec![CommandStep {
                 display: format!(
-                    "cargo install edgecrab-cli --locked --force --version {}",
+                    "cargo install lingshu-cli --locked --force --version {}",
                     release.version_string
                 ),
                 program: OsString::from("cargo"),
                 args: vec![
                     OsString::from("install"),
-                    OsString::from("edgecrab-cli"),
+                    OsString::from("lingshu-cli"),
                     OsString::from("--locked"),
                     OsString::from("--force"),
                     OsString::from("--version"),
@@ -490,9 +490,9 @@ pub fn build_update_plan(status: &UpdateStatus) -> UpdatePlan {
                     args: vec![OsString::from("update")],
                 },
                 CommandStep {
-                    display: "brew upgrade edgecrab".into(),
+                    display: "brew upgrade lingshu".into(),
                     program: OsString::from("brew"),
-                    args: vec![OsString::from("upgrade"), OsString::from("edgecrab")],
+                    args: vec![OsString::from("upgrade"), OsString::from("lingshu")],
                 },
             ],
         },
@@ -533,7 +533,7 @@ pub fn execute_update_plan(plan: &UpdatePlan) -> anyhow::Result<()> {
 }
 
 pub fn maybe_pre_update_snapshot(
-    config: &edgecrab_core::AppConfig,
+    config: &lingshu_core::AppConfig,
     skip: bool,
     out: &mut dyn Write,
 ) {
@@ -541,7 +541,7 @@ pub fn maybe_pre_update_snapshot(
         return;
     }
     let keep = config.updates.pre_update_snapshot_keep.max(1) as usize;
-    match edgecrab_core::create_pre_update_snapshot(keep, None) {
+    match lingshu_core::create_pre_update_snapshot(keep, None) {
         Ok(Some(id)) => {
             let _ = writeln!(
                 out,
@@ -559,7 +559,7 @@ pub fn maybe_pre_update_snapshot(
 }
 
 pub async fn run_update_command(
-    config: &edgecrab_core::AppConfig,
+    config: &lingshu_core::AppConfig,
     check_only: bool,
     skip_snapshot: bool,
     out: &mut dyn Write,
@@ -588,7 +588,7 @@ pub async fn run_update_command(
     Ok(())
 }
 
-pub fn print_cached_cli_notice(config: &edgecrab_core::AppConfig) {
+pub fn print_cached_cli_notice(config: &lingshu_core::AppConfig) {
     if !std::io::stderr().is_terminal() || !std::io::stdout().is_terminal() {
         return;
     }
@@ -642,18 +642,18 @@ fn infer_install_method(
 
 fn path_looks_like_npm_install(path: &Path) -> bool {
     path.to_string_lossy()
-        .contains("node_modules/edgecrab-cli/bin/")
+        .contains("node_modules/lingshu-cli/bin/")
 }
 
 fn path_looks_like_pypi_install(path: &Path) -> bool {
     let text = path.to_string_lossy();
-    text.contains("site-packages/edgecrab_cli/_bin/")
-        || text.contains("dist-packages/edgecrab_cli/_bin/")
+    text.contains("site-packages/lingshu_cli/_bin/")
+        || text.contains("dist-packages/lingshu_cli/_bin/")
 }
 
 fn path_looks_like_homebrew_install(path: &Path) -> bool {
     let text = path.to_string_lossy();
-    text.contains("/Cellar/edgecrab/") || text.contains("/Homebrew/Cellar/edgecrab/")
+    text.contains("/Cellar/lingshu/") || text.contains("/Homebrew/Cellar/lingshu/")
 }
 
 fn path_looks_like_cargo_install(path: &Path) -> bool {
@@ -695,7 +695,7 @@ fn render_source_guidance(install: &InstallContext, release: &ReleaseInfo) -> St
             .map(|out| if out.is_empty() { "clean" } else { "dirty" })
             .unwrap_or("unknown");
         format!(
-            "Source checkout detected.\nRepo: {}\nBranch: {}\nCommit: {} ({})\nNext steps:\n  git -C {} fetch --tags\n  git -C {} checkout v{}\n  cargo build --release -p edgecrab-cli",
+            "Source checkout detected.\nRepo: {}\nBranch: {}\nCommit: {} ({})\nNext steps:\n  git -C {} fetch --tags\n  git -C {} checkout v{}\n  cargo build --release -p lingshu-cli",
             repo_root.display(),
             branch,
             commit,
@@ -716,9 +716,9 @@ fn build_pypi_update_plan(install: &InstallContext, version: &str) -> UpdatePlan
     match install.pypi_installer {
         Some(PypiInstaller::Pipx) => UpdatePlan::Managed {
             steps: vec![CommandStep {
-                display: "pipx upgrade edgecrab-cli".into(),
+                display: "pipx upgrade lingshu-cli".into(),
                 program: OsString::from("pipx"),
-                args: vec![OsString::from("upgrade"), OsString::from("edgecrab-cli")],
+                args: vec![OsString::from("upgrade"), OsString::from("lingshu-cli")],
             }],
         },
         _ => {
@@ -729,7 +729,7 @@ fn build_pypi_update_plan(install: &InstallContext, version: &str) -> UpdatePlan
             UpdatePlan::Managed {
                 steps: vec![CommandStep {
                     display: format!(
-                        "{} -m pip install --upgrade edgecrab-cli=={}",
+                        "{} -m pip install --upgrade lingshu-cli=={}",
                         python.display(),
                         version
                     ),
@@ -739,7 +739,7 @@ fn build_pypi_update_plan(install: &InstallContext, version: &str) -> UpdatePlan
                         OsString::from("pip"),
                         OsString::from("install"),
                         OsString::from("--upgrade"),
-                        OsString::from(format!("edgecrab-cli=={version}")),
+                        OsString::from(format!("lingshu-cli=={version}")),
                     ],
                 }],
             }
@@ -755,7 +755,7 @@ async fn fetch_latest_release() -> anyhow::Result<Option<ReleaseInfo>> {
 
     let response = client
         .get(GITHUB_LATEST_RELEASE_URL)
-        .header(reqwest::header::USER_AGENT, "edgecrab-updater")
+        .header(reqwest::header::USER_AGENT, "lingshu-updater")
         .send()
         .await
         .context("failed to fetch latest GitHub release")?
@@ -796,7 +796,7 @@ fn cache_is_stale(checked_at: DateTime<Utc>, max_age: Duration) -> bool {
 }
 
 fn update_check_path() -> PathBuf {
-    edgecrab_core::edgecrab_home().join(UPDATE_CHECK_FILE)
+    lingshu_core::lingshu_home().join(UPDATE_CHECK_FILE)
 }
 
 fn load_cached_update_state() -> Option<CachedUpdateState> {
@@ -879,7 +879,7 @@ mod tests {
     #[test]
     fn prefers_homebrew_detection() {
         let method = infer_install_method(
-            Path::new("/opt/homebrew/Cellar/edgecrab/0.1.4/bin/edgecrab"),
+            Path::new("/opt/homebrew/Cellar/lingshu/0.1.4/bin/lingshu"),
             None,
             false,
         );
@@ -889,7 +889,7 @@ mod tests {
     #[test]
     fn detects_cargo_install_path() {
         let cargo_bin = cargo_home_bin_dir();
-        let method = infer_install_method(&cargo_bin.join("edgecrab"), None, false);
+        let method = infer_install_method(&cargo_bin.join("lingshu"), None, false);
         assert_eq!(method, InstallMethod::Cargo);
     }
 
@@ -899,7 +899,7 @@ mod tests {
         match build_update_plan(&status) {
             UpdatePlan::Managed { steps } => {
                 assert_eq!(steps.len(), 1);
-                assert!(steps[0].display.contains("edgecrab-cli@0.2.0"));
+                assert!(steps[0].display.contains("lingshu-cli@0.2.0"));
             }
             other => panic!("unexpected plan: {other:?}"),
         }
@@ -911,7 +911,7 @@ mod tests {
         status.install.pypi_installer = Some(PypiInstaller::Pipx);
         match build_update_plan(&status) {
             UpdatePlan::Managed { steps } => {
-                assert_eq!(steps[0].display, "pipx upgrade edgecrab-cli");
+                assert_eq!(steps[0].display, "pipx upgrade lingshu-cli");
             }
             other => panic!("unexpected plan: {other:?}"),
         }
@@ -933,14 +933,14 @@ mod tests {
             version: ReleaseVersion::parse("0.2.0").expect("latest version"),
             version_string: "0.2.0".into(),
             tag_name: "v0.2.0".into(),
-            html_url: "https://github.com/raphaelmansuy/edgecrab/releases/tag/v0.2.0".into(),
+            html_url: "https://github.com/970205011/lingshu/releases/tag/v0.2.0".into(),
             published_at: None,
         };
         UpdateStatus {
             install: InstallContext {
                 method,
-                executable: PathBuf::from("/tmp/edgecrab"),
-                canonical_executable: PathBuf::from("/tmp/edgecrab"),
+                executable: PathBuf::from("/tmp/lingshu"),
+                canonical_executable: PathBuf::from("/tmp/lingshu"),
                 source_root: None,
                 wrapper_package_version: None,
                 wrapper_binary_version: None,

@@ -5,7 +5,7 @@
 | Status      | Proposed                                                      |
 | Date        | 2026-04-14                                                    |
 | Implements  | hermes-agent PR #7933, #7944, #7940, #7151, #7156, #7455     |
-| Crates      | `edgecrab-security`, `edgecrab-gateway`, `edgecrab-tools`     |
+| Crates      | `lingshu-security`, `lingshu-gateway`, `lingshu-tools`     |
 
 ---
 
@@ -14,17 +14,17 @@
 hermes-agent v0.9.0 delivered a deep security hardening pass: Twilio webhook
 signatures, shell injection in sandbox writes, SSRF redirect guards, git arg
 injection in checkpoints, API server auth enforcement, and approval button
-authorization. EdgeCrab already has strong security foundations
-(`edgecrab-security`) but has **three critical gaps** identified by
+authorization. Lingshu already has strong security foundations
+(`lingshu-security`) but has **three critical gaps** identified by
 cross-referencing both codebases.
 
 ---
 
-## 2. Gap Analysis: edgecrab-security vs hermes-agent
+## 2. Gap Analysis: lingshu-security vs hermes-agent
 
 ```
 +-----------------------------+-------------------+-------------------+
-| Security Feature            | edgecrab-security | hermes-agent      |
+| Security Feature            | lingshu-security | hermes-agent      |
 +-----------------------------+-------------------+-------------------+
 | Path traversal jail         | path_jail.rs  [Y] | approval.py   [Y] |
 | SSRF - initial URL check    | url_safety.rs [Y] | url_safety.py [Y] |
@@ -56,7 +56,7 @@ cross-referencing both codebases.
 | **Defense in Depth** | Multiple layers; one failure doesn't cascade         |
 | **Fail Closed** | Reject on validation failure, never silently pass        |
 | **SRP**         | Each security check is a standalone, testable function   |
-| **DRY**         | Security primitives in `edgecrab-security`, consumed     |
+| **DRY**         | Security primitives in `lingshu-security`, consumed     |
 | **Code is Law** | Each fix maps to a specific hermes-agent PR              |
 
 ---
@@ -84,10 +84,10 @@ async with httpx.AsyncClient(
 ) as client:
 ```
 
-**EdgeCrab implementation**:
+**Lingshu implementation**:
 
 ```rust
-// crates/edgecrab-security/src/url_safety.rs (MODIFY)
+// crates/lingshu-security/src/url_safety.rs (MODIFY)
 
 /// Build a reqwest::Client that validates every redirect target against
 /// SSRF rules. This prevents DNS rebinding and open-redirect attacks.
@@ -113,13 +113,13 @@ pub fn build_ssrf_safe_client(timeout: Duration) -> reqwest::Client {
 ```
 
 **Files to modify**:
-- `crates/edgecrab-security/src/url_safety.rs` — add `build_ssrf_safe_client()`
-- `crates/edgecrab-tools/src/tools/web.rs` — use `build_ssrf_safe_client()`
-- `crates/edgecrab-gateway/src/slack.rs` — use for image downloads
+- `crates/lingshu-security/src/url_safety.rs` — add `build_ssrf_safe_client()`
+- `crates/lingshu-tools/src/tools/web.rs` — use `build_ssrf_safe_client()`
+- `crates/lingshu-gateway/src/slack.rs` — use for image downloads
 
 ### 4.2 Webhook Signature Validation (GAP 2 — SMS/Twilio)
 
-**Problem**: When EdgeCrab's SMS adapter ships, it must validate Twilio
+**Problem**: When Lingshu's SMS adapter ships, it must validate Twilio
 `X-Twilio-Signature` headers to prevent inbound message spoofing.
 
 **Algorithm** (Twilio spec):
@@ -131,7 +131,7 @@ compare   = X-Twilio-Signature header value
 ```
 
 ```rust
-// crates/edgecrab-gateway/src/sms.rs (when SMS adapter is created)
+// crates/lingshu-gateway/src/sms.rs (when SMS adapter is created)
 
 fn validate_twilio_signature(
     auth_token: &str,
@@ -160,7 +160,7 @@ fn validate_twilio_signature(
 
 ### 4.3 API Server Auth Enforcement (GAP 3)
 
-**Problem**: When EdgeCrab's gateway API server binds to non-localhost,
+**Problem**: When Lingshu's gateway API server binds to non-localhost,
 requests must be authenticated. Without auth, anyone on the network can
 inject messages.
 
@@ -175,7 +175,7 @@ Defense layers:
 ```
 
 ```rust
-// crates/edgecrab-gateway/src/api_server.rs (MODIFY when API server ships)
+// crates/lingshu-gateway/src/api_server.rs (MODIFY when API server ships)
 
 fn check_auth(
     api_key: &str,
@@ -212,7 +212,7 @@ fn validate_bind_address(host: &str, api_key: &Option<String>) -> anyhow::Result
 headers can contain `\r\n` to inject additional headers.
 
 ```rust
-// crates/edgecrab-security/src/lib.rs (ADD)
+// crates/lingshu-security/src/lib.rs (ADD)
 
 /// Check for CRLF injection in header values.
 /// Returns Err if the value contains carriage return, newline, or null bytes.
@@ -231,7 +231,7 @@ pub fn validate_header_value(value: &str) -> Result<(), &'static str> {
 **Enhancement**: Unify authorization into a shared middleware layer.
 
 ```rust
-// crates/edgecrab-gateway/src/auth.rs (NEW)
+// crates/lingshu-gateway/src/auth.rs (NEW)
 
 pub struct GatewayAuthPolicy {
     allowed_users: HashMap<Platform, HashSet<String>>,
@@ -278,19 +278,19 @@ impl GatewayAuthPolicy {
 
 | File                                           | Purpose                              |
 |------------------------------------------------|--------------------------------------|
-| `crates/edgecrab-gateway/src/auth.rs`          | Unified gateway authorization        |
+| `crates/lingshu-gateway/src/auth.rs`          | Unified gateway authorization        |
 
 ### 6.2 Files to Modify
 
 | File                                           | Change                                        |
 |------------------------------------------------|-----------------------------------------------|
-| `crates/edgecrab-security/src/url_safety.rs`   | Add `build_ssrf_safe_client()` with redirect guard |
-| `crates/edgecrab-security/src/lib.rs`          | Add `validate_header_value()` for CRLF        |
-| `crates/edgecrab-tools/src/tools/web.rs`       | Use `build_ssrf_safe_client()`                |
-| `crates/edgecrab-gateway/src/slack.rs`         | Use `build_ssrf_safe_client()` for image DL   |
-| `crates/edgecrab-gateway/src/api_server.rs`    | Add auth enforcement + bind guard             |
-| `crates/edgecrab-gateway/src/lib.rs`           | Add `pub mod auth;`                           |
-| `Cargo.toml` (edgecrab-security)              | Add `subtle` crate for constant-time ops      |
+| `crates/lingshu-security/src/url_safety.rs`   | Add `build_ssrf_safe_client()` with redirect guard |
+| `crates/lingshu-security/src/lib.rs`          | Add `validate_header_value()` for CRLF        |
+| `crates/lingshu-tools/src/tools/web.rs`       | Use `build_ssrf_safe_client()`                |
+| `crates/lingshu-gateway/src/slack.rs`         | Use `build_ssrf_safe_client()` for image DL   |
+| `crates/lingshu-gateway/src/api_server.rs`    | Add auth enforcement + bind guard             |
+| `crates/lingshu-gateway/src/lib.rs`           | Add `pub mod auth;`                           |
+| `Cargo.toml` (lingshu-security)              | Add `subtle` crate for constant-time ops      |
 
 ### 6.3 Dependencies
 
@@ -341,10 +341,10 @@ After implementation, verify:
 ## 8. Acceptance Criteria
 
 - [ ] SSRF redirect guard validates every 302 target via `is_safe_url()`
-- [ ] `build_ssrf_safe_client()` available as public API in `edgecrab-security`
+- [ ] `build_ssrf_safe_client()` available as public API in `lingshu-security`
 - [ ] `validate_header_value()` rejects CRLF and null bytes
 - [ ] API server auth: timing-safe Bearer token, bind guard
 - [ ] Gateway user authorization unified in `auth.rs`
 - [ ] Twilio signature validation (for future SMS adapter)
-- [ ] All security tests pass: `cargo test -p edgecrab-security`
+- [ ] All security tests pass: `cargo test -p lingshu-security`
 - [ ] `cargo clippy --workspace -- -D warnings` clean

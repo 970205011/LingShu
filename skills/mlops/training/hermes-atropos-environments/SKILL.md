@@ -2,7 +2,7 @@
 name: hermes-atropos-environments
 description: Build, test, and debug Hermes Agent RL environments for Atropos training. Covers the HermesAgentBaseEnv interface, reward functions, agent loop integration, evaluation with tools, wandb logging, and the three CLI modes (serve/process/evaluate). Use when creating, reviewing, or fixing RL environments in the hermes-agent repo.
 version: 1.1.0
-author: EdgeCrab
+author: Lingshu
 license: MIT
 metadata:
   hermes:

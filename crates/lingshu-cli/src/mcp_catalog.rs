@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use edgecrab_core::AppConfig;
-use edgecrab_core::config::McpServerConfig;
+use lingshu_core::AppConfig;
+use lingshu_core::config::McpServerConfig;
 use serde::{Deserialize, Serialize};
 
 pub struct McpPreset {
@@ -515,7 +515,7 @@ fn current_epoch_secs() -> u64 {
 }
 
 fn official_catalog_cache_path() -> PathBuf {
-    edgecrab_core::edgecrab_home()
+    lingshu_core::lingshu_home()
         .join("cache")
         .join("mcp_official_catalog.json")
 }
@@ -814,7 +814,7 @@ fn registry_server_to_search_entry(server: RegistryServer) -> McpSearchEntry {
 async fn search_registry(query: Option<&str>, limit: usize) -> anyhow::Result<Vec<McpSearchEntry>> {
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(12))
-        .user_agent("edgecrab/mcp-registry-search")
+        .user_agent("lingshu/mcp-registry-search")
         .build()?;
     let mut request = client
         .get(format!("{MCP_REGISTRY_BASE_URL}/v0.1/servers"))
@@ -901,7 +901,7 @@ pub async fn search_mcp_sources(query: Option<&str>, per_source_limit: usize) ->
             ),
             results,
             notice: Some(
-                "Registry results are live official listings. EdgeCrab only auto-installs streamable HTTP, npm stdio, and PyPI stdio entries.".into(),
+                "Registry results are live official listings. Lingshu only auto-installs streamable HTTP, npm stdio, and PyPI stdio entries.".into(),
             ),
         }),
         Err(err) => groups.push(McpSearchGroup {
@@ -994,7 +994,7 @@ pub async fn find_official_catalog_entry_with_refresh(id: &str) -> Option<Offici
 pub async fn refresh_official_catalog() -> anyhow::Result<Vec<OfficialCatalogEntry>> {
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(15))
-        .user_agent("edgecrab/official-mcp-catalog")
+        .user_agent("lingshu/official-mcp-catalog")
         .build()?;
     let response = client.get(OFFICIAL_MCP_README_URL).send().await?;
     let response = response.error_for_status()?;
@@ -1448,7 +1448,7 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn cached_catalog_falls_back_to_snapshot() {
         let _home = TempEdgecrabHome::new();
         let entries = load_official_catalog_cached();
@@ -1456,7 +1456,7 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn search_official_catalog_matches_official_entry_metadata() {
         let _home = TempEdgecrabHome::new();
         write_cached_official_catalog(&[OfficialCatalogEntry {

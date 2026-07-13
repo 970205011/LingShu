@@ -15,7 +15,7 @@ That is not sufficient for:
 
 ## Decision
 
-EdgeCrab will use a quote-aware parser for inline TUI MCP commands and support both:
+Lingshu will use a quote-aware parser for inline TUI MCP commands and support both:
 
 - `key=value`
 - `--key value`
@@ -37,5 +37,5 @@ The parser will preserve backslashes by default so Windows paths are not mangled
 
 ## References
 
-- `crates/edgecrab-cli/src/app.rs`
+- `crates/lingshu-cli/src/app.rs`
 - [roadblocks.md](./roadblocks.md)

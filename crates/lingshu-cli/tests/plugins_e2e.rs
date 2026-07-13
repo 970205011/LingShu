@@ -4,15 +4,15 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 use chrono::Utc;
-use edgecrab_plugins::PluginKind;
-use edgecrab_plugins::config::PluginsConfig;
-use edgecrab_plugins::manifest::PluginManifest;
-use edgecrab_plugins::tool_server::client::ToolServerClient;
-use edgecrab_plugins::{
+use lingshu_plugins::PluginKind;
+use lingshu_plugins::config::PluginsConfig;
+use lingshu_plugins::manifest::PluginManifest;
+use lingshu_plugins::tool_server::client::ToolServerClient;
+use lingshu_plugins::{
     DiscoveredPlugin, discover_plugins, extract_pre_llm_context, invoke_hermes_cli_command,
     invoke_hermes_hook,
 };
-use edgecrab_types::Platform;
+use lingshu_types::Platform;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tempfile::tempdir;
@@ -107,20 +107,20 @@ fn clone_repo_checkout_ref_or_head(repo_url: &str, git_ref: &str, path: &Path, l
     panic!("failed to resolve pinned {label} ref {git_ref}");
 }
 
-fn edgecrab() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+fn lingshu() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_lingshu"))
 }
 
-fn run_edgecrab(home: &Path, args: &[&str]) -> String {
-    run_edgecrab_with_env(home, args, &[])
+fn run_lingshu(home: &Path, args: &[&str]) -> String {
+    run_lingshu_with_env(home, args, &[])
 }
 
-fn run_edgecrab_with_env(home: &Path, args: &[&str], envs: &[(&str, &str)]) -> String {
-    let output = run_edgecrab_output_with_env(home, args, envs);
+fn run_lingshu_with_env(home: &Path, args: &[&str], envs: &[(&str, &str)]) -> String {
+    let output = run_lingshu_output_with_env(home, args, envs);
 
     assert!(
         output.status.success(),
-        "edgecrab {:?} failed\nstdout:\n{}\nstderr:\n{}",
+        "lingshu {:?} failed\nstdout:\n{}\nstderr:\n{}",
         args,
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
@@ -128,20 +128,20 @@ fn run_edgecrab_with_env(home: &Path, args: &[&str], envs: &[(&str, &str)]) -> S
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
-fn run_edgecrab_output_with_env(
+fn run_lingshu_output_with_env(
     home: &Path,
     args: &[&str],
     envs: &[(&str, &str)],
 ) -> std::process::Output {
-    let edgecrab_home = home.join(".edgecrab");
-    let mut command = edgecrab();
+    let lingshu_home = home.join(".lingshu");
+    let mut command = lingshu();
     command
         .env("HOME", home)
-        .env("LINGSHU_HOME", &edgecrab_home);
+        .env("LINGSHU_HOME", &lingshu_home);
     for (key, value) in envs {
         command.env(key, value);
     }
-    command.args(args).output().expect("run edgecrab")
+    command.args(args).output().expect("run lingshu")
 }
 
 fn copy_dir_recursive(src: &Path, dst: &Path) {
@@ -168,7 +168,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "edgecrab-hermes-entrypoint-demo"
+name = "lingshu-hermes-entrypoint-demo"
 version = "0.1.0"
 
 [project.entry-points."hermes_agent.plugins"]
@@ -202,7 +202,7 @@ def _handle_cli(args):
     if getattr(args, "subcommand", None) == "status":
         print("entrypoint ok")
     else:
-        print("usage: edgecrab entry-demo status")
+        print("usage: lingshu entry-demo status")
         return 1
 
 def _setup_cli(parser):
@@ -241,16 +241,16 @@ fn build_python_venv(root: &Path, package_dir: &Path) -> PathBuf {
     venv_dir.join("bin/python")
 }
 
-fn plugins_config(edgecrab_home: &Path) -> PluginsConfig {
+fn plugins_config(lingshu_home: &Path) -> PluginsConfig {
     PluginsConfig {
-        install_dir: edgecrab_home.join("plugins"),
-        quarantine_dir: edgecrab_home.join("plugins").join(".quarantine"),
+        install_dir: lingshu_home.join("plugins"),
+        quarantine_dir: lingshu_home.join("plugins").join(".quarantine"),
         ..PluginsConfig::default()
     }
 }
 
-fn discover_installed_plugin(edgecrab_home: &Path, name: &str) -> DiscoveredPlugin {
-    discover_plugins(&plugins_config(edgecrab_home), Platform::Cli)
+fn discover_installed_plugin(lingshu_home: &Path, name: &str) -> DiscoveredPlugin {
+    discover_plugins(&plugins_config(lingshu_home), Platform::Cli)
         .expect("plugin discovery")
         .plugins
         .into_iter()
@@ -423,7 +423,7 @@ fn real_hermes_repo() -> &'static PathBuf {
     static REPO: OnceLock<PathBuf> = OnceLock::new();
     REPO.get_or_init(|| {
         let path =
-            std::env::temp_dir().join(format!("edgecrab-hermes-agent-cli-{REAL_HERMES_REF}"));
+            std::env::temp_dir().join(format!("lingshu-hermes-agent-cli-{REAL_HERMES_REF}"));
         clone_repo_checkout_ref_or_head(
             REAL_HERMES_REPO_URL,
             REAL_HERMES_REF,
@@ -437,7 +437,7 @@ fn real_hermes_repo() -> &'static PathBuf {
 fn real_evey_repo() -> &'static PathBuf {
     static REPO: OnceLock<PathBuf> = OnceLock::new();
     REPO.get_or_init(|| {
-        let path = std::env::temp_dir().join(format!("edgecrab-hermes-evey-cli-{REAL_EVEY_REF}"));
+        let path = std::env::temp_dir().join(format!("lingshu-hermes-evey-cli-{REAL_EVEY_REF}"));
         clone_repo_checkout_ref_or_head(
             REAL_EVEY_REPO_URL,
             REAL_EVEY_REF,
@@ -473,9 +473,9 @@ fn repo_source_cache_key(repo: &str, roots: &[(&str, &str)]) -> String {
     key
 }
 
-fn repo_source_cache_path(edgecrab_home: &Path, source_name: &str, cache_key: &str) -> PathBuf {
+fn repo_source_cache_path(lingshu_home: &Path, source_name: &str, cache_key: &str) -> PathBuf {
     let digest = Sha256::digest(cache_key.as_bytes());
-    edgecrab_home
+    lingshu_home
         .join("plugins")
         .join(".hub")
         .join("cache")
@@ -483,7 +483,7 @@ fn repo_source_cache_path(edgecrab_home: &Path, source_name: &str, cache_key: &s
 }
 
 fn repo_entry_description_cache_path(
-    edgecrab_home: &Path,
+    lingshu_home: &Path,
     source_name: &str,
     repo: &str,
     repo_path: &str,
@@ -491,7 +491,7 @@ fn repo_entry_description_cache_path(
 ) -> PathBuf {
     let key = format!("{source_name}:{repo}:{repo_path}:{kind:?}");
     let digest = Sha256::digest(key.as_bytes());
-    edgecrab_home
+    lingshu_home
         .join("plugins")
         .join(".hub")
         .join("cache")
@@ -500,12 +500,12 @@ fn repo_entry_description_cache_path(
 }
 
 fn write_cached_repo_index(
-    edgecrab_home: &Path,
+    lingshu_home: &Path,
     source_name: &str,
     cache_key: &str,
     entries: Value,
 ) {
-    let path = repo_source_cache_path(edgecrab_home, source_name, cache_key);
+    let path = repo_source_cache_path(lingshu_home, source_name, cache_key);
     fs::create_dir_all(path.parent().expect("repo cache parent")).expect("repo cache dir");
     fs::write(
         path,
@@ -519,14 +519,14 @@ fn write_cached_repo_index(
 }
 
 fn write_cached_repo_description(
-    edgecrab_home: &Path,
+    lingshu_home: &Path,
     source_name: &str,
     repo: &str,
     repo_path: &str,
     kind: PluginKind,
     description: &str,
 ) {
-    let path = repo_entry_description_cache_path(edgecrab_home, source_name, repo, repo_path, kind);
+    let path = repo_entry_description_cache_path(lingshu_home, source_name, repo, repo_path, kind);
     fs::create_dir_all(path.parent().expect("description cache parent"))
         .expect("description cache dir");
     fs::write(
@@ -546,7 +546,7 @@ async fn guide_style_hermes_plugin_installs_and_runs_end_to_end() {
     let plugin_dir = home.path().join("calculator");
     write_guide_style_calculator_plugin(&plugin_dir);
 
-    let install_out = run_edgecrab(
+    let install_out = run_lingshu(
         home.path(),
         &[
             "plugins",
@@ -557,7 +557,7 @@ async fn guide_style_hermes_plugin_installs_and_runs_end_to_end() {
     );
     assert!(install_out.contains("Plugin 'calculator' installed and enabled."));
 
-    let info = run_edgecrab(home.path(), &["plugins", "info", "calculator"]);
+    let info = run_lingshu(home.path(), &["plugins", "info", "calculator"]);
     assert!(info.contains("Kind:         hermes"), "info:\n{info}");
     assert!(
         info.contains("Tools:        calculate, unit_convert"),
@@ -572,8 +572,8 @@ async fn guide_style_hermes_plugin_installs_and_runs_end_to_end() {
         "info:\n{info}"
     );
 
-    let edgecrab_home = home.path().join(".edgecrab");
-    let plugin = discover_installed_plugin(&edgecrab_home, "calculator");
+    let lingshu_home = home.path().join(".lingshu");
+    let plugin = discover_installed_plugin(&lingshu_home, "calculator");
     assert!(plugin.hooks.iter().any(|hook| hook == "post_tool_call"));
     assert!(plugin.skill.is_some());
 
@@ -627,7 +627,7 @@ async fn guide_style_hermes_plugin_installs_and_runs_end_to_end() {
     .expect("post tool hook");
 
     let hook_log =
-        fs::read_to_string(edgecrab_home.join("calculator-hook.jsonl")).expect("hook log");
+        fs::read_to_string(lingshu_home.join("calculator-hook.jsonl")).expect("hook log");
     assert!(
         hook_log.contains("\"tool_name\": \"calculate\"")
             || hook_log.contains("\"tool_name\":\"calculate\"")
@@ -639,7 +639,7 @@ async fn repo_example_calculator_plugin_installs_and_runs_end_to_end() {
     let home = tempdir().expect("temp home");
     let plugin_dir = repo_plugin("plugins/productivity/calculator");
 
-    let install_out = run_edgecrab(
+    let install_out = run_lingshu(
         home.path(),
         &[
             "plugins",
@@ -650,7 +650,7 @@ async fn repo_example_calculator_plugin_installs_and_runs_end_to_end() {
     );
     assert!(install_out.contains("Plugin 'calculator' installed and enabled."));
 
-    let info = run_edgecrab(home.path(), &["plugins", "info", "calculator"]);
+    let info = run_lingshu(home.path(), &["plugins", "info", "calculator"]);
     assert!(info.contains("Kind:         hermes"), "info:\n{info}");
     assert!(
         info.contains("Tools:        calculate, unit_convert"),
@@ -661,8 +661,8 @@ async fn repo_example_calculator_plugin_installs_and_runs_end_to_end() {
         "info:\n{info}"
     );
 
-    let edgecrab_home = home.path().join(".edgecrab");
-    let plugin = discover_installed_plugin(&edgecrab_home, "calculator");
+    let lingshu_home = home.path().join(".lingshu");
+    let plugin = discover_installed_plugin(&lingshu_home, "calculator");
     let client = plugin_client(&plugin);
     let tools = client.tool_list().await.expect("tool list");
     let tool_names = tools
@@ -692,7 +692,7 @@ async fn repo_example_calculator_plugin_installs_and_runs_end_to_end() {
     .expect("post tool hook");
 
     let hook_log =
-        fs::read_to_string(edgecrab_home.join("calculator-hook.jsonl")).expect("hook log");
+        fs::read_to_string(lingshu_home.join("calculator-hook.jsonl")).expect("hook log");
     assert!(
         hook_log.contains("\"tool_name\": \"calculate\"")
             || hook_log.contains("\"tool_name\":\"calculate\"")
@@ -714,7 +714,7 @@ async fn repo_example_calculator_plugin_installs_and_runs_end_to_end() {
     .expect("post tool hook");
 
     let hook_log =
-        fs::read_to_string(edgecrab_home.join("calculator-hook.jsonl")).expect("hook log");
+        fs::read_to_string(lingshu_home.join("calculator-hook.jsonl")).expect("hook log");
     assert!(
         hook_log.contains("\"tool_name\": \"calculate\"")
             || hook_log.contains("\"tool_name\":\"calculate\"")
@@ -726,7 +726,7 @@ async fn repo_example_json_toolbox_plugin_installs_runs_and_exposes_cli() {
     let home = tempdir().expect("temp home");
     let plugin_dir = repo_plugin("plugins/developer/json-toolbox");
 
-    let install_out = run_edgecrab(
+    let install_out = run_lingshu(
         home.path(),
         &[
             "plugins",
@@ -737,7 +737,7 @@ async fn repo_example_json_toolbox_plugin_installs_runs_and_exposes_cli() {
     );
     assert!(install_out.contains("Plugin 'json-toolbox' installed and enabled."));
 
-    let info = run_edgecrab(home.path(), &["plugins", "info", "json-toolbox"]);
+    let info = run_lingshu(home.path(), &["plugins", "info", "json-toolbox"]);
     assert!(info.contains("Kind:         hermes"), "info:\n{info}");
     assert!(
         info.contains("Tools:        json_pointer_get, json_validate")
@@ -746,8 +746,8 @@ async fn repo_example_json_toolbox_plugin_installs_runs_and_exposes_cli() {
     );
     assert!(info.contains("CLI:          json-toolbox"), "info:\n{info}");
 
-    let edgecrab_home = home.path().join(".edgecrab");
-    let plugin = discover_installed_plugin(&edgecrab_home, "json-toolbox");
+    let lingshu_home = home.path().join(".lingshu");
+    let plugin = discover_installed_plugin(&lingshu_home, "json-toolbox");
     let client = plugin_client(&plugin);
 
     let pointer = client
@@ -756,7 +756,7 @@ async fn repo_example_json_toolbox_plugin_installs_runs_and_exposes_cli() {
             json!({
                 "name": "json_pointer_get",
                 "arguments": {
-                    "content": "{\"meta\":{\"name\":\"edgecrab\"},\"items\":[{\"id\":7}]}",
+                    "content": "{\"meta\":{\"name\":\"lingshu\"},\"items\":[{\"id\":7}]}",
                     "pointer": "/items/0/id"
                 },
                 "session_id": "repo-json-toolbox-session",
@@ -773,7 +773,7 @@ async fn repo_example_json_toolbox_plugin_installs_runs_and_exposes_cli() {
 
     let sample = home.path().join("sample.json");
     fs::write(&sample, "{\"z\":1,\"a\":2}").expect("write sample");
-    let pretty = run_edgecrab(
+    let pretty = run_lingshu(
         home.path(),
         &[
             "json-toolbox",
@@ -784,7 +784,7 @@ async fn repo_example_json_toolbox_plugin_installs_runs_and_exposes_cli() {
     assert!(pretty.contains("\"a\": 2"), "pretty:\n{pretty}");
     assert!(pretty.contains("\"z\": 1"), "pretty:\n{pretty}");
 
-    let validate = run_edgecrab(
+    let validate = run_lingshu(
         home.path(),
         &[
             "json-toolbox",
@@ -800,7 +800,7 @@ async fn real_hermes_holographic_plugin_installs_and_runs_end_to_end() {
     let home = tempdir().expect("temp home");
     let plugin_dir = real_hermes_repo().join("plugins/memory/holographic");
 
-    let install_out = run_edgecrab(
+    let install_out = run_lingshu(
         home.path(),
         &[
             "plugins",
@@ -811,15 +811,15 @@ async fn real_hermes_holographic_plugin_installs_and_runs_end_to_end() {
     );
     assert!(install_out.contains("Plugin 'holographic' installed and enabled."));
 
-    let info = run_edgecrab(home.path(), &["plugins", "info", "holographic"]);
+    let info = run_lingshu(home.path(), &["plugins", "info", "holographic"]);
     assert!(info.contains("Kind:         hermes"), "info:\n{info}");
     assert!(
         info.contains("Tools:        fact_feedback, fact_store"),
         "info:\n{info}"
     );
 
-    let edgecrab_home = home.path().join(".edgecrab");
-    let plugin = discover_installed_plugin(&edgecrab_home, "holographic");
+    let lingshu_home = home.path().join(".lingshu");
+    let plugin = discover_installed_plugin(&lingshu_home, "holographic");
     assert!(plugin.hooks.iter().any(|hook| hook == "on_session_start"));
     assert!(plugin.hooks.iter().any(|hook| hook == "pre_llm_call"));
     assert!(plugin.hooks.iter().any(|hook| hook == "on_session_end"));
@@ -900,13 +900,13 @@ async fn real_hermes_holographic_plugin_installs_and_runs_end_to_end() {
 #[tokio::test(flavor = "multi_thread")]
 async fn real_hermes_honcho_memory_cli_is_invocable_end_to_end() {
     let home = tempdir().expect("temp home");
-    let edgecrab_home = home.path().join(".edgecrab");
+    let lingshu_home = home.path().join(".lingshu");
     copy_dir_recursive(
         &real_hermes_repo().join("plugins/memory/honcho"),
-        &edgecrab_home.join("plugins/honcho"),
+        &lingshu_home.join("plugins/honcho"),
     );
 
-    let plugin = discover_installed_plugin(&edgecrab_home, "honcho");
+    let plugin = discover_installed_plugin(&lingshu_home, "honcho");
     assert!(
         plugin
             .cli_commands
@@ -930,13 +930,13 @@ fn real_hermes_optional_skill_installs_from_local_repo_dir() {
     let home = tempdir().expect("temp home");
     let skill_dir = real_hermes_repo().join("optional-skills/security/1password");
 
-    let install_out = run_edgecrab(
+    let install_out = run_lingshu(
         home.path(),
         &["plugins", "install", skill_dir.to_str().expect("utf8 path")],
     );
     assert!(install_out.contains("Plugin '1password' installed and enabled."));
 
-    let info = run_edgecrab(home.path(), &["plugins", "info", "1password"]);
+    let info = run_lingshu(home.path(), &["plugins", "info", "1password"]);
     assert!(info.contains("Kind:         skill"), "info:\n{info}");
     assert!(info.contains("State:        setup-needed"), "info:\n{info}");
     assert!(
@@ -950,7 +950,7 @@ async fn real_evey_telemetry_plugin_installs_and_runs_end_to_end() {
     let home = tempdir().expect("temp home");
     let plugin_dir = real_evey_repo().join("evey-telemetry");
 
-    let install_out = run_edgecrab(
+    let install_out = run_lingshu(
         home.path(),
         &[
             "plugins",
@@ -960,15 +960,15 @@ async fn real_evey_telemetry_plugin_installs_and_runs_end_to_end() {
     );
     assert!(install_out.contains("Plugin 'evey-telemetry' installed and enabled."));
 
-    let info = run_edgecrab(home.path(), &["plugins", "info", "evey-telemetry"]);
+    let info = run_lingshu(home.path(), &["plugins", "info", "evey-telemetry"]);
     assert!(info.contains("Kind:         hermes"), "info:\n{info}");
     assert!(
         info.contains("Tools:        telemetry_query"),
         "info:\n{info}"
     );
 
-    let edgecrab_home = home.path().join(".edgecrab");
-    let plugin = discover_installed_plugin(&edgecrab_home, "evey-telemetry");
+    let lingshu_home = home.path().join(".lingshu");
+    let plugin = discover_installed_plugin(&lingshu_home, "evey-telemetry");
     let client = plugin_client(&plugin);
     let result = client
         .call_method(
@@ -998,7 +998,7 @@ async fn real_evey_status_plugin_installs_and_runs_end_to_end() {
     let home = tempdir().expect("temp home");
     let plugin_dir = real_evey_repo().join("evey-status");
 
-    let install_out = run_edgecrab(
+    let install_out = run_lingshu(
         home.path(),
         &[
             "plugins",
@@ -1008,12 +1008,12 @@ async fn real_evey_status_plugin_installs_and_runs_end_to_end() {
     );
     assert!(install_out.contains("Plugin 'evey-status' installed and enabled."));
 
-    let info = run_edgecrab(home.path(), &["plugins", "info", "evey-status"]);
+    let info = run_lingshu(home.path(), &["plugins", "info", "evey-status"]);
     assert!(info.contains("Kind:         hermes"), "info:\n{info}");
     assert!(info.contains("Tools:        status_check"), "info:\n{info}");
 
-    let edgecrab_home = home.path().join(".edgecrab");
-    let plugin = discover_installed_plugin(&edgecrab_home, "evey-status");
+    let lingshu_home = home.path().join(".lingshu");
+    let plugin = discover_installed_plugin(&lingshu_home, "evey-status");
     let client = plugin_client(&plugin);
     let result = client
         .call_method(
@@ -1047,14 +1047,14 @@ fn pip_entrypoint_hermes_plugin_is_discovered_and_cli_invocable_end_to_end() {
     let python = build_python_venv(home.path(), &package_dir);
     let python_str = python.to_str().expect("utf8 python path");
 
-    let list = run_edgecrab_with_env(
+    let list = run_lingshu_with_env(
         home.path(),
         &["plugins", "list"],
         &[("LINGSHU_PLUGIN_PYTHON", python_str)],
     );
     assert!(list.contains("entrypoint-demo"), "list:\n{list}");
 
-    let info = run_edgecrab_with_env(
+    let info = run_lingshu_with_env(
         home.path(),
         &["plugins", "info", "entrypoint-demo"],
         &[("LINGSHU_PLUGIN_PYTHON", python_str)],
@@ -1063,7 +1063,7 @@ fn pip_entrypoint_hermes_plugin_is_discovered_and_cli_invocable_end_to_end() {
     assert!(info.contains("Tools:        entry_add"), "info:\n{info}");
     assert!(info.contains("CLI:          entry-demo"), "info:\n{info}");
 
-    let cli = run_edgecrab_with_env(
+    let cli = run_lingshu_with_env(
         home.path(),
         &["entry-demo", "status"],
         &[("LINGSHU_PLUGIN_PYTHON", python_str)],
@@ -1074,12 +1074,12 @@ fn pip_entrypoint_hermes_plugin_is_discovered_and_cli_invocable_end_to_end() {
 #[test]
 fn official_repo_example_plugins_are_displayed_in_plugin_search() {
     let home = tempdir().expect("temp home");
-    let edgecrab_home = home.path().join(".edgecrab");
+    let lingshu_home = home.path().join(".lingshu");
 
-    let cache_key = repo_source_cache_key("raphaelmansuy/edgecrab", &[("hermes", "tree:plugins")]);
+    let cache_key = repo_source_cache_key("raphaelmansuy/lingshu", &[("hermes", "tree:plugins")]);
     write_cached_repo_index(
-        &edgecrab_home,
-        "edgecrab-official",
+        &lingshu_home,
+        "lingshu-official",
         &cache_key,
         json!([
             {
@@ -1101,39 +1101,39 @@ fn official_repo_example_plugins_are_displayed_in_plugin_search() {
         ]),
     );
     write_cached_repo_description(
-        &edgecrab_home,
-        "edgecrab-official",
-        "raphaelmansuy/edgecrab",
+        &lingshu_home,
+        "lingshu-official",
+        "raphaelmansuy/lingshu",
         "plugins/productivity/calculator",
         PluginKind::Hermes,
         "Safe arithmetic and unit conversion for exact, dependency-free calculations",
     );
     write_cached_repo_description(
-        &edgecrab_home,
-        "edgecrab-official",
-        "raphaelmansuy/edgecrab",
+        &lingshu_home,
+        "lingshu-official",
+        "raphaelmansuy/lingshu",
         "plugins/developer/json-toolbox",
         PluginKind::Hermes,
         "Validate, format, and inspect JSON payloads with deterministic JSON Pointer lookups",
     );
 
-    let output = run_edgecrab(
+    let output = run_lingshu(
         home.path(),
-        &["plugins", "search", "--source", "edgecrab", "json"],
+        &["plugins", "search", "--source", "lingshu", "json"],
     );
     assert!(output.contains("json-toolbox"), "output:\n{output}");
     assert!(
-        output.contains("hub:edgecrab-official/plugins/developer/json-toolbox"),
+        output.contains("hub:lingshu-official/plugins/developer/json-toolbox"),
         "output:\n{output}"
     );
 
-    let output = run_edgecrab(
+    let output = run_lingshu(
         home.path(),
-        &["plugins", "search", "--source", "edgecrab", "calculator"],
+        &["plugins", "search", "--source", "lingshu", "calculator"],
     );
     assert!(output.contains("calculator"), "output:\n{output}");
     assert!(
-        output.contains("hub:edgecrab-official/plugins/productivity/calculator"),
+        output.contains("hub:lingshu-official/plugins/productivity/calculator"),
         "output:\n{output}"
     );
 }

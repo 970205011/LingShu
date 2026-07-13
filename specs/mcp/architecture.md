@@ -1,14 +1,14 @@
-# EdgeCrab MCP Architecture
+# Lingshu MCP Architecture
 
 ## 1. System View
 
-Today, EdgeCrab's MCP support is already split into the right layers:
+Today, Lingshu's MCP support is already split into the right layers:
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│ edgecrab-core / edgecrab-cli                                              │
+│ lingshu-core / lingshu-cli                                              │
 │                                                                            │
-│  TUI `/mcp` and CLI `edgecrab mcp ...`                                     │
+│  TUI `/mcp` and CLI `lingshu mcp ...`                                     │
 │     │                                                                      │
 │     ├── config mutation (`AppConfig.mcp_servers`)                          │
 │     ├── catalog workflows (`mcp_catalog.rs`)                               │
@@ -18,7 +18,7 @@ Today, EdgeCrab's MCP support is already split into the right layers:
                                 │
                                 ▼
 ┌────────────────────────────────────────────────────────────────────────────┐
-│ edgecrab-tools / tools/mcp_client.rs                                       │
+│ lingshu-tools / tools/mcp_client.rs                                       │
 │                                                                            │
 │  load_mcp_config()                                                         │
 │  configured_servers()                                                      │
@@ -45,7 +45,7 @@ This is the correct high-level direction. The problem is not missing architectur
 
 ### Transport plane
 
-`crates/edgecrab-tools/src/tools/mcp_client.rs` already provides:
+`crates/lingshu-tools/src/tools/mcp_client.rs` already provides:
 
 - `HttpMcpConnection`
 - `McpConnection` for stdio
@@ -56,7 +56,7 @@ This means the code already supports the core architectural decision from [ADR-0
 
 ### Config plane
 
-`crates/edgecrab-core/src/config.rs` defines:
+`crates/lingshu-core/src/config.rs` defines:
 
 - `AppConfig.mcp_servers: HashMap<String, McpServerConfig>`
 - `McpServerConfig` with `command`, `args`, `cwd`, `url`, `headers`, `bearer_token`, `timeout`, `connect_timeout`, and `tools`
@@ -65,24 +65,24 @@ This is already the right persistence boundary. UI flows must write here and dia
 
 ### UX plane
 
-`crates/edgecrab-cli/src/app.rs` already contains:
+`crates/lingshu-cli/src/app.rs` already contains:
 
 - `open_mcp_selector()`
 - `handle_mcp_command()`
 - `render_mcp_selector()`
 - key bindings for install, test, view, and remove
 
-`crates/edgecrab-cli/src/main.rs` already contains the non-TUI CLI equivalents.
+`crates/lingshu-cli/src/main.rs` already contains the non-TUI CLI equivalents.
 
 ### Discovery plane
 
-`crates/edgecrab-cli/src/runtime.rs` calls `discover_and_register_mcp_tools()` during tool registry construction.
+`crates/lingshu-cli/src/runtime.rs` calls `discover_and_register_mcp_tools()` during tool registry construction.
 
-This is the key EdgeCrab differentiator: configured MCP servers are not merely manually callable, they can become first-class tools in the agent's active tool surface.
+This is the key Lingshu differentiator: configured MCP servers are not merely manually callable, they can become first-class tools in the agent's active tool surface.
 
 ## 3. Design Rule: Keep MCP Unified
 
-Do not split EdgeCrab into separate HTTP-MCP and stdio-MCP user experiences.
+Do not split Lingshu into separate HTTP-MCP and stdio-MCP user experiences.
 
 Reasons:
 

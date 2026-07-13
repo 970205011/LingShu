@@ -59,7 +59,7 @@
 
 ```
 +-----------------------------------------------+
-|  Metric            | EdgeCrab  | Hermes Agent  |
+|  Metric            | Lingshu  | Hermes Agent  |
 +-----------------------------------------------+
 |  Core tools        |   173     |    ~36        |
 |  Unique schemas    |    77     |    ~30        |
@@ -73,7 +73,7 @@
 |  Failure escalation|    no     |    no**       |
 +-----------------------------------------------+
   * Honcho removed in Hermes — now a memory provider plugin
-  ** Neither has this yet — EdgeCrab will lead
+  ** Neither has this yet — Lingshu will lead
 ```
 
 ## Root Causes (ordered by impact)
@@ -88,7 +88,7 @@ before the conversation even starts.
 Hermes Agent ships ~36 core tools. Claude Code ships ~40.
 Both maintain high task completion rates.
 
-**WHY 173?** EdgeCrab inherited all Hermes tools, then added:
+**WHY 173?** Lingshu inherited all Hermes tools, then added:
 - 25 LSP tools (fine-grained IDE integration)
 - 6 Honcho tools (moved from memory provider)
 - 6 MCP tools (protocol-level, not task-level)
@@ -101,7 +101,7 @@ on-demand toolsets. Load only when task context requires them.
 ### RC-2: content:null Creates Path of Least Resistance (P2)
 
 Hermes Agent's write_file: `content` is `"type": "string"`, required.
-EdgeCrab's write_file: `content` is `"type": ["string", "null"]`.
+Lingshu's write_file: `content` is `"type": ["string", "null"]`.
 
 The nullable content creates an attractor state: the LLM can always
 call write_file with null to "make progress" without generating content.

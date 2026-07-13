@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { EdgeCrabClient, EdgeCrabError } from '../src/client.js';
+import { LingshuClient, LingshuError } from '../src/client.js';
 
 const MOCK_COMPLETION = {
   id: 'chatcmpl-test123',
@@ -9,7 +9,7 @@ const MOCK_COMPLETION = {
   choices: [
     {
       index: 0,
-      message: { role: 'assistant', content: "Hello! I'm EdgeCrab." },
+      message: { role: 'assistant', content: "Hello! I'm Lingshu." },
       finish_reason: 'stop',
     },
   ],
@@ -43,7 +43,7 @@ function errorResponse(data: unknown, status: number) {
   });
 }
 
-describe('EdgeCrabClient', () => {
+describe('LingshuClient', () => {
   beforeEach(() => {
     mockFetch.mockReset();
   });
@@ -51,14 +51,14 @@ describe('EdgeCrabClient', () => {
   describe('chat()', () => {
     it('returns the assistant reply', async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_COMPLETION));
-      const client = new EdgeCrabClient();
+      const client = new LingshuClient();
       const reply = await client.chat('Hello');
-      expect(reply).toBe("Hello! I'm EdgeCrab.");
+      expect(reply).toBe("Hello! I'm Lingshu.");
     });
 
     it('sends system prompt when provided', async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_COMPLETION));
-      const client = new EdgeCrabClient();
+      const client = new LingshuClient();
       await client.chat('Hello', { system: 'Be concise' });
 
       const [, init] = mockFetch.mock.calls[0];
@@ -71,11 +71,11 @@ describe('EdgeCrabClient', () => {
   describe('createCompletion()', () => {
     it('returns structured response', async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_COMPLETION));
-      const client = new EdgeCrabClient();
+      const client = new LingshuClient();
       const resp = await client.createCompletion([{ role: 'user', content: 'Hi' }]);
       expect(resp.id).toBe('chatcmpl-test123');
       expect(resp.choices).toHaveLength(1);
-      expect(resp.choices[0].message.content).toBe("Hello! I'm EdgeCrab.");
+      expect(resp.choices[0].message.content).toBe("Hello! I'm Lingshu.");
       expect(resp.usage?.total_tokens).toBe(18);
     });
   });
@@ -83,7 +83,7 @@ describe('EdgeCrabClient', () => {
   describe('listModels()', () => {
     it('returns model list', async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_MODELS));
-      const client = new EdgeCrabClient();
+      const client = new LingshuClient();
       const models = await client.listModels();
       expect(models).toHaveLength(2);
       expect(models[0].id).toBe('anthropic/claude-sonnet-4-20250514');
@@ -93,7 +93,7 @@ describe('EdgeCrabClient', () => {
   describe('health()', () => {
     it('returns health status', async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_HEALTH));
-      const client = new EdgeCrabClient();
+      const client = new LingshuClient();
       const h = await client.health();
       expect(h.status).toBe('ok');
       expect(h.version).toBe('0.1.0');
@@ -101,12 +101,12 @@ describe('EdgeCrabClient', () => {
   });
 
   describe('error handling', () => {
-    it('throws EdgeCrabError on 401', async () => {
+    it('throws LingshuError on 401', async () => {
       mockFetch.mockResolvedValueOnce(
         errorResponse({ error: { message: 'Unauthorized' } }, 401),
       );
-      const client = new EdgeCrabClient();
-      await expect(client.chat('Hello')).rejects.toThrow(EdgeCrabError);
+      const client = new LingshuClient();
+      await expect(client.chat('Hello')).rejects.toThrow(LingshuError);
       try {
         await client.chat('Hello');
       } catch (e) {
@@ -118,12 +118,12 @@ describe('EdgeCrabClient', () => {
       mockFetch.mockResolvedValueOnce(
         errorResponse({ error: { message: 'Forbidden' } }, 403),
       );
-      const client = new EdgeCrabClient();
+      const client = new LingshuClient();
       try {
         await client.chat('Hello');
       } catch (e: unknown) {
-        expect(e).toBeInstanceOf(EdgeCrabError);
-        expect((e as EdgeCrabError).statusCode).toBe(403);
+        expect(e).toBeInstanceOf(LingshuError);
+        expect((e as LingshuError).statusCode).toBe(403);
       }
     });
   });
@@ -131,7 +131,7 @@ describe('EdgeCrabClient', () => {
   describe('client options', () => {
     it('uses custom base URL', async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_HEALTH));
-      const client = new EdgeCrabClient({ baseUrl: 'http://custom:9999' });
+      const client = new LingshuClient({ baseUrl: 'http://custom:9999' });
       await client.health();
 
       const [url] = mockFetch.mock.calls[0];
@@ -140,7 +140,7 @@ describe('EdgeCrabClient', () => {
 
     it('sends API key in Authorization header', async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(MOCK_HEALTH));
-      const client = new EdgeCrabClient({ apiKey: 'test-key-123' });
+      const client = new LingshuClient({ apiKey: 'test-key-123' });
       await client.health();
 
       const [, init] = mockFetch.mock.calls[0];

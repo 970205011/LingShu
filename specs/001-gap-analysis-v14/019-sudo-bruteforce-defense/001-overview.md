@@ -25,10 +25,10 @@ and refused.
 
 ## The Gap
 
-EdgeCrab's `terminal` tool runs `sudo` like any other command. No
+Lingshu's `terminal` tool runs `sudo` like any other command. No
 interception, no confirmation, no brute-force defence.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 Worst case: the LLM, trying to fix a "permission denied" error, tries
 `echo guess1 | sudo -S apt install ...` then `echo guess2 | sudo -S ...`.
@@ -39,6 +39,6 @@ EDR systems).
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

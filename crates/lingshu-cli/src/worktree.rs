@@ -7,8 +7,8 @@ use anyhow::Context;
 
 const WORKTREE_DIR_NAME: &str = ".worktrees";
 const WORKTREE_GITIGNORE_ENTRY: &str = ".worktrees/";
-const WORKTREE_NAME_PREFIX: &str = "edgecrab-";
-const WORKTREE_BRANCH_PREFIX: &str = "edgecrab/edgecrab-";
+const WORKTREE_NAME_PREFIX: &str = "lingshu-";
+const WORKTREE_BRANCH_PREFIX: &str = "lingshu/lingshu-";
 const DEFAULT_STALE_MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -125,7 +125,7 @@ impl WorktreeRuntimeStatus {
              - /worktree on         enable isolated worktrees for future launches\n\
              - /worktree off        disable the default for future launches\n\
              - /worktree toggle     flip the saved default\n\
-             - edgecrab -w ...      force a one-off isolated launch\n",
+             - lingshu -w ...      force a one-off isolated launch\n",
         );
 
         if self.launch_default_enabled && !self.linked_worktree {
@@ -189,7 +189,7 @@ pub(crate) fn inspect_runtime(cwd: &Path, launch_default_enabled: bool) -> Workt
         _ => false,
     };
     let detection_error = if repo_root.is_none() {
-        Some("EdgeCrab is not currently running inside a git repository.".into())
+        Some("Lingshu is not currently running inside a git repository.".into())
     } else {
         None
     };
@@ -699,11 +699,11 @@ mod tests {
     }
 
     fn configure_test_home(root: &Path) {
-        let edgecrab_home = root.join(".edgecrab");
-        std::fs::create_dir_all(edgecrab_home.join("logs")).expect("create logs dir");
+        let lingshu_home = root.join(".lingshu");
+        std::fs::create_dir_all(lingshu_home.join("logs")).expect("create logs dir");
         // SAFETY: tests serialize env mutations through lock_test_env().
         unsafe {
-            std::env::set_var("LINGSHU_HOME", &edgecrab_home);
+            std::env::set_var("LINGSHU_HOME", &lingshu_home);
         }
     }
 

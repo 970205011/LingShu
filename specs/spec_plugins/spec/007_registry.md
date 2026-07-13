@@ -15,7 +15,7 @@ The `PluginRegistry` is the runtime table that:
 3. Feeds prompt injection content to `PromptBuilder` (Skill kind)
 4. Manages plugin lifecycle (start, stop, restart, uninstall)
 
-It wraps — but does NOT replace — the compile-time `ToolRegistry` from `edgecrab-tools`.
+It wraps — but does NOT replace — the compile-time `ToolRegistry` from `lingshu-tools`.
 
 ```
  Tool dispatch pipeline:
@@ -40,8 +40,8 @@ It wraps — but does NOT replace — the compile-time `ToolRegistry` from `edge
 ### 2.1 PluginRegistry trait (consumer-facing)
 
 ```rust
-/// The interface that edgecrab-core and edgecrab-cli consume.
-/// Implemented by DefaultPluginRegistry in edgecrab-plugins.
+/// The interface that lingshu-core and lingshu-cli consume.
+/// Implemented by DefaultPluginRegistry in lingshu-plugins.
 /// DIP: core depends on this trait, not the concrete struct.
 #[async_trait]
 pub trait PluginRegistry: Send + Sync {
@@ -276,7 +276,7 @@ async fn disable_plugin_internal(&self, name: &str) -> Result<(), PluginError> {
 
     // 4. Invalidate skills cache if it was a SkillPlugin
     if plugin.kind() == PluginKind::Skill {
-        edgecrab_core::prompt_builder::invalidate_skills_cache();
+        lingshu_core::prompt_builder::invalidate_skills_cache();
     }
 
     Ok(())
@@ -307,7 +307,7 @@ ID counter ensures each call waits for exactly its own response — identical to
 
 ```rust
 /// Thin wrapper around SQLite for plugin state persistence.
-/// Re-uses the same rusqlite connection pool as edgecrab-state.
+/// Re-uses the same rusqlite connection pool as lingshu-state.
 pub struct PluginDb {
     path: PathBuf,
     pool: r2d2::Pool<r2d2_sqlite::SqliteConnectionManager>,
@@ -326,12 +326,12 @@ impl PluginDb {
 
 ---
 
-## 5. Integration with edgecrab-core
+## 5. Integration with lingshu-core
 
 ### 5.1 AgentBuilder
 
 ```rust
-// In edgecrab-core/src/agent.rs
+// In lingshu-core/src/agent.rs
 pub struct AgentBuilder {
     // ... existing fields ...
     plugin_registry: Option<Arc<dyn PluginRegistry>>,
@@ -348,7 +348,7 @@ impl AgentBuilder {
 ### 5.2 ConversationLoop dispatch
 
 ```rust
-// In edgecrab-core/src/conversation.rs
+// In lingshu-core/src/conversation.rs
 async fn dispatch_tool_call(
     &self,
     tool_name: &str,
@@ -379,7 +379,7 @@ async fn dispatch_tool_call(
 ### 5.3 PromptBuilder integration
 
 ```rust
-// In edgecrab-core/src/prompt_builder.rs
+// In lingshu-core/src/prompt_builder.rs
 impl PromptBuilder {
     pub fn add_plugin_skills(
         mut self,

@@ -100,7 +100,7 @@ This is a **model output defect** (not a schema or toolset issue) that:
 Hermes-agent does not encounter this problem because it only supports
 Anthropic/OpenAI flagship models whose tool-calling is well-calibrated. It has
 no special-token sanitization layer in `handle_function_call`. This is a gap
-we must fill for the broader model ecosystem edgecrab supports.
+we must fill for the broader model ecosystem lingshu supports.
 
 ### Root cause
 
@@ -137,7 +137,7 @@ The sanitization must be:
 - Do not rewrite unknown tool names to their closest match (that's the
   registry's fuzzy match job and must be visible in the error response).
 - Do not strip trailing digits or other valid identifier characters.
-- Do not lowercase (all edgecrab tool names are already lowercase, but we
+- Do not lowercase (all lingshu tool names are already lowercase, but we
   should not silently recase third-party / engine tool names).
 
 **Implementation:**
@@ -162,8 +162,8 @@ The sanitization must be:
 
 | ID | File | Change |
 |----|------|--------|
-| FP53 | `edgecrab-cli/src/app.rs` | `current_spinner_frame()` helper + animated waiting title |
-| FP54 | `edgecrab-core/src/conversation.rs` | `sanitize_tool_name()` + shadow at dispatch entry |
+| FP53 | `lingshu-cli/src/app.rs` | `current_spinner_frame()` helper + animated waiting title |
+| FP54 | `lingshu-core/src/conversation.rs` | `sanitize_tool_name()` + shadow at dispatch entry |
 
 **Acceptance criteria:**
 - `⧗ waiting…` is replaced by animated braille that cycles with the status bar

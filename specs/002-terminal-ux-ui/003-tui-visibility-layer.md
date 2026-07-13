@@ -1,6 +1,6 @@
 # 003 — TUI Visibility Layer
 
-What the EdgeCrab TUI actually renders during agent + terminal work. Primary file: [app.rs](../../crates/edgecrab-cli/src/app.rs). Live shelf modules: [turn_activity.rs](../../crates/edgecrab-cli/src/turn_activity.rs), [activity_shelf.rs](../../crates/edgecrab-cli/src/activity_shelf.rs).
+What the Lingshu TUI actually renders during agent + terminal work. Primary file: [app.rs](../../crates/lingshu-cli/src/app.rs). Live shelf modules: [turn_activity.rs](../../crates/lingshu-cli/src/turn_activity.rs), [activity_shelf.rs](../../crates/lingshu-cli/src/activity_shelf.rs).
 
 ## Layout (activity shelf)
 
@@ -49,7 +49,7 @@ When activity is hidden, **warn/error** notices still show (Hermes error backsto
 
 ## DisplayState machine
 
-Defined at [app.rs L2592–2680](../../crates/edgecrab-cli/src/app.rs):
+Defined at [app.rs L2592–2680](../../crates/lingshu-cli/src/app.rs):
 
 | State | Trigger | Status bar | Output pane |
 |-------|---------|------------|-------------|
@@ -69,7 +69,7 @@ Defined at [app.rs L2592–2680](../../crates/edgecrab-cli/src/app.rs):
 
 ### 1. User submits message
 
-[process_input](../../crates/edgecrab-cli/src/app.rs) ~L12155:
+[process_input](../../crates/lingshu-cli/src/app.rs) ~L12155:
 
 - `is_processing = true`
 - `display_state = AwaitingFirstToken`
@@ -77,28 +77,28 @@ Defined at [app.rs L2592–2680](../../crates/edgecrab-cli/src/app.rs):
 
 ### 2. LLM cold start
 
-Status bar: [render_status_bar L24006–24018](../../crates/edgecrab-cli/src/app.rs) — `format_waiting_first_token_status` with elapsed seconds.
+Status bar: [render_status_bar L24006–24018](../../crates/lingshu-cli/src/app.rs) — `format_waiting_first_token_status` with elapsed seconds.
 
-Output: ghost waiting line ([render_output](../../crates/edgecrab-cli/src/app.rs) ~L23629–23655).
+Output: ghost waiting line ([render_output](../../crates/lingshu-cli/src/app.rs) ~L23629–23655).
 
 **FP46 urgency ramp:** `wait_urgency_color(elapsed_secs)` — amber → orange → red for long waits.
 
 ### 3. Token streaming
 
-[check_responses](../../crates/edgecrab-cli/src/app.rs) L13041–13117 handles `AgentResponse::Token`:
+[check_responses](../../crates/lingshu-cli/src/app.rs) L13041–13117 handles `AgentResponse::Token`:
 
 | Flag | Source | Behavior |
 |------|--------|----------|
 | `streaming_enabled` | `model.streaming && display.streaming` | API streaming + status metrics |
 | `live_token_display_enabled` | `streaming_enabled && !BasicCompat` | Incremental output pane |
 
-If live display off: tokens buffer in `buffered_assistant_output` until flush at tool boundary or `Done` ([flush_buffered_assistant_output L5671–5705](../../crates/edgecrab-cli/src/app.rs)).
+If live display off: tokens buffer in `buffered_assistant_output` until flush at tool boundary or `Done` ([flush_buffered_assistant_output L5671–5705](../../crates/lingshu-cli/src/app.rs)).
 
 **Stuck feeling:** BasicCompat / streaming-off users see spinner only until flush — no partial answer.
 
 ### 4. Tool start (`ToolExec`)
 
-[check_responses L13177–13257](../../crates/edgecrab-cli/src/app.rs):
+[check_responses L13177–13257](../../crates/lingshu-cli/src/app.rs):
 
 Critical behaviors:
 
@@ -116,11 +116,11 @@ Placeholder format (from tool_display.rs):
 ┊ 💻 terminal  $ cargo build --release  ···
 ```
 
-After 3s elapsed: placeholder and status bar show seconds ([tick_spinner L14583–14630](../../crates/edgecrab-cli/src/app.rs)).
+After 3s elapsed: placeholder and status bar show seconds ([tick_spinner L14583–14630](../../crates/lingshu-cli/src/app.rs)).
 
 ### 5. Tool progress (`ToolProgress`)
 
-[check_responses L13259–13323](../../crates/edgecrab-cli/src/app.rs):
+[check_responses L13259–13323](../../crates/lingshu-cli/src/app.rs):
 
 - Updates status bar `detail`
 - Upgrades placeholder in-place with progress message
@@ -130,17 +130,17 @@ After 3s elapsed: placeholder and status bar show seconds ([tick_spinner L14583�
 
 ### 6. Tool done (`ToolDone`)
 
-[check_responses L13325–13424](../../crates/edgecrab-cli/src/app.rs):
+[check_responses L13325–13424](../../crates/lingshu-cli/src/app.rs):
 
 - Upgrades placeholder via `build_tool_done_line_width`
-- Terminal: `format_terminal_result` → `✓ 0  Compiling edgecrab v…`
+- Terminal: `format_terminal_result` → `✓ 0  Compiling lingshu v…`
 - `ToolProgressMode::Verbose`: extra detail lines
 - File-edit tools: optional diff lines
 - When `in_flight_tool_count` hits 0 → `AwaitingFirstToken` for next LLM call
 
 ### 7. Turn end (`Done`)
 
-[check_responses L13609–13656](../../crates/edgecrab-cli/src/app.rs):
+[check_responses L13609–13656](../../crates/lingshu-cli/src/app.rs):
 
 - `clear_active_request_state()`
 - TTFB hint if ≥1s
@@ -159,13 +159,13 @@ When **activity shelf is enabled** (default):
 
 When **shelf disabled** (legacy): in-flight placeholders follow `should_render_tool_call` as before.
 
-[should_render_in_flight_tool_in_transcript](../../crates/edgecrab-cli/src/app.rs): returns `false` when shelf enabled.
+[should_render_in_flight_tool_in_transcript](../../crates/lingshu-cli/src/app.rs): returns `false` when shelf enabled.
 
-Default: **`ToolProgressMode::Verbose`** ([config.rs](../../crates/edgecrab-core/src/config.rs)).
+Default: **`ToolProgressMode::Verbose`** ([config.rs](../../crates/lingshu-core/src/config.rs)).
 
 ## Status bar composition
 
-[render_status_bar L23975+](../../crates/edgecrab-cli/src/app.rs):
+[render_status_bar L23975+](../../crates/lingshu-cli/src/app.rs):
 
 | Element | Purpose |
 |---------|---------|
@@ -180,13 +180,13 @@ Default: **`ToolProgressMode::Verbose`** ([config.rs](../../crates/edgecrab-core
 | Active subagents chip | Delegation visibility |
 | Turn count, scroll hints | Navigation |
 
-During `ToolExec` ([L24068–24124](../../crates/edgecrab-cli/src/app.rs)): tool verb, icon, arg preview, elapsed, `^C=stop` after 10s.
+During `ToolExec` ([L24068–24124](../../crates/lingshu-cli/src/app.rs)): tool verb, icon, arg preview, elapsed, `^C=stop` after 10s.
 
 Compact variant for narrow/slow terminals: `render_compact_status_bar` (L23976–23978).
 
 ## Spinner / redraw loop
 
-[event_loop L31658+](../../crates/edgecrab-cli/src/app.rs):
+[event_loop L31658+](../../crates/lingshu-cli/src/app.rs):
 
 1. `check_responses()` (non-blocking)
 2. `tick_spinner()` every 80ms (250ms reduced-motion)
@@ -200,7 +200,7 @@ Reduced-motion: `animate_status_indicators = false` → static indicators + peri
 
 ### Foreground delegation (`delegate_task`)
 
-Same-turn sub-agent events ([check_responses L13426–13597](../../crates/edgecrab-cli/src/app.rs)):
+Same-turn sub-agent events ([check_responses L13426–13597](../../crates/lingshu-cli/src/app.rs)):
 
 - One running placeholder per sub-agent
 - `SubAgentReasoning` / `SubAgentToolExec` update in-place
@@ -208,7 +208,7 @@ Same-turn sub-agent events ([check_responses L13426–13597](../../crates/edgecr
 
 ### `/background` command
 
-Isolated agent ([app.rs ~L18357–18448](../../crates/edgecrab-cli/src/app.rs)):
+Isolated agent ([app.rs ~L18357–18448](../../crates/lingshu-cli/src/app.rs)):
 
 - Progress as **`OutputRole::System`** lines — can accumulate many
 - Not in-place; unlike foreground tool placeholders

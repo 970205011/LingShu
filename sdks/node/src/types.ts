@@ -1,4 +1,4 @@
-/** Type definitions for the EdgeCrab Node.js SDK. */
+/** Type definitions for the Lingshu Node.js SDK. */
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';

@@ -32,11 +32,11 @@ OpenAI-shaped JSON/SSE returned verbatim (no tool-schema translation in proxy)
 ## Local Client Auth
 
 Hermes: **any** Bearer on the client is accepted; the proxy replaces upstream auth.  
-EdgeCrab: requires `~/.edgecrab/proxy-token` (or `proxy.token_path`) — stricter same-machine policy.
+Lingshu: requires `~/.lingshu/proxy-token` (or `proxy.token_path`) — stricter same-machine policy.
 
-## Nous Parity Checklist (EdgeCrab `backend/nous/`)
+## Nous Parity Checklist (Lingshu `backend/nous/`)
 
-| Hermes behaviour | EdgeCrab |
+| Hermes behaviour | Lingshu |
 |------------------|----------|
 | Inference URL allowlist | `inference_url.rs` + `NOUS_INFERENCE_BASE_URL` |
 | Terminal refresh → quarantine state + pool | `quarantine.rs` |
@@ -46,22 +46,22 @@ EdgeCrab: requires `~/.edgecrab/proxy-token` (or `proxy.token_path`) — stricte
 
 ## xAI Parity Checklist
 
-| Hermes behaviour | EdgeCrab |
+| Hermes behaviour | Lingshu |
 |------------------|----------|
 | OIDC refresh | `backend/xai/refresh.rs` |
 | 429 → rotate credential pool | `backend/xai/adapter.rs` |
 | `/responses` route | forwarder + adapter base URL |
 
-## EdgeCrab vs Hermes (intentional deltas)
+## Lingshu vs Hermes (intentional deltas)
 
-| Topic | Hermes | EdgeCrab |
+| Topic | Hermes | Lingshu |
 |-------|--------|----------|
 | Default port | 8645 | 11434 (Ollama convention) |
 | Default `--provider` | `nous` | none (dual-mode); use `--provider` or `proxy.default_forward_upstream` |
 | CLI surface | `start` / `status` / `providers` | + `setup`, `enable`, `doctor`, `client`, `token`, TUI `/proxy` |
 | Mode B API-key bridge | not present | `wire/` + `LLMProvider` |
-| Provider OAuth login | `hermes auth add …` | Nous: `edgecrab auth add nous`; Grok: `edgecrab auth add grok` (024) |
+| Provider OAuth login | `hermes auth add …` | Nous: `lingshu auth add nous`; Grok: `lingshu auth add grok` (024) |
 
 ## Cross-References
 
-- [001-overview.md](001-overview.md) · [003-edgecrab-current-state.md](003-edgecrab-current-state.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
+- [001-overview.md](001-overview.md) · [003-lingshu-current-state.md](003-lingshu-current-state.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)

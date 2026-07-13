@@ -26,7 +26,7 @@
 
 ## B. Model swap (NOT called `/handoff` in Hermes)
 
-Hermes has `/model` hot-swap and **fallback provider** activation — no user-visible brief, no `/handoff model` command. EdgeCrab's **`/transfer-model`** is an intentional enhancement documented separately in this folder.
+Hermes has `/model` hot-swap and **fallback provider** activation — no user-visible brief, no `/handoff model` command. Lingshu's **`/transfer-model`** is an intentional enhancement documented separately in this folder.
 
 | Concern | Hermes file |
 |---------|-------------|

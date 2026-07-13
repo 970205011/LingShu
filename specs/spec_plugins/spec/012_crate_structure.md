@@ -1,4 +1,4 @@
-# edgecrab-plugins Crate Structure
+# lingshu-plugins Crate Structure
 
 **Status:** PROPOSED  
 **Version:** 0.1.0  
@@ -9,18 +9,18 @@
 
 ## 1. Overview
 
-The `edgecrab-plugins` crate is a new workspace member.
+The `lingshu-plugins` crate is a new workspace member.
 
 ```
-edgecrab/
+lingshu/
   crates/
-    edgecrab-types/        (no change)
-    edgecrab-security/     (no change)
-    edgecrab-state/        (no change)
-    edgecrab-tools/        (small additions: plugin_manage tool)
-    edgecrab-core/         (small additions: PluginRegistry trait field in AgentBuilder)
-    edgecrab-cli/          (small additions: /plugins command handlers)
-    edgecrab-plugins/      ← NEW
+    lingshu-types/        (no change)
+    lingshu-security/     (no change)
+    lingshu-state/        (no change)
+    lingshu-tools/        (small additions: plugin_manage tool)
+    lingshu-core/         (small additions: PluginRegistry trait field in AgentBuilder)
+    lingshu-cli/          (small additions: /plugins command handlers)
+    lingshu-plugins/      ← NEW
       Cargo.toml
       src/
         lib.rs
@@ -49,17 +49,17 @@ edgecrab/
 
 ```toml
 [package]
-name    = "edgecrab-plugins"
+name    = "lingshu-plugins"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.86.0"
 license = "Apache-2.0"
-description = "Plugin system for the EdgeCrab agent"
+description = "Plugin system for the Lingshu agent"
 
 [dependencies]
 # Workspace deps (from root Cargo.toml)
-edgecrab-types    = { path = "../edgecrab-types" }
-edgecrab-security = { path = "../edgecrab-security" }
+lingshu-types    = { path = "../lingshu-types" }
+lingshu-security = { path = "../lingshu-security" }
 
 tokio         = { workspace = true, features = ["full"] }
 serde         = { workspace = true, features = ["derive"] }
@@ -75,7 +75,7 @@ toml          = "0.8"
 # Subprocess management
 tokio-pipe    = "0.2"       # async stdin/stdout wrappers
 
-# SQLite (re-use same version as edgecrab-state)
+# SQLite (re-use same version as lingshu-state)
 rusqlite      = { version = "0.31", features = ["bundled", "column_decltype"] }
 r2d2          = "0.8"
 r2d2_sqlite   = "0.24"
@@ -112,18 +112,18 @@ Add to root `Cargo.toml`:
 # Cargo.toml (workspace root)
 [workspace]
 members = [
-    "crates/edgecrab-types",
-    "crates/edgecrab-security",
-    "crates/edgecrab-state",
-    "crates/edgecrab-cron",
-    "crates/edgecrab-lsp",
-    "crates/edgecrab-tools",
-    "crates/edgecrab-core",
-    "crates/edgecrab-cli",
-    "crates/edgecrab-gateway",
-    "crates/edgecrab-acp",
-    "crates/edgecrab-migrate",
-    "crates/edgecrab-plugins",     # ← ADD THIS
+    "crates/lingshu-types",
+    "crates/lingshu-security",
+    "crates/lingshu-state",
+    "crates/lingshu-cron",
+    "crates/lingshu-lsp",
+    "crates/lingshu-tools",
+    "crates/lingshu-core",
+    "crates/lingshu-cli",
+    "crates/lingshu-gateway",
+    "crates/lingshu-acp",
+    "crates/lingshu-migrate",
+    "crates/lingshu-plugins",     # ← ADD THIS
 ]
 ```
 
@@ -132,21 +132,21 @@ members = [
 ## 3. Crate Dependency Graph
 
 ```
-edgecrab-types     (no deps — imported by all)
+lingshu-types     (no deps — imported by all)
        │
-edgecrab-security  (types only)
+lingshu-security  (types only)
        │
-edgecrab-plugins   (types + security)
+lingshu-plugins   (types + security)
        │
-edgecrab-tools     (types + security + plugins [for plugin_manage tool])
+lingshu-tools     (types + security + plugins [for plugin_manage tool])
        │
-edgecrab-core      (tools + state + security + types + plugins)
+lingshu-core      (tools + state + security + types + plugins)
        │
-edgecrab-cli, edgecrab-gateway, edgecrab-acp
+lingshu-cli, lingshu-gateway, lingshu-acp
 ```
 
-`edgecrab-plugins` does NOT depend on `edgecrab-tools` or `edgecrab-core`.
-This avoids circular dependencies — `edgecrab-core` can `impl PluginRegistry` for the concrete type.
+`lingshu-plugins` does NOT depend on `lingshu-tools` or `lingshu-core`.
+This avoids circular dependencies — `lingshu-core` can `impl PluginRegistry` for the concrete type.
 
 ---
 
@@ -157,7 +157,7 @@ This avoids circular dependencies — `edgecrab-core` can `impl PluginRegistry` 
 Public re-exports; the API surface of the crate.
 
 ```rust
-// edgecrab-plugins/src/lib.rs
+// lingshu-plugins/src/lib.rs
 
 pub mod config;
 pub mod error;
@@ -183,7 +183,7 @@ pub use hub::HubClient;
 Config structs as defined in [011_config_schema].
 
 ```rust
-// edgecrab-plugins/src/config.rs
+// lingshu-plugins/src/config.rs
 // All struct definitions from spec 011
 // No logic — pure data with serde Deserialize/Serialize
 ```
@@ -193,7 +193,7 @@ Config structs as defined in [011_config_schema].
 All plugin error variants in one enum.
 
 ```rust
-// edgecrab-plugins/src/error.rs
+// lingshu-plugins/src/error.rs
 
 #[derive(Debug, thiserror::Error)]
 pub enum PluginError {
@@ -255,7 +255,7 @@ pub enum PluginError {
 TOML manifest deserialization.
 
 ```rust
-// edgecrab-plugins/src/manifest.rs
+// lingshu-plugins/src/manifest.rs
 
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 pub struct PluginManifest {
@@ -287,7 +287,7 @@ impl PluginManifest {
 `PluginRegistry` trait + `DefaultPluginRegistry` as defined in [007_registry].
 
 ```rust
-// edgecrab-plugins/src/registry.rs
+// lingshu-plugins/src/registry.rs
 // Full implementation per spec 007
 ```
 
@@ -304,7 +304,7 @@ Key items:
 SQLite persistence for plugin state.
 
 ```rust
-// edgecrab-plugins/src/db.rs
+// lingshu-plugins/src/db.rs
 
 const SCHEMA: &str = r#"
 CREATE TABLE IF NOT EXISTS plugins (
@@ -331,7 +331,7 @@ pub struct PluginDb {
 
 impl PluginDb {
     pub fn open(home: &Path) -> Result<Self, PluginError> {
-        let path = home.join(".edgecrab/plugins/registry.db");
+        let path = home.join(".lingshu/plugins/registry.db");
         std::fs::create_dir_all(path.parent().unwrap())?;
         let manager = r2d2_sqlite::SqliteConnectionManager::file(&path);
         let pool = r2d2::Pool::new(manager)?;
@@ -347,7 +347,7 @@ impl PluginDb {
 Hub discovery client as defined in [009_discovery_hub].
 
 ```rust
-// edgecrab-plugins/src/hub.rs
+// lingshu-plugins/src/hub.rs
 pub struct HubClient { ... }
 pub struct HubIndex { ... }
 pub struct PluginSearchResult { ... }
@@ -358,7 +358,7 @@ pub struct PluginSearchResult { ... }
 HostApiRouter as defined in [008_host_api].
 
 ```rust
-// edgecrab-plugins/src/host_api.rs
+// lingshu-plugins/src/host_api.rs
 pub struct HostApiRouter { ... }
 pub struct HostApiError { ... }
 ```
@@ -368,7 +368,7 @@ pub struct HostApiError { ... }
 Append-only audit log as defined in [006_security].
 
 ```rust
-// edgecrab-plugins/src/audit.rs
+// lingshu-plugins/src/audit.rs
 
 const MAX_LOG_SIZE: u64 = 10 * 1024 * 1024; // 10 MiB
 
@@ -396,18 +396,18 @@ pub struct AuditEntry {
 
 ### 4.10 `security/mod.rs` + `security/scanner.rs` + `security/patterns.rs`
 
-Extends `edgecrab-security` with plugin-specific scanning.
+Extends `lingshu-security` with plugin-specific scanning.
 
 ```rust
-// edgecrab-plugins/src/security/mod.rs
+// lingshu-plugins/src/security/mod.rs
 pub use scanner::{PluginSecurityScanner, ScanReport};
 pub use patterns::PLUGIN_PATTERNS;
 
-// edgecrab-plugins/src/security/scanner.rs
+// lingshu-plugins/src/security/scanner.rs
 //   Wraps skills_guard.rs patterns + adds plugin-specific patterns
 //   ScanResult contains severity-aggregated Verdict + Vec<Finding>
 
-// edgecrab-plugins/src/security/patterns.rs
+// lingshu-plugins/src/security/patterns.rs
 //   Full pattern catalog from spec 006, plus:
 //   - plugin_manifest patterns (detect dangerous capability declarations in plugin.toml)
 //   - tool_schema patterns (detect excessive permission requests in tool schemas)
@@ -418,7 +418,7 @@ pub use patterns::PLUGIN_PATTERNS;
 The `Plugin` trait + `PluginKind` enum + `PluginState` enum.
 
 ```rust
-// edgecrab-plugins/src/kinds/mod.rs
+// lingshu-plugins/src/kinds/mod.rs
 
 #[async_trait::async_trait]
 pub trait Plugin: Send + Sync {
@@ -505,7 +505,7 @@ pub struct ScriptPlugin {
 
 ## 5. Public API Checklist
 
-The following items are the ONLY public exports that `edgecrab-core` and `edgecrab-cli` need:
+The following items are the ONLY public exports that `lingshu-core` and `lingshu-cli` need:
 
 ```
 PluginRegistry (trait)

@@ -6,10 +6,10 @@ Status: accepted
 
 Cross-reference sources:
 
-- CLI definitions: [`crates/edgecrab-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/cli_args.rs)
-- Binary dispatch: [`crates/edgecrab-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/main.rs)
-- Runtime loading: [`crates/edgecrab-cli/src/runtime.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/runtime.rs)
-- User docs: [`docs/005_cli/001_cli_architecture.md`](/Users/raphaelmansuy/Github/03-working/edgecrab/docs/005_cli/001_cli_architecture.md)
+- CLI definitions: [`crates/lingshu-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/cli_args.rs)
+- Binary dispatch: [`crates/lingshu-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/main.rs)
+- Runtime loading: [`crates/lingshu-cli/src/runtime.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/runtime.rs)
+- User docs: [`docs/005_cli/001_cli_architecture.md`](/Users/raphaelmansuy/Github/03-working/lingshu/docs/005_cli/001_cli_architecture.md)
 
 Legend:
 
@@ -21,9 +21,9 @@ Legend:
 
 | Surface | Previous | Current | Notes |
 |---|---|---|---|
-| `edgecrab --help` | green | green | Clap tree is complete and executable from the built binary. |
-| `edgecrab --version` | green | green | Short version output is correct and stable. |
-| `edgecrab version` | yellow | green | Provider inventory now comes from the model catalog instead of a stale hardcoded list. |
+| `lingshu --help` | green | green | Clap tree is complete and executable from the built binary. |
+| `lingshu --version` | green | green | Short version output is correct and stable. |
+| `lingshu version` | yellow | green | Provider inventory now comes from the model catalog instead of a stale hardcoded list. |
 | Global modifiers `--model`, `--toolset`, `--session`, `--continue`, `--resume`, `--quiet`, `--config`, `--debug`, `--no-banner`, `--worktree`, `--skill`, `--profile` | yellow | green | `--config` now rebases the effective runtime home coherently for binary commands. |
 
 ## Top-Level Subcommands
@@ -55,5 +55,5 @@ Legend:
 ## Remaining Recommendations
 
 1. Add snapshot-style tests for clap help output so wording drift is caught automatically.
-2. Add a machine-readable `edgecrab version --json` mode if external automation becomes a primary use case.
+2. Add a machine-readable `lingshu version --json` mode if external automation becomes a primary use case.
 3. Consider a richer `status` output that distinguishes active vs available toolsets explicitly.

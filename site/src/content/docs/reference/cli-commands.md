@@ -1,59 +1,59 @@
 ---
 title: CLI Commands
-description: Complete reference for all edgecrab CLI subcommands and global flags. Install via npm, pip, or cargo. Grounded in crates/edgecrab-cli/src/cli_args.rs.
+description: Complete reference for all lingshu CLI subcommands and global flags. Install via npm, pip, or cargo. Grounded in crates/lingshu-cli/src/cli_args.rs.
 sidebar:
   order: 1
 ---
 
 All flags, subcommands, and arguments are sourced directly from
-`crates/edgecrab-cli/src/cli_args.rs`. Run `edgecrab --help` or
-`edgecrab <subcommand> --help` for live output at any time.
+`crates/lingshu-cli/src/cli_args.rs`. Run `lingshu --help` or
+`lingshu <subcommand> --help` for live output at any time.
 
-Hermes-parity note: EdgeCrab now exposes Hermes-style entrypoints such as
+Hermes-parity note: Lingshu now exposes Hermes-style entrypoints such as
 `chat`, `model`, `auth`, `login`, `logout`, `webhook`, `insights`, `dump`,
 `logs`, `pairing`, `memory`, `honcho`, `claw`, and `uninstall` directly on
-the CLI, while still preserving EdgeCrab-native families like `plugins`,
-`mcp`, and `profiles`. For slash-first flows, `edgecrab slash <command...>`
+the CLI, while still preserving Lingshu-native families like `plugins`,
+`mcp`, and `profiles`. For slash-first flows, `lingshu slash <command...>`
 is the generic DRY bridge into the same TUI command registry used by `/help`.
 
 ---
 
 ## Installing the CLI
 
-EdgeCrab can be installed via **npm**, **pip (PyPI)**, or **cargo** — pick whatever fits your environment.
+Lingshu can be installed via **npm**, **pip (PyPI)**, or **cargo** — pick whatever fits your environment.
 No Rust toolchain is needed for the npm or pip methods.
 
 ### npm
 
 ```bash
-# Global install — adds `edgecrab` to your PATH
-npm install -g edgecrab-cli
+# Global install — adds `lingshu` to your PATH
+npm install -g lingshu-cli
 
 # Use without a global install
-npx edgecrab-cli setup
-npx edgecrab-cli "summarise the git log for today"
+npx lingshu-cli setup
+npx lingshu-cli "summarise the git log for today"
 ```
 
 ### pip / PyPI
 
 ```bash
-pip install edgecrab-cli
+pip install lingshu-cli
 
 # Isolated install with pipx (recommended)
-pipx install edgecrab-cli
+pipx install lingshu-cli
 ```
 
 ### cargo (compile from source)
 
 ```bash
-cargo install edgecrab-cli
+cargo install lingshu-cli
 ```
 
 ### Verify Installation
 
 ```bash
-edgecrab version
-# EdgeCrab v<current-version>
+lingshu version
+# Lingshu v<current-version>
 # Rust 1.86.0
 #
 # Supported providers (from model catalog):
@@ -79,7 +79,7 @@ edgecrab version
 ## Command Map
 
 ```
-edgecrab [GLOBAL FLAGS] [PROMPT]   -- interactive TUI (default)
+lingshu [GLOBAL FLAGS] [PROMPT]   -- interactive TUI (default)
   |
   +-- chat [PROMPT...]             -- Hermes-compatible chat entrypoint
   +-- model                        -- open the interactive model picker
@@ -129,14 +129,14 @@ edgecrab [GLOBAL FLAGS] [PROMPT]   -- interactive TUI (default)
   +-- gateway  <sub>               -- messaging gateway daemon
   +-- webhook  <sub>               -- dynamic webhook subscriptions
   +-- completion <shell>           -- shell tab-completion script
-  +-- uninstall                    -- remove EdgeCrab-managed local artifacts
+  +-- uninstall                    -- remove Lingshu-managed local artifacts
 ```
 
 ---
 
 ## Global Flags
 
-These flags are accepted by `edgecrab` and by most subcommands (`global = true`
+These flags are accepted by `lingshu` and by most subcommands (`global = true`
 in clap):
 
 | Flag | Short | Description |
@@ -148,7 +148,7 @@ in clap):
 | `--continue [title]` | `-C` | Resume the most-recent CLI session (optionally by title) |
 | `--resume <id-or-title>` | `-r` | Resume a session by ID or title with fuzzy resolution |
 | `--quiet` | `-q` | Suppress TUI; print only final response (pipe-friendly) |
-| `--config <path>` | `-c` | Use alternate config file instead of `~/.edgecrab/config.yaml` |
+| `--config <path>` | `-c` | Use alternate config file instead of `~/.lingshu/config.yaml` |
 | `--debug` | | Enable debug logging (`RUST_LOG=debug`) |
 | `--no-banner` | | Skip the startup ASCII art banner |
 | `--yolo` | | Start the session with dangerous-command approvals bypassed |
@@ -165,91 +165,91 @@ in clap):
 ## Running the Agent
 
 ```bash
-edgecrab                                    # Interactive TUI
-edgecrab chat                               # Same runtime, Hermes-style entrypoint
-edgecrab "summarise the git log"            # One-shot with initial message
-edgecrab -q "explain this codebase"         # Quiet/pipe mode
-edgecrab -C                                 # Continue the last session
-edgecrab -C "my project"                    # Continue session by title
-edgecrab -r abc123 "add more tests"         # Resume session abc123
-edgecrab -w "refactor auth module"          # New isolated worktree
-edgecrab -S security-audit "audit payment"  # Preload a skill
-edgecrab --model openai/gpt-5               # Override model
-edgecrab --toolset coding "write tests"     # Use 'coding' toolset only
-edgecrab --yolo "fix the build fast"        # Disable dangerous-command approval prompts
+lingshu                                    # Interactive TUI
+lingshu chat                               # Same runtime, Hermes-style entrypoint
+lingshu "summarise the git log"            # One-shot with initial message
+lingshu -q "explain this codebase"         # Quiet/pipe mode
+lingshu -C                                 # Continue the last session
+lingshu -C "my project"                    # Continue session by title
+lingshu -r abc123 "add more tests"         # Resume session abc123
+lingshu -w "refactor auth module"          # New isolated worktree
+lingshu -S security-audit "audit payment"  # Preload a skill
+lingshu --model openai/gpt-5               # Override model
+lingshu --toolset coding "write tests"     # Use 'coding' toolset only
+lingshu --yolo "fix the build fast"        # Disable dangerous-command approval prompts
 ```
 
-`edgecrab model` launches the normal TUI and opens the `/model` selector immediately.
+`lingshu model` launches the normal TUI and opens the `/model` selector immediately.
 It is intentionally not a separate model-management codepath.
 
-`edgecrab slash ...` uses the same command parsing and handlers as the in-session
+`lingshu slash ...` uses the same command parsing and handlers as the in-session
 slash surface. Examples:
 
 ```bash
-edgecrab slash insights 7
-edgecrab slash btw "summarize this branch before I merge it"
-edgecrab slash profile
+lingshu slash insights 7
+lingshu slash btw "summarize this branch before I merge it"
+lingshu slash profile
 ```
 
 High-frequency Hermes flows also have thin top-level wrappers that forward into
 the same slash handlers:
 
 ```bash
-edgecrab new
-edgecrab btw "quick side question"
-edgecrab prompt clear
-edgecrab reasoning high
-edgecrab reload-mcp
+lingshu new
+lingshu btw "quick side question"
+lingshu prompt clear
+lingshu reasoning high
+lingshu reload-mcp
 ```
 
 ---
 
-## `edgecrab setup`
+## `lingshu setup`
 
 Interactive first-run wizard. Re-run to reconfigure.
 
 ```bash
-edgecrab setup                  # Full interactive wizard
-edgecrab setup model            # Model and provider section only
-edgecrab setup tools            # Toolsets configuration only
-edgecrab setup gateway          # Messaging platforms only
-edgecrab setup agent            # Agent personality and memory only
-edgecrab setup --force          # Overwrite existing config from scratch
+lingshu setup                  # Full interactive wizard
+lingshu setup model            # Model and provider section only
+lingshu setup tools            # Toolsets configuration only
+lingshu setup gateway          # Messaging platforms only
+lingshu setup agent            # Agent personality and memory only
+lingshu setup --force          # Overwrite existing config from scratch
 ```
 
 The wizard detects API keys from the environment, lets you choose a
-provider, and writes `~/.edgecrab/config.yaml`. On a fresh install it also
+provider, and writes `~/.lingshu/config.yaml`. On a fresh install it also
 detects OpenClaw homes and offers to import them before proceeding.
 
 ---
 
-## `edgecrab doctor`
+## `lingshu doctor`
 
 Full diagnostic health check — no flags required.
 
 ---
 
-## `edgecrab update`
+## `lingshu update`
 
 Check the latest release and apply the update through the install channel that
-owns the current EdgeCrab binary.
+owns the current Lingshu binary.
 
 ```bash
-edgecrab update          # check and apply when supported
-edgecrab update --check  # report only
+lingshu update          # check and apply when supported
+lingshu update --check  # report only
 ```
 
 Channel behavior:
 
-- npm: `npm install -g edgecrab-cli@<latest>`
-- pipx: `pipx upgrade edgecrab-cli`
-- pip: `python -m pip install --upgrade edgecrab-cli==<latest>`
-- cargo: `cargo install edgecrab-cli --locked --force --version <latest>`
-- brew: `brew update && brew upgrade edgecrab`
+- npm: `npm install -g lingshu-cli@<latest>`
+- pipx: `pipx upgrade lingshu-cli`
+- pip: `python -m pip install --upgrade lingshu-cli==<latest>`
+- cargo: `cargo install lingshu-cli --locked --force --version <latest>`
+- brew: `brew update && brew upgrade lingshu`
 - source/manual binary: print safe manual guidance
 
 ```bash
-edgecrab doctor
+lingshu doctor
 ```
 
 Checks:
@@ -265,20 +265,20 @@ Checks:
 
 ---
 
-## `edgecrab migrate`
+## `lingshu migrate`
 
-One-way import from `~/.hermes/` (hermes-agent) into `~/.edgecrab/`.
+One-way import from `~/.hermes/` (hermes-agent) into `~/.lingshu/`.
 
 ```bash
-edgecrab migrate            # Live migration
-edgecrab migrate --dry-run  # Preview without writing any files
-edgecrab migrate --source /path/to/.hermes
+lingshu migrate            # Live migration
+lingshu migrate --dry-run  # Preview without writing any files
+lingshu migrate --source /path/to/.hermes
 ```
 
 What is imported:
 
 ```
-Source (~/.hermes/)          Destination (~/.edgecrab/)
+Source (~/.hermes/)          Destination (~/.lingshu/)
 ------------------------------------------------------------
 config.yaml             -->  config.yaml
 memories/               -->  memories/
@@ -291,126 +291,126 @@ silently overwritten.
 
 ---
 
-## `edgecrab version`
+## `lingshu version`
 
 Print build info and supported providers.
 
 ```bash
-edgecrab version
-# EdgeCrab v<current-version>
+lingshu version
+# Lingshu v<current-version>
 # Rust 1.86.0
 # ...providers listed as above...
 
-edgecrab --version
-# edgecrab <current-version>
+lingshu --version
+# lingshu <current-version>
 ```
 
 ---
 
-## `edgecrab status`
+## `lingshu status`
 
 High-level runtime status: active profile, model, gateway, and session
 count.
 
 ```bash
-edgecrab status
+lingshu status
 ```
 
 ---
 
-## `edgecrab dump`
+## `lingshu dump`
 
 Print a support-friendly runtime snapshot: version, active profile, key paths,
 provider model, gateway state, and optional local inventory counts.
 
 ```bash
-edgecrab dump
-edgecrab dump --all
+lingshu dump
+lingshu dump --all
 ```
 
 ---
 
-## `edgecrab logs`
+## `lingshu logs`
 
-Inspect log files under `~/.edgecrab/logs/`.
+Inspect log files under `~/.lingshu/logs/`.
 
 Inside the TUI, `/log` opens a split-pane browser for the same directory. It live-follows by default, `F` toggles follow mode, `Enter` opens the selected file in the inspector, and `1-5` persist the default log level.
 
 ```bash
-edgecrab logs list
-edgecrab logs path
-edgecrab logs path gateway
-edgecrab logs show gateway --lines 200
-edgecrab logs tail gateway
+lingshu logs list
+lingshu logs path
+lingshu logs path gateway
+lingshu logs show gateway --lines 200
+lingshu logs tail gateway
 ```
 
 ---
 
-## `edgecrab pairing`
+## `lingshu pairing`
 
 Manage gateway pairing approvals and the approved-user list.
 
 ```bash
-edgecrab pairing list
-edgecrab pairing list --pending
-edgecrab pairing approve <platform> <code>
-edgecrab pairing revoke <platform> <user-id>
-edgecrab pairing clear-pending --platform telegram
+lingshu pairing list
+lingshu pairing list --pending
+lingshu pairing approve <platform> <code>
+lingshu pairing revoke <platform> <user-id>
+lingshu pairing clear-pending --platform telegram
 ```
 
 ---
 
-## `edgecrab memory`
+## `lingshu memory`
 
-Inspect or edit persistent memory files stored under `~/.edgecrab/memories/`.
+Inspect or edit persistent memory files stored under `~/.lingshu/memories/`.
 
 ```bash
-edgecrab memory show
-edgecrab memory show user
-edgecrab memory edit memory
-edgecrab memory path
+lingshu memory show
+lingshu memory show user
+lingshu memory edit memory
+lingshu memory path
 ```
 
 ---
 
-## `edgecrab honcho`
+## `lingshu honcho`
 
-Hermes-compatible Honcho control plane for EdgeCrab's local user-model store.
-EdgeCrab keeps the local JSON store as the source of truth and can optionally
+Hermes-compatible Honcho control plane for Lingshu's local user-model store.
+Lingshu keeps the local JSON store as the source of truth and can optionally
 enable cloud-sync style behavior through config.
 
 ```bash
-edgecrab honcho status
-edgecrab honcho setup
-edgecrab honcho setup --cloud-sync
-edgecrab honcho mode
-edgecrab honcho mode local
-edgecrab honcho tokens --context 12 --write-frequency 4
-edgecrab honcho list
-edgecrab honcho search rust
-edgecrab honcho add preference "prefers terse code review findings"
-edgecrab honcho remove <id-prefix>
-edgecrab honcho identity ./SOUL.md
-edgecrab honcho path
+lingshu honcho status
+lingshu honcho setup
+lingshu honcho setup --cloud-sync
+lingshu honcho mode
+lingshu honcho mode local
+lingshu honcho tokens --context 12 --write-frequency 4
+lingshu honcho list
+lingshu honcho search rust
+lingshu honcho add preference "prefers terse code review findings"
+lingshu honcho remove <id-prefix>
+lingshu honcho identity ./SOUL.md
+lingshu honcho path
 ```
 
 ---
 
-## `edgecrab claw`
+## `lingshu claw`
 
-Hermes-compatible OpenClaw migration entrypoint. This imports the EdgeCrab-native
+Hermes-compatible OpenClaw migration entrypoint. This imports the Lingshu-native
 subset of an OpenClaw home directory and archives the unsupported remainder for
-manual review under `~/.edgecrab/migration/openclaw/`.
+manual review under `~/.lingshu/migration/openclaw/`.
 
 ```bash
-edgecrab claw migrate
-edgecrab claw migrate --dry-run
-edgecrab claw migrate --preset user-data
-edgecrab claw migrate --migrate-secrets
-edgecrab claw migrate --overwrite
-edgecrab claw migrate --source /path/to/.openclaw
-edgecrab claw migrate --workspace-target /absolute/workspace
-edgecrab claw migrate --skill-conflict rename
+lingshu claw migrate
+lingshu claw migrate --dry-run
+lingshu claw migrate --preset user-data
+lingshu claw migrate --migrate-secrets
+lingshu claw migrate --overwrite
+lingshu claw migrate --source /path/to/.openclaw
+lingshu claw migrate --workspace-target /absolute/workspace
+lingshu claw migrate --skill-conflict rename
 ```
 
 Key flags:
@@ -429,7 +429,7 @@ Imported directly:
 
 - `SOUL.md`
 - `MEMORY.md` / `USER.md`
-- workspace and shared skills into `~/.edgecrab/skills/openclaw-imports/`
+- workspace and shared skills into `~/.lingshu/skills/openclaw-imports/`
 - `command_allowlist.json`
 - messaging `.env` keys such as Telegram / Discord / Slack / Signal allowlists
 - allowlisted provider secrets
@@ -437,119 +437,119 @@ Imported directly:
 
 Archived for manual review:
 
-- gateway/session/browser/approval/skills-registry/ui/logging config that does not map 1:1 to EdgeCrab
+- gateway/session/browser/approval/skills-registry/ui/logging config that does not map 1:1 to Lingshu
 - supplemental workspace docs such as `IDENTITY.md`, `TOOLS.md`, `HEARTBEAT.md`, `BOOTSTRAP.md`
 
 ---
 
-## `edgecrab insights`
+## `lingshu insights`
 
 Read historical analytics from the session database.
 
 ```bash
-edgecrab insights
-edgecrab insights --days 7
+lingshu insights
+lingshu insights --days 7
 ```
 
-## `edgecrab whatsapp`
+## `lingshu whatsapp`
 
 Pair and configure the WhatsApp bridge interactively.
 
 ```bash
-edgecrab whatsapp
+lingshu whatsapp
 ```
 
 ---
 
-## `edgecrab acp`
+## `lingshu acp`
 
 Run the ACP stdio server for editor integration, or generate workspace-local
 VS Code onboarding files.
 
 ```bash
-edgecrab acp
-edgecrab acp init
-edgecrab acp init --workspace /path/to/repo
-edgecrab acp init --force
+lingshu acp
+lingshu acp init
+lingshu acp init --workspace /path/to/repo
+lingshu acp init --force
 ```
 
-`edgecrab acp init` creates `.edgecrab/acp_registry/agent.json` and
+`lingshu acp init` creates `.lingshu/acp_registry/agent.json` and
 `.vscode/settings.json` in the target workspace. This removes the manual
 `registryDir` setup that Hermes still requires.
 
 ---
 
-## `edgecrab completion`
+## `lingshu completion`
 
 Generate shell tab-completion scripts. Output the script and source it
 in your shell's init file.
 
 ```bash
-edgecrab completion bash >> ~/.bashrc
-edgecrab completion zsh  >> ~/.zshrc
+lingshu completion bash >> ~/.bashrc
+lingshu completion zsh  >> ~/.zshrc
 ```
 
 ---
 
-## `edgecrab profile`
+## `lingshu profile`
 
 Manage named profiles. Each profile gets its own isolated home
-directory under `~/.edgecrab/profiles/<name>/` with its own config,
+directory under `~/.lingshu/profiles/<name>/` with its own config,
 SOUL, memory, skills, plugins, hooks, MCP tokens, and SQLite session
-store. EdgeCrab seeds bundled starter profiles (`work`, `research`,
+store. Lingshu seeds bundled starter profiles (`work`, `research`,
 `homelab`) automatically on normal startup and profile commands.
 
 ```bash
-edgecrab profile list                              # List all profiles
-edgecrab profile create <name>                     # Create a new profile
-edgecrab profile create <name> --clone             # Clone current profile (config, .env, SOUL.md)
-edgecrab profile create <name> --clone-all         # Clone everything including memories/sessions
-edgecrab profile create <name> --clone-from other  # Clone from a specific profile
-edgecrab profile use <name>                        # Switch sticky default profile
-edgecrab profile show [name]                       # Show a named profile, or print the active profile + home if omitted
-edgecrab profile alias <name>                      # Generate a shell wrapper alias
-edgecrab profile alias <name> --name myalias       # Alias with a custom name
-edgecrab profile alias <name> --remove             # Remove the shell alias
-edgecrab profile rename <old> <new>                # Rename a profile
-edgecrab profile export <name>                     # Export profile as tar.gz archive
-edgecrab profile export <name> -o ./backup.tar.gz  # Export to a specific path
-edgecrab profile import ./backup.tar.gz            # Import a profile archive
-edgecrab profile delete <name>                     # Delete a profile (requires confirm or -y)
+lingshu profile list                              # List all profiles
+lingshu profile create <name>                     # Create a new profile
+lingshu profile create <name> --clone             # Clone current profile (config, .env, SOUL.md)
+lingshu profile create <name> --clone-all         # Clone everything including memories/sessions
+lingshu profile create <name> --clone-from other  # Clone from a specific profile
+lingshu profile use <name>                        # Switch sticky default profile
+lingshu profile show [name]                       # Show a named profile, or print the active profile + home if omitted
+lingshu profile alias <name>                      # Generate a shell wrapper alias
+lingshu profile alias <name> --name myalias       # Alias with a custom name
+lingshu profile alias <name> --remove             # Remove the shell alias
+lingshu profile rename <old> <new>                # Rename a profile
+lingshu profile export <name>                     # Export profile as tar.gz archive
+lingshu profile export <name> -o ./backup.tar.gz  # Export to a specific path
+lingshu profile import ./backup.tar.gz            # Import a profile archive
+lingshu profile delete <name>                     # Delete a profile (requires confirm or -y)
 ```
 
-Running `edgecrab -p <name> "prompt"` overrides the sticky profile
+Running `lingshu -p <name> "prompt"` overrides the sticky profile
 for a single invocation without changing the default.
 
 ---
 
-## `edgecrab sessions`
+## `lingshu sessions`
 
 Manage conversation history stored in the SQLite state database.
 
 ```bash
-edgecrab sessions list                            # List recent sessions (newest first)
-edgecrab sessions browse                          # Browse sessions interactively
-edgecrab sessions browse --query <term>           # Full-text search via FTS5
-edgecrab sessions delete <id>                     # Delete a session
-edgecrab sessions rename <id> <new-title>         # Rename a session
-edgecrab sessions export <id> [--format jsonl]    # Export: markdown (default) or jsonl
-edgecrab sessions prune --older-than 30           # Delete sessions older than N days
-edgecrab sessions stats                           # Show session statistics (counts, DB size)
+lingshu sessions list                            # List recent sessions (newest first)
+lingshu sessions browse                          # Browse sessions interactively
+lingshu sessions browse --query <term>           # Full-text search via FTS5
+lingshu sessions delete <id>                     # Delete a session
+lingshu sessions rename <id> <new-title>         # Rename a session
+lingshu sessions export <id> [--format jsonl]    # Export: markdown (default) or jsonl
+lingshu sessions prune --older-than 30           # Delete sessions older than N days
+lingshu sessions stats                           # Show session statistics (counts, DB size)
 ```
 
 ---
 
-## `edgecrab config`
+## `lingshu config`
 
-Inspect and modify `~/.edgecrab/config.yaml` without opening a text
+Inspect and modify `~/.lingshu/config.yaml` without opening a text
 editor.
 
 ```bash
-edgecrab config show                         # Print active config as YAML
-edgecrab config edit                         # Open in $EDITOR
-edgecrab config set <key> <value>            # Set a config key (dotted path)
-edgecrab config path                         # Print path to config.yaml
-edgecrab config env-path                     # Print path to .env
+lingshu config show                         # Print active config as YAML
+lingshu config edit                         # Open in $EDITOR
+lingshu config set <key> <value>            # Set a config key (dotted path)
+lingshu config path                         # Print path to config.yaml
+lingshu config env-path                     # Print path to .env
 ```
 
 Key path examples: `model.default_model`, `tools.enabled_toolsets`,
@@ -557,36 +557,36 @@ Key path examples: `model.default_model`, `tools.enabled_toolsets`,
 
 ---
 
-## `edgecrab tools`
+## `lingshu tools`
 
 Inspect registered tools and toolset composition. Useful for debugging
 toolset configuration.
 
 ```bash
-edgecrab tools list                          # List all registered tools and toolsets
-edgecrab tools enable <toolset>              # Enable a toolset in config.yaml
-edgecrab tools disable <toolset>             # Disable a toolset in config.yaml
+lingshu tools list                          # List all registered tools and toolsets
+lingshu tools enable <toolset>              # Enable a toolset in config.yaml
+lingshu tools disable <toolset>             # Disable a toolset in config.yaml
 ```
 
 ---
 
-## `edgecrab mcp`
+## `lingshu mcp`
 
 Manage external MCP (Model Context Protocol) servers. Includes a curated preset catalogue for one-command server setup.
 
 ```bash
-edgecrab mcp list                         # List configured MCP servers
-edgecrab mcp search                       # Browse the curated MCP preset catalogue
-edgecrab mcp search github                # Search presets matching "github"
-edgecrab mcp view <preset>                # Show details for a curated preset
-edgecrab mcp install <preset>             # Install a preset into config.yaml
-edgecrab mcp install filesystem --path /tmp  # Install with path override
-edgecrab mcp test                         # Probe all configured servers (connectivity + tool count)
-edgecrab mcp test <name>                  # Probe a specific server
-edgecrab mcp doctor                       # Static checks + live probe for all configured servers
-edgecrab mcp doctor <name>                # Diagnose one configured server
-edgecrab mcp add <name> <cmd> [args...]   # Add a custom MCP server by command
-edgecrab mcp remove <name>                # Remove a configured MCP server
+lingshu mcp list                         # List configured MCP servers
+lingshu mcp search                       # Browse the curated MCP preset catalogue
+lingshu mcp search github                # Search presets matching "github"
+lingshu mcp view <preset>                # Show details for a curated preset
+lingshu mcp install <preset>             # Install a preset into config.yaml
+lingshu mcp install filesystem --path /tmp  # Install with path override
+lingshu mcp test                         # Probe all configured servers (connectivity + tool count)
+lingshu mcp test <name>                  # Probe a specific server
+lingshu mcp doctor                       # Static checks + live probe for all configured servers
+lingshu mcp doctor <name>                # Diagnose one configured server
+lingshu mcp add <name> <cmd> [args...]   # Add a custom MCP server by command
+lingshu mcp remove <name>                # Remove a configured MCP server
 ```
 
 HTTP MCP servers can authenticate with bearer tokens from:
@@ -597,34 +597,34 @@ HTTP MCP servers can authenticate with bearer tokens from:
 
 ---
 
-## `edgecrab auth`
+## `lingshu auth`
 
-Manage the authentication state EdgeCrab actually owns today:
+Manage the authentication state Lingshu actually owns today:
 
 - GitHub Copilot token import and local cache
-- env-backed provider API keys stored in `~/.edgecrab/.env`
-- structured provider state stored in `~/.edgecrab/auth.json`
+- env-backed provider API keys stored in `~/.lingshu/.env`
+- structured provider state stored in `~/.lingshu/auth.json`
 - MCP bearer-token and OAuth token cache state
 
-This is not Hermes' general multi-provider credential-pool subsystem. EdgeCrab
+This is not Hermes' general multi-provider credential-pool subsystem. Lingshu
 does not yet ship pooled provider rotation, per-provider cooldown reset, or
 provider-wide OAuth/API-key inventory management.
 
 ```bash
-edgecrab auth list                            # List Copilot, provider, and MCP auth targets
-edgecrab auth status                          # Same as list, concise overview
-edgecrab auth status copilot                 # Detailed Copilot cache state
-edgecrab auth status provider/openai         # Show provider token state in ~/.edgecrab/.env and ~/.edgecrab/auth.json
-edgecrab auth status mcp/github              # Detailed MCP auth path for one server
-edgecrab auth add copilot --token <gh-token> # Save a GitHub token for Copilot
-edgecrab auth add provider/openai --token <tok> # Save one provider token to ~/.edgecrab/.env and record provider metadata in ~/.edgecrab/auth.json
-edgecrab auth add mcp/github --token <tok>   # Save a bearer token for one MCP server
-edgecrab auth login copilot                  # Import VS Code Copilot token and warm cache
-edgecrab auth login mcp/github               # Run interactive OAuth login for one MCP server
-edgecrab auth remove provider/openai         # Remove one provider token from ~/.edgecrab/.env and clear its auth.json entry
-edgecrab auth remove copilot                 # Clear EdgeCrab's local Copilot token cache
-edgecrab auth remove mcp/github              # Remove one cached MCP token
-edgecrab auth reset                          # Clear all EdgeCrab-managed local auth caches
+lingshu auth list                            # List Copilot, provider, and MCP auth targets
+lingshu auth status                          # Same as list, concise overview
+lingshu auth status copilot                 # Detailed Copilot cache state
+lingshu auth status provider/openai         # Show provider token state in ~/.lingshu/.env and ~/.lingshu/auth.json
+lingshu auth status mcp/github              # Detailed MCP auth path for one server
+lingshu auth add copilot --token <gh-token> # Save a GitHub token for Copilot
+lingshu auth add provider/openai --token <tok> # Save one provider token to ~/.lingshu/.env and record provider metadata in ~/.lingshu/auth.json
+lingshu auth add mcp/github --token <tok>   # Save a bearer token for one MCP server
+lingshu auth login copilot                  # Import VS Code Copilot token and warm cache
+lingshu auth login mcp/github               # Run interactive OAuth login for one MCP server
+lingshu auth remove provider/openai         # Remove one provider token from ~/.lingshu/.env and clear its auth.json entry
+lingshu auth remove copilot                 # Clear Lingshu's local Copilot token cache
+lingshu auth remove mcp/github              # Remove one cached MCP token
+lingshu auth reset                          # Clear all Lingshu-managed local auth caches
 ```
 
 Target syntax:
@@ -636,36 +636,36 @@ Target syntax:
 
 ---
 
-## `edgecrab login` and `edgecrab logout`
+## `lingshu login` and `lingshu logout`
 
-Hermes-style shortcuts over `edgecrab auth`.
+Hermes-style shortcuts over `lingshu auth`.
 
 ```bash
-edgecrab login copilot        # Equivalent to: edgecrab auth login copilot
-edgecrab login provider/openai  # Provider targets are env-backed and instruct you to use auth add
-edgecrab login mcp/github     # Equivalent to: edgecrab auth login mcp/github
-edgecrab logout               # Clear all local Copilot + provider + MCP auth caches
-edgecrab logout copilot       # Clear only Copilot cache
-edgecrab logout provider/openai # Clear one provider token from ~/.edgecrab/.env and its auth.json entry
-edgecrab logout mcp/github    # Clear one cached MCP token
+lingshu login copilot        # Equivalent to: lingshu auth login copilot
+lingshu login provider/openai  # Provider targets are env-backed and instruct you to use auth add
+lingshu login mcp/github     # Equivalent to: lingshu auth login mcp/github
+lingshu logout               # Clear all local Copilot + provider + MCP auth caches
+lingshu logout copilot       # Clear only Copilot cache
+lingshu logout provider/openai # Clear one provider token from ~/.lingshu/.env and its auth.json entry
+lingshu logout mcp/github    # Clear one cached MCP token
 ```
 
 ---
 
-## `edgecrab webhook`
+## `lingshu webhook`
 
 Manage dynamic gateway webhook subscriptions stored in
-`~/.edgecrab/webhook_subscriptions.json`.
+`~/.lingshu/webhook_subscriptions.json`.
 
 ```bash
-edgecrab webhook list
-edgecrab webhook subscribe github --events push,pull_request --prompt "Summarise the repo event"
-edgecrab webhook subscribe github --skill code-review --deliver github_comment --deliver-extra repo=org/repo --deliver-extra pr_number=42
-edgecrab webhook subscribe alerts --deliver telegram --deliver-extra chat_id=12345 --deliver-extra thread_id=17
-edgecrab webhook subscribe github --secret _INSECURE_NO_AUTH --rate-limit 60 --max-body-bytes 2097152
-edgecrab webhook remove github
-edgecrab webhook test github
-edgecrab webhook path
+lingshu webhook list
+lingshu webhook subscribe github --events push,pull_request --prompt "Summarise the repo event"
+lingshu webhook subscribe github --skill code-review --deliver github_comment --deliver-extra repo=org/repo --deliver-extra pr_number=42
+lingshu webhook subscribe alerts --deliver telegram --deliver-extra chat_id=12345 --deliver-extra thread_id=17
+lingshu webhook subscribe github --secret _INSECURE_NO_AUTH --rate-limit 60 --max-body-bytes 2097152
+lingshu webhook remove github
+lingshu webhook test github
+lingshu webhook path
 ```
 
 Behavior:
@@ -684,25 +684,25 @@ Behavior:
 
 ---
 
-## `edgecrab plugins`
+## `lingshu plugins`
 
 Manage installed plugins.
 
 ```bash
-edgecrab plugins list              # List discovered plugins
-edgecrab plugins info <name>       # Show one plugin in detail
-edgecrab plugins status            # Show plugin runtime state
-edgecrab plugins install <source>  # Install from GitHub, hub:, https://zip, or a local directory
-edgecrab plugins enable <name>     # Enable without reinstalling
-edgecrab plugins disable <name>    # Disable without uninstalling
-edgecrab plugins toggle [<name>]   # Flip enabled/disabled state or print TUI guidance
-edgecrab plugins audit --lines 20  # Show recent install/remove audit entries
-edgecrab plugins search <query>    # Search remote plugin registries
-edgecrab plugins search --source hermes <query> # Search Hermes-oriented registries only
-edgecrab plugins browse            # List plugin search sources and examples
-edgecrab plugins refresh           # Clear cached plugin hub indices
-edgecrab plugins update [name]     # Update one plugin or all git-backed plugins
-edgecrab plugins remove <name>     # Remove an installed plugin
+lingshu plugins list              # List discovered plugins
+lingshu plugins info <name>       # Show one plugin in detail
+lingshu plugins status            # Show plugin runtime state
+lingshu plugins install <source>  # Install from GitHub, hub:, https://zip, or a local directory
+lingshu plugins enable <name>     # Enable without reinstalling
+lingshu plugins disable <name>    # Disable without uninstalling
+lingshu plugins toggle [<name>]   # Flip enabled/disabled state or print TUI guidance
+lingshu plugins audit --lines 20  # Show recent install/remove audit entries
+lingshu plugins search <query>    # Search remote plugin registries
+lingshu plugins search --source hermes <query> # Search Hermes-oriented registries only
+lingshu plugins browse            # List plugin search sources and examples
+lingshu plugins refresh           # Clear cached plugin hub indices
+lingshu plugins update [name]     # Update one plugin or all git-backed plugins
+lingshu plugins remove <name>     # Remove an installed plugin
 ```
 
 Supported kinds:
@@ -713,56 +713,56 @@ Supported kinds:
 
 ---
 
-## `edgecrab skills`
+## `lingshu skills`
 
-Manage agent skills stored in `~/.edgecrab/skills/`.
+Manage agent skills stored in `~/.lingshu/skills/`.
 
 ```bash
-edgecrab skills list                              # List all installed skills
-edgecrab skills view <name>                       # Print a skill's SKILL.md
-edgecrab skills search <query>                    # Search local + remote skill sources
-edgecrab skills install <path>                    # Install from a local path
-edgecrab skills install edgecrab:<category/path>  # Install from a curated remote source
-edgecrab skills install owner/repo/path           # Install from GitHub
-edgecrab skills update [name]                     # Refresh one or all remote-installed skills
-edgecrab skills install official/<cat>/<skill>    # Install from the official catalogue
-edgecrab skills remove <name>                     # Remove an installed skill
+lingshu skills list                              # List all installed skills
+lingshu skills view <name>                       # Print a skill's SKILL.md
+lingshu skills search <query>                    # Search local + remote skill sources
+lingshu skills install <path>                    # Install from a local path
+lingshu skills install lingshu:<category/path>  # Install from a curated remote source
+lingshu skills install owner/repo/path           # Install from GitHub
+lingshu skills update [name]                     # Refresh one or all remote-installed skills
+lingshu skills install official/<cat>/<skill>    # Install from the official catalogue
+lingshu skills remove <name>                     # Remove an installed skill
 ```
 
 ---
 
-## `edgecrab cron`
+## `lingshu cron`
 
 Manage scheduled prompts.
 
 ```bash
-edgecrab cron list                              # List scheduled jobs
-edgecrab cron status                            # Show scheduler status
-edgecrab cron create "0 9 * * *" "daily brief" # Create a cron job (cron expr + prompt)
-edgecrab cron create --name daily "0 9 * * *" "brief" --skill reporter
-edgecrab cron edit <id> --schedule "0 8 * * *" # Edit a scheduled job
-edgecrab cron run <id>                          # Run a job immediately
-edgecrab cron pause <id>                        # Pause a job
-edgecrab cron resume <id>                       # Resume a paused job
-edgecrab cron remove <id>                       # Delete a scheduled job
-edgecrab cron tick                              # Fire all due jobs once and exit
+lingshu cron list                              # List scheduled jobs
+lingshu cron status                            # Show scheduler status
+lingshu cron create "0 9 * * *" "daily brief" # Create a cron job (cron expr + prompt)
+lingshu cron create --name daily "0 9 * * *" "brief" --skill reporter
+lingshu cron edit <id> --schedule "0 8 * * *" # Edit a scheduled job
+lingshu cron run <id>                          # Run a job immediately
+lingshu cron pause <id>                        # Pause a job
+lingshu cron resume <id>                       # Resume a paused job
+lingshu cron remove <id>                       # Delete a scheduled job
+lingshu cron tick                              # Fire all due jobs once and exit
 ```
 
 ---
 
-## `edgecrab gateway`
+## `lingshu gateway`
 
-Manage the messaging gateway daemon that connects EdgeCrab to external
+Manage the messaging gateway daemon that connects Lingshu to external
 messaging platforms.
 
 ```bash
-edgecrab gateway start                       # Start gateway daemon (background)
-edgecrab gateway start --foreground          # Start gateway in foreground (logs to stdout)
-edgecrab gateway stop                        # Stop gateway daemon
-edgecrab gateway restart                     # Stop then start
-edgecrab gateway status                      # Show daemon + per-platform status
-edgecrab gateway configure                   # Interactive platform setup wizard
-edgecrab gateway configure telegram          # Configure a specific platform
+lingshu gateway start                       # Start gateway daemon (background)
+lingshu gateway start --foreground          # Start gateway in foreground (logs to stdout)
+lingshu gateway stop                        # Stop gateway daemon
+lingshu gateway restart                     # Stop then start
+lingshu gateway status                      # Show daemon + per-platform status
+lingshu gateway configure                   # Interactive platform setup wizard
+lingshu gateway configure telegram          # Configure a specific platform
 ```
 
 Platforms are enabled and configured via environment variables or `config.yaml` gateway section —
@@ -771,25 +771,25 @@ setup.
 
 ---
 
-## `edgecrab uninstall`
+## `lingshu uninstall`
 
-Remove EdgeCrab-managed local artifacts safely.
+Remove Lingshu-managed local artifacts safely.
 
 ```bash
-edgecrab uninstall --dry-run
-edgecrab uninstall --purge-data --yes
-edgecrab uninstall --purge-data --purge-auth-cache --remove-binary --yes
+lingshu uninstall --dry-run
+lingshu uninstall --purge-data --yes
+lingshu uninstall --purge-data --purge-auth-cache --remove-binary --yes
 ```
 
 Safe defaults:
 
 - stops the local background gateway if it is running
 - removes profile wrapper scripts created in `~/.local/bin/`
-- only removes `~/.edgecrab/` when `--purge-data` is passed
+- only removes `~/.lingshu/` when `--purge-data` is passed
 - only removes the local Copilot cache when `--purge-auth-cache` is passed
-- only removes the current `edgecrab` binary when `--remove-binary` is passed
+- only removes the current `lingshu` binary when `--remove-binary` is passed
 
-Unlike Hermes, EdgeCrab does not blindly delete a source checkout or guess at
+Unlike Hermes, Lingshu does not blindly delete a source checkout or guess at
 shell `PATH` edits during uninstall.
 
 ---
@@ -807,12 +807,12 @@ shell `PATH` edits during uninstall.
 
 ## Pro Tips
 
-- **`edgecrab -q "prompt" | your-tool`**: The `--quiet` flag suppresses the TUI and prints only the final response. Combine with pipes for scripting and CI.
-- **`edgecrab --debug 2>&1 | grep edgecrab_core`**: Filter debug logs to the agent loop only, cutting out the noise from other crates.
-- **`edgecrab sessions browse --query "my query"`**: FTS5 full-text search across all conversation history — faster than scrolling session lists.
-- **`edgecrab config set key value`** avoids opening the YAML editor for single-value changes.
-- **`edgecrab completion zsh >> ~/.zshrc`** adds tab-completion for all subcommands and flags.
-- **Worktrees for risky refactors**: `edgecrab -w "refactor auth module"` creates a repo-local `.worktrees/...` checkout so changes don't land on the current branch until you're ready. Set `worktree: true` or `LINGSHU_WORKTREE=1` to make that the default for future launches.
+- **`lingshu -q "prompt" | your-tool`**: The `--quiet` flag suppresses the TUI and prints only the final response. Combine with pipes for scripting and CI.
+- **`lingshu --debug 2>&1 | grep lingshu_core`**: Filter debug logs to the agent loop only, cutting out the noise from other crates.
+- **`lingshu sessions browse --query "my query"`**: FTS5 full-text search across all conversation history — faster than scrolling session lists.
+- **`lingshu config set key value`** avoids opening the YAML editor for single-value changes.
+- **`lingshu completion zsh >> ~/.zshrc`** adds tab-completion for all subcommands and flags.
+- **Worktrees for risky refactors**: `lingshu -w "refactor auth module"` creates a repo-local `.worktrees/...` checkout so changes don't land on the current branch until you're ready. Set `worktree: true` or `LINGSHU_WORKTREE=1` to make that the default for future launches.
 
 ---
 
@@ -822,15 +822,15 @@ shell `PATH` edits during uninstall.
 `--quiet` disables the TUI entirely and streams the final text response to stdout. Without it, the TUI overrides terminal control and can't be piped reliably.
 
 **Can I resume a specific session from the command line?**
-Yes: `edgecrab --session <id>` opens a specific session. Use `edgecrab sessions list` to find session IDs, or `edgecrab --continue` to resume the most recent.
+Yes: `lingshu --session <id>` opens a specific session. Use `lingshu sessions list` to find session IDs, or `lingshu --continue` to resume the most recent.
 
 **How do I run the agent in a cron job?**
 Use `--quiet` mode so there's no TUI, and redirect stderr to a log file:
 ```bash
-edgecrab -q "summarise new emails and append to daily-report.md" >> /var/log/edgecrab-cron.log 2>&1
+lingshu -q "summarise new emails and append to daily-report.md" >> /var/log/lingshu-cron.log 2>&1
 ```
 
-**Does `edgecrab doctor` fix problems it finds?**
+**Does `lingshu doctor` fix problems it finds?**
 No — it diagnoses and reports. To fix, follow the suggested remediation steps it prints.
 
 **What does `--no-banner` do?**
@@ -841,5 +841,5 @@ Suppresses the ASCII art banner on startup. Useful in narrow terminals or enviro
 ## See Also
 
 - [Slash Commands](/reference/slash-commands/) — TUI commands (different from CLI subcommands)
-- [Configuration Reference](/reference/configuration/) — `config.yaml` and `edgecrab config set`
+- [Configuration Reference](/reference/configuration/) — `config.yaml` and `lingshu config set`
 - [Environment Variables](/reference/environment-variables/) — env vars that modify CLI behaviour

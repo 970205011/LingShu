@@ -1,7 +1,7 @@
-# EdgeCrab demo workspace
+# Lingshu demo workspace
 
 Local sandbox for interactive feature verification. Tests run with `LINGSHU_HOME`
-pointing at a temp dir under `demo/.edgecrab-home/` so production state is untouched.
+pointing at a temp dir under `demo/.lingshu-home/` so production state is untouched.
 
 ## Persistent goals
 

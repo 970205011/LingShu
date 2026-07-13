@@ -8,7 +8,7 @@
 
 ## Hermes leads (remaining gaps)
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | **Model picker overlay** | `modelPicker.tsx` — fuzzy + provider disconnect + expensive confirm | **`model_picker.rs`** — fuzzy + Ctrl+D + **Y/N expensive confirm**; provider-stage wizard still open |
 | **Plugins hub** | `pluginsHub.tsx` — toggle bundled plugins in overlay | `/plugins` command path |
@@ -21,13 +21,13 @@
 | **SpawnHud cap warnings** | `SpawnHud` in status bar | **`spawn_hud.rs`** — depth/concurrency warn colors |
 | **Status indicator styles** | `/indicator` kaomoji/emoji/unicode/ascii | **`status_indicator.rs`** + YAML persist |
 
-**Chrome grade: Hermes A · EdgeCrab A** (SpawnHud + Gantt + disk `/replay` + per-subagent kill + spawn pause `p`)
+**Chrome grade: Hermes A · Lingshu A** (SpawnHud + Gantt + disk `/replay` + per-subagent kill + spawn pause `p`)
 
 ---
 
-## EdgeCrab leads or matches
+## Lingshu leads or matches
 
-| Feature | EdgeCrab | Hermes |
+| Feature | Lingshu | Hermes |
 |---------|----------|--------|
 | **`/agents` delegate monitor** | sort, **`x`/`X` kill**, STOP steer, **`p` spawn pause**, **`/replay` + disk load**, history, diff, **Gantt** | full tree + spawn pause `p` |
 | **Mission steering overlay** | Ctrl+S HINT / REDIRECT / STOP | less prominent TUI chrome |
@@ -46,7 +46,7 @@
 
 **Hermes** — heavy investment in `textInput.tsx` + scroll acceleration tests.
 
-**EdgeCrab** — `app/input_panel.rs`: waiting-state spinner sync (FP53), slash validation border, Fish ghost hint, Hermes-style completion overlay with `selector_marker` DRY.
+**Lingshu** — `app/input_panel.rs`: waiting-state spinner sync (FP53), slash validation border, Fish ghost hint, Hermes-style completion overlay with `selector_marker` DRY.
 
 ---
 
@@ -54,15 +54,15 @@
 
 **Hermes:** `virtualHeights.ts` + `blockLayout.ts`, `MAX_HISTORY = 800`.
 
-**EdgeCrab:** `transcript.rs` (rich + compact render, ghost lines, role bars) + `transcript_heights.rs` + `transcript_scroll.rs` — 800-line cap + height cache.
+**Lingshu:** `transcript.rs` (rich + compact render, ghost lines, role bars) + `transcript_heights.rs` + `transcript_scroll.rs` — 800-line cap + height cache.
 
-**Grade: Hermes A · EdgeCrab A−** (architecture extracted; virtual-height layer still simpler than Ink)
+**Grade: Hermes A · Lingshu A−** (architecture extracted; virtual-height layer still simpler than Ink)
 
 ---
 
 ## Visual animation (re-assessed)
 
-EdgeCrab shelf now uses **phase-specific spinners** via `tui_spinner.rs`:
+Lingshu shelf now uses **phase-specific spinners** via `tui_spinner.rs`:
 
 | Phase | Glyph set |
 |-------|-----------|
@@ -73,7 +73,7 @@ EdgeCrab shelf now uses **phase-specific spinners** via `tui_spinner.rs`:
 
 Gap vs Hermes is **variety count** (7+ named unicode-animations), not absence of motion.
 
-**Grade: Hermes A− · EdgeCrab A−** (was B+)
+**Grade: Hermes A− · Lingshu A−** (was B+)
 
 ---
 

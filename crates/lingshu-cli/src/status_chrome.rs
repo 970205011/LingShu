@@ -198,7 +198,7 @@ pub fn summarize_tools_for_status(turn_activity: &TurnActivityState) -> Option<A
             let preview = if s.detail.trim().is_empty() {
                 s.primary_name.replace('_', " ")
             } else {
-                edgecrab_core::safe_truncate(s.detail.trim(), 52).to_string()
+                lingshu_core::safe_truncate(s.detail.trim(), 52).to_string()
             };
             if s.elapsed_secs > 0 {
                 format!("{preview} · {}s", s.elapsed_secs)
@@ -213,7 +213,7 @@ pub fn summarize_tools_for_status(turn_activity: &TurnActivityState) -> Option<A
                 s.active_count - 1
             )
         } else {
-            edgecrab_core::safe_truncate(&s.detail, 52).to_string()
+            lingshu_core::safe_truncate(&s.detail, 52).to_string()
         };
         ActiveToolSummary {
             verb: if s.preparing {

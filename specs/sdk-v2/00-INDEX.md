@@ -1,8 +1,8 @@
-# EdgeCrab SDK — Specification Suite
+# Lingshu SDK — Specification Suite
 
 > **The most loved AI Agent SDK, built for developers who ship.**
 
-This directory contains the canonical specification, design, and implementation plan for the current EdgeCrab SDK — a quad-language (Rust, Python, Node.js, WASM) SDK that surfaces the full power of the EdgeCrab agent framework to developers. The directory name is retained for repository stability only.
+This directory contains the canonical specification, design, and implementation plan for the current Lingshu SDK — a quad-language (Rust, Python, Node.js, WASM) SDK that surfaces the full power of the Lingshu agent framework to developers. The directory name is retained for repository stability only.
 
 ---
 
@@ -10,7 +10,7 @@ This directory contains the canonical specification, design, and implementation 
 
 ```
 +-------------------------------------------------------------------+
-|                     EdgeCrab SDK — Spec Suite                      |
+|                     Lingshu SDK — Spec Suite                      |
 +-------------------------------------------------------------------+
 |                                                                   |
 |  01-WHY.md ──────────────> Philosophy & Vision                    |
@@ -22,7 +22,7 @@ This directory contains the canonical specification, design, and implementation 
 |       |                                                           |
 |       +──> 03-COMPARISON.md  Competitor Analysis                  |
 |       |                      Claude SDK vs ADK vs OpenAI           |
-|       |                      vs Pydantic AI vs EdgeCrab            |
+|       |                      vs Pydantic AI vs Lingshu            |
 |       |                                                           |
 |       +──> 04-TUTORIAL.md    Developer Tutorial                   |
 |       |                      Simple → Complex, real use cases      |
@@ -81,7 +81,7 @@ This directory contains the canonical specification, design, and implementation 
 
 ## Design Principles
 
-1. **Code is Law** — The SDK surfaces EdgeCrab's real capabilities, not a subset
+1. **Code is Law** — The SDK surfaces Lingshu's real capabilities, not a subset
 2. **Four Languages, One Experience** — Rust, Python, Node.js, WASM with identical semantics (WASM is a lite subset)
 3. **Zero Boilerplate** — Simple things must be simple; complex things must be possible
 4. **Type-Safe by Default** — Catch errors at compile/write time, not runtime

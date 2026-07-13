@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-tools/src/tools/x_search.rs (NEW)                 │
+   │       lingshu-tools/src/tools/x_search.rs (NEW)                 │
    │                                                                  │
    │   pub struct XSearch;                                            │
    │                                                                  │
@@ -33,8 +33,8 @@
 
 | Action | Path |
 |--------|------|
-| **Tool file** | `crates/edgecrab-tools/src/tools/x_search.rs` |
-| **Register** | `crates/edgecrab-tools/src/tools/mod.rs` + add to a toolset (`social`) |
+| **Tool file** | `crates/lingshu-tools/src/tools/x_search.rs` |
+| **Register** | `crates/lingshu-tools/src/tools/mod.rs` + add to a toolset (`social`) |
 | **Auth** | `X_BEARER_TOKEN` env var; surface clear error if missing |
 | **Rate-limit handling** | retry on 429 with `Retry-After`; max 3 retries; surface remaining quota in tool output footer |
 | **Result shape** | strict JSON schema with documented fields |

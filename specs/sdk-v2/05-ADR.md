@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Architecture Decision Records
+# Lingshu SDK — Architecture Decision Records
 
 > **Cross-references:** [SPEC](02-SPEC.md) | [IMPL](06-IMPLEMENTATION.md) | [ROADBLOCKS](07-ROADBLOCKS.md)
 
@@ -16,7 +16,7 @@ The SDK makes irreversible choices that affect every user. These decisions shoul
 
 ### Context
 
-The Python SDK needs to call the EdgeCrab Rust runtime. Two approaches exist:
+The Python SDK needs to call the Lingshu Rust runtime. Two approaches exist:
 
 ```
 +--------------------------------------------------+
@@ -27,8 +27,8 @@ The Python SDK needs to call the EdgeCrab Rust runtime. Two approaches exist:
 |  +--------------------------------------------+ |
 |  | PyO3 module (.so/.pyd)                     | |
 |  |  +--------------------------------------+  | |
-|  |  | edgecrab-sdk-core (Rust)             |  | |
-|  |  | edgecrab-core, tools, state, etc.    |  | |
+|  |  | lingshu-sdk-core (Rust)             |  | |
+|  |  | lingshu-core, tools, state, etc.    |  | |
 |  |  | tokio runtime (in-process)           |  | |
 |  |  +--------------------------------------+  | |
 |  +--------------------------------------------+ |
@@ -42,9 +42,9 @@ The Python SDK needs to call the EdgeCrab Rust runtime. Two approaches exist:
 |        Option B: HTTP Client                     |
 +--------------------------------------------------+
 |                                                  |
-|  Python process        Separate EdgeCrab process |
+|  Python process        Separate Lingshu process |
 |  +----------------+   +----------------------+  |
-|  | HTTP client    |   | edgecrab serve       |  |
+|  | HTTP client    |   | lingshu serve       |  |
 |  | (requests/     |-->| (Actix/Axum server) |  |
 |  |  httpx)        |   | port 8080            |  |
 |  +----------------+   +----------------------+  |
@@ -60,7 +60,7 @@ The Python SDK needs to call the EdgeCrab Rust runtime. Two approaches exist:
 |                                                  |
 |  Python process        CLI subprocess            |
 |  +----------------+   +----------------------+  |
-|  | subprocess.run |   | edgecrab chat        |  |
+|  | subprocess.run |   | lingshu chat        |  |
 |  | stdin/stdout   |-->| JSON-RPC over stdio  |  |
 |  +----------------+   +----------------------+  |
 |                                                  |
@@ -73,13 +73,13 @@ The Python SDK needs to call the EdgeCrab Rust runtime. Two approaches exist:
 ### Decision
 
 **Primary: PyO3 native bindings (Option A)**
-**Fallback: HTTP client (Option B) as separate `edgecrab-client` package**
+**Fallback: HTTP client (Option B) as separate `lingshu-client` package**
 
 ### Consequences
 
 **Positive:**
 - Zero IPC overhead — agent loop runs in-process
-- No separate server to start — `pip install edgecrab` is all you need
+- No separate server to start — `pip install lingshu` is all you need
 - Streaming events arrive without HTTP chunking latency
 - Session state is shared in-memory, not serialized over the wire
 - Token cost is exactly what the LLM API returns — no proxy overhead
@@ -118,7 +118,7 @@ Similar to Python, the Node.js SDK needs to call the Rust runtime.
 ### Decision
 
 **Primary: napi-rs native bindings**
-**Fallback: HTTP client as `@edgecrab/client` package**
+**Fallback: HTTP client as `@lingshu/client` package**
 
 ### Consequences
 
@@ -138,23 +138,23 @@ Same trade-offs as ADR-001 (PyO3), with Node-specific notes:
 
 ---
 
-## ADR-003: Single `edgecrab-sdk-core` Crate vs Direct Bindings
+## ADR-003: Single `lingshu-sdk-core` Crate vs Direct Bindings
 
 ### Status: ACCEPTED
 
 ### Context
 
 PyO3 and napi-rs bindings could either:
-1. Bind directly to `edgecrab-core` + `edgecrab-tools` + `edgecrab-state`
-2. Bind to a new `edgecrab-sdk-core` crate that provides a stable facade
+1. Bind directly to `lingshu-core` + `lingshu-tools` + `lingshu-state`
+2. Bind to a new `lingshu-sdk-core` crate that provides a stable facade
 
 ```
 +--------------------------------------------+
 |  Option A: Direct bindings                 |
 +--------------------------------------------+
-|  PyO3/Napi --> edgecrab-core               |
-|            --> edgecrab-tools              |
-|            --> edgecrab-state              |
+|  PyO3/Napi --> lingshu-core               |
+|            --> lingshu-tools              |
+|            --> lingshu-state              |
 |  Problem: Any internal API change breaks   |
 |  the bindings layer                        |
 +--------------------------------------------+
@@ -162,17 +162,17 @@ PyO3 and napi-rs bindings could either:
 +--------------------------------------------+
 |  Option B: SDK core facade                 |
 +--------------------------------------------+
-|  PyO3/Napi --> edgecrab-sdk-core           |
-|                  |-> edgecrab-core          |
-|                  |-> edgecrab-tools         |
-|                  |-> edgecrab-state         |
+|  PyO3/Napi --> lingshu-sdk-core           |
+|                  |-> lingshu-core          |
+|                  |-> lingshu-tools         |
+|                  |-> lingshu-state         |
 |  Benefit: Stable public API surface        |
 +--------------------------------------------+
 ```
 
 ### Decision
 
-**Option B: New `edgecrab-sdk-core` crate** that provides:
+**Option B: New `lingshu-sdk-core` crate** that provides:
 - `SdkAgent` — wraps `Agent` with stable public API
 - `SdkConfig` — wraps `AppConfig` with stable accessors
 - `SdkRegistry` — wraps `ToolRegistry` with stable tool registration
@@ -181,7 +181,7 @@ PyO3 and napi-rs bindings could either:
 ### Consequences
 
 **Positive:**
-- Internal refactors don't break the SDK — only `edgecrab-sdk-core` needs updating
+- Internal refactors don't break the SDK — only `lingshu-sdk-core` needs updating
 - Clear semver boundary — SDK version can differ from runtime version
 - Bindings code is simpler — one dependency, not five
 
@@ -203,7 +203,7 @@ How should SDK users register custom tools?
 | Pattern | Example SDK | Ergonomics | Type Safety |
 |---------|-------------|------------|-------------|
 | Decorator | Pydantic AI, Claude SDK | Excellent | Good (via hints) |
-| Class/Trait | edgecrab-tools (current) | Verbose | Excellent |
+| Class/Trait | lingshu-tools (current) | Verbose | Excellent |
 | Object literal | OpenAI Agents SDK | Good | Moderate |
 | Proc macro | Rust ecosystem | Excellent | Excellent |
 
@@ -224,7 +224,7 @@ class MyTool(ToolHandler):
 
 ```rust
 // Rust: proc macro (preferred)
-#[edgecrab::tool(name = "name", description = "...")]
+#[lingshu::tool(name = "name", description = "...")]
 async fn my_tool(arg: String) -> Result<String, ToolError> { ... }
 
 // Rust: trait (advanced)
@@ -345,10 +345,10 @@ Configuration can come from multiple sources. What's the priority?
 |     Config.load_from("./my-config.yaml")                 |
 |                                                          |
 |  4. Config file (default)                                 |
-|     ~/.edgecrab/config.yaml                              |
+|     ~/.lingshu/config.yaml                              |
 |                                                          |
 |  5. Compiled defaults          (lowest priority)          |
-|     DEFAULT_CONFIG in edgecrab-core                      |
+|     DEFAULT_CONFIG in lingshu-core                      |
 +----------------------------------------------------------+
 ```
 
@@ -367,11 +367,11 @@ Configuration can come from multiple sources. What's the priority?
 
 ## ADR-008: Session Storage — SQLite vs File-per-session
 
-### Status: ACCEPTED (inherited from edgecrab-state)
+### Status: ACCEPTED (inherited from lingshu-state)
 
 ### Context
 
-EdgeCrab already uses SQLite WAL + FTS5 for session storage. The SDK exposes this.
+Lingshu already uses SQLite WAL + FTS5 for session storage. The SDK exposes this.
 
 ### Decision
 
@@ -434,7 +434,7 @@ HTTP fallback:
 
 ### Context
 
-The full EdgeCrab runtime is ~30MB compiled. This is large for a Python/Node.js package.
+The full Lingshu runtime is ~30MB compiled. This is large for a Python/Node.js package.
 
 ### Decision
 
@@ -442,10 +442,10 @@ The full EdgeCrab runtime is ~30MB compiled. This is large for a Python/Node.js 
 
 Possible future approach:
 ```
-edgecrab[full]     — 30MB, all tools (default)
-edgecrab[core]     — 8MB, agent + custom tools only (no built-in tools)
-edgecrab[web]      — 12MB, core + web tools
-edgecrab[browser]  — 20MB, core + web + browser (includes CDP)
+lingshu[full]     — 30MB, all tools (default)
+lingshu[core]     — 8MB, agent + custom tools only (no built-in tools)
+lingshu[web]      — 12MB, core + web tools
+lingshu[browser]  — 20MB, core + web + browser (includes CDP)
 ```
 
 ### Consequences
@@ -468,13 +468,13 @@ edgecrab[browser]  — 20MB, core + web + browser (includes CDP)
 
 ### Context
 
-EdgeCrab's core is Rust, and Rust compiles to WebAssembly. This enables running the agent loop directly in browsers and edge compute platforms (Cloudflare Workers, Deno Deploy, Vercel Edge Functions) — without a server. However, WASM environments lack filesystem access, subprocess spawning, and native networking (only `fetch` is available).
+Lingshu's core is Rust, and Rust compiles to WebAssembly. This enables running the agent loop directly in browsers and edge compute platforms (Cloudflare Workers, Deno Deploy, Vercel Edge Functions) — without a server. However, WASM environments lack filesystem access, subprocess spawning, and native networking (only `fetch` is available).
 
 ADR-002 rejected WASM for the Node.js SDK because full tool execution requires filesystem/network/subprocess access. This ADR proposes a separate "lite" WASM SDK that accepts these limitations and exposes only the WASM-compatible subset.
 
 ### Decision
 
-**Ship `@edgecrab/wasm` as a fourth SDK target alongside Rust, Python, and Node.js.**
+**Ship `@lingshu/wasm` as a fourth SDK target alongside Rust, Python, and Node.js.**
 
 The WASM SDK includes:
 - Agent core (ReAct loop, context compression, model routing)
@@ -495,7 +495,7 @@ The WASM SDK excludes:
 ```
 Rust source → wasm-pack → wasm-bindgen → .wasm + .js glue + .d.ts types
                                                  ↓
-                                            @edgecrab/wasm (npm)
+                                            @lingshu/wasm (npm)
 ```
 
 Targets:
@@ -531,7 +531,7 @@ Targets:
 
 ### Prerequisites Before Shipping
 
-1. `edgecrab-core` must compile with `#[cfg(target_arch = "wasm32")]` gates
+1. `lingshu-core` must compile with `#[cfg(target_arch = "wasm32")]` gates
 2. A `no-fs` Cargo feature flag must strip filesystem-dependent code
 3. `reqwest` WASM feature must be validated for all 15 provider HTTP flows
 4. Session persistence must use trait-based adapter (not hardcoded rusqlite)

@@ -1,8 +1,8 @@
 use std::fmt::Write as _;
 
 use anyhow::{Context, anyhow};
-use edgecrab_core::AppConfig;
-use edgecrab_gateway::webhook_subscriptions::{
+use lingshu_core::AppConfig;
+use lingshu_gateway::webhook_subscriptions::{
     CreateSubscriptionParams, base_url, create_subscription, hmac_sha256_header,
     load_subscriptions, normalize_subscription_name, save_subscriptions, subscriptions_path,
 };
@@ -209,7 +209,7 @@ async fn test(name: &str, payload: Option<&str>) -> anyhow::Result<String> {
     let config = AppConfig::load()?;
     let url = format!("{}/webhooks/{}", base_url(&config.gateway), normalized);
     let payload = payload.unwrap_or(
-        "{\"test\":true,\"event_type\":\"test\",\"message\":\"Hello from edgecrab webhook test\"}",
+        "{\"test\":true,\"event_type\":\"test\",\"message\":\"Hello from lingshu webhook test\"}",
     );
 
     let mut headers = HeaderMap::new();

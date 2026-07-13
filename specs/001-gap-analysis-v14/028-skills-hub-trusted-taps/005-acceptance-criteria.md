@@ -2,7 +2,7 @@
 
 ## Functional
 
-- [ ] `/skills tap add https://example.com/edgecrab-tap` shows
+- [ ] `/skills tap add https://example.com/lingshu-tap` shows
       publisher key fingerprint; user confirms; key pinned.
 - [ ] `/skills install official/git-workflow` fetches from tap,
       verifies hash + signature, installs.

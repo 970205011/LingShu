@@ -2,14 +2,14 @@
 
 Status: accepted
 
-This spec set audits the current EdgeCrab command surface and records the first implementation pass for CLI/TUI usability fixes.
+This spec set audits the current Lingshu command surface and records the first implementation pass for CLI/TUI usability fixes.
 
 ## Scope
 
-- Binary CLI subcommands defined in [`crates/edgecrab-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/cli_args.rs) and dispatched in [`crates/edgecrab-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/main.rs)
-- Clap-generated binary entry UX, including `edgecrab --help`, `edgecrab --version`, and global runtime flags that shape non-TUI operation
-- TUI slash commands defined in [`crates/edgecrab-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/commands.rs) and handled in [`crates/edgecrab-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/app.rs)
-- Config-system UX spanning [`crates/edgecrab-core/src/config.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-core/src/config.rs), [`crates/edgecrab-cli/src/setup.rs`](/Users/raphaelmansuy/Github/03-working/edgecrab/crates/edgecrab-cli/src/setup.rs), and the TUI runtime
+- Binary CLI subcommands defined in [`crates/lingshu-cli/src/cli_args.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/cli_args.rs) and dispatched in [`crates/lingshu-cli/src/main.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/main.rs)
+- Clap-generated binary entry UX, including `lingshu --help`, `lingshu --version`, and global runtime flags that shape non-TUI operation
+- TUI slash commands defined in [`crates/lingshu-cli/src/commands.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/commands.rs) and handled in [`crates/lingshu-cli/src/app.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/app.rs)
+- Config-system UX spanning [`crates/lingshu-core/src/config.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-core/src/config.rs), [`crates/lingshu-cli/src/setup.rs`](/Users/raphaelmansuy/Github/03-working/lingshu/crates/lingshu-cli/src/setup.rs), and the TUI runtime
 
 ## Documents
 

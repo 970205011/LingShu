@@ -11,17 +11,17 @@ privacy users (SimpleX), and enterprise (Google Chat, MS Teams).
 
 ## The Gap
 
-EdgeCrab has 17 platform adapters already; missing these 4 leaves
+Lingshu has 17 platform adapters already; missing these 4 leaves
 ~40% of Asian-Pacific markets unreachable and most enterprises
 (Teams) locked out.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 Enterprise pilots inevitably ask "does it work in Teams?" — no.
 
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

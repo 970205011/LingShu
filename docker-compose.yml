@@ -1,5 +1,5 @@
 services:
-  edgecrab:
+  lingshu:
     build: .
     ports:
       - "8642:8642"
@@ -11,8 +11,8 @@ services:
       # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       # - GITHUB_TOKEN=${GITHUB_TOKEN}
     volumes:
-      - edgecrab-data:/home/edgecrab/.edgecrab
+      - lingshu-data:/home/lingshu/.lingshu
     restart: unless-stopped
 
 volumes:
-  edgecrab-data:
+  lingshu-data:

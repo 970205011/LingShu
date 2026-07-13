@@ -16,7 +16,7 @@
 > reference composition, and chain-of-thought quality control*.
 
 The `GeminiImageGenProvider` is the **recommended default** image-gen provider for
-EdgeCrab when a `GEMINI_API_KEY` or Vertex AI credentials are available. 
+Lingshu when a `GEMINI_API_KEY` or Vertex AI credentials are available. 
 
 ```
   +-------------------------------------------------------------------+

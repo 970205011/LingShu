@@ -159,7 +159,7 @@ else:          bare spinner                          (existing)
 - [ ] Run `cargo fmt --workspace`
 - [ ] Run `cargo clippy --workspace -- -D warnings`
 - [ ] Run `cargo test --workspace` — 2516+ tests pass
-- [ ] Manual verify: Run edgecrab, submit a prompt, observe ghost line in output area
+- [ ] Manual verify: Run lingshu, submit a prompt, observe ghost line in output area
 
 ## Expected outcome
 - Ghost waiting line visible in output area during wait — spatial coherence

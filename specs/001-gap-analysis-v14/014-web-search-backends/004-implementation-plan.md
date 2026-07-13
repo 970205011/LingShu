@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │             edgecrab-tools/src/tools/web/                        │
+   │             lingshu-tools/src/tools/web/                        │
    │                                                                  │
    │   search.rs        (ToolHandler — uses BackendChain)             │
    │   extract.rs       (existing extract logic — unchanged)          │
@@ -25,8 +25,8 @@
 
 | Action | Path |
 |--------|------|
-| **Refactor** | Split `crates/edgecrab-tools/src/tools/web.rs` into `web/` module |
-| **Trait** | `crates/edgecrab-tools/src/tools/web/backend.rs` — `#[async_trait] pub trait WebSearchBackend { fn name(&self) -> &str; async fn search(q, opts) -> Result<Vec<SearchResult>, SearchError>; }` |
+| **Refactor** | Split `crates/lingshu-tools/src/tools/web.rs` into `web/` module |
+| **Trait** | `crates/lingshu-tools/src/tools/web/backend.rs` — `#[async_trait] pub trait WebSearchBackend { fn name(&self) -> &str; async fn search(q, opts) -> Result<Vec<SearchResult>, SearchError>; }` |
 | **Backends** | one file per backend in `backends/` |
 | **Chain** | `chain.rs` — `BackendChain { primary, fallbacks: Vec<...> }`; rotate on `RateLimit`/`Timeout`/`Server(5xx)` |
 | **Rate limiter** | `rate_limit.rs` — `governor`-style token bucket per backend; chain skips a backend whose budget is exhausted |
@@ -50,8 +50,8 @@ If all backends fail → tool returns `SearchError` with chain summary
 
 ## Security
 
-- All outbound URLs go through `edgecrab-security::ssrf::is_safe_url`.
-- API keys read from env or `~/.edgecrab/config.yaml` `web_search.<backend>.api_key`; never logged.
+- All outbound URLs go through `lingshu-security::ssrf::is_safe_url`.
+- API keys read from env or `~/.lingshu/config.yaml` `web_search.<backend>.api_key`; never logged.
 - SearXNG URL must be http/https and pass SSRF check (so users can't be
   tricked into pointing at a private metadata endpoint).
 

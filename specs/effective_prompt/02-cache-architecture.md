@@ -1,7 +1,7 @@
 # LLM Cache Architecture for Agent Prompts
 
 > **Key insight**: Anthropic's prompt caching reduces costs 10× for cached tokens.
-> EdgeCrab's `prompt_builder.rs` now produces `PromptBlocks` that expose a stable
+> Lingshu's `prompt_builder.rs` now produces `PromptBlocks` that expose a stable
 > prefix and a dynamic suffix, enabling the provider layer to set `cache_control`.
 
 ---
@@ -110,7 +110,7 @@ This is a known issue and the reason Claude Code moved datetime to the dynamic s
 
 ---
 
-## EdgeCrab Cache Architecture (After Optimization)
+## Lingshu Cache Architecture (After Optimization)
 
 ```
 PromptBlocks struct:
@@ -126,9 +126,9 @@ PromptBlocks struct:
 │    ┌────────────────────────────────────────────────────┐   │
 │    │ DateTime + Session ID + Model name                 │   │
 │    │ + Execution environment (cwd, allowed paths)       │   │
-│    │ + Context files (AGENTS.md, .edgecrab.md)         │   │
-│    │ + Memory sections (~/.edgecrab/memories/)          │   │
-│    │ + Skills prompt (~/.edgecrab/skills/)              │   │
+│    │ + Context files (AGENTS.md, .lingshu.md)         │   │
+│    │ + Memory sections (~/.lingshu/memories/)          │   │
+│    │ + Skills prompt (~/.lingshu/skills/)              │   │
 │    │ ≈ 1,000 – 5,000 tokens (session-specific)        │   │
 │    └────────────────────────────────────────────────────┘   │
 └──────────────────────────────────────────────────────────────┘
@@ -199,7 +199,7 @@ with zero latency after `invalidate_skills_cache()` — no 60-second wait.
 
 ## Cache Cost Model
 
-For a typical EdgeCrab session with Anthropic claude-sonnet-4-5:
+For a typical Lingshu session with Anthropic claude-sonnet-4-5:
 
 ```
 Prompt composition:

@@ -16,19 +16,19 @@ to "already paid".
 
 ## The Gap
 
-EdgeCrab only supports API-key authentication. Users without a
+Lingshu only supports API-key authentication. Users without a
 billing-enabled API account cannot use top-tier models.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 Anthropic API key access requires a $5 deposit + monthly billing.
 A Claude Pro subscriber pays $20/mo flat and has been *forced into a
-second relationship* to use EdgeCrab. Same for ChatGPT, Grok, Copilot.
+second relationship* to use Lingshu. Same for ChatGPT, Grok, Copilot.
 
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - This is a **prerequisite** for: [../008-openai-compat-proxy/](../008-openai-compat-proxy/)

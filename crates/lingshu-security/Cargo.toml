@@ -1,0 +1,28 @@
+[package]
+name = "lingshu-security"
+description = "Security primitives: injection scanning, secret redaction, command approval, URL safety"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+lingshu-types = { workspace = true }
+regex = { workspace = true }
+aho-corasick = { workspace = true }
+unicode-normalization = { workspace = true }
+strip-ansi-escapes = { workspace = true }
+url = { workspace = true }
+secrecy = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yml = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+reqwest = { workspace = true }
+subtle = "2"
+
+[dev-dependencies]
+tokio = { workspace = true }
+tempfile = { workspace = true }
+serde_yml = { workspace = true }

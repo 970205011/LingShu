@@ -1,4 +1,4 @@
-# 16 — Round 3 Assessment: EdgeCrab vs Hermes Agent vs Claude Code
+# 16 — Round 3 Assessment: Lingshu vs Hermes Agent vs Claude Code
 
 > Brutal honest assessment. Code is law. First Principles only.
 
@@ -6,20 +6,20 @@
 
 ### Hermes Agent (Python, ~3000 tests)
 Explored `run_agent.py`, `model_tools.py`, `tools/`, `gateway/`, `agent/`.
-Found **16 new patterns** not in EdgeCrab at time of analysis.
+Found **16 new patterns** not in Lingshu at time of analysis.
 
 ### Claude Code (TypeScript, internal tooling)
 Explored `src/Tool.ts`, `src/tools.ts`, `src/coordinator/`, `src/query/`,
 `src/services/compact/`, `src/utils/`, `src/constants/`, `src/hooks/`.
-Found **20+ architectural patterns** not in EdgeCrab at time of analysis.
+Found **20+ architectural patterns** not in Lingshu at time of analysis.
 
 ---
 
-## Gap Matrix: What EdgeCrab NOW Has vs Missing
+## Gap Matrix: What Lingshu NOW Has vs Missing
 
 ```
 +-----+--------------------------------------------+----------+---------+----------+
-| #   | Pattern                                    | Hermes   | Claude  | EdgeCrab |
+| #   | Pattern                                    | Hermes   | Claude  | Lingshu |
 |     |                                            | Agent    | Code    |          |
 +-----+--------------------------------------------+----------+---------+----------+
 |  1  | Tool output spill to disk                  | YES (3L) | YES     | YES      |
@@ -36,7 +36,7 @@ Found **20+ architectural patterns** not in EdgeCrab at time of analysis.
 | 12  | Error enrichment with schema hints          | NO       | NO      | YES(FP3) |
 +-----+--------------------------------------------+----------+---------+----------+
 |     |                                            |          |         |          |
-|     | === GAPS (EdgeCrab MISSING) ===             |          |         |          |
+|     | === GAPS (Lingshu MISSING) ===             |          |         |          |
 |     |                                            |          |         |          |
 +-----+--------------------------------------------+----------+---------+----------+
 | G1  | Duplicate tool call detection              | NO       | NO      | YES(FP11)|
@@ -159,7 +159,7 @@ Claude Code caps this at 3 consecutive failures.
 +-----+--------------------------------------------+-----+-----+-----+
 ```
 
-EC = EdgeCrab, HA = Hermes Agent, CC = Claude Code
+EC = Lingshu, HA = Hermes Agent, CC = Claude Code
 
 ---
 
@@ -173,7 +173,7 @@ EC = EdgeCrab, HA = Hermes Agent, CC = Claude Code
 
 **Total new tests**: 15 (dedup: 5, paths: 7, compression: 3)
 **Total workspace tests**: 2,438+ passing, 0 failures
-**Clippy**: Clean on modified crates (pre-existing warnings in `edgecrab-state` unrelated)
+**Clippy**: Clean on modified crates (pre-existing warnings in `lingshu-state` unrelated)
 
 ### Key Architectural Decisions
 

@@ -1,13 +1,13 @@
 # 17 — Round 4 Assessment: Brutal Honest "Code Is Law" Audit
 
-> EdgeCrab vs Hermes Agent vs Claude Code. First Principles only.
+> Lingshu vs Hermes Agent vs Claude Code. First Principles only.
 > Date: 2025-04-20 | Branch: feat/agent-harness-next-release
 
 ---
 
 ## Executive Summary
 
-EdgeCrab's agent loop is robust (FP1-FP12 all implemented). But 5 gaps
+Lingshu's agent loop is robust (FP1-FP12 all implemented). But 5 gaps
 remain where hermes-agent and claude-code patterns would measurably improve
 reliability, cost efficiency, and developer experience. This document
 identifies those gaps with first-principles reasoning and proposes surgical
@@ -45,9 +45,9 @@ fixes.
 |                                                                      |
 |    Hermes Agent  : NO limit. Accepts truncation risk.                |
 |    Claude Code   : NO limit. Output truncation only.                 |
-|    EdgeCrab      : 32 KiB hard limit. Scaffold + patch workflow.     |
+|    Lingshu      : 32 KiB hard limit. Scaffold + patch workflow.     |
 |                                                                      |
-|  VERDICT: EdgeCrab is CORRECT by first principles but TOO RIGID.     |
+|  VERDICT: Lingshu is CORRECT by first principles but TOO RIGID.     |
 |                                                                      |
 |  BETTER: Make configurable. Default 32 KiB. Allow override.         |
 |  WHY: Some providers (local LLMs, high-bandwidth) handle >32 KiB.   |
@@ -62,7 +62,7 @@ fixes.
 
 ```
 +-----+--------------------------------------------+----------+---------+----------+
-| #   | Pattern                                    | Hermes   | Claude  | EdgeCrab |
+| #   | Pattern                                    | Hermes   | Claude  | Lingshu |
 |     |                                            | Agent    | Code    |          |
 +-----+--------------------------------------------+----------+---------+----------+
 |     | === ALREADY IMPLEMENTED (Rounds 1-3) ===   |          |         |          |
@@ -164,7 +164,7 @@ fixes.
 |-------------|-------|-----|
 | `MAX_MUTATION_PAYLOAD_BYTES` referenced in 3 places: edit_contract, prompt_builder, file_write schema | edit_contract.rs, prompt_builder.rs, file_write.rs | Single source: edit_contract exports, others import |
 | Read-before-write check logic in both write_file and patch | file_write.rs, file_patch.rs | Already uses shared `read_tracker` module — acceptable |
-| Injection scanning patterns exist in `edgecrab-security` but memory tool doesn't use them | security crate, memory.rs | Unify: memory tool should call security crate scanner |
+| Injection scanning patterns exist in `lingshu-security` but memory tool doesn't use them | security crate, memory.rs | Unify: memory tool should call security crate scanner |
 
 ---
 

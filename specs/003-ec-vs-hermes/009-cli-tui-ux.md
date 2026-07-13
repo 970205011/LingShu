@@ -6,7 +6,7 @@ Interactive surfaces: terminal UX, slash commands, overlays, theming.
 
 ## Entry surfaces
 
-| Surface | Hermes | EdgeCrab |
+| Surface | Hermes | Lingshu |
 |---------|--------|----------|
 | Classic REPL | `cli.py` (prompt_toolkit) | — (unified TUI) |
 | Modern TUI | `hermes --tui` (React/Ink) | Default ratatui |
@@ -14,13 +14,13 @@ Interactive surfaces: terminal UX, slash commands, overlays, theming.
 | Web dashboard | Kanban dashboard plugin | None |
 | Gateway-only chat | Platform DMs | Same |
 
-**Verdict:** **Hermes leads surface count**; **EdgeCrab leads single-binary CLI**.
+**Verdict:** **Hermes leads surface count**; **Lingshu leads single-binary CLI**.
 
 ---
 
 ## Slash command coverage
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Catalog size | 75 (`COMMAND_REGISTRY`) | 84 (`BUILTIN_SLASH_COMMANDS`) |
 | Categories | Session, Config, Tools, Info, Gateway | Similar + proxy/auth extras |
@@ -45,7 +45,7 @@ Interactive surfaces: terminal UX, slash commands, overlays, theming.
 | `/gquota` | Gemini quota |
 | `/whoami` | Slash access level |
 
-### EdgeCrab-only commands (notable)
+### Lingshu-only commands (notable)
 
 | Command | Purpose |
 |---------|---------|
@@ -69,7 +69,7 @@ Interactive surfaces: terminal UX, slash commands, overlays, theming.
 
 ## TUI architecture (see also spec 002)
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Framework | Custom Ink fork | ratatui |
 | Process | UI + gateway server | In-process |
@@ -84,7 +84,7 @@ Interactive surfaces: terminal UX, slash commands, overlays, theming.
 | FPS / perf pane | Yes | No |
 | Test count (UI) | 71 TS test files | Rust integration tests |
 
-**Verdict:** **Hermes leads UI architecture maturity** (component model, recovery). **EdgeCrab leads delegation control plane** (pause, per-agent kill, replay) per [002-tui spec](../002-tui-hemes-vs-edgecrab/007-first-principles-lead-plan.md).
+**Verdict:** **Hermes leads UI architecture maturity** (component model, recovery). **Lingshu leads delegation control plane** (pause, per-agent kill, replay) per [002-tui spec](../002-tui-hemes-vs-lingshu/007-first-principles-lead-plan.md).
 
 ---
 
@@ -98,9 +98,9 @@ Both: `/voice on|off` → TTS readback after agent response via `text_to_speech`
 
 ## Git worktrees
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
-| Flag | `hermes --worktree` | `edgecrab --worktree` / `/worktree` |
+| Flag | `hermes --worktree` | `lingshu --worktree` / `/worktree` |
 | Isolated cwd session | Yes | Yes |
 
 **Verdict:** **Parity** (both support).
@@ -109,14 +109,14 @@ Both: `/voice on|off` → TTS readback after agent response via `text_to_speech`
 
 ## Operator ergonomics
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Slash autocomplete | prompt_toolkit | TUI built-in |
 | Multiline input | Yes | Yes |
 | Paste overlay | `/paste` | `/paste` |
 | Cost/usage | `/usage`, `/credits` | `/cost`, `/usage` |
-| Doctor | `hermes doctor` | `edgecrab doctor` |
-| Update | `hermes update` | `edgecrab update` |
+| Doctor | `hermes doctor` | `lingshu doctor` |
+| Update | `hermes update` | `lingshu update` |
 | Backup/import | Yes | Yes |
 | i18n | zh-Hans docs | Gap 025 |
 
@@ -124,7 +124,7 @@ Both: `/voice on|off` → TTS readback after agent response via `text_to_speech`
 
 ## Brutal TUI debt callout
 
-**EdgeCrab `app.rs` ~34k lines** remains the highest-risk maintainability item in either codebase for UI work. Hermes splits UI across `ui-tui/` + `tui_gateway/` — more files, but bounded blast radius.
+**Lingshu `app.rs` ~34k lines** remains the highest-risk maintainability item in either codebase for UI work. Hermes splits UI across `ui-tui/` + `tui_gateway/` — more files, but bounded blast radius.
 
 **Hermes Ink OOM** (issue #34095) is the counterweight — verbose tool output can kill the UI process.
 
@@ -132,7 +132,7 @@ Both: `/voice on|off` → TTS readback after agent response via `text_to_speech`
 
 ## Grades
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | Slash breadth | B+ (fewer, deeper) | A− (more, some thin) |
 | TUI liveness | A− | A (post parity pass) |
@@ -141,4 +141,4 @@ Both: `/voice on|off` → TTS readback after agent response via `text_to_speech`
 | Theming | A | A |
 | Maintainability | B+ | C+ (app.rs) |
 
-Cross-ref: [specs/002-tui-hemes-vs-edgecrab/](../002-tui-hemes-vs-edgecrab/)
+Cross-ref: [specs/002-tui-hemes-vs-lingshu/](../002-tui-hemes-vs-lingshu/)

@@ -5,7 +5,7 @@
 | Status      | Implemented                                        |
 | Date        | 2026-04-14                                         |
 | Implements  | hermes-agent PR #6834                              |
-| Crates      | `edgecrab-cli`, `edgecrab-tools`, `edgecrab-core`  |
+| Crates      | `lingshu-cli`, `lingshu-tools`, `lingshu-core`  |
 
 ---
 
@@ -13,7 +13,7 @@
 
 hermes-agent v0.9.0 added Termux/Android support — adapting install paths, TUI
 layout for small screens, voice backend fallbacks, and `/image` command for
-Android. EdgeCrab is a compiled Rust binary (no Python wheels problem), but
+Android. Lingshu is a compiled Rust binary (no Python wheels problem), but
 still needs: cross-compilation for `aarch64-linux-android`, TUI adaptations
 for narrow terminals, and graceful feature degradation.
 
@@ -64,10 +64,10 @@ def is_termux() -> bool:
     return bool(os.getenv("TERMUX_VERSION") or "com.termux/files/usr" in prefix)
 ```
 
-### 4.2 EdgeCrab Implementation
+### 4.2 Lingshu Implementation
 
 ```rust
-// crates/edgecrab-types/src/platform.rs (or lib.rs)
+// crates/lingshu-types/src/platform.rs (or lib.rs)
 pub fn is_termux() -> bool {
     std::env::var("TERMUX_VERSION").is_ok()
         || std::env::var("PREFIX")
@@ -95,7 +95,7 @@ Cargo target: aarch64-linux-android
 Required:
   - Android NDK (r25+)
   - Ring crypto: needs android-specific build flags
-  - OpenSSL: use rustls instead (already default in edgecrab)
+  - OpenSSL: use rustls instead (already default in lingshu)
 
 Build command:
   cargo build --target aarch64-linux-android --release \
@@ -111,7 +111,7 @@ termux = []          # Compile-time flag for Termux-specific behavior
 # Default features exclude heavy desktop-only deps
 ```
 
-### 5.3 TUI Adaptations (edgecrab-cli)
+### 5.3 TUI Adaptations (lingshu-cli)
 
 | Area              | Desktop              | Termux                               | Source                           |
 |-------------------|----------------------|--------------------------------------|----------------------------------|
@@ -122,14 +122,14 @@ termux = []          # Compile-time flag for Termux-specific behavior
 | Status bar        | Full metrics         | Abbreviated (model + cost only)      | `cli.py:L1082`                   |
 | Scroll            | Mouse scroll events  | Touch-friendly key bindings          | New                              |
 
-### 5.4 Doctor Adaptations (edgecrab-cli)
+### 5.4 Doctor Adaptations (lingshu-cli)
 
 | Check              | Desktop Behavior             | Termux Behavior                       |
 |--------------------|------------------------------|---------------------------------------|
 | Docker backend     | Check Docker availability    | Skip: "not available on Android"      |
 | Browser/CDP        | Check agent-browser          | Info: "expected in Termux"            |
 | Node.js            | `brew install node`          | `pkg install nodejs`                  |
-| Package install    | `cargo install`              | `pkg install edgecrab` (if available) |
+| Package install    | `cargo install`              | `pkg install lingshu` (if available) |
 | Gateway service    | systemd/launchd              | Manual PID detection                  |
 | Background warning | None                         | "Android may stop background jobs"    |
 
@@ -170,7 +170,7 @@ Mitigations:
 |---|--------------------------------------|--------------------------------------------------|------------------------------|
 | 1 | Ring crate fails to compile          | Use rustls (already default), avoid ring          | Cross-compile known issue    |
 | 2 | Terminal width < 40 columns          | Absolute minimum layout, truncate long strings    | `cli.py:L1082`               |
-| 3 | `/data/data/com.termux` path jail    | Expand allowed roots to include Termux paths      | edgecrab-security path_jail  |
+| 3 | `/data/data/com.termux` path jail    | Expand allowed roots to include Termux paths      | lingshu-security path_jail  |
 | 4 | No systemd/launchd for gateway       | PID file + manual process management              | `hermes_cli/status.py:L332`  |
 | 5 | Android kills bg processes           | Warn user, suggest Termux:Boot                    | `hermes_cli/status.py:L348`  |
 | 6 | Storage permissions                  | Guide user to `termux-setup-storage`              | `doctor.py:L55`              |
@@ -187,11 +187,11 @@ Mitigations:
 
 | File                                       | Change                                       |
 |--------------------------------------------|----------------------------------------------|
-| `crates/edgecrab-types/src/lib.rs`         | Add `is_termux()` + `IS_TERMUX` lazy static |
-| `crates/edgecrab-cli/src/app.rs`           | Termux-aware layout (compact mode)           |
-| `crates/edgecrab-cli/src/doctor.rs`        | Termux-specific check adaptations            |
-| `crates/edgecrab-cli/src/setup.rs`         | Termux-specific install guidance             |
-| `crates/edgecrab-security/src/path_jail.rs`| Add Termux data dir to allowed roots         |
+| `crates/lingshu-types/src/lib.rs`         | Add `is_termux()` + `IS_TERMUX` lazy static |
+| `crates/lingshu-cli/src/app.rs`           | Termux-aware layout (compact mode)           |
+| `crates/lingshu-cli/src/doctor.rs`        | Termux-specific check adaptations            |
+| `crates/lingshu-cli/src/setup.rs`         | Termux-specific install guidance             |
+| `crates/lingshu-security/src/path_jail.rs`| Add Termux data dir to allowed roots         |
 | `Cargo.toml` (workspace)                  | Add `termux` feature flag                    |
 | `Makefile`                                 | Add `build-android` target                   |
 | `Dockerfile`                               | Multi-stage for android NDK (optional)       |

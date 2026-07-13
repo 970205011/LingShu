@@ -5,10 +5,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
-use edgecrab_core::AppConfig;
-use edgecrab_core::config::ensure_edgecrab_home;
-use edgecrab_proxy::backend::adapter::UpstreamAdapter;
-use edgecrab_proxy::{
+use lingshu_core::AppConfig;
+use lingshu_core::config::ensure_lingshu_home;
+use lingshu_proxy::backend::adapter::UpstreamAdapter;
+use lingshu_proxy::{
     build_forward_adapters, ensure_forward_upstream_ready, ensure_proxy_token,
     list_forward_upstream_keys, load_proxy_token,
 };
@@ -31,14 +31,14 @@ impl ProxySession {
         })
     }
 
-    pub fn proxy(&self) -> &edgecrab_core::ProxyConfig {
+    pub fn proxy(&self) -> &lingshu_core::ProxyConfig {
         &self.app.proxy
     }
 
     pub fn config_path() -> PathBuf {
-        ensure_edgecrab_home()
+        ensure_lingshu_home()
             .map(|h| h.join("config.yaml"))
-            .unwrap_or_else(|_| PathBuf::from("~/.edgecrab/config.yaml"))
+            .unwrap_or_else(|_| PathBuf::from("~/.lingshu/config.yaml"))
     }
 
     pub fn save_mut(&mut self) -> Result<()> {
@@ -56,7 +56,7 @@ impl ProxySession {
             return load_proxy_token(&self.token_path).context("read proxy token");
         }
         bail!(
-            "no proxy token at {} — run `edgecrab proxy token set` or `edgecrab proxy setup`",
+            "no proxy token at {} — run `lingshu proxy token set` or `lingshu proxy setup`",
             self.token_path.display()
         );
     }

@@ -1,14 +1,14 @@
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { Agent } = require('../pkg-node/edgecrab_wasm.js');
+const { Agent } = require('../pkg-node/lingshu_wasm.js');
 
 const MODEL = 'ollama/gemma4:latest';
 const BASE_URL = process.env.OPENAI_BASE_URL || process.env.ANTHROPIC_BASE_URL || 'http://localhost:11434/v1';
 const API_KEY = process.env.OPENAI_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || 'ollama';
 
 async function main() {
-  console.log('EdgeCrab WASM SDK — Business Case Showcase');
+  console.log('Lingshu WASM SDK — Business Case Showcase');
   console.log(`Model: ${MODEL}`);
 
   const agent = new Agent(MODEL, {

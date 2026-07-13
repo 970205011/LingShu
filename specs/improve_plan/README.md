@@ -1,4 +1,4 @@
-# EdgeCrab Improvement Plan — First Principles Redesign
+# Lingshu Improvement Plan — First Principles Redesign
 
 Cross-reference index for the improvement plan documents.
 

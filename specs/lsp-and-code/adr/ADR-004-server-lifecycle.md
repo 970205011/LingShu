@@ -14,12 +14,12 @@ The lifecycle strategy directly affects agent reliability.
 
 ## Requirements
 
-1. A server must be started lazily (on first use for a language) — not on EdgeCrab startup
-2. Crashes must not crash EdgeCrab
+1. A server must be started lazily (on first use for a language) — not on Lingshu startup
+2. Crashes must not crash Lingshu
 3. The agent must receive a clear error when a server is unavailable (not a hang)
 4. Servers must be restarted automatically up to a limit
 5. Restart attempts must use exponential backoff — prevent tight crash loops
-6. On `edgecrab` process exit, all child servers must be gracefully shut down
+6. On `lingshu` process exit, all child servers must be gracefully shut down
 
 ---
 
@@ -114,7 +114,7 @@ Language servers must be configured, not auto-discovered. This prevents arbitrar
 execution from model-controlled file arguments.
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 lsp:
   servers:
     rust:
@@ -130,13 +130,13 @@ lsp:
 
 If a server is not configured for a language, tools return:
 ```json
-{ "supported": false, "reason": "No LSP server configured for language 'go'. Add one in ~/.edgecrab/config.yaml under lsp.servers.go" }
+{ "supported": false, "reason": "No LSP server configured for language 'go'. Add one in ~/.lingshu/config.yaml under lsp.servers.go" }
 ```
 
 ---
 
 ## Consequences
 
-- `LspServerManager::shutdown()` must be called at EdgeCrab exit (add to cleanup handler in `edgecrab-cli/main.rs`)
+- `LspServerManager::shutdown()` must be called at Lingshu exit (add to cleanup handler in `lingshu-cli/main.rs`)
 - Zombie processes are prevented by `tokio::process::Command` ownership — child is killed when `Child` is dropped
 - Server stderr is redirected to `null` in production; can be redirected to a file via `lsp.debug_stderr: true` in config for debugging

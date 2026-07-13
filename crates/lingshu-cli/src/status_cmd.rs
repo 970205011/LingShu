@@ -22,7 +22,7 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
     let tools = build_tool_registry();
     let active_profile = ProfileManager::new().active();
 
-    println!("EdgeCrab status");
+    println!("Lingshu status");
     println!("Profile: {}", active_profile);
     println!("Config: {}", runtime.config_path.display());
     println!("State DB: {}", runtime.state_db_path.display());

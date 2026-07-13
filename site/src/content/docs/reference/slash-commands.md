@@ -1,6 +1,6 @@
 ---
 title: Slash Commands
-description: All EdgeCrab TUI and gateway slash commands with aliases, arguments, and keyboard shortcuts. Grounded in the shared edgecrab-command-catalog crate and the runtime handlers.
+description: All Lingshu TUI and gateway slash commands with aliases, arguments, and keyboard shortcuts. Grounded in the shared lingshu-command-catalog crate and the runtime handlers.
 sidebar:
   order: 3
 ---
@@ -9,7 +9,7 @@ Type any slash command at the `>` prompt. Commands are case-insensitive.
 Type `/` to open the autocomplete dropdown — installed skills are also
 shown there as runnable commands.
 
-EdgeCrab now uses a shared slash-command catalog for both the TUI and the
+Lingshu now uses a shared slash-command catalog for both the TUI and the
 messaging gateway. That means `/help`, `/commands`, and gateway help text are
 derived from one source instead of two drifting hand-maintained lists.
 
@@ -17,9 +17,9 @@ Every built-in slash command is also reachable from the shell through the
 generic bridge:
 
 ```bash
-edgecrab slash <command...>
-edgecrab slash insights 14
-edgecrab slash btw "sanity-check this migration plan"
+lingshu slash <command...>
+lingshu slash insights 14
+lingshu slash btw "sanity-check this migration plan"
 ```
 
 ---
@@ -51,11 +51,11 @@ MCP          /mcp /mcp-token
 | Command | Aliases | Description |
 |---------|---------|-------------|
 | `/help` | `/h`, `/?` | Show the help overlay with all commands |
-| `/quit` | `/exit`, `/q` | Exit EdgeCrab (auto-saves session) |
+| `/quit` | `/exit`, `/q` | Exit Lingshu (auto-saves session) |
 | `/clear` | `/cls` | Clear the screen and start a fresh session |
 | `/new` | `/reset` | Start a fresh session (clears conversation history) |
 | `/status` | | Show model, token count, iteration count, and cost |
-| `/version` | | Print EdgeCrab version and build info |
+| `/version` | | Print Lingshu version and build info |
 
 ---
 
@@ -163,7 +163,7 @@ MCP          /mcp /mcp-token
 
 | Command | Description |
 |---------|-------------|
-| `/skin [name]` | Open the skin browser, reload `~/.edgecrab/skin.yaml`, or switch named preset |
+| `/skin [name]` | Open the skin browser, reload `~/.lingshu/skin.yaml`, or switch named preset |
 | `/theme [name]` | Alias for `/skin` |
 | `/paste` | Paste clipboard image or text into the input |
 | `/image <path>` | Queue a local image file for the next prompt without using the clipboard |
@@ -182,13 +182,13 @@ MCP          /mcp /mcp-token
 | `/deny` | Deny a pending gateway action |
 | `/sethome [channel]` | Set the current channel as the home notification channel |
 | `/webhook [subcommand]` | List, create, test, or remove dynamic webhook subscriptions with event filters, duplicate suppression, rate limits, prompt templating, session skill preload, and Hermes-style final delivery routing |
-| `/update` | Check for and install EdgeCrab binary updates |
+| `/update` | Check for and install Lingshu binary updates |
 | `/cron [subcommand]` | Show or manage scheduled cron jobs |
 | `/voice [on\|off\|tts]` | Toggle voice input/output mode |
 | `/browser [sub]` | Chrome CDP: `connect`, `disconnect`, `status`, `tabs`, `recording on\|off` |
 | `/auth [subcommand]` | List auth targets, inspect status, add env-backed provider tokens, or remove cached auth state |
 | `/login <target>` | Shortcut for one auth login/import flow; useful targets are `copilot`, `provider/openai`, and `mcp/<server>` |
-| `/logout [target]` | Clear one target or all EdgeCrab-managed local auth caches |
+| `/logout [target]` | Clear one target or all Lingshu-managed local auth caches |
 | `/doctor` | Run diagnostics inline (providers, tools, platforms) |
 | `/copilot-auth` | Trigger GitHub Copilot device-code authentication flow |
 | `/uninstall [flags]` | Preview or execute a local uninstall plan; in the TUI it refuses destructive execution unless `--yes` is supplied |
@@ -286,6 +286,6 @@ Not via config. But you can put a skill named `pr-review` and invoke it as `/pr-
 
 ## See Also
 
-- [CLI Commands](/reference/cli-commands/) — `edgecrab` subcommands (not TUI slash commands)
+- [CLI Commands](/reference/cli-commands/) — `lingshu` subcommands (not TUI slash commands)
 - [Configuration Reference](/reference/configuration/) — values editable with `/config`
 - [Sessions](/user-guide/sessions/) — session persistence and the session DB

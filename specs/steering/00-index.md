@@ -2,7 +2,7 @@
 
 > **Status:** Design + Implementation  
 > **Branch:** feat/agent-harness-next-release  
-> **Scope:** edgecrab-core, edgecrab-cli
+> **Scope:** lingshu-core, lingshu-cli
 
 ## Documents in this Series
 

@@ -131,7 +131,7 @@ fn build_plan(options: &UninstallOptions) -> anyhow::Result<Vec<Action>> {
     }
 
     if options.purge_data {
-        let home = edgecrab_core::edgecrab_home();
+        let home = lingshu_core::lingshu_home();
         if home.exists() {
             plan.push(Action::RemoveDir(home));
         }
@@ -156,7 +156,7 @@ fn build_plan(options: &UninstallOptions) -> anyhow::Result<Vec<Action>> {
 
 fn render_plan(options: &UninstallOptions, plan: &[Action]) -> anyhow::Result<String> {
     let mut out = String::new();
-    writeln!(out, "EdgeCrab uninstall")?;
+    writeln!(out, "Lingshu uninstall")?;
     writeln!(out, "dry-run:          {}", yes_no(options.dry_run))?;
     writeln!(out, "purge-data:       {}", yes_no(options.purge_data))?;
     writeln!(
@@ -169,7 +169,7 @@ fn render_plan(options: &UninstallOptions, plan: &[Action]) -> anyhow::Result<St
     if plan.is_empty() {
         writeln!(
             out,
-            "No EdgeCrab-managed artifacts matched this uninstall plan."
+            "No Lingshu-managed artifacts matched this uninstall plan."
         )?;
         return Ok(out.trim_end().to_string());
     }
@@ -192,7 +192,7 @@ async fn execute_capture(plan: Vec<Action>) -> anyhow::Result<String> {
             Action::StopGateway(_) => {
                 let report = gateway_cmd::run_capture(
                     gateway_cmd::GatewayAction::Stop,
-                    &crate::cli_args::CliArgs::parse_from(["edgecrab"]),
+                    &crate::cli_args::CliArgs::parse_from(["lingshu"]),
                 )
                 .await?;
                 if !report.trim().is_empty() {
@@ -243,7 +243,7 @@ fn discover_profile_wrappers() -> anyhow::Result<Vec<PathBuf>> {
         let Ok(content) = fs::read_to_string(&path) else {
             continue;
         };
-        if content.contains("edgecrab --profile") {
+        if content.contains("lingshu --profile") {
             wrappers.push(path);
         }
     }

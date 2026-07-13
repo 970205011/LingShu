@@ -7,14 +7,14 @@ use std::sync::Arc;
 
 use anyhow::{Context, anyhow, bail};
 use chrono::Utc;
-use edgecrab_core::AppConfig;
-use edgecrab_core::oauth::{
+use lingshu_core::AppConfig;
+use lingshu_core::oauth::{
     AnthropicOAuthLoginOptions, CodexDeviceLoginOptions, CodexDevicePrompt, OPENAI_CODEX_PROVIDER,
     is_anthropic_oauth_alias, is_openai_codex_alias, login_anthropic_oauth,
     login_codex_device_oauth, read_anthropic_oauth_file, remove_anthropic_oauth_file,
     remove_codex_oauth,
 };
-use edgecrab_tools::tools::mcp_client::{read_mcp_token_status, remove_mcp_token, write_mcp_token};
+use lingshu_tools::tools::mcp_client::{read_mcp_token_status, remove_mcp_token, write_mcp_token};
 use edgequake_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
 use serde::{Deserialize, Serialize};
 
@@ -173,7 +173,7 @@ fn terminal_hyperlink(label: &str, url: &str) -> String {
 }
 
 fn persist_last_oauth_url(url: &str) -> Option<PathBuf> {
-    let path = edgecrab_core::edgecrab_home().join("last_oauth_url.txt");
+    let path = lingshu_core::lingshu_home().join("last_oauth_url.txt");
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
@@ -203,22 +203,22 @@ fn friendly_grok_login_error(message: &str) -> String {
     let lower = message.to_ascii_lowercase();
     if lower.contains("http 403") || lower.contains("tier_denied") {
         return "xAI rejected OAuth for this account (SuperGrok / X Premium+ required). \
-                Try `edgecrab auth add provider/xai --token <key>` if you have an API key, \
+                Try `lingshu auth add provider/xai --token <key>` if you have an API key, \
                 or upgrade at https://x.ai/grok."
             .into();
     }
     if lower.contains("timed out") || lower.contains("callback") {
         return "xAI sign-in timed out waiting for the browser callback. \
-                Use the paste flow: edgecrab auth grok start && edgecrab auth grok finish --oauth-code 'CODE'"
+                Use the paste flow: lingshu auth grok start && lingshu auth grok finish --oauth-code 'CODE'"
             .into();
     }
     if lower.contains("state mismatch") {
-        return "xAI sign-in failed: OAuth state mismatch. Run `edgecrab auth add grok` again."
+        return "xAI sign-in failed: OAuth state mismatch. Run `lingshu auth add grok` again."
             .into();
     }
     if is_grok_pending_expired_error(message) {
         return "Grok sign-in session expired. In the TUI press Enter to open a fresh x.ai page, \
-                or run `edgecrab auth grok start`."
+                or run `lingshu auth grok start`."
             .into();
     }
     message.to_string()
@@ -233,7 +233,7 @@ pub(crate) fn render_grok_oauth_steps(authorize_url: &str, finish_hint: &str) ->
     )
 }
 
-fn print_grok_oauth_signin(prompt: &edgecrab_proxy::XaiOAuthAuthorizePrompt, open_browser: bool) {
+fn print_grok_oauth_signin(prompt: &lingshu_proxy::XaiOAuthAuthorizePrompt, open_browser: bool) {
     let mut stderr = io::stderr();
     let _ = write!(stderr, "\x1b[2J\x1b[H");
     let _ = writeln!(stderr, "xAI Grok sign-in (SuperGrok / X Premium+)");
@@ -242,7 +242,7 @@ fn print_grok_oauth_signin(prompt: &edgecrab_proxy::XaiOAuthAuthorizePrompt, ope
     let finish_hint = if prompt.manual_paste {
         "Paste the code at the code> prompt below (same line, then Enter)."
     } else {
-        "Paste the code at code> below, or run: edgecrab auth grok finish --oauth-code 'CODE'"
+        "Paste the code at code> below, or run: lingshu auth grok finish --oauth-code 'CODE'"
     };
     let _ = writeln!(
         stderr,
@@ -263,7 +263,7 @@ fn print_grok_oauth_signin(prompt: &edgecrab_proxy::XaiOAuthAuthorizePrompt, ope
         let _ = writeln!(stderr, "Waiting for callback on {}", prompt.redirect_uri);
         let _ = writeln!(
             stderr,
-            "(Loopback mode — x.ai often cannot reach localhost; prefer `edgecrab auth grok start` + `finish`.)\n"
+            "(Loopback mode — x.ai often cannot reach localhost; prefer `lingshu auth grok start` + `finish`.)\n"
         );
     }
     let _ = stderr.flush();
@@ -278,13 +278,13 @@ fn xai_oauth_options(
     manual_paste: bool,
     loopback: bool,
     oauth_code: Option<String>,
-) -> edgecrab_proxy::XaiOAuthLoginOptions {
+) -> lingshu_proxy::XaiOAuthLoginOptions {
     let manual_paste = grok_use_paste_flow(manual_paste, loopback);
     let open_browser = !no_browser && oauth_code.is_none();
-    let on_authorize = Arc::new(move |prompt: edgecrab_proxy::XaiOAuthAuthorizePrompt| {
+    let on_authorize = Arc::new(move |prompt: lingshu_proxy::XaiOAuthAuthorizePrompt| {
         print_grok_oauth_signin(&prompt, open_browser);
     });
-    edgecrab_proxy::XaiOAuthLoginOptions {
+    lingshu_proxy::XaiOAuthLoginOptions {
         open_browser,
         manual_paste,
         pasted_code: oauth_code,
@@ -453,13 +453,13 @@ pub async fn login_target_capture(
         AuthTarget::Provider(spec) => {
             if spec.interactive_login {
                 bail!(
-                    "interactive login is not implemented for '{}'; use `edgecrab auth add provider/{} --token <secret>`",
+                    "interactive login is not implemented for '{}'; use `lingshu auth add provider/{} --token <secret>`",
                     spec.canonical,
                     spec.canonical,
                 );
             }
             bail!(
-                "'{}' uses env-backed credentials, not an interactive login flow. Use `edgecrab auth add provider/{} --token <secret>`",
+                "'{}' uses env-backed credentials, not an interactive login flow. Use `lingshu auth add provider/{} --token <secret>`",
                 spec.canonical,
                 spec.canonical,
             )
@@ -468,9 +468,9 @@ pub async fn login_target_capture(
 }
 
 async fn login_nous_portal_capture(label: Option<&str>) -> anyhow::Result<String> {
-    let msg = edgecrab_proxy::login_nous_portal(
+    let msg = lingshu_proxy::login_nous_portal(
         None,
-        &edgecrab_proxy::NousDeviceLoginOptions::default(),
+        &lingshu_proxy::NousDeviceLoginOptions::default(),
         label,
     )
     .await
@@ -555,13 +555,13 @@ async fn run_grok_auth(command: crate::cli_args::GrokAuthCommand) -> anyhow::Res
 }
 
 pub fn grok_pending_path() -> std::path::PathBuf {
-    edgecrab_proxy::default_xai_pending_path()
+    lingshu_proxy::default_xai_pending_path()
 }
 
 /// Non-expired pending session (stale `oauth-pending/xai-grok.json` is removed).
 pub fn grok_load_valid_pending() -> Option<(String, std::path::PathBuf)> {
     let path = grok_pending_path();
-    let session = edgecrab_proxy::peek_xai_pending_session(Some(&path))?;
+    let session = lingshu_proxy::peek_xai_pending_session(Some(&path))?;
     Some((session.authorize_url, path))
 }
 
@@ -573,7 +573,7 @@ pub fn is_grok_pending_expired_error(message: &str) -> bool {
     let lower = message.to_ascii_lowercase();
     lower.contains("pending grok oauth session expired")
         || lower.contains("no pending grok oauth session")
-        || lower.contains("run `edgecrab auth grok start`")
+        || lower.contains("run `lingshu auth grok start`")
 }
 
 /// Begin Grok OAuth (TUI step 1).
@@ -582,7 +582,7 @@ pub async fn grok_auth_start_for_ui(
 ) -> anyhow::Result<(String, std::path::PathBuf)> {
     let no_browser = oauth_flag(no_browser, "LINGSHU_AUTH_NO_BROWSER");
     let opts = xai_oauth_options(no_browser, true, false, None);
-    let started = edgecrab_proxy::start_xai_oauth_login(&opts)
+    let started = lingshu_proxy::start_xai_oauth_login(&opts)
         .await
         .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))?;
     Ok((started.authorize_url, started.pending_path))
@@ -595,7 +595,7 @@ pub async fn grok_auth_finish_for_ui(code: String) -> anyhow::Result<String> {
         anyhow::bail!("authorization code is empty");
     }
     let opts = xai_oauth_options(false, true, false, None);
-    edgecrab_proxy::login_xai_oauth_finish(None, Some(code), None, &opts)
+    lingshu_proxy::login_xai_oauth_finish(None, Some(code), None, &opts)
         .await
         .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))
 }
@@ -605,7 +605,7 @@ async fn grok_auth_start(no_browser: bool) -> anyhow::Result<String> {
     Ok(format!(
         "Grok sign-in started.\n\
          Session: {path}\n\
-         Next: edgecrab auth grok finish --oauth-code 'PASTE_CODE_FROM_X_AI'\n\
+         Next: lingshu auth grok finish --oauth-code 'PASTE_CODE_FROM_X_AI'\n\
          Or in TUI: /login grok\n\
          URL: {authorize_url}",
         path = path.display(),
@@ -654,7 +654,7 @@ pub fn mask_grok_code(code: &str) -> String {
 
 /// Parse clipboard or pasted text into an xAI authorization code.
 pub fn extract_grok_auth_code(input: &str) -> anyhow::Result<String> {
-    edgecrab_proxy::extract_xai_oauth_code_from_paste(input)
+    lingshu_proxy::extract_xai_oauth_code_from_paste(input)
         .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))
 }
 
@@ -702,7 +702,7 @@ async fn login_xai_oauth_capture(
     let manual_paste = oauth_flag(manual_paste, "LINGSHU_AUTH_MANUAL_PASTE");
     let loopback = oauth_flag(loopback, "LINGSHU_AUTH_LOOPBACK");
     let oauth_code = resolve_oauth_code(oauth_code);
-    let msg = edgecrab_proxy::login_xai_oauth(
+    let msg = lingshu_proxy::login_xai_oauth(
         None,
         &xai_oauth_options(no_browser, manual_paste, loopback, oauth_code),
     )
@@ -815,24 +815,24 @@ async fn list_targets() -> anyhow::Result<String> {
     )?;
 
     {
-        let path = edgecrab_proxy::default_auth_path();
-        let probe = edgecrab_proxy::probe_oauth_auth(&edgecrab_proxy::RECIPE_NOUS);
-        let nous_ready = matches!(probe, edgecrab_proxy::AuthProbe::Ready);
+        let path = lingshu_proxy::default_auth_path();
+        let probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_NOUS);
+        let nous_ready = matches!(probe, lingshu_proxy::AuthProbe::Ready);
         writeln!(
             out,
             "nous       auth-file={} oauth={} ({})",
             yes_no(path.exists() && nous_ready),
             yes_no(nous_ready),
-            edgecrab_proxy::RECIPE_NOUS.display_name,
+            lingshu_proxy::RECIPE_NOUS.display_name,
         )?;
-        let xai_probe = edgecrab_proxy::probe_oauth_auth(&edgecrab_proxy::RECIPE_XAI);
-        let xai_ready = matches!(xai_probe, edgecrab_proxy::AuthProbe::Ready);
+        let xai_probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_XAI);
+        let xai_ready = matches!(xai_probe, lingshu_proxy::AuthProbe::Ready);
         writeln!(
             out,
             "grok       auth-file={} oauth={} ({})",
             yes_no(path.exists() && xai_ready),
             yes_no(xai_ready),
-            edgecrab_proxy::RECIPE_XAI.display_name,
+            lingshu_proxy::RECIPE_XAI.display_name,
         )?;
     }
 
@@ -841,11 +841,11 @@ async fn list_targets() -> anyhow::Result<String> {
         out,
         "claude-pro oauth-file={} ({})",
         yes_no(claude_oauth),
-        edgecrab_core::oauth::anthropic_oauth_path().display(),
+        lingshu_core::oauth::anthropic_oauth_path().display(),
     )?;
 
-    let codex_path = edgecrab_core::oauth::auth_store::default_auth_path();
-    let codex_oauth = edgecrab_core::oauth::codex_has_credentials(&codex_path);
+    let codex_path = lingshu_core::oauth::auth_store::default_auth_path();
+    let codex_oauth = lingshu_core::oauth::codex_has_credentials(&codex_path);
     writeln!(
         out,
         "chatgpt-pro auth-file={} oauth={}",
@@ -916,7 +916,7 @@ async fn add_target(
         AuthTarget::NousPortal => {
             if token.is_some() {
                 bail!(
-                    "Nous Portal uses OAuth device login, not a static token. Run `edgecrab auth add nous` or `edgecrab auth login nous`"
+                    "Nous Portal uses OAuth device login, not a static token. Run `lingshu auth add nous` or `lingshu auth login nous`"
                 );
             }
             login_nous_portal_capture(None).await
@@ -924,7 +924,7 @@ async fn add_target(
         AuthTarget::XaiOAuth => {
             if token.is_some() {
                 bail!(
-                    "xAI Grok uses browser OAuth (SuperGrok / X Premium+), not a static token. Run `edgecrab auth add grok` or `edgecrab auth add xai-oauth`"
+                    "xAI Grok uses browser OAuth (SuperGrok / X Premium+), not a static token. Run `lingshu auth add grok` or `lingshu auth add xai-oauth`"
                 );
             }
             login_xai_oauth_capture(no_browser, manual_paste, loopback, oauth_code).await
@@ -932,7 +932,7 @@ async fn add_target(
         AuthTarget::AnthropicOAuth => {
             if token.is_some() {
                 bail!(
-                    "Claude Pro uses browser OAuth (paste authorization code), not a static token. Run `edgecrab auth add claude-pro`"
+                    "Claude Pro uses browser OAuth (paste authorization code), not a static token. Run `lingshu auth add claude-pro`"
                 );
             }
             login_anthropic_oauth_capture(no_browser).await
@@ -940,7 +940,7 @@ async fn add_target(
         AuthTarget::OpenaiCodex => {
             if token.is_some() {
                 bail!(
-                    "ChatGPT Pro / Codex uses device-code OAuth, not a static token. Run `edgecrab auth add chatgpt-pro`"
+                    "ChatGPT Pro / Codex uses device-code OAuth, not a static token. Run `lingshu auth add chatgpt-pro`"
                 );
             }
             login_openai_codex_capture().await
@@ -949,7 +949,7 @@ async fn add_target(
             let token = token.as_deref();
             let token = token.ok_or_else(|| {
                 anyhow!(
-                    "`edgecrab auth add copilot` requires `--token <github-token>` or use `edgecrab auth login copilot`"
+                    "`lingshu auth add copilot` requires `--token <github-token>` or use `lingshu auth login copilot`"
                 )
             })?;
             let manager = TokenManager::new()?;
@@ -959,7 +959,7 @@ async fn add_target(
         }
         AuthTarget::Mcp(name) => {
             let token = token.as_deref().ok_or_else(|| {
-                anyhow!("`edgecrab auth add {raw_target}` requires `--token <bearer-token>`")
+                anyhow!("`lingshu auth add {raw_target}` requires `--token <bearer-token>`")
             })?;
             write_mcp_token(&name, token.trim())
                 .with_context(|| format!("failed to write token for MCP server '{name}'"))?;
@@ -968,7 +968,7 @@ async fn add_target(
         AuthTarget::Provider(spec) => {
             let token = token.as_deref().ok_or_else(|| {
                 anyhow!(
-                    "`edgecrab auth add provider/{}` requires `--token <secret>`",
+                    "`lingshu auth add provider/{}` requires `--token <secret>`",
                     spec.canonical,
                 )
             })?;
@@ -990,7 +990,7 @@ async fn add_target(
                         .map(|value| (*value).to_string())
                         .collect(),
                     api_key: Some(token.trim().to_string()),
-                    source: "edgecrab-auth".into(),
+                    source: "lingshu-auth".into(),
                     updated_at: Utc::now().to_rfc3339(),
                 },
             )?;
@@ -1009,15 +1009,15 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
         AuthTarget::Copilot => {
             let manager = TokenManager::new()?;
             manager.clear_tokens().await?;
-            Ok("Cleared EdgeCrab's cached Copilot tokens.".into())
+            Ok("Cleared Lingshu's cached Copilot tokens.".into())
         }
         AuthTarget::Mcp(name) => {
             remove_mcp_token(&name);
             Ok(format!("Removed cached token for MCP server '{name}'."))
         }
         AuthTarget::NousPortal => {
-            let path = edgecrab_proxy::default_auth_path();
-            edgecrab_proxy::remove_provider_state(&path, "nous")
+            let path = lingshu_proxy::default_auth_path();
+            lingshu_proxy::remove_provider_state(&path, "nous")
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
             Ok(format!(
                 "Removed Nous Portal credentials from {}.",
@@ -1025,8 +1025,8 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
             ))
         }
         AuthTarget::XaiOAuth => {
-            let path = edgecrab_proxy::default_auth_path();
-            edgecrab_proxy::remove_provider_state(&path, edgecrab_proxy::XAI_OAUTH_PROVIDER)
+            let path = lingshu_proxy::default_auth_path();
+            lingshu_proxy::remove_provider_state(&path, lingshu_proxy::XAI_OAUTH_PROVIDER)
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
             Ok(format!(
                 "Removed xAI Grok OAuth credentials from {}.",
@@ -1037,14 +1037,14 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
             remove_anthropic_oauth_file().map_err(anyhow::Error::msg)?;
             Ok(format!(
                 "Removed Claude Pro OAuth credentials from {}.",
-                edgecrab_core::oauth::anthropic_oauth_path().display()
+                lingshu_core::oauth::anthropic_oauth_path().display()
             ))
         }
         AuthTarget::OpenaiCodex => {
             remove_codex_oauth(None).map_err(anyhow::Error::msg)?;
             Ok(format!(
                 "Removed ChatGPT Pro / Codex OAuth from {}.",
-                edgecrab_core::oauth::auth_store::default_auth_path().display()
+                lingshu_core::oauth::auth_store::default_auth_path().display()
             ))
         }
         AuthTarget::Provider(spec) => {
@@ -1090,17 +1090,17 @@ async fn reset_all() -> anyhow::Result<String> {
     clear_proxy_oauth_providers()?;
     let _ = remove_anthropic_oauth_file();
     let _ = remove_codex_oauth(None);
-    Ok("Cleared EdgeCrab-managed Copilot, Claude/Codex OAuth, provider, proxy OAuth (nous/grok), and MCP auth caches.".into())
+    Ok("Cleared Lingshu-managed Copilot, Claude/Codex OAuth, provider, proxy OAuth (nous/grok), and MCP auth caches.".into())
 }
 
 fn clear_proxy_oauth_providers() -> anyhow::Result<()> {
-    let path = edgecrab_proxy::default_auth_path();
+    let path = lingshu_proxy::default_auth_path();
     for provider in [
         "nous",
-        edgecrab_proxy::XAI_OAUTH_PROVIDER,
+        lingshu_proxy::XAI_OAUTH_PROVIDER,
         OPENAI_CODEX_PROVIDER,
     ] {
-        let _ = edgecrab_proxy::remove_provider_state(&path, provider);
+        let _ = lingshu_proxy::remove_provider_state(&path, provider);
     }
     Ok(())
 }
@@ -1137,28 +1137,28 @@ async fn show_copilot_status() -> anyhow::Result<String> {
 }
 
 fn show_nous_status() -> anyhow::Result<String> {
-    let path = edgecrab_proxy::default_auth_path();
-    let probe = edgecrab_proxy::probe_oauth_auth(&edgecrab_proxy::RECIPE_NOUS);
+    let path = lingshu_proxy::default_auth_path();
+    let probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_NOUS);
     let mut out = String::from("nous (Nous Portal OAuth)\n");
     writeln!(out, "auth-file:  {}", path.display())?;
     writeln!(
         out,
         "status:     {}",
-        edgecrab_proxy::auth_probe_message(&edgecrab_proxy::RECIPE_NOUS, probe)
+        lingshu_proxy::auth_probe_message(&lingshu_proxy::RECIPE_NOUS, probe)
     )?;
     writeln!(
         out,
-        "login:      edgecrab auth add nous  |  edgecrab auth login nous"
+        "login:      lingshu auth add nous  |  lingshu auth login nous"
     )?;
     writeln!(
         out,
-        "proxy:      edgecrab proxy enable nous && edgecrab proxy start --provider nous"
+        "proxy:      lingshu proxy enable nous && lingshu proxy start --provider nous"
     )?;
     Ok(out.trim_end().to_string())
 }
 
 fn show_anthropic_oauth_status() -> anyhow::Result<String> {
-    let path = edgecrab_core::oauth::anthropic_oauth_path();
+    let path = lingshu_core::oauth::anthropic_oauth_path();
     let creds = read_anthropic_oauth_file().map_err(anyhow::Error::msg)?;
     let mut out = String::from("claude-pro / anthropic (Claude Pro / Max OAuth)\n");
     writeln!(out, "oauth-file: {}", path.display())?;
@@ -1180,7 +1180,7 @@ fn show_anthropic_oauth_status() -> anyhow::Result<String> {
     }
     writeln!(
         out,
-        "login:      edgecrab auth add claude-pro  |  edgecrab auth login claude-pro"
+        "login:      lingshu auth add claude-pro  |  lingshu auth login claude-pro"
     )?;
     writeln!(
         out,
@@ -1190,31 +1190,31 @@ fn show_anthropic_oauth_status() -> anyhow::Result<String> {
 }
 
 fn show_openai_codex_status() -> anyhow::Result<String> {
-    let path = edgecrab_core::oauth::auth_store::default_auth_path();
-    let ready = edgecrab_core::oauth::codex_has_credentials(&path);
+    let path = lingshu_core::oauth::auth_store::default_auth_path();
+    let ready = lingshu_core::oauth::codex_has_credentials(&path);
     let mut out = String::from("chatgpt-pro / openai-codex (ChatGPT Pro device OAuth)\n");
     writeln!(out, "auth-file:  {}", path.display())?;
     writeln!(out, "logged-in:  {}", yes_no(ready))?;
     writeln!(
         out,
-        "login:      edgecrab auth add chatgpt-pro  |  edgecrab auth login chatgpt-pro"
+        "login:      lingshu auth add chatgpt-pro  |  lingshu auth login chatgpt-pro"
     )?;
     Ok(out.trim_end().to_string())
 }
 
 fn show_xai_oauth_status() -> anyhow::Result<String> {
-    let path = edgecrab_proxy::default_auth_path();
-    let probe = edgecrab_proxy::probe_oauth_auth(&edgecrab_proxy::RECIPE_XAI);
+    let path = lingshu_proxy::default_auth_path();
+    let probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_XAI);
     let mut out = String::from("grok / xai-oauth (SuperGrok / X Premium+)\n");
     writeln!(out, "auth-file:  {}", path.display())?;
     writeln!(
         out,
         "status:     {}",
-        edgecrab_proxy::auth_probe_message(&edgecrab_proxy::RECIPE_XAI, probe)
+        lingshu_proxy::auth_probe_message(&lingshu_proxy::RECIPE_XAI, probe)
     )?;
     writeln!(
         out,
-        "login:      edgecrab auth add grok  |  edgecrab auth add xai-oauth"
+        "login:      lingshu auth add grok  |  lingshu auth add xai-oauth"
     )?;
     writeln!(
         out,
@@ -1222,7 +1222,7 @@ fn show_xai_oauth_status() -> anyhow::Result<String> {
     )?;
     writeln!(
         out,
-        "proxy:      edgecrab proxy enable grok && edgecrab proxy start --provider xai"
+        "proxy:      lingshu proxy enable grok && lingshu proxy start --provider xai"
     )?;
     Ok(out.trim_end().to_string())
 }
@@ -1301,7 +1301,7 @@ fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
 }
 
 fn is_xai_oauth_target(target: &str) -> bool {
-    edgecrab_core::oauth::is_xai_oauth_alias(target)
+    lingshu_core::oauth::is_xai_oauth_alias(target)
 }
 
 fn resolve_provider(name: &str) -> Option<&'static ProviderAuthSpec> {
@@ -1370,11 +1370,11 @@ fn auth_usage() -> &'static str {
 }
 
 fn auth_store_path() -> PathBuf {
-    edgecrab_core::edgecrab_home().join("auth.json")
+    lingshu_core::lingshu_home().join("auth.json")
 }
 
 fn auth_lock_path() -> PathBuf {
-    edgecrab_core::edgecrab_home().join("auth.lock")
+    lingshu_core::lingshu_home().join("auth.lock")
 }
 
 fn with_auth_store_lock<T>(f: impl FnOnce() -> anyhow::Result<T>) -> anyhow::Result<T> {
@@ -1395,7 +1395,7 @@ fn with_auth_store_lock<T>(f: impl FnOnce() -> anyhow::Result<T>) -> anyhow::Res
     {
         use std::os::fd::AsRawFd;
 
-        // WHY advisory lock: auth mutations can come from multiple EdgeCrab
+        // WHY advisory lock: auth mutations can come from multiple Lingshu
         // processes. Keep auth.json read-modify-write cycles atomic.
         let rc = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) };
         if rc != 0 {
@@ -1480,7 +1480,7 @@ fn remove_provider_auth_state(provider_id: &str) -> anyhow::Result<()> {
 
 /// True when `/model` Ctrl+D can clear managed credentials for a catalog provider slug.
 pub fn provider_disconnect_supported(catalog_provider: &str) -> bool {
-    let canonical = edgecrab_core::normalize_discovery_provider(catalog_provider);
+    let canonical = lingshu_core::normalize_discovery_provider(catalog_provider);
     if resolve_provider(&canonical).is_some() {
         return true;
     }
@@ -1491,7 +1491,7 @@ pub fn provider_disconnect_supported(catalog_provider: &str) -> bool {
 
 /// Synchronous provider disconnect for the TUI model picker (Hermes `model.disconnect` parity).
 pub fn disconnect_catalog_provider(catalog_provider: &str) -> Result<String, String> {
-    let canonical = edgecrab_core::normalize_discovery_provider(catalog_provider);
+    let canonical = lingshu_core::normalize_discovery_provider(catalog_provider);
     if let Some(spec) = resolve_provider(&canonical) {
         for env_var in spec.env_vars {
             gateway_setup::remove_env_key(env_var).map_err(|e| e.to_string())?;
@@ -1508,19 +1508,19 @@ pub fn disconnect_catalog_provider(catalog_provider: &str) -> Result<String, Str
         remove_anthropic_oauth_file().map_err(|e| e.to_string())?;
         return Ok(format!(
             "Removed Claude Pro OAuth credentials from {}.",
-            edgecrab_core::oauth::anthropic_oauth_path().display()
+            lingshu_core::oauth::anthropic_oauth_path().display()
         ));
     }
     if is_openai_codex_alias(&canonical) {
         remove_codex_oauth(None).map_err(|e| e.to_string())?;
         return Ok(format!(
             "Removed ChatGPT Pro / Codex OAuth from {}.",
-            edgecrab_core::oauth::auth_store::default_auth_path().display()
+            lingshu_core::oauth::auth_store::default_auth_path().display()
         ));
     }
     if is_xai_oauth_target(&canonical) {
-        let path = edgecrab_proxy::default_auth_path();
-        edgecrab_proxy::remove_provider_state(&path, edgecrab_proxy::XAI_OAUTH_PROVIDER)
+        let path = lingshu_proxy::default_auth_path();
+        lingshu_proxy::remove_provider_state(&path, lingshu_proxy::XAI_OAUTH_PROVIDER)
             .map_err(|e| e.to_string())?;
         return Ok(format!(
             "Removed xAI Grok OAuth credentials from {}.",
@@ -1640,7 +1640,7 @@ mod tests {
     }
 
     #[test]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     fn provider_auth_store_round_trip_tracks_active_provider() {
         let _lock = crate::gateway_catalog::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");

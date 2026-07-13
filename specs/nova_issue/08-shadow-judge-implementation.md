@@ -23,7 +23,7 @@ All design constraints from ADR 007 are enforced by the implementation.
 
 ---
 
-## 1. Config Changes (`crates/edgecrab-core/src/config.rs`)
+## 1. Config Changes (`crates/lingshu-core/src/config.rs`)
 
 ### 1.1 Add `ShadowJudgeConfig` struct
 
@@ -91,7 +91,7 @@ The `#[serde(default)]` on `AppConfig` ensures backward compatibility — existi
 
 ---
 
-## 2. Agent Config Changes (`crates/edgecrab-core/src/agent.rs`)
+## 2. Agent Config Changes (`crates/lingshu-core/src/agent.rs`)
 
 ### 2.1 Add `shadow_judge` field to `AgentConfig`
 
@@ -122,7 +122,7 @@ In the `to_agent_config` method (the large projection block, ≈ line 370), add:
 
 ## 3. New Module: `shadow_judge.rs`
 
-Create `crates/edgecrab-core/src/shadow_judge.rs`:
+Create `crates/lingshu-core/src/shadow_judge.rs`:
 
 ```rust
 //! # Shadow Judge — Lightweight LLM Completion Oracle
@@ -157,7 +157,7 @@ Create `crates/edgecrab-core/src/shadow_judge.rs`:
 
 use std::sync::Arc;
 
-use edgecrab_types::Message;
+use lingshu_types::Message;
 use edgequake_llm::LLMProvider;
 
 use crate::config::ShadowJudgeConfig;
@@ -331,8 +331,8 @@ pub fn resolve_shadow_provider_and_model(
     // "provider/model" → create provider for that family.
     if let Some((provider_name, _model_name)) = raw_model.split_once('/') {
         let canonical =
-            edgecrab_tools::vision_models::normalize_provider_name(provider_name);
-        match edgecrab_tools::create_provider_for_model(&canonical, _model_name) {
+            lingshu_tools::vision_models::normalize_provider_name(provider_name);
+        match lingshu_tools::create_provider_for_model(&canonical, _model_name) {
             Ok(p) => return (p, raw_model.to_string()),
             Err(e) => {
                 tracing::warn!(
@@ -473,7 +473,7 @@ mod tests {
 
 ---
 
-## 4. Register Module (`crates/edgecrab-core/src/lib.rs`)
+## 4. Register Module (`crates/lingshu-core/src/lib.rs`)
 
 Add the new module declaration after `pub mod sub_agent_runner;` (≈ line 23):
 
@@ -637,7 +637,7 @@ Priority order:
 ```
 
 This matches the pattern in `sub_agent_runner.rs::resolve_child_provider_and_model`.
-The helper is `edgecrab_tools::create_provider_for_model` (already used by the
+The helper is `lingshu_tools::create_provider_for_model` (already used by the
 delegation runner).
 
 ---
@@ -658,7 +658,7 @@ The shadow judge increments these with `verdict.input_tokens` and
 ## 8. Configuration YAML Example
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 
 # Route side-task calls to a cheap model
 auxiliary:

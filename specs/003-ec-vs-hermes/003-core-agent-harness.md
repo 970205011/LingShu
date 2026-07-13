@@ -6,7 +6,7 @@ ReAct loop, goals, steering, compression, completion — the **brain** compariso
 
 ## ReAct loop
 
-| Aspect | Hermes (`run_agent.py`) | EdgeCrab (`conversation.rs::execute_loop`) |
+| Aspect | Hermes (`run_agent.py`) | Lingshu (`conversation.rs::execute_loop`) |
 |--------|-------------------------|---------------------------------------------|
 | Message format | OpenAI-compatible | Same |
 | Reasoning field | Stored on assistant msgs | `Message::reasoning` |
@@ -16,7 +16,7 @@ ReAct loop, goals, steering, compression, completion — the **brain** compariso
 | Context engine hook | `context.engine` plugins | `ContextEngine` trait optional |
 | Trajectory save | Config flag | `save_trajectories` |
 
-**Verdict:** **Parity** with EdgeCrab extras: **file-mutation verifier**, **shadow judge** hook at completion.
+**Verdict:** **Parity** with Lingshu extras: **file-mutation verifier**, **shadow judge** hook at completion.
 
 ---
 
@@ -24,7 +24,7 @@ ReAct loop, goals, steering, compression, completion — the **brain** compariso
 
 Both assemble ~12 sources; both **forbid mid-conversation system prompt rebuild** (cache safety).
 
-| Source | Hermes | EdgeCrab |
+| Source | Hermes | Lingshu |
 |--------|--------|----------|
 | Identity / SOUL | Yes | Yes |
 | Platform hints | Yes | Yes |
@@ -36,15 +36,15 @@ Both assemble ~12 sources; both **forbid mid-conversation system prompt rebuild*
 | Tool-specific guidance | Yes | Yes (+ LSP, browser, computer use) |
 | Anthropic prefix cache TTL | `prompt_caching.cache_ttl` | `cache.prompt_prefix.ttl` |
 
-EdgeCrab explicitly splits **stable** vs **dynamic** blocks in `prompt_builder.rs` for cross-session Anthropic cache hits.
+Lingshu explicitly splits **stable** vs **dynamic** blocks in `prompt_builder.rs` for cross-session Anthropic cache hits.
 
-**Verdict:** **Parity (A)** — EdgeCrab documents cache zones more explicitly.
+**Verdict:** **Parity (A)** — Lingshu documents cache zones more explicitly.
 
 ---
 
 ## Compression
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | Threshold trigger | 50% default | 50% default |
 | Gateway 85% hygiene | Yes | Pressure warning |
@@ -61,7 +61,7 @@ EdgeCrab explicitly splits **stable** vs **dynamic** blocks in `prompt_builder.r
 
 ## Persistent goals (Ralph loop)
 
-| Feature | Hermes | EdgeCrab |
+| Feature | Hermes | Lingshu |
 |---------|--------|----------|
 | `/goal`, `/subgoal` | Yes | Yes |
 | Storage | `SessionDB.state_meta` | SQLite `session_goals` / `session_subgoals` |
@@ -71,13 +71,13 @@ EdgeCrab explicitly splits **stable** vs **dynamic** blocks in `prompt_builder.r
 | `/goal pause\|resume\|clear\|status` | Yes | Yes |
 | `/done` mark subgoal complete | **No** | **Yes** |
 
-**Verdict:** **EdgeCrab leads slightly** — `/done` + dedicated goal tables outside message history.
+**Verdict:** **Lingshu leads slightly** — `/done` + dedicated goal tables outside message history.
 
 ---
 
 ## Mission steering vs `/steer`
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Mechanism | `/steer <text>` — inject after next tool | Typed steers: **Hint**, **Redirect**, **Stop** |
 | Interrupt running tool | `/busy interrupt` mode | **Stop** steer + cancel token |
@@ -85,7 +85,7 @@ EdgeCrab explicitly splits **stable** vs **dynamic** blocks in `prompt_builder.r
 | TUI UX | Text command | Ctrl+S overlay + status chip ⛵ |
 | Injection scan | Partial | `steering.rs` scan |
 
-**Verdict:** **EdgeCrab leads** — richer steering model; Hermes covers 80% with `/steer` + `/busy`.
+**Verdict:** **Lingshu leads** — richer steering model; Hermes covers 80% with `/steer` + `/busy`.
 
 ---
 
@@ -93,7 +93,7 @@ EdgeCrab explicitly splits **stable** vs **dynamic** blocks in `prompt_builder.r
 
 What happens when the model stops calling tools?
 
-| Check | Hermes | EdgeCrab |
+| Check | Hermes | Lingshu |
 |-------|--------|----------|
 | Pending clarify | Yes | Yes |
 | Pending approval | Yes | Yes |
@@ -103,13 +103,13 @@ What happens when the model stops calling tools?
 | **Shadow judge** (LLM verifies done) | **No** | **Yes** (`shadow_judge.rs`) |
 | Verification markers | Partial | `completion_assessor.rs` |
 
-**Verdict:** **EdgeCrab leads** on automated "are we really done?" — controversial (extra LLM cost/latency) but unique.
+**Verdict:** **Lingshu leads** on automated "are we really done?" — controversial (extra LLM cost/latency) but unique.
 
 ---
 
 ## Delegation & subagents
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Tool | `delegate_task` | `delegate_task` |
 | Child agent | New `AIAgent` | `CoreSubAgentRunner` |
@@ -121,13 +121,13 @@ What happens when the model stops calling tools?
 | Per-subagent kill | Yes | Yes (`x`/`X` in overlay) |
 | Disk spawn tree | Partial | `spawn_tree_store.rs` |
 
-**Verdict:** **Hermes leads operational model** (kanban = durable multi-agent ops). **EdgeCrab leads TUI control plane** (replay, Gantt, pause) for in-process delegates only.
+**Verdict:** **Hermes leads operational model** (kanban = durable multi-agent ops). **Lingshu leads TUI control plane** (replay, Gantt, pause) for in-process delegates only.
 
 ---
 
 ## Background work
 
-| Mode | Hermes | EdgeCrab |
+| Mode | Hermes | Lingshu |
 |------|--------|----------|
 | `/background` / `/btw` | Yes | `/background`, `/btw` |
 | `/queue` | Yes | Yes + queued panel UX |
@@ -139,14 +139,14 @@ What happens when the model stops calling tools?
 
 ## Checkpoints & rollback
 
-| | Hermes | EdgeCrab |
+| | Hermes | Lingshu |
 |---|--------|----------|
 | Implementation | `checkpoint_manager.py` shadow git | `tools/checkpoint/` v2 |
 | User interface | `/rollback [N]` | `/rollback` + `checkpoint` tool |
 | Default enabled | **Off** (`checkpoints.enabled: false`) | Config-driven |
 | Auto snapshot per turn | Hermes behavior | Before file mutations |
 | `/snapshot` (config state) | Yes | **Yes** — `state_snapshot.rs`, SQLite-safe copy |
-| Pre-update auto-snapshot | Yes (always, lightweight) | **Yes** — `edgecrab update`, `updates.pre_update_snapshot` |
+| Pre-update auto-snapshot | Yes (always, lightweight) | **Yes** — `lingshu update`, `updates.pre_update_snapshot` |
 
 **Verdict:** **Parity on filesystem rollback and update safety snapshots**; git checkpoints remain separate from config state.
 
@@ -154,7 +154,7 @@ What happens when the model stops calling tools?
 
 ## Grades (core harness)
 
-| Dimension | Hermes | EdgeCrab |
+| Dimension | Hermes | Lingshu |
 |-----------|--------|----------|
 | ReAct correctness | A | A |
 | Compression | A | A |

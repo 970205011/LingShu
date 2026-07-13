@@ -6,16 +6,16 @@ Accepted
 
 ## Context
 
-Current dynamic discovery lives in `edgecrab-cli` as a single module with
+Current dynamic discovery lives in `lingshu-cli` as a single module with
 provider matching, HTTP details, caching, and fallback logic mixed together.
 That makes the CLI the owner of discovery policy, which is the wrong boundary.
 
-EdgeCrab already has a core catalog abstraction in `edgecrab-core`. Dynamic
+Lingshu already has a core catalog abstraction in `lingshu-core`. Dynamic
 discovery should extend that domain, not sit as a CLI-only utility.
 
 ## Decision
 
-Move dynamic model discovery into `edgecrab-core` and expose a reusable
+Move dynamic model discovery into `lingshu-core` and expose a reusable
 adapter-driven API:
 
 - `discover_provider_models(provider)`
@@ -28,7 +28,7 @@ adapter-driven API:
 Implementation structure:
 
 ```text
-edgecrab-core::model_discovery
+lingshu-core::model_discovery
   ├── provider alias normalization
   ├── adapter registry
   ├── per-provider cache read/write
@@ -50,7 +50,7 @@ Each adapter owns exactly one provider integration.
 
 ### Negative
 
-- `edgecrab-core` gains lightweight network-facing discovery code.
+- `lingshu-core` gains lightweight network-facing discovery code.
 - The first extraction adds some indirection compared with a small inline helper.
 
 ## Rejected alternatives

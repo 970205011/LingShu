@@ -1,13 +1,13 @@
-# 032 — EdgeCrab Current State (Code Is Law)
+# 032 — Lingshu Current State (Code Is Law)
 
 ## How secrets are handled today
 
 | Stage | Code path |
 |-------|-----------|
-| Storage | `~/.edgecrab/.env` — plaintext flat file |
-| Write | [crates/edgecrab-cli/src/setup.rs](../../../crates/edgecrab-cli/src/setup.rs#L1192) "Save an API key to the ~/.edgecrab/.env file" |
-| Gateway secrets | [crates/edgecrab-cli/src/gateway_setup.rs](../../../crates/edgecrab-cli/src/gateway_setup.rs#L1860) `.env` file management, `read_env_key()` (L1942) |
-| Load | [crates/edgecrab-core/Cargo.toml](../../../crates/edgecrab-core/Cargo.toml#L33) `dotenvy` → process env at startup |
+| Storage | `~/.lingshu/.env` — plaintext flat file |
+| Write | [crates/lingshu-cli/src/setup.rs](../../../crates/lingshu-cli/src/setup.rs#L1192) "Save an API key to the ~/.lingshu/.env file" |
+| Gateway secrets | [crates/lingshu-cli/src/gateway_setup.rs](../../../crates/lingshu-cli/src/gateway_setup.rs#L1860) `.env` file management, `read_env_key()` (L1942) |
+| Load | [crates/lingshu-core/Cargo.toml](../../../crates/lingshu-core/Cargo.toml#L33) `dotenvy` → process env at startup |
 | Read at runtime | `std::env::var("ANTHROPIC_API_KEY")` etc. throughout providers |
 
 ## Code is law: there is no vault backend
@@ -16,13 +16,13 @@ A workspace-wide search for `keyring`, `keychain`, `vault`, and
 `bitwarden` returns **zero** matches. The only secret-handling crate code
 is:
 
-- [crates/edgecrab-security/src/redact.rs](../../../crates/edgecrab-security/src/redact.rs) — masks `sk-…` / `api_key` in logs and output (defence *after* the fact).
-- [crates/edgecrab-security/src/injection.rs](../../../crates/edgecrab-security/src/injection.rs#L92) — flags `~/.edgecrab/.env` as an exfil target in memory/skill content.
+- [crates/lingshu-security/src/redact.rs](../../../crates/lingshu-security/src/redact.rs) — masks `sk-…` / `api_key` in logs and output (defence *after* the fact).
+- [crates/lingshu-security/src/injection.rs](../../../crates/lingshu-security/src/injection.rs#L92) — flags `~/.lingshu/.env` as an exfil target in memory/skill content.
 
 Both treat the `.env` file as the crown-jewel asset to protect — which
 confirms it is the single point of failure. There is one bright spot:
 MCP Bearer tokens are stored separately at `chmod 0o600`
-(`~/.edgecrab/mcp-tokens/`), so a per-secret file-permission pattern
+(`~/.lingshu/mcp-tokens/`), so a per-secret file-permission pattern
 already exists to generalise from.
 
 ## What's missing vs. Hermes

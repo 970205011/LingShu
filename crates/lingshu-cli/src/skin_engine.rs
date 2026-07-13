@@ -1,6 +1,6 @@
 //! # skin_engine -- hermes-agent-compatible skin/theme engine
 //!
-//! Skins control the visual presentation of the EdgeCrab CLI: colors,
+//! Skins control the visual presentation of the Lingshu CLI: colors,
 //! spinner animations, branding text, and tool-output prefixes.
 //! The schema is fully compatible with hermes-agent skin YAML files.
 //!
@@ -16,7 +16,7 @@
 //! | sisyphus  | Stark grayscale -- persistence    |
 //! | charizard | Burnt orange / ember -- volcanic  |
 //!
-//! User skins live in `~/.edgecrab/skins/<name>.yaml` and inherit
+//! User skins live in `~/.lingshu/skins/<name>.yaml` and inherit
 //! missing keys from the built-in `default` skin.
 #![allow(dead_code)]
 
@@ -183,16 +183,16 @@ pub struct SkinBranding {
 
 impl SkinBranding {
     fn default_agent_name() -> String {
-        "EdgeCrab".into()
+        "Lingshu".into()
     }
     fn default_welcome() -> String {
-        "Welcome to EdgeCrab! Type your message or /help for commands.".into()
+        "Welcome to Lingshu! Type your message or /help for commands.".into()
     }
     fn default_goodbye() -> String {
         "Goodbye! Crab out.".into()
     }
     fn default_response_label() -> String {
-        "EdgeCrab".into()
+        "Lingshu".into()
     }
     fn default_prompt_symbol() -> String {
         ">> ".into()
@@ -308,7 +308,7 @@ impl Default for Skin {
     fn default() -> Self {
         Self {
             name: "default".into(),
-            description: "Classic EdgeCrab -- gold and warm".into(),
+            description: "Classic Lingshu -- gold and warm".into(),
             colors: SkinColors::default(),
             spinner: SkinSpinner::default(),
             branding: SkinBranding::default(),
@@ -414,7 +414,7 @@ fn builtin_skins() -> HashMap<String, Skin> {
             },
             branding: SkinBranding {
                 goodbye: "Goodbye.".into(),
-                response_label: "EdgeCrab".into(),
+                response_label: "Lingshu".into(),
                 help_header: "Available Commands".into(),
                 ..SkinBranding::default()
             },
@@ -695,7 +695,7 @@ fn builtin_skins() -> HashMap<String, Skin> {
 /// Discovers, loads, and manages named skins.
 ///
 /// Search order:
-/// 1. `~/.edgecrab/skins/<name>.yaml` -- highest priority
+/// 1. `~/.lingshu/skins/<name>.yaml` -- highest priority
 /// 2. Built-in presets compiled into the binary
 ///
 /// Unknown skin names fall back to `default`.
@@ -787,7 +787,7 @@ impl SkinEngine {
     }
 
     pub fn skins_dir() -> Option<PathBuf> {
-        dirs::home_dir().map(|h| h.join(".edgecrab").join("skins"))
+        dirs::home_dir().map(|h| h.join(".lingshu").join("skins"))
     }
 
     pub fn ensure_skins_dir() -> anyhow::Result<PathBuf> {

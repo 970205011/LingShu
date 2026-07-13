@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────┐
-   │                  edgecrab-core/prompt_builder                │
+   │                  lingshu-core/prompt_builder                │
    │                                                              │
    │   build() now returns SystemPromptBlocks {                   │
    │     stable: String,    ← identity, soul.md, agents.md,       │
@@ -29,10 +29,10 @@
 
 | Action | Path |
 |--------|------|
-| **Refactor** | `crates/edgecrab-core/src/prompt_builder.rs` — `PromptBuilder::build()` returns `SystemPromptBlocks { stable, volatile }` instead of `String`. |
+| **Refactor** | `crates/lingshu-core/src/prompt_builder.rs` — `PromptBuilder::build()` returns `SystemPromptBlocks { stable, volatile }` instead of `String`. |
 | **Compat shim** | Existing `cached_system_prompt: String` becomes two fields. |
 | **Anthropic adapter** | Whichever crate hosts the Anthropic client — attach `cache_control` block on the stable segment only. Add `extra_headers: anthropic-beta: prompt-caching-2024-07-31, extended-cache-ttl-2025-04-11` (1h cache requires beta flag). |
-| **Cost telemetry** | `crates/edgecrab-core/src/pricing.rs` — surface `cache_read_input_tokens` and `cache_creation_input_tokens` in `/cost` output. |
+| **Cost telemetry** | `crates/lingshu-core/src/pricing.rs` — surface `cache_read_input_tokens` and `cache_creation_input_tokens` in `/cost` output. |
 | **Goal/footer injection sites** | Confirmed to operate on the `messages: Vec<Message>` (NOT on the system prompt) so they remain cache-safe. |
 | **Config** | `cache.prompt_prefix.enabled: true`, `cache.prompt_prefix.ttl: "1h"` (or `"5m"`). |
 

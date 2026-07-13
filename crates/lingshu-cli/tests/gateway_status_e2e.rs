@@ -5,7 +5,7 @@ use tempfile::tempdir;
 #[test]
 fn gateway_status_surfaces_env_backed_channels_and_partial_config() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -19,7 +19,7 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
@@ -36,7 +36,7 @@ gateway:
         .env_remove("SIGNAL_HTTP_URL")
         .env_remove("SIGNAL_ACCOUNT")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),
@@ -52,7 +52,7 @@ gateway:
 #[test]
 fn gateway_status_respects_disabled_platforms_even_when_env_is_complete() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -68,7 +68,7 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
@@ -76,7 +76,7 @@ gateway:
         .env("MATRIX_HOMESERVER", "https://matrix.example")
         .env("MATRIX_ACCESS_TOKEN", "matrix-token")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),
@@ -92,7 +92,7 @@ gateway:
 #[test]
 fn gateway_status_reports_api_server_when_enabled() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -106,14 +106,14 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
         .env("HOME", home.path())
         .env("API_SERVER_ENABLED", "true")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),
@@ -128,7 +128,7 @@ gateway:
 #[test]
 fn gateway_status_reports_all_complete_catalog_env_platforms() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -142,7 +142,7 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
@@ -167,7 +167,7 @@ gateway:
         .env("HA_TOKEN", "ha-token")
         .env("API_SERVER_ENABLED", "true")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),
@@ -185,7 +185,7 @@ gateway:
 #[test]
 fn gateway_status_reports_partial_feishu_and_wecom_configuration() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -199,7 +199,7 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
@@ -209,7 +209,7 @@ gateway:
         .env("WECOM_BOT_ID", "only-bot")
         .env_remove("WECOM_SECRET")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),
@@ -226,7 +226,7 @@ gateway:
 #[test]
 fn gateway_status_surfaces_provider_specific_email_attention() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -240,7 +240,7 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
@@ -250,7 +250,7 @@ gateway:
         .env("EMAIL_FROM", "bot@example.com")
         .env_remove("EMAIL_DOMAIN")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),
@@ -266,7 +266,7 @@ gateway:
 #[test]
 fn gateway_status_respects_disabled_api_server_even_when_env_enables_it() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -282,14 +282,14 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
         .env("HOME", home.path())
         .env("API_SERVER_ENABLED", "true")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),
@@ -305,7 +305,7 @@ gateway:
 #[test]
 fn gateway_status_respects_disabled_typed_platforms_with_legacy_enable_and_token() {
     let home = tempdir().expect("temp home");
-    let config_dir = home.path().join(".edgecrab");
+    let config_dir = home.path().join(".lingshu");
     fs::create_dir_all(&config_dir).expect("config dir");
     let config_path = config_dir.join("config.yaml");
     fs::write(
@@ -323,14 +323,14 @@ gateway:
     )
     .expect("config file");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_edgecrab"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lingshu"))
         .arg("--config")
         .arg(&config_path)
         .args(["gateway", "status"])
         .env("HOME", home.path())
         .env("TELEGRAM_BOT_TOKEN", "telegram-token")
         .output()
-        .expect("run edgecrab");
+        .expect("run lingshu");
 
     assert!(
         output.status.success(),

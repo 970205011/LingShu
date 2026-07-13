@@ -1,5 +1,5 @@
 /**
- * EdgeCrab WASM SDK — Basic Usage
+ * Lingshu WASM SDK — Basic Usage
  *
  * Shows the essential patterns: chat, streaming, custom tools, memory,
  * and forking — all running inside a WASM runtime via Node.js.
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-const { Agent, Tool, MemoryManager } = require('../pkg-node/edgecrab_wasm.js');
+const { Agent, Tool, MemoryManager } = require('../pkg-node/lingshu_wasm.js');
 
 // ── Configuration ───────────────────────────────────────────────────
 // Point at your local Ollama, or swap for any OpenAI-compatible endpoint
@@ -142,7 +142,7 @@ async function forkExample() {
 // ── Run all examples ────────────────────────────────────────────────
 
 async function main() {
-  console.log('EdgeCrab WASM SDK — Basic Usage Examples');
+  console.log('Lingshu WASM SDK — Basic Usage Examples');
   console.log(`Model: ${MODEL}`);
   console.log('═══════════════════════════════════════\n');
 

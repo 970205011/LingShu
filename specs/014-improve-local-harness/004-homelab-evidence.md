@@ -2,7 +2,7 @@
 
 Cross-ref: [002-first-principles-why.md](./002-first-principles-why.md) · [005-code-anchors.md](./005-code-anchors.md)
 
-**Profile:** `~/.edgecrab/profiles/homelab`  
+**Profile:** `~/.lingshu/profiles/homelab`  
 **Logs:** `logs/agent.jsonl` (last updated 2026-06-14 16:40 local)  
 **State DB:** `state.db`
 
@@ -23,7 +23,7 @@ Partial artifact: `tmp/files/local_llm_ppt.py` (python-pptx scaffold, ~100+ line
 
 ## 2. Length-failure signature (structured logs)
 
-Target: `edgecrab::local_llm` · message: `max_tokens exhausted without tool_calls`
+Target: `lingshu::local_llm` · message: `max_tokens exhausted without tool_calls`
 
 **Count on 2026-06-14:** 14 events (10 logged under updated message format after 08:08 UTC).
 
@@ -144,7 +144,7 @@ Recovery text (verbatim from DB):
 
 ## 6. GEN=0 — schema rejection (2026-06-14, gemma-4-e4b)
 
-**Symptom:** LM Studio **GEN 0** for 26–88s+; EdgeCrab shelf shows `composing tool call`.
+**Symptom:** LM Studio **GEN 0** for 26–88s+; Lingshu shelf shows `composing tool call`.
 
 **Log signature (40× in `agent.jsonl`):**
 
@@ -192,7 +192,7 @@ Expected 'object'
 Raw log query (operator):
 
 ```bash
-rg 'local_llm: max_tokens exhausted' ~/.edgecrab/profiles/homelab/logs/agent.jsonl
-sqlite3 ~/.edgecrab/profiles/homelab/state.db \
+rg 'local_llm: max_tokens exhausted' ~/.lingshu/profiles/homelab/logs/agent.jsonl
+sqlite3 ~/.lingshu/profiles/homelab/state.db \
   "SELECT id, message_count, tool_call_count, input_tokens FROM sessions ORDER BY started_at DESC LIMIT 5;"
 ```

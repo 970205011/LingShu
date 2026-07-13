@@ -1,8 +1,8 @@
-//! Shared proxy hub logic — DRY for `edgecrab proxy`, `/proxy`, and the setup TUI.
+//! Shared proxy hub logic — DRY for `lingshu proxy`, `/proxy`, and the setup TUI.
 
 use anyhow::{Context, Result};
-use edgecrab_core::ProxyConfig;
-use edgecrab_proxy::{
+use lingshu_core::ProxyConfig;
+use lingshu_proxy::{
     ALL_RECIPES, AuthProbe, BuiltinRecipe, ClientSnippet, apply_recipe, auth_probe_message,
     builtin_upstream_catalog_lines, client_snippet, format_upstream_status_table, probe_oauth_auth,
     resolve_recipe,
@@ -28,9 +28,9 @@ pub fn usage() -> &'static str {
        /proxy enable grok  enable preset without opening TUI\n\
      \n\
      CLI (foreground server):\n\
-       edgecrab proxy start --provider xai\n\
+       lingshu proxy start --provider xai\n\
      \n\
-     Provider OAuth (once): edgecrab auth add grok\n\
+     Provider OAuth (once): lingshu auth add grok\n\
      Clients use http://127.0.0.1:11434/v1 + proxy token (not provider key)."
 }
 
@@ -45,7 +45,7 @@ pub fn format_status(session: &ProxySession) -> String {
         if session.token_present() {
             "ready"
         } else {
-            "missing — enable a preset in /proxy or run edgecrab proxy setup grok"
+            "missing — enable a preset in /proxy or run lingshu proxy setup grok"
         }
     );
     let _ = writeln!(out, "Aliases ({}):", cfg.model_aliases.len());
@@ -67,7 +67,7 @@ pub fn format_status(session: &ProxySession) -> String {
     }
     let _ = writeln!(
         out,
-        "\nStart: edgecrab proxy start --provider xai  (or model \"grok\" in dual-mode)"
+        "\nStart: lingshu proxy start --provider xai  (or model \"grok\" in dual-mode)"
     );
     out
 }
@@ -82,7 +82,7 @@ pub fn format_doctor(session: &ProxySession) -> (u32, String) {
     } else {
         let _ = writeln!(
             out,
-            "  ✗ proxy token missing — run /proxy or `edgecrab proxy setup grok`"
+            "  ✗ proxy token missing — run /proxy or `lingshu proxy setup grok`"
         );
         issues += 1;
     }
@@ -121,12 +121,12 @@ pub fn format_doctor(session: &ProxySession) -> (u32, String) {
     if issues == 0 {
         let _ = writeln!(
             out,
-            "All checks passed. Start: edgecrab proxy start --provider xai"
+            "All checks passed. Start: lingshu proxy start --provider xai"
         );
     } else {
         let _ = writeln!(
             out,
-            "{issues} issue(s). Try: /proxy  or  edgecrab proxy setup grok"
+            "{issues} issue(s). Try: /proxy  or  lingshu proxy setup grok"
         );
     }
     (issues, out)
@@ -134,7 +134,7 @@ pub fn format_doctor(session: &ProxySession) -> (u32, String) {
 
 pub fn format_client_snippet_text(snippet: &ClientSnippet, redact_token: bool) -> String {
     let key = if redact_token {
-        "(run /proxy client with token on disk, or edgecrab proxy token show --show)"
+        "(run /proxy client with token on disk, or lingshu proxy token show --show)"
     } else {
         snippet.token.as_str()
     };
@@ -193,7 +193,7 @@ pub fn recipe_enabled_in_config(cfg: &ProxyConfig, recipe: &BuiltinRecipe) -> bo
             .is_some_and(|v| v == &format!("forward:{}", recipe.key))
 }
 
-/// Enable preset + proxy token (same as `edgecrab proxy setup <preset> --yes`).
+/// Enable preset + proxy token (same as `lingshu proxy setup <preset> --yes`).
 pub fn enable_preset(session: &mut ProxySession, recipe: &BuiltinRecipe) -> Result<String> {
     apply_recipe(&mut session.app.proxy, recipe);
     session.save_mut()?;

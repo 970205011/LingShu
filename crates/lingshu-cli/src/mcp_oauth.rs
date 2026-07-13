@@ -10,7 +10,7 @@ use axum::response::Html;
 use axum::routing::get;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use edgecrab_tools::tools::mcp_client::{OAuthConfig, configured_servers, write_mcp_oauth_token};
+use lingshu_tools::tools::mcp_client::{OAuthConfig, configured_servers, write_mcp_oauth_token};
 use rand::RngCore;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -558,7 +558,7 @@ impl LoopbackCallback {
             .await
             .with_context(|| match plan.port_mode {
                 LoopbackPortMode::Fixed(port) => format!(
-                    "failed to bind local callback port {port}; if the port is busy, set `oauth.redirect_url` to a loopback URL without a port or with `:0` so EdgeCrab can allocate one dynamically"
+                    "failed to bind local callback port {port}; if the port is busy, set `oauth.redirect_url` to a loopback URL without a port or with `:0` so Lingshu can allocate one dynamically"
                 ),
                 LoopbackPortMode::Dynamic => {
                     "failed to bind a dynamic local callback port".to_string()
@@ -626,7 +626,7 @@ async fn loopback_callback_handler(
     if let Some(tx) = state.lock().ok().and_then(|mut guard| guard.take()) {
         let _ = tx.send(LoopbackCallbackPayload { values });
     }
-    Html("EdgeCrab MCP OAuth login is complete. You can return to the terminal.")
+    Html("Lingshu MCP OAuth login is complete. You can return to the terminal.")
 }
 
 pub(crate) fn analyze_loopback_redirect_url(
@@ -801,7 +801,7 @@ mod tests {
 
     #[test]
     fn pkce_challenge_is_url_safe() {
-        let challenge = pkce_challenge("edgecrab-test-verifier");
+        let challenge = pkce_challenge("lingshu-test-verifier");
         assert!(!challenge.contains('+'));
         assert!(!challenge.contains('/'));
         assert!(!challenge.contains('='));
@@ -829,7 +829,7 @@ mod tests {
     }
 
     #[tokio::test(flavor = "current_thread")]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn browser_launch_can_be_disabled_for_tests_and_ci() {
         let _disable_guard = EnvVarGuard::set_value("LINGSHU_DISABLE_BROWSER_OPEN", "1");
         assert!(browser_launch_suppressed());
@@ -837,20 +837,20 @@ mod tests {
     }
 
     #[tokio::test(flavor = "current_thread")]
-    #[serial_test::serial(edgecrab_home_env)]
+    #[serial_test::serial(lingshu_home_env)]
     async fn authorization_code_login_supports_dynamic_loopback_redirects() {
         let (base_url, shutdown_tx, state) = spawn_browser_oauth_server().await;
         let home = tempdir().expect("temp home");
-        let edgecrab_home = home.path().join(".edgecrab");
-        fs::create_dir_all(&edgecrab_home).expect("config dir");
+        let lingshu_home = home.path().join(".lingshu");
+        fs::create_dir_all(&lingshu_home).expect("config dir");
         fs::write(
-            edgecrab_home.join("config.yaml"),
+            lingshu_home.join("config.yaml"),
             format!(
-                "mcp_servers:\n  oauth-browser:\n    url: https://example.com/mcp\n    enabled: true\n    oauth:\n      token_url: {base_url}/token\n      authorization_url: {base_url}/authorize\n      redirect_url: http://127.0.0.1/callback\n      grant_type: authorization_code\n      auth_method: none\n      client_id: edgecrab-browser-client\n      use_pkce: true\n"
+                "mcp_servers:\n  oauth-browser:\n    url: https://example.com/mcp\n    enabled: true\n    oauth:\n      token_url: {base_url}/token\n      authorization_url: {base_url}/authorize\n      redirect_url: http://127.0.0.1/callback\n      grant_type: authorization_code\n      auth_method: none\n      client_id: lingshu-browser-client\n      use_pkce: true\n"
             ),
         )
         .expect("config");
-        let _edgecrab_home_guard = EnvVarGuard::set("LINGSHU_HOME", &edgecrab_home);
+        let _lingshu_home_guard = EnvVarGuard::set("LINGSHU_HOME", &lingshu_home);
         let _home_guard = EnvVarGuard::set("HOME", home.path());
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
@@ -924,7 +924,7 @@ mod tests {
         let token_summary = login_task.await.expect("join").expect("login result");
         let _ = shutdown_tx.send(());
 
-        let token_record = fs::read_to_string(edgecrab_home.join("mcp-tokens/oauth-browser.json"))
+        let token_record = fs::read_to_string(lingshu_home.join("mcp-tokens/oauth-browser.json"))
             .expect("token record");
         assert!(token_summary.contains("OAuth login complete"));
         assert!(token_record.contains("browser-access-token-1"));

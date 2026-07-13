@@ -13,9 +13,9 @@ MEMORY.md to dedupe, archive stale, and consolidate themes.
 
 ## The Gap
 
-EdgeCrab never grooms memory. Drift accumulates linearly.
+Lingshu never grooms memory. Drift accumulates linearly.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 After 30 sessions, MEMORY.md is 8 KB of redundant bullets the agent
 re-reads every turn — wasted context, slow convergence, contradictory
@@ -24,6 +24,6 @@ re-reads every turn — wasted context, slow convergence, contradictory
 ## Cross-References
 
 - [002-hermes-reference.md](002-hermes-reference.md)
-- [003-edgecrab-current-state.md](003-edgecrab-current-state.md)
+- [003-lingshu-current-state.md](003-lingshu-current-state.md)
 - [004-implementation-plan.md](004-implementation-plan.md)
 - [005-acceptance-criteria.md](005-acceptance-criteria.md)

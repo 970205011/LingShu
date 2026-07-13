@@ -2,8 +2,8 @@
 
 **Status:** Accepted
 **Date:** 2026-04-12
-**Authors:** EdgeCrab Team
-**Crates:** `edgecrab-core`, `edgecrab-tools`, `edgecrab-state`
+**Authors:** Lingshu Team
+**Crates:** `lingshu-core`, `lingshu-tools`, `lingshu-state`
 
 ---
 
@@ -117,36 +117,36 @@ message history.
 tool: file_search
 lines: 2847
 bytes: 98304
-artifact: .edgecrab-artifacts/session-abc123/file_search_001.md
+artifact: .lingshu-artifacts/session-abc123/file_search_001.md
 showing: 80/2847 lines (first 3%)
 
 --- BEGIN PREVIEW (80 lines) ---
 <first 80 lines of the original output>
 --- END PREVIEW ---
 
-Full result saved to: .edgecrab-artifacts/session-abc123/file_search_001.md
+Full result saved to: .lingshu-artifacts/session-abc123/file_search_001.md
 Use read_file or file_search to explore the full content.
 ```
 
 ### 2.4 Artifact File Location
 
 ```
-{cwd}/.edgecrab-artifacts/{session_id}/{tool_name}_{seq:03}.md
+{cwd}/.lingshu-artifacts/{session_id}/{tool_name}_{seq:03}.md
 
 Example:
-/home/user/project/.edgecrab-artifacts/ses_a1b2c3/file_search_001.md
-/home/user/project/.edgecrab-artifacts/ses_a1b2c3/terminal_002.md
+/home/user/project/.lingshu-artifacts/ses_a1b2c3/file_search_001.md
+/home/user/project/.lingshu-artifacts/ses_a1b2c3/terminal_002.md
 ```
 
 **Why under `cwd`:**
 - Agent read_file tool validates paths relative to cwd — guaranteed accessible.
 - Session-scoped subdirectory prevents cross-session leakage.
-- `.edgecrab-artifacts` prefix is easy to `.gitignore`.
+- `.lingshu-artifacts` prefix is easy to `.gitignore`.
 
 ### 2.5 Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 tools:
   result_spill: true               # Feature gate (default: true)
   result_spill_threshold: 16384    # Bytes; results > this -> spill (default: 16KB)
@@ -192,7 +192,7 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_session ON artifacts(session_id);
 | 5 | Session ID not yet assigned | Use temp UUID; rename artifact dir once assigned |
 | 6 | Parallel tool calls write concurrently | Atomic sequence counter per session (AtomicU32) |
 | 7 | Disk full / write permission denied | Log warning, fall back to inline (no spill) |
-| 8 | `cwd` is read-only (e.g., `/`) | Fall back to `$TMPDIR/edgecrab-artifacts/` |
+| 8 | `cwd` is read-only (e.g., `/`) | Fall back to `$TMPDIR/lingshu-artifacts/` |
 | 9 | Agent reads the artifact file | Works — read_file validates path, artifact under cwd |
 | 10 | Compression prunes the stub later | Fine — stub is tiny, compression handles normally |
 | 11 | Feature disabled mid-session | Checked per-call; disabling stops new spills |
@@ -212,7 +212,7 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_session ON artifacts(session_id);
 | R5: DB migration required | Schema v6 to v7 | Additive-only; old sessions unaffected |
 | R6: FTS5 sync for artifacts | Full result not searchable | Store path in artifacts table |
 | R7: Concurrent test interference | Test collisions | Each test uses TempDir |
-| R8: Gateway mode different cwd | No project cwd | Fall back to edgecrab_home/artifacts/ |
+| R8: Gateway mode different cwd | No project cwd | Fall back to lingshu_home/artifacts/ |
 | R9: ACP integration | Must not break | Transparent — ACP sees stub as string |
 | R10: Prompt cache invalidation | No system prompt changes needed | No system prompt changes |
 
@@ -242,7 +242,7 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_session ON artifacts(session_id);
 
 ## 5. Implementation Plan
 
-### Phase 1: Core Spill Module (edgecrab-core/src/tool_result_spill.rs)
+### Phase 1: Core Spill Module (lingshu-core/src/tool_result_spill.rs)
 
 - SpillConfig struct (threshold, preview_lines, enabled)
 - maybe_spill() function returning SpillOutcome enum
@@ -251,19 +251,19 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_session ON artifacts(session_id);
 - sanitize_tool_name() for safe filenames
 - Per-session atomic sequence counter
 
-### Phase 2: Config Integration (edgecrab-core/src/config.rs)
+### Phase 2: Config Integration (lingshu-core/src/config.rs)
 
 - Add to ToolsConfig: result_spill, result_spill_threshold, result_spill_preview_lines
 - Add env overrides in apply_env_overrides()
 - Propagate to AppConfigRef
 
-### Phase 3: Conversation Loop Integration (edgecrab-core/src/conversation.rs)
+### Phase 3: Conversation Loop Integration (lingshu-core/src/conversation.rs)
 
 - In dispatch_single_tool(), call maybe_spill() after obtaining result
 - Replace result string with stub if spilled
 - Log spill event via tracing
 
-### Phase 3b: Compression Integration (edgecrab-core/src/compression.rs)
+### Phase 3b: Compression Integration (lingshu-core/src/compression.rs)
 
 - Add PruneSpillContext struct carrying session_id, cwd, SpillConfig, SpillSequence
 - Update compress_with_llm() to accept Optional spill context
@@ -272,7 +272,7 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_session ON artifacts(session_id);
 - Wire PruneSpillContext at compression call site in execute_loop
 - Pass None in force_compress (manual /compress)
 
-### Phase 4: Database Schema Extension (edgecrab-state)
+### Phase 4: Database Schema Extension (lingshu-state)
 
 - Add v7 migration with artifacts table
 - Add insert_artifact() to SessionDb
@@ -300,15 +300,15 @@ CREATE INDEX IF NOT EXISTS idx_artifacts_session ON artifacts(session_id);
 
 | File | Change | Description |
 |------|--------|-------------|
-| edgecrab-core/src/tool_result_spill.rs | NEW | Spill module (SpillConfig, maybe_spill, SpillOutcome) |
-| edgecrab-core/src/lib.rs | MODIFY | Add `pub mod tool_result_spill` |
-| edgecrab-core/src/config.rs | MODIFY | Add result_spill fields to ToolsConfig + env overrides |
-| edgecrab-core/src/conversation.rs | MODIFY | Call maybe_spill() in dispatch; pass PruneSpillContext to compression |
-| edgecrab-core/src/compression.rs | MODIFY | Accept PruneSpillContext; spill during prune_tool_outputs |
-| edgecrab-core/src/agent.rs | MODIFY | Propagate spill config; pass None in force_compress |
-| edgecrab-tools/src/config_ref.rs | MODIFY | Add fields to AppConfigRef |
-| edgecrab-state/src/schema.sql | MODIFY | Add artifacts table (Phase 4 — pending) |
-| edgecrab-state/src/lib.rs | MODIFY | Add insert_artifact(), migration (Phase 4 — pending) |
+| lingshu-core/src/tool_result_spill.rs | NEW | Spill module (SpillConfig, maybe_spill, SpillOutcome) |
+| lingshu-core/src/lib.rs | MODIFY | Add `pub mod tool_result_spill` |
+| lingshu-core/src/config.rs | MODIFY | Add result_spill fields to ToolsConfig + env overrides |
+| lingshu-core/src/conversation.rs | MODIFY | Call maybe_spill() in dispatch; pass PruneSpillContext to compression |
+| lingshu-core/src/compression.rs | MODIFY | Accept PruneSpillContext; spill during prune_tool_outputs |
+| lingshu-core/src/agent.rs | MODIFY | Propagate spill config; pass None in force_compress |
+| lingshu-tools/src/config_ref.rs | MODIFY | Add fields to AppConfigRef |
+| lingshu-state/src/schema.sql | MODIFY | Add artifacts table (Phase 4 — pending) |
+| lingshu-state/src/lib.rs | MODIFY | Add insert_artifact(), migration (Phase 4 — pending) |
 
 ---
 

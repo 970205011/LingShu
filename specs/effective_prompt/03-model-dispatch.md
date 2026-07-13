@@ -1,6 +1,6 @@
 # Model-Specific Guidance Dispatch Matrix
 
-> How EdgeCrab, Hermes Agent, and Claude Code route guidance to different
+> How Lingshu, Hermes Agent, and Claude Code route guidance to different
 > model families, and the failure modes each block mitigates.
 
 ---
@@ -161,8 +161,8 @@ elif model.startswith(("gemini", "gemma")):
     inject GOOGLE_MODEL_OPERATIONAL_GUIDANCE
 ```
 
-5 families vs EdgeCrab's 20+ — Hermes is less comprehensive because it
-primarily targets OpenAI and Google models via their native APIs. EdgeCrab
+5 families vs Lingshu's 20+ — Hermes is less comprehensive because it
+primarily targets OpenAI and Google models via their native APIs. Lingshu
 targets the full open-source model ecosystem via Ollama/LM Studio/etc.
 
 ---

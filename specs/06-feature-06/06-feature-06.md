@@ -16,8 +16,8 @@ https://github.com/NousResearch/hermes-agent/blob/main/RELEASE_v0.9.0.md
 | 5 | Pluggable Context Engine                 | ADR-0605     | [06-feature-06-05-pluggable-context-engine.md]  | Proposed |
 | 6 | Unified Proxy Support                    | ADR-0606     | [06-feature-06-06-unified-proxy.md]             | Proposed |
 | 7 | Comprehensive Security Hardening         | ADR-0607     | [06-feature-06-07-security-hardening.md]        | Proposed |
-| 8 | edgecrab backup & edgecrab import        | ADR-0608     | [06-feature-06-08-backup-import.md]             | Proposed |
-| 9 | /debug & edgecrab dump                   | ADR-0609     | [06-feature-06-09-debug-dump.md]                | Proposed |
+| 8 | lingshu backup & lingshu import        | ADR-0608     | [06-feature-06-08-backup-import.md]             | Proposed |
+| 9 | /debug & lingshu dump                   | ADR-0609     | [06-feature-06-09-debug-dump.md]                | Proposed |
 
 ### 16 Supported Platforms
 
@@ -27,26 +27,26 @@ ADR-0602 (WeChat + WeCom) are added to the existing 13 platform adapters:
 
 | #  | Platform         | Status      | Adapter Crate        |
 |----|------------------|-------------|----------------------|
-| 1  | CLI              | Existing    | edgecrab-cli         |
-| 2  | Telegram         | Existing    | edgecrab-gateway     |
-| 3  | Discord          | Existing    | edgecrab-gateway     |
-| 4  | Slack            | Existing    | edgecrab-gateway     |
-| 5  | WhatsApp         | Existing    | edgecrab-gateway     |
-| 6  | Signal           | Existing    | edgecrab-gateway     |
-| 7  | Email            | Existing    | edgecrab-gateway     |
-| 8  | Matrix           | Existing    | edgecrab-gateway     |
-| 9  | Mattermost       | Existing    | edgecrab-gateway     |
-| 10 | DingTalk         | Existing    | edgecrab-gateway     |
-| 11 | SMS (Twilio)     | Existing    | edgecrab-gateway     |
-| 12 | Webhook          | Existing    | edgecrab-gateway     |
-| 13 | Home Assistant   | Existing    | edgecrab-gateway     |
-| 14 | API Server       | Existing    | edgecrab-gateway     |
-| 15 | Feishu           | Existing    | edgecrab-gateway     |
-| 16 | WeCom            | ADR-0602    | edgecrab-gateway     |
-| 17 | WeChat (Weixin)  | ADR-0602    | edgecrab-gateway     |
-| 18 | iMessage         | ADR-0601    | edgecrab-gateway     |
-| 19 | ACP (VS Code)    | Existing    | edgecrab-acp         |
-| 20 | Cron             | Existing    | edgecrab-cron        |
+| 1  | CLI              | Existing    | lingshu-cli         |
+| 2  | Telegram         | Existing    | lingshu-gateway     |
+| 3  | Discord          | Existing    | lingshu-gateway     |
+| 4  | Slack            | Existing    | lingshu-gateway     |
+| 5  | WhatsApp         | Existing    | lingshu-gateway     |
+| 6  | Signal           | Existing    | lingshu-gateway     |
+| 7  | Email            | Existing    | lingshu-gateway     |
+| 8  | Matrix           | Existing    | lingshu-gateway     |
+| 9  | Mattermost       | Existing    | lingshu-gateway     |
+| 10 | DingTalk         | Existing    | lingshu-gateway     |
+| 11 | SMS (Twilio)     | Existing    | lingshu-gateway     |
+| 12 | Webhook          | Existing    | lingshu-gateway     |
+| 13 | Home Assistant   | Existing    | lingshu-gateway     |
+| 14 | API Server       | Existing    | lingshu-gateway     |
+| 15 | Feishu           | Existing    | lingshu-gateway     |
+| 16 | WeCom            | ADR-0602    | lingshu-gateway     |
+| 17 | WeChat (Weixin)  | ADR-0602    | lingshu-gateway     |
+| 18 | iMessage         | ADR-0601    | lingshu-gateway     |
+| 19 | ACP (VS Code)    | Existing    | lingshu-acp         |
+| 20 | Cron             | Existing    | lingshu-cron        |
 
 ---
 

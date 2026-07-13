@@ -1,12 +1,12 @@
 # Spec 10: Tool Call Argument Repair
 
 **Priority:** P0 — Critical
-**Crate:** `edgecrab-core` (conversation.rs)
+**Crate:** `lingshu-core` (conversation.rs)
 **Cross-ref:** [09-assessment-round2.md](09-assessment-round2.md) Gap 1
 
 ## Problem
 
-When an LLM emits malformed JSON for tool call arguments, EdgeCrab hard-fails
+When an LLM emits malformed JSON for tool call arguments, Lingshu hard-fails
 with `InvalidArgs`. This wastes an API turn ($0.10-0.50) for something a
 trivial heuristic can fix locally.
 
@@ -53,7 +53,7 @@ trivial heuristic can fix locally.
 
 ## Implementation
 
-**File:** `crates/edgecrab-core/src/conversation.rs`
+**File:** `crates/lingshu-core/src/conversation.rs`
 **Function:** `repair_tool_call_arguments(raw: &str) -> String`
 **Call site:** `dispatch_single_tool()` — before `serde_json::from_str`
 

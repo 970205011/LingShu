@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-sdk-core/src/plugin.rs (extend Plugin trait)      │
+   │       lingshu-sdk-core/src/plugin.rs (extend Plugin trait)      │
    │                                                                  │
    │   pub trait OutputTransformer: Send + Sync {                     │
    │       fn name(&self) -> &str;                                    │
@@ -17,7 +17,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/output_pipeline.rs (NEW)                 │
+   │       lingshu-core/src/output_pipeline.rs (NEW)                 │
    │                                                                  │
    │   pub struct OutputPipeline {                                    │
    │       transformers: Vec<Arc<dyn OutputTransformer>>,             │
@@ -36,7 +36,7 @@
    └──────────────────────────────────────────────────────────────────┘
                                   ▲
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-core/src/agent.rs                                  │
+   │       lingshu-core/src/agent.rs                                  │
    │                                                                  │
    │   on StreamEvent::Token(tok): pipeline.apply_delta(tok)          │
    │   on turn complete:           pipeline.apply_eot(full_msg)       │
@@ -47,8 +47,8 @@
 
 | Action | Path |
 |--------|------|
-| **Trait** | `crates/edgecrab-sdk-core/src/plugin.rs` — add `OutputTransformer` trait |
-| **Pipeline** | `crates/edgecrab-core/src/output_pipeline.rs` |
+| **Trait** | `crates/lingshu-sdk-core/src/plugin.rs` — add `OutputTransformer` trait |
+| **Pipeline** | `crates/lingshu-core/src/output_pipeline.rs` |
 | **Hook in agent.rs** | both delta and EOT apply points |
 | **Built-in: Redaction** | wrap existing redaction logic as a built-in transformer (refactor; preserves behaviour) |
 | **Built-in: OSC8** | folder 018 implemented as a transformer |

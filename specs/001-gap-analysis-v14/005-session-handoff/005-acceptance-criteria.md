@@ -21,7 +21,7 @@
 - [x] Persistent goals survive
 - [x] Gateway + CLI support
 - [x] `/insights` lists `model_transfers` for session
-- [x] `cargo test -p edgecrab-core --lib model_transfer` ≥ 6 tests
+- [x] `cargo test -p lingshu-core --lib model_transfer` ≥ 6 tests
 - [x] `cargo clippy` clean on affected crates
 
 ## Cross-References

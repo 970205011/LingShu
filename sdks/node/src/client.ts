@@ -1,5 +1,5 @@
 /**
- * Low-level HTTP client for the EdgeCrab OpenAI-compatible API.
+ * Low-level HTTP client for the Lingshu OpenAI-compatible API.
  */
 
 import type {
@@ -19,23 +19,23 @@ const DEFAULT_RETRY_BASE_DELAY = 1000; // ms
 
 // ── Structured Error Hierarchy ──────────────────────────────────
 
-export class EdgeCrabError extends Error {
+export class LingshuError extends Error {
   statusCode: number | undefined;
   constructor(message: string, statusCode?: number) {
     super(message);
-    this.name = 'EdgeCrabError';
+    this.name = 'LingshuError';
     this.statusCode = statusCode;
   }
 }
 
-export class AuthenticationError extends EdgeCrabError {
+export class AuthenticationError extends LingshuError {
   constructor(message: string, statusCode?: number) {
     super(message, statusCode);
     this.name = 'AuthenticationError';
   }
 }
 
-export class RateLimitError extends EdgeCrabError {
+export class RateLimitError extends LingshuError {
   retryAfter: number | undefined;
   constructor(message: string, retryAfter?: number) {
     super(message, 429);
@@ -44,28 +44,28 @@ export class RateLimitError extends EdgeCrabError {
   }
 }
 
-export class ServerError extends EdgeCrabError {
+export class ServerError extends LingshuError {
   constructor(message: string, statusCode?: number) {
     super(message, statusCode);
     this.name = 'ServerError';
   }
 }
 
-export class TimeoutError extends EdgeCrabError {
+export class TimeoutError extends LingshuError {
   constructor(message = 'Request timed out') {
     super(message);
     this.name = 'TimeoutError';
   }
 }
 
-export class ConnectionError extends EdgeCrabError {
-  constructor(message = 'Could not connect to EdgeCrab server') {
+export class ConnectionError extends LingshuError {
+  constructor(message = 'Could not connect to Lingshu server') {
     super(message);
     this.name = 'ConnectionError';
   }
 }
 
-export class MaxTurnsExceededError extends EdgeCrabError {
+export class MaxTurnsExceededError extends LingshuError {
   maxTurns: number;
   constructor(maxTurns: number) {
     super(`Agent exceeded maximum turns (${maxTurns})`);
@@ -74,14 +74,14 @@ export class MaxTurnsExceededError extends EdgeCrabError {
   }
 }
 
-export class InterruptedError extends EdgeCrabError {
+export class InterruptedError extends LingshuError {
   constructor() {
     super('Agent conversation was interrupted');
     this.name = 'InterruptedError';
   }
 }
 
-function classifyError(status: number, detail: string, headers?: Headers): EdgeCrabError {
+function classifyError(status: number, detail: string, headers?: Headers): LingshuError {
   const msg = `API error ${status}: ${detail}`;
   if (status === 401 || status === 403) return new AuthenticationError(msg, status);
   if (status === 429) {
@@ -89,7 +89,7 @@ function classifyError(status: number, detail: string, headers?: Headers): EdgeC
     return new RateLimitError(msg, ra ? parseFloat(ra) : undefined);
   }
   if (status >= 500) return new ServerError(msg, status);
-  return new EdgeCrabError(msg, status);
+  return new LingshuError(msg, status);
 }
 
 function isRetryable(err: unknown): boolean {
@@ -106,7 +106,7 @@ function buildHeaders(apiKey?: string): Record<string, string> {
   return headers;
 }
 
-export class EdgeCrabClient {
+export class LingshuClient {
   private baseUrl: string;
   private headers: Record<string, string>;
   private timeout: number;
@@ -219,7 +219,7 @@ export class EdgeCrabClient {
       }
 
       if (!response.body) {
-        throw new EdgeCrabError('No response body for streaming request');
+        throw new LingshuError('No response body for streaming request');
       }
 
       const reader = response.body.getReader();

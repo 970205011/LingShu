@@ -4,7 +4,7 @@ Cross-ref: [00-index.md](00-index.md), [02-first-principles.md](02-first-princip
 
 ## Symptom
 
-With `bedrock/amazon.nova-lite-v1:0`, EdgeCrab may:
+With `bedrock/amazon.nova-lite-v1:0`, Lingshu may:
 
 1. Execute one tool successfully.
 2. Receive a non-empty assistant message such as "Now I'll create the full file...".
@@ -47,16 +47,16 @@ message mapping correctly:
 
 This means the provider is representing the Bedrock contract faithfully.
 
-### EdgeCrab loop evidence
+### Lingshu loop evidence
 
-`edgecrab-core/src/conversation.rs` already preserves the required assistant
+`lingshu-core/src/conversation.rs` already preserves the required assistant
 tool-call message before appending the tool result message.
 
 That rules out the most obvious Bedrock protocol bug.
 
 ### Actual harness gap
 
-`edgecrab-core/src/completion_assessor.rs` currently marks a run `Completed`
+`lingshu-core/src/completion_assessor.rs` currently marks a run `Completed`
 when all of the following are true:
 
 - the run is not interrupted,
@@ -77,7 +77,7 @@ That is exactly the failure mode visible with Nova-lite.
 
 The root cause is **not** Bedrock message replay.
 
-The root cause is that EdgeCrab currently conflates:
+The root cause is that Lingshu currently conflates:
 
 - **non-empty assistant text**, and
 - **task completion**.
@@ -88,7 +88,7 @@ because the model can legally end a Bedrock turn with interim narration such as
 
 ## Controlling Hypothesis
 
-If EdgeCrab marks responses containing clear deferred-work language as
+If Lingshu marks responses containing clear deferred-work language as
 `Incomplete` when they appear after recent tool activity, then the existing
 auto-continue path in `conversation.rs` will keep the loop running without any
 manual `Continue` from the user.

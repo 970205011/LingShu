@@ -6,7 +6,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
 
-use edgecrab_core::safe_truncate;
+use lingshu_core::safe_truncate;
 
 use crate::shelf_details::{SectionRender, ShelfDetailsState, ShelfSection};
 use crate::shelf_visual::{
@@ -346,7 +346,7 @@ fn thinking_content(state: &TurnActivityState, details: &ShelfDetailsState) -> O
         let elapsed = state.phase_started.elapsed().as_secs();
         return Some(format!(
             "{} ({elapsed}s)",
-            edgecrab_core::safe_truncate(label, 72)
+            lingshu_core::safe_truncate(label, 72)
         ));
     }
     let render = thinking_render_mode(state, details);
@@ -758,7 +758,7 @@ mod tests {
         );
         state.on_tool_progress(
             "t1",
-            "Compiling edgecrab".into(),
+            "Compiling lingshu".into(),
             2,
             std::time::Instant::now(),
         );

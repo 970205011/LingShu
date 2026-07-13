@@ -1,6 +1,6 @@
-// EdgeCrab Node.js SDK — Basic usage examples
+// Lingshu Node.js SDK — Basic usage examples
 
-import { Agent, Tool, Message, Role } from "edgecrab";
+import { Agent, Tool, Message, Role } from "lingshu";
 
 // ── 1. Simple chat ──────────────────────────────────────────────────
 

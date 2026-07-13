@@ -1,6 +1,6 @@
 //! Disk-backed spawn tree snapshots — Hermes `spawn_tree.save` / `list` / `load` parity.
 //!
-//! Layout: `~/.edgecrab/spawn-trees/<session_id>/<timestamp>.json`
+//! Layout: `~/.lingshu/spawn-trees/<session_id>/<timestamp>.json`
 
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
@@ -62,7 +62,7 @@ pub fn spawn_trees_root() -> PathBuf {
     if let Some(root) = TEST_SPAWN_TREES_ROOT.with(|slot| slot.borrow().clone()) {
         return root;
     }
-    edgecrab_core::edgecrab_home().join("spawn-trees")
+    lingshu_core::lingshu_home().join("spawn-trees")
 }
 
 fn sanitize_session_id(session_id: &str) -> String {

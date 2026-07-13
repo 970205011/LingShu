@@ -19,7 +19,7 @@
                                │  fetch OK
                  ┌─────────────▼────────────┐
                  │         QUARANTINE        │
-                 │  ~/ .edgecrab/           │
+                 │  ~/ .lingshu/           │
                  │  plugins/.hub/quarantine/ │
                  │  <name>-<version>/        │
                  └─────────────┬────────────┘
@@ -43,7 +43,7 @@
        ┌───────────────▼────────────┐
        │         INSTALLED          │
        │  moved to                  │
-       │  ~/.edgecrab/plugins/<n>/  │
+       │  ~/.lingshu/plugins/<n>/  │
        │  manifest written to DB    │
        └───┬───────────────────┬────┘
            │                   │
@@ -110,7 +110,7 @@
        │     - "hub:<source-id>/<plugin-name>" → hub index lookup
        │
        ├── fetch files into quarantine dir
-       │     .edgecrab/plugins/.hub/quarantine/<name>-<uuid>/
+       │     .lingshu/plugins/.hub/quarantine/<name>-<uuid>/
        │
        ├── validate plugin.toml
        │     - parse TOML ✓
@@ -134,9 +134,9 @@
        ├── (if approved) compute SHA-256 of quarantine dir tree
        │     write to manifest integrity.checksum
        │
-       ├── move quarantine → ~/.edgecrab/plugins/<name>/
+       ├── move quarantine → ~/.lingshu/plugins/<name>/
        │
-       ├── record in plugin database (~/.edgecrab/plugins/.registry.db):
+       ├── record in plugin database (~/.lingshu/plugins/.registry.db):
        │     INSERT INTO plugins (name, version, kind, state, installed_at, source, checksum)
        │
        └── if auto-enable:
@@ -161,7 +161,7 @@
 plugin_manage { action: "create", name: "...", kind: "script", ... }
        │
        ├── validate name, kind, rhai_code fields
-       ├── write files to ~/.edgecrab/plugins/<name>/
+       ├── write files to ~/.lingshu/plugins/<name>/
        ├── trust level = "agent-created" (scanned with agent-created policy)
        ├── PluginSecurityScanner: caution → allow + warn, dangerous → ask user
        └── PluginRegistry::register_and_start("<name>")
@@ -226,7 +226,7 @@ to prevent in-flight tool calls being dispatched to a dying plugin.
 /plugins uninstall <name>
        │
        ├── if state == Running → Disable first
-       ├── remove files: rm -rf ~/.edgecrab/plugins/<name>/
+       ├── remove files: rm -rf ~/.lingshu/plugins/<name>/
        ├── DELETE FROM plugins WHERE name = ?
        └── emit PluginEvent::Uninstalled { name }
 ```
@@ -258,7 +258,7 @@ then moved into place only after all checks pass.
 
 ## 7. State Persistence
 
-Plugin state is stored in a SQLite database at `~/.edgecrab/plugins/.registry.db`.
+Plugin state is stored in a SQLite database at `~/.lingshu/plugins/.registry.db`.
 
 ```sql
 CREATE TABLE IF NOT EXISTS plugins (

@@ -4,13 +4,13 @@ Status: accepted
 
 ## Context
 
-EdgeCrab supports both stdio and HTTP MCP transports in `mcp_client.rs`.
+Lingshu supports both stdio and HTTP MCP transports in `mcp_client.rs`.
 
 The temptation is to expose them as different product features. That would be a mistake.
 
 ## Decision
 
-EdgeCrab will treat MCP as one control plane with transport-specific adapters behind it.
+Lingshu will treat MCP as one control plane with transport-specific adapters behind it.
 
 ## Why
 
@@ -22,12 +22,12 @@ EdgeCrab will treat MCP as one control plane with transport-specific adapters be
 ## Consequences
 
 - One `/mcp` command family.
-- One `edgecrab mcp` command family.
+- One `lingshu mcp` command family.
 - One doctor workflow.
 - Transport-specific facts rendered as details, not as separate user journeys.
 
 ## References
 
-- `crates/edgecrab-tools/src/tools/mcp_client.rs`
+- `crates/lingshu-tools/src/tools/mcp_client.rs`
 - [architecture.md](./architecture.md)
 

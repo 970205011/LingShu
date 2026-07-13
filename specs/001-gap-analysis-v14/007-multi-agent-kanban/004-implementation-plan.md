@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────┐
-   │              edgecrab-core/kanban                            │
+   │              lingshu-core/kanban                            │
    │                                                              │
    │   ┌──────────────────┐   ┌─────────────────────────────┐     │
    │   │ KanbanBoard      │──►│ SqliteBoard (default impl)  │     │
@@ -23,7 +23,7 @@
                           │
                           ▼
    ┌──────────────────────────────────────────────────────────────┐
-   │              edgecrab-tools/kanban_tools.rs                  │
+   │              lingshu-tools/kanban_tools.rs                  │
    │                                                              │
    │   kanban_create, kanban_claim, kanban_complete,              │
    │   kanban_release, kanban_list, kanban_block_on,              │
@@ -35,12 +35,12 @@
 
 | Action | Path |
 |--------|------|
-| **New module** | `crates/edgecrab-core/src/kanban/mod.rs` — trait + types |
-| **New impl** | `crates/edgecrab-core/src/kanban/sqlite.rs` |
-| **Migrations** | `crates/edgecrab-state/migrations/NNN_kanban.sql` (`cards`, `card_leases`, `card_deps`) |
-| **Reaper** | `crates/edgecrab-core/src/kanban/reaper.rs` — tokio task spawned by `Agent::new` if board present |
-| **Tools** | `crates/edgecrab-tools/src/tools/kanban_tools.rs` (one file, six tool impls) |
-| **Slash commands** | `/kanban` + subcommands in `crates/edgecrab-cli/src/commands.rs` |
+| **New module** | `crates/lingshu-core/src/kanban/mod.rs` — trait + types |
+| **New impl** | `crates/lingshu-core/src/kanban/sqlite.rs` |
+| **Migrations** | `crates/lingshu-state/migrations/NNN_kanban.sql` (`cards`, `card_leases`, `card_deps`) |
+| **Reaper** | `crates/lingshu-core/src/kanban/reaper.rs` — tokio task spawned by `Agent::new` if board present |
+| **Tools** | `crates/lingshu-tools/src/tools/kanban_tools.rs` (one file, six tool impls) |
+| **Slash commands** | `/kanban` + subcommands in `crates/lingshu-cli/src/commands.rs` |
 | **Builder wiring** | `AgentBuilder::kanban(Arc<dyn KanbanBoard>)` |
 
 ## Lease Semantics

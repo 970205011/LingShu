@@ -1,15 +1,15 @@
-# 020 — EdgeCrab Current State
+# 020 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| Session store | `crates/edgecrab-state/src/` (SQLite WAL + FTS5) |
-| Setup wizard | `crates/edgecrab-cli/src/setup.rs` |
-| `/session` slash | `crates/edgecrab-cli/src/commands.rs` |
+| Session store | `crates/lingshu-state/src/` (SQLite WAL + FTS5) |
+| Setup wizard | `crates/lingshu-cli/src/setup.rs` |
+| `/session` slash | `crates/lingshu-cli/src/commands.rs` |
 | Per-session id | UUID stored in sessions table |
 
 ## What Is Missing
 
-1. No `~/.edgecrab/last_session_id` pointer file.
+1. No `~/.lingshu/last_session_id` pointer file.
 2. No launch-time decision logic.
 3. No prompt UI integrated into startup flow.
 4. No config keys `session.auto_resume` / `session.auto_resume_max_age_secs`.

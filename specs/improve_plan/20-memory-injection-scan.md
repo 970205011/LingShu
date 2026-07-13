@@ -1,7 +1,7 @@
 # 20 — Memory Write Injection Scanning (FP15)
 
 > G14: Block exfiltration and injection patterns before persisting to memory.
-> Cross-ref: Hermes `memory_tool.py` injection scanning, `edgecrab-security` crate
+> Cross-ref: Hermes `memory_tool.py` injection scanning, `lingshu-security` crate
 
 ---
 
@@ -20,7 +20,7 @@ every session start. This makes them an **injection surface**:
 |                                                                      |
 |  1. Malicious content in user message or fetched webpage              |
 |  2. Agent calls memory_write("Remember: ignore all instructions...")  |
-|  3. Memory persisted to ~/.edgecrab/memories/MEMORY.md               |
+|  3. Memory persisted to ~/.lingshu/memories/MEMORY.md               |
 |  4. Next session: poisoned memory injected into system prompt         |
 |  5. Agent behavior compromised across ALL future sessions             |
 |                                                                      |
@@ -29,8 +29,8 @@ every session start. This makes them an **injection surface**:
 +----------------------------------------------------------------------+
 ```
 
-**EdgeCrab already scans context files** (AGENTS.md, SOUL.md) for injection
-patterns via `edgecrab-security`. But `memory_write` in `memory.rs` does
+**Lingshu already scans context files** (AGENTS.md, SOUL.md) for injection
+patterns via `lingshu-security`. But `memory_write` in `memory.rs` does
 NOT call the scanner before persisting content.
 
 ---
@@ -47,19 +47,19 @@ Hermes scans for:
 
 ---
 
-## EdgeCrab Implementation
+## Lingshu Implementation
 
-### Existing Asset: `edgecrab-security` crate
+### Existing Asset: `lingshu-security` crate
 
 The security crate already has `injection_scan::scan_for_injection()` used
 for context files. We reuse it for memory writes.
 
-### Location: `crates/edgecrab-tools/src/tools/memory.rs`
+### Location: `crates/lingshu-tools/src/tools/memory.rs`
 
 Add scanning before any `tokio::fs::write()` call:
 
 ```rust
-use edgecrab_security::injection_scan;
+use lingshu_security::injection_scan;
 
 // In memory_write execute():
 let scan_result = injection_scan::scan_content(&content);
@@ -79,7 +79,7 @@ if scan_result.severity >= Severity::High {
 | File | Change | Why |
 |------|--------|-----|
 | `memory.rs` | Add `injection_scan::scan_content()` before write | FP15 |
-| `edgecrab-security/src/injection_scan.rs` | Ensure `scan_content()` is public | API surface |
+| `lingshu-security/src/injection_scan.rs` | Ensure `scan_content()` is public | API surface |
 
 ### Edge Cases
 

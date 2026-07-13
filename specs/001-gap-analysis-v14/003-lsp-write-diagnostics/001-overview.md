@@ -11,16 +11,16 @@ wrong type, missing import). Hermes v0.13 wired its LSP layer to run a
 `rust-analyzer` errors *in the same turn* and can self-correct before the
 user even reads the message.
 
-EdgeCrab already has `crates/edgecrab-lsp/` — it's the **easiest big win**
+Lingshu already has `crates/lingshu-lsp/` — it's the **easiest big win**
 in the entire gap analysis because the hard part (LSP client) is done.
 
 ## The Gap
 
-`edgecrab-lsp` exists but is **not wired to file mutation tools**.
+`lingshu-lsp` exists but is **not wired to file mutation tools**.
 `file_write` and `file_patch` return success without ever consulting the
 LSP for semantic errors.
 
-## What EdgeCrab Gets Wrong Today
+## What Lingshu Gets Wrong Today
 
 The agent writes broken code → user runs `cargo check` → user pastes error
 back → wasted turn. With LSP-on-write the agent catches the error the same
@@ -29,5 +29,5 @@ never sees the bad version.
 
 ## Cross-References
 
-- [002-hermes-reference.md](002-hermes-reference.md) · [003-edgecrab-current-state.md](003-edgecrab-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
+- [002-hermes-reference.md](002-hermes-reference.md) · [003-lingshu-current-state.md](003-lingshu-current-state.md) · [004-implementation-plan.md](004-implementation-plan.md) · [005-acceptance-criteria.md](005-acceptance-criteria.md)
 - Composes with: [../002-file-mutation-verifier/](../002-file-mutation-verifier/)

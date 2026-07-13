@@ -63,7 +63,7 @@ impl App {
             let ghost_y = area.y + 1 + row as u16;
             if ghost_x < area.x + area.width - 1 {
                 let max_width = (area.x + area.width - 1 - ghost_x) as usize;
-                let display = edgecrab_core::safe_truncate(&hint, max_width);
+                let display = lingshu_core::safe_truncate(&hint, max_width);
                 let ghost_area = Rect::new(ghost_x, ghost_y, display.len() as u16, 1);
                 let ghost = Paragraph::new(Span::styled(
                     display.to_string(),

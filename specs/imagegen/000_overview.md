@@ -9,7 +9,7 @@
 
 ## 1. Motivation
 
-EdgeCrab currently supports text-based LLM providers (`LLMProvider`) and embedding
+Lingshu currently supports text-based LLM providers (`LLMProvider`) and embedding
 providers (`EmbeddingProvider`). Neither trait models the distinct semantics of
 **generative image creation**: prompt-in / image-out, aspect-ratio control, safety
 settings, and heterogeneous output delivery (URL vs base64 bytes).
@@ -41,7 +41,7 @@ Gemini API (`ai.google.dev`) and FAL.ai's partner endpoints (`fal-ai/nano-banana
 |  Gemini ImageGen provider    (edgequake-llm crate)         |
 |    - native Gemini API (ai.google.dev)                     |
 |    - FAL nano-banana-2 endpoint (partner route)            |
-|  generate_image tool         (edgecrab-tools crate)        |
+|  generate_image tool         (lingshu-tools crate)        |
 |  Factory / env detection     (edgequake-llm crate)         |
 |                                                            |
 +--[ Out of scope ]------------------------------------------+
@@ -68,7 +68,7 @@ added by implementing the trait without touching the rest of the system.
 
 ```
   +---------------------------------------------------------------+
-  |                    edgecrab-tools                             |
+  |                    lingshu-tools                             |
   |                                                               |
   |   generate_image tool                                         |
   |   +----------------------------+                              |
@@ -135,7 +135,7 @@ added by implementing the trait without touching the rest of the system.
 |--------------------------------|-----------------------------------------------------------------|
 | `000_overview.md`              | This file — motivation, scope, context                          |
 | `001_adr_trait_design.md`      | ADR: ImageGenProvider trait design                              |
-| `002_adr_integration.md`       | ADR: Integration with edgecrab tool system                      |
+| `002_adr_integration.md`       | ADR: Integration with lingshu tool system                      |
 | `003_vertexai_spec.md`         | Vertex AI Imagen provider full spec                             |
 | `004_fal_spec.md`              | FAL/FLUX + FAL Nano Banana provider specs                       |
 | `005_implementation_plan.md`   | Rust implementation plan, types, modules, all providers         |
@@ -150,7 +150,7 @@ added by implementing the trait without touching the rest of the system.
 - API keys stored in environment variables, never in config files
 - Vertex AI access tokens obtained via `gcloud auth application-default login`
   or `GOOGLE_ACCESS_TOKEN` env var; tokens are short-lived (1 h)
-- All outbound URLs validated via `edgecrab-security::url_safety::is_safe_url`
+- All outbound URLs validated via `lingshu-security::url_safety::is_safe_url`
   before returning CDN image URLs to the agent
 - No user prompt content is logged at INFO level (privacy)
 

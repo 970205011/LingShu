@@ -127,7 +127,7 @@ pub fn format_spawn_hud(metrics: &SpawnHudMetrics, caps: &SpawnHudCaps) -> Strin
 
 /// Status-bar chip when global spawn pause is active (Hermes `delegation.pause`).
 pub fn format_spawn_pause_chip() -> Option<&'static str> {
-    if edgecrab_tools::delegation_state::is_spawn_paused() {
+    if lingshu_tools::delegation_state::is_spawn_paused() {
         Some(" ⏸ spawn paused")
     } else {
         None
@@ -189,9 +189,9 @@ mod tests {
 
     #[test]
     fn spawn_pause_chip_when_active() {
-        edgecrab_tools::delegation_state::set_spawn_paused(true);
+        lingshu_tools::delegation_state::set_spawn_paused(true);
         assert_eq!(format_spawn_pause_chip(), Some(" ⏸ spawn paused"));
-        edgecrab_tools::delegation_state::set_spawn_paused(false);
+        lingshu_tools::delegation_state::set_spawn_paused(false);
         assert_eq!(format_spawn_pause_chip(), None);
     }
 

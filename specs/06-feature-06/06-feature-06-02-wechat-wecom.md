@@ -4,11 +4,11 @@
 |-------------|----------------------------------------------------|
 | Status      | Proposed                                           |
 | Date        | 2026-04-14                                         |
-| Depends on  | ADR-0610 (Security Hardening), edgecrab-gateway    |
+| Depends on  | ADR-0610 (Security Hardening), lingshu-gateway    |
 | Implements  | hermes-agent PR #7166, #7943, #7928, #8665         |
-| Crate       | `edgecrab-gateway`                                 |
-| Files       | `crates/edgecrab-gateway/src/weixin.rs` (NEW)      |
-|             | `crates/edgecrab-gateway/src/wecom.rs` (EXISTS)    |
+| Crate       | `lingshu-gateway`                                 |
+| Files       | `crates/lingshu-gateway/src/weixin.rs` (NEW)      |
+|             | `crates/lingshu-gateway/src/wecom.rs` (EXISTS)    |
 
 ---
 
@@ -16,13 +16,13 @@
 
 Two separate adapters serve the Chinese messaging ecosystem:
 
-| Platform     | Transport          | API                              | Status in EdgeCrab          |
+| Platform     | Transport          | API                              | Status in Lingshu          |
 |--------------|--------------------|----------------------------------|-----------------------------|
 | **Weixin**   | HTTP long-poll     | iLink Bot API (Tencent)          | **NOT YET IMPLEMENTED**     |
 | **WeCom**    | WebSocket          | AI Bot WS Gateway               | **EXISTS** (`wecom.rs`)     |
 
 hermes-agent ships a 1669-line Weixin adapter and a 1435-line WeCom adapter.
-EdgeCrab's `wecom.rs` already implements the WS protocol. This ADR specifies
+Lingshu's `wecom.rs` already implements the WS protocol. This ADR specifies
 the new Weixin adapter and enhancements to the existing WeCom adapter.
 
 ---
@@ -93,7 +93,7 @@ the new Weixin adapter and enhancements to the existing WeCom adapter.
 ### 4.1 Platform Enum Extension
 
 ```rust
-// crates/edgecrab-types/src/config.rs
+// crates/lingshu-types/src/config.rs
 pub enum Platform {
     // ... existing variants ...
     Weixin,   // NEW — personal WeChat via iLink Bot API
@@ -121,7 +121,7 @@ pub struct WeixinAdapter {
 
 /// Disk-backed per-peer context token store
 struct ContextTokenStore {
-    path: PathBuf,       // ~/.edgecrab/weixin/accounts/<id>.context-tokens.json
+    path: PathBuf,       // ~/.lingshu/weixin/accounts/<id>.context-tokens.json
     tokens: HashMap<String, String>,
 }
 
@@ -213,7 +213,7 @@ peer. Tokens are persisted to disk so they survive restarts.
 ```
 Inbound msg from user_123: { context_token: "abc123" }
   -> ContextTokenStore.set("user_123", "abc123")
-  -> persist to ~/.edgecrab/weixin/accounts/<id>.context-tokens.json
+  -> persist to ~/.lingshu/weixin/accounts/<id>.context-tokens.json
 
 Outbound reply to user_123:
   -> ContextTokenStore.get("user_123") -> "abc123"
@@ -226,7 +226,7 @@ Outbound reply to user_123:
 
 ### 6.1 Current Coverage
 
-EdgeCrab's `wecom.rs` already implements:
+Lingshu's `wecom.rs` already implements:
 - WebSocket subscribe handshake
 - Inbound text callback parsing with dedup
 - Correlated reply delivery (aibot_respond_msg)
@@ -330,19 +330,19 @@ Padding: PKCS#7
 
 | File                                      | Purpose                               |
 |-------------------------------------------|---------------------------------------|
-| `crates/edgecrab-gateway/src/weixin.rs`   | Weixin adapter (iLink Bot API)        |
-| `crates/edgecrab-gateway/src/weixin_crypto.rs` | AES-128-ECB CDN crypto helpers   |
+| `crates/lingshu-gateway/src/weixin.rs`   | Weixin adapter (iLink Bot API)        |
+| `crates/lingshu-gateway/src/weixin_crypto.rs` | AES-128-ECB CDN crypto helpers   |
 
 ### 8.2 Files to Modify
 
 | File                                        | Change                                       |
 |---------------------------------------------|----------------------------------------------|
-| `crates/edgecrab-types/src/config.rs`       | Add `Platform::Weixin`                       |
-| `crates/edgecrab-gateway/src/lib.rs`        | Add `pub mod weixin; pub mod weixin_crypto;`  |
-| `crates/edgecrab-gateway/src/run.rs`        | Register WeixinAdapter in boot sequence      |
-| `crates/edgecrab-gateway/src/wecom.rs`      | Add chunked upload, text batching, media DL  |
-| `crates/edgecrab-cli/src/gateway_catalog.rs`| Add Weixin setup wizard entries              |
-| `Cargo.toml` (edgecrab-gateway)            | Add `aes` + `cbc` crate deps                |
+| `crates/lingshu-types/src/config.rs`       | Add `Platform::Weixin`                       |
+| `crates/lingshu-gateway/src/lib.rs`        | Add `pub mod weixin; pub mod weixin_crypto;`  |
+| `crates/lingshu-gateway/src/run.rs`        | Register WeixinAdapter in boot sequence      |
+| `crates/lingshu-gateway/src/wecom.rs`      | Add chunked upload, text batching, media DL  |
+| `crates/lingshu-cli/src/gateway_catalog.rs`| Add Weixin setup wizard entries              |
+| `Cargo.toml` (lingshu-gateway)            | Add `aes` + `cbc` crate deps                |
 
 ### 8.3 Dependencies
 

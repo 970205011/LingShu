@@ -2,16 +2,16 @@
 
 ## Functional
 
-- [ ] `edgecrab daemon` starts and acquires the lock; second instance
+- [ ] `lingshu daemon` starts and acquires the lock; second instance
       refuses with clear error.
 - [ ] A job scheduled for `now + 10s` fires within the 11th second.
 - [ ] Outcome persisted to `job_runs` with status, cost, excerpt.
 - [ ] `notify_on: ["telegram:user_id"]` delivers a message to Telegram
       when the gateway is running.
-- [ ] `edgecrab daemon install` writes the correct launchd/systemd unit
+- [ ] `lingshu daemon install` writes the correct launchd/systemd unit
       for the platform.
-- [ ] `edgecrab daemon status` shows pid, uptime, lock owner.
-- [ ] `edgecrab daemon stop` triggers graceful shutdown; in-flight job
+- [ ] `lingshu daemon status` shows pid, uptime, lock owner.
+- [ ] `lingshu daemon stop` triggers graceful shutdown; in-flight job
       completes before exit (or times out at configured limit).
 
 ## TUI / CLI
@@ -19,7 +19,7 @@
 - [ ] `/cron list` displays scheduled jobs + last-run status.
 - [ ] TUI cron view shows recent runs sorted desc.
 - [ ] If daemon is down, `/cron status` says so and offers
-      `edgecrab daemon install` hint.
+      `lingshu daemon install` hint.
 
 ## Reliability
 

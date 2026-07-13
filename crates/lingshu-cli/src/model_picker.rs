@@ -197,7 +197,7 @@ pub fn render_disconnect_confirm(frame: &mut Frame, area: Rect, provider: &str, 
         ]),
         Line::from(""),
         Line::from(Span::styled(
-            "Clears ~/.edgecrab/auth.json and ~/.edgecrab/.env keys for this provider.",
+            "Clears ~/.lingshu/auth.json and ~/.lingshu/.env keys for this provider.",
             Style::default().fg(dim).add_modifier(Modifier::ITALIC),
         )),
     ]);

@@ -5,27 +5,27 @@
 //! while keeping argument types safe and auto-documented via `--help`.
 //!
 //! ```text
-//! edgecrab [OPTIONS] [PROMPT]      ← interactive TUI (default)
-//! edgecrab setup                   ← first-run setup wizard
-//! edgecrab doctor                  ← diagnostics check
-//! edgecrab migrate [--dry-run]     ← hermes → edgecrab migration
-//! edgecrab acp                     ← ACP stdio server for editors
-//! edgecrab version                 ← detailed version info
-//! edgecrab update                  ← check/apply updates
-//! edgecrab whatsapp                ← pair and configure WhatsApp bridge
+//! lingshu [OPTIONS] [PROMPT]      ← interactive TUI (default)
+//! lingshu setup                   ← first-run setup wizard
+//! lingshu doctor                  ← diagnostics check
+//! lingshu migrate [--dry-run]     ← hermes → lingshu migration
+//! lingshu acp                     ← ACP stdio server for editors
+//! lingshu version                 ← detailed version info
+//! lingshu update                  ← check/apply updates
+//! lingshu whatsapp                ← pair and configure WhatsApp bridge
 //! ```
 
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
-/// EdgeCrab — AI-native terminal agent
+/// Lingshu — AI-native terminal agent
 ///
 /// Spiritual successor to hermes-agent. Written in Rust for performance,
 /// safety, and native platform integration.
 #[derive(Parser, Debug, Clone)]
 #[command(
-    name = "edgecrab",
+    name = "lingshu",
     version,
     about = "AI-native terminal agent — spiritual successor to hermes-agent",
     long_about = None,
@@ -66,7 +66,7 @@ pub struct CliArgs {
     #[arg(short, long, global = true)]
     pub quiet: bool,
 
-    /// Config file path (default: ~/.edgecrab/config.yaml)
+    /// Config file path (default: ~/.lingshu/config.yaml)
     #[arg(short, long, global = true)]
     pub config: Option<String>,
 
@@ -81,10 +81,10 @@ pub struct CliArgs {
     /// Run in an isolated git worktree for parallel/experimental sessions.
     ///
     /// Creates a temporary branch and worktree under `.worktrees/` inside the
-    /// current repo, then runs EdgeCrab from that isolated directory.
+    /// current repo, then runs Lingshu from that isolated directory.
     /// Equivalent to `hermes -w`.
     ///
-    /// For parallel agents, open multiple terminals and run `edgecrab -w` in
+    /// For parallel agents, open multiple terminals and run `lingshu -w` in
     /// each — every invocation gets its own worktree and branch automatically.
     #[arg(short = 'w', long = "worktree", global = false)]
     pub worktree: bool,
@@ -103,8 +103,8 @@ pub struct CliArgs {
     /// Equivalent to `hermes -p <name>` / `hermes --profile <name>`.
     ///
     /// Examples:
-    ///   edgecrab -p work chat -q "check the server status"
-    ///   edgecrab --profile dev gateway start
+    ///   lingshu -p work chat -q "check the server status"
+    ///   lingshu --profile dev gateway start
     #[arg(short = 'p', long = "profile", global = true)]
     pub profile: Option<String>,
 
@@ -221,9 +221,9 @@ pub enum Command {
     ///
     /// This is the universal CLI bridge for Hermes-style slash commands that
     /// do not warrant dedicated top-level clap trees. Examples:
-    ///   edgecrab slash insights 7
-    ///   edgecrab slash btw "quick side question"
-    ///   edgecrab slash profile
+    ///   lingshu slash insights 7
+    ///   lingshu slash btw "quick side question"
+    ///   lingshu slash profile
     Slash {
         /// Slash command without the leading `/`
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
@@ -243,12 +243,12 @@ pub enum Command {
     /// Manage named profiles (isolated config + memory + skills + sessions)
     ///
     /// Equivalent to `hermes profile`. Each profile has its own home directory
-    /// under `~/.edgecrab/profiles/<name>/`.
+    /// under `~/.lingshu/profiles/<name>/`.
     ///
     /// Examples:
-    ///   edgecrab profile list
-    ///   edgecrab profile create work --clone
-    ///   edgecrab profile use work
+    ///   lingshu profile list
+    ///   lingshu profile create work --clone
+    ///   lingshu profile use work
     Profile {
         #[command(subcommand)]
         command: ProfileCommand,
@@ -257,8 +257,8 @@ pub enum Command {
     /// Generate shell completion scripts (bash or zsh)
     ///
     /// Examples:
-    ///   edgecrab completion bash >> ~/.bashrc
-    ///   edgecrab completion zsh  >> ~/.zshrc
+    ///   lingshu completion bash >> ~/.bashrc
+    ///   lingshu completion zsh  >> ~/.zshrc
     Completion {
         /// Shell to generate completions for: bash or zsh
         shell: String,
@@ -267,12 +267,12 @@ pub enum Command {
     /// Interactive setup wizard (API keys, model, config)
     ///
     /// Re-run to reconfigure. Supports section-specific setup:
-    ///   edgecrab setup           — full interactive wizard
-    ///   edgecrab setup model     — model & provider only
-    ///   edgecrab setup tools     — toolsets configuration
-    ///   edgecrab setup gateway   — messaging platforms
-    ///   edgecrab setup agent     — agent settings
-    ///   edgecrab setup --force   — overwrite existing config from scratch
+    ///   lingshu setup           — full interactive wizard
+    ///   lingshu setup model     — model & provider only
+    ///   lingshu setup tools     — toolsets configuration
+    ///   lingshu setup gateway   — messaging platforms
+    ///   lingshu setup agent     — agent settings
+    ///   lingshu setup --force   — overwrite existing config from scratch
     ///
     /// Equivalent to `hermes setup`.
     Setup {
@@ -291,7 +291,7 @@ pub enum Command {
 
     /// Inspect and maintain the filesystem checkpoint store
     ///
-    /// Equivalent to `hermes checkpoints`. Safe to run while EdgeCrab is idle.
+    /// Equivalent to `hermes checkpoints`. Safe to run while Lingshu is idle.
     Checkpoints {
         #[command(subcommand)]
         command: Option<CheckpointsCommand>,
@@ -299,8 +299,8 @@ pub enum Command {
 
     /// Start ACP stdio server or generate editor onboarding files
     ///
-    /// `edgecrab acp` starts the stdio JSON-RPC server.
-    /// `edgecrab acp init` generates a workspace-local ACP registry and
+    /// `lingshu acp` starts the stdio JSON-RPC server.
+    /// `lingshu acp init` generates a workspace-local ACP registry and
     /// VS Code settings so the agent shows up without manual JSON editing.
     /// Equivalent to `hermes acp`, with additional setup automation.
     Acp {
@@ -311,7 +311,7 @@ pub enum Command {
     /// Show detailed version and provider information
     Version,
 
-    /// Check for a newer EdgeCrab release and apply the update when possible
+    /// Check for a newer Lingshu release and apply the update when possible
     Update {
         /// Check only; print the update report without executing any upgrade command
         #[arg(long)]
@@ -326,9 +326,9 @@ pub enum Command {
     /// Equivalent to `hermes whatsapp`.
     Whatsapp,
 
-    /// Manage EdgeCrab-managed authentication state
+    /// Manage Lingshu-managed authentication state
     ///
-    /// Honest Hermes-compatibility surface over the auth systems EdgeCrab
+    /// Honest Hermes-compatibility surface over the auth systems Lingshu
     /// actually ships today: GitHub Copilot token import/cache and MCP
     /// bearer-token / OAuth state.
     Auth {
@@ -338,7 +338,7 @@ pub enum Command {
 
     /// Start an interactive login flow for one auth target
     ///
-    /// Equivalent to `hermes login`, but only for real EdgeCrab targets such
+    /// Equivalent to `hermes login`, but only for real Lingshu targets such
     /// as `copilot` or `mcp/<server>`. Defaults to `copilot`.
     Login {
         /// Auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
@@ -347,7 +347,7 @@ pub enum Command {
 
     /// Clear cached local authentication state
     ///
-    /// Equivalent to `hermes logout`, but scoped to EdgeCrab-managed local
+    /// Equivalent to `hermes logout`, but scoped to Lingshu-managed local
     /// auth artifacts. With no target, clears all cached Copilot + MCP state.
     Logout {
         /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
@@ -366,7 +366,7 @@ pub enum Command {
         all: bool,
     },
 
-    /// View log files under `~/.edgecrab/logs/`
+    /// View log files under `~/.lingshu/logs/`
     Logs {
         #[command(subcommand)]
         command: LogsCommand,
@@ -433,8 +433,8 @@ pub enum Command {
     #[command(
         about = "OpenAI-compatible local inference proxy",
         long_about = "OpenAI-compatible local inference proxy for Aider, Cline, and OpenAI SDK.\n\n\
-                      Quick start (Grok): edgecrab proxy setup grok && edgecrab proxy start --provider xai\n\
-                      Doctor: edgecrab proxy doctor\n\
+                      Quick start (Grok): lingshu proxy setup grok && lingshu proxy start --provider xai\n\
+                      Doctor: lingshu proxy doctor\n\
                       Clients: http://127.0.0.1:11434/v1 with the local proxy token (not provider OAuth)."
     )]
     Proxy {
@@ -444,14 +444,14 @@ pub enum Command {
 
     #[command(
         about = "Run or manage the messaging gateway",
-        long_about = "Run or manage the messaging gateway\n\nCommon workflow:\n  edgecrab gateway configure\n  edgecrab gateway start\n  edgecrab gateway status"
+        long_about = "Run or manage the messaging gateway\n\nCommon workflow:\n  lingshu gateway configure\n  lingshu gateway start\n  lingshu gateway status"
     )]
     Gateway {
         #[command(subcommand)]
         command: GatewayCommand,
     },
 
-    /// Manage agent skills (~/.edgecrab/skills/)
+    /// Manage agent skills (~/.lingshu/skills/)
     ///
     /// Equivalent to `hermes skills`. Lists, views, and installs skills.
     Skills {
@@ -459,12 +459,12 @@ pub enum Command {
         command: SkillsCommand,
     },
 
-    /// Create a tar.gz backup of ~/.edgecrab/ state
+    /// Create a tar.gz backup of ~/.lingshu/ state
     ///
     /// Credentials (.env, mcp-tokens/) are always excluded.
     /// Sessions are excluded unless --include-sessions is passed.
     Backup {
-        /// Output file path (default: edgecrab-backup-YYYY-MM-DD.tar.gz)
+        /// Output file path (default: lingshu-backup-YYYY-MM-DD.tar.gz)
         #[arg(short, long)]
         output: Option<String>,
         /// Include sessions.db in the archive
@@ -479,7 +479,7 @@ pub enum Command {
     Import {
         /// Path to the tar.gz archive
         archive: String,
-        /// Target directory (default: ~/.edgecrab/)
+        /// Target directory (default: ~/.lingshu/)
         #[arg(short, long)]
         target: Option<String>,
         /// Preview without extracting
@@ -490,7 +490,7 @@ pub enum Command {
         force: bool,
     },
 
-    /// Remove EdgeCrab-managed local artifacts
+    /// Remove Lingshu-managed local artifacts
     ///
     /// Safe by default: stops the gateway, removes profile wrapper scripts,
     /// and only purges data or the current binary when explicitly requested.
@@ -498,13 +498,13 @@ pub enum Command {
         /// Preview actions without deleting anything
         #[arg(long)]
         dry_run: bool,
-        /// Delete ~/.edgecrab/ as part of the uninstall
+        /// Delete ~/.lingshu/ as part of the uninstall
         #[arg(long)]
         purge_data: bool,
-        /// Delete EdgeCrab's local Copilot token cache
+        /// Delete Lingshu's local Copilot token cache
         #[arg(long)]
         purge_auth_cache: bool,
-        /// Delete the currently running edgecrab binary
+        /// Delete the currently running lingshu binary
         #[arg(long)]
         remove_binary: bool,
         /// Skip the confirmation prompt
@@ -818,12 +818,12 @@ pub enum McpCommand {
     },
     /// Show details for a controlled preset or official catalog entry
     View {
-        /// Preset name from `edgecrab mcp search`
+        /// Preset name from `lingshu mcp search`
         preset: String,
     },
     /// Install a controlled MCP preset into config.yaml
     Install {
-        /// Preset name from `edgecrab mcp search`
+        /// Preset name from `lingshu mcp search`
         preset: String,
         /// Override the configured server name
         #[arg(long)]
@@ -1069,14 +1069,14 @@ pub enum ProxyTokenCommand {
 pub enum GatewayCommand {
     /// Run the gateway in the foreground
     ///
-    /// Hermes-compatible alias for `edgecrab gateway start --foreground`.
+    /// Hermes-compatible alias for `lingshu gateway start --foreground`.
     Run,
 
     /// Start the gateway in the foreground or background
     ///
     /// Examples:
-    ///   edgecrab gateway start
-    ///   edgecrab gateway start --foreground
+    ///   lingshu gateway start
+    ///   lingshu gateway start --foreground
     Start {
         #[arg(long)]
         foreground: bool,
@@ -1084,23 +1084,23 @@ pub enum GatewayCommand {
     /// Stop the background gateway process
     ///
     /// Example:
-    ///   edgecrab gateway stop
+    ///   lingshu gateway stop
     Stop,
     /// Restart the gateway safely (stop if running, then start)
     ///
     /// Example:
-    ///   edgecrab gateway restart
+    ///   lingshu gateway restart
     Restart,
     /// Show runtime status, diagnostics, and actionable next steps
     ///
     /// Example:
-    ///   edgecrab gateway status
+    ///   lingshu gateway status
     Status,
     /// Interactive gateway configuration wizard (all platforms)
     ///
     /// Examples:
-    ///   edgecrab gateway configure
-    ///   edgecrab gateway configure signal
+    ///   lingshu gateway configure
+    ///   lingshu gateway configure signal
     Configure {
         /// Configure a specific platform only (telegram, discord, slack, signal, whatsapp, webhook, email, sms, matrix, mattermost, dingtalk, homeassistant)
         platform: Option<String>,
@@ -1111,7 +1111,7 @@ pub enum GatewayCommand {
     /// errors and presents a colour-coded summary with exact remediation commands.
     ///
     /// Example:
-    ///   edgecrab gateway diagnose
+    ///   lingshu gateway diagnose
     Diagnose,
 }
 
@@ -1124,8 +1124,8 @@ pub enum ProfileCommand {
     /// Set the active (default) profile
     ///
     /// Example:
-    ///   edgecrab profile use work
-    ///   edgecrab profile use default
+    ///   lingshu profile use work
+    ///   lingshu profile use default
     Use {
         /// Profile name to activate (use "default" to return to the base profile)
         name: String,
@@ -1134,10 +1134,10 @@ pub enum ProfileCommand {
     /// Create a new profile
     ///
     /// Examples:
-    ///   edgecrab profile create mybot
-    ///   edgecrab profile create work --clone
-    ///   edgecrab profile create backup --clone-all
-    ///   edgecrab profile create work2 --clone --clone-from work
+    ///   lingshu profile create mybot
+    ///   lingshu profile create work --clone
+    ///   lingshu profile create backup --clone-all
+    ///   lingshu profile create work2 --clone --clone-from work
     Create {
         /// Name for the new profile (alphanumeric, hyphens, underscores)
         name: String,
@@ -1173,9 +1173,9 @@ pub enum ProfileCommand {
     /// Regenerate or remove the shell alias script for a profile
     ///
     /// Examples:
-    ///   edgecrab profile alias work
-    ///   edgecrab profile alias work --name mywork
-    ///   edgecrab profile alias work --remove
+    ///   lingshu profile alias work
+    ///   lingshu profile alias work --name mywork
+    ///   lingshu profile alias work --remove
     Alias {
         /// Profile to create/update alias for
         name: String,
@@ -1190,7 +1190,7 @@ pub enum ProfileCommand {
     /// Rename a profile (updates directory and shell alias)
     ///
     /// Example:
-    ///   edgecrab profile rename mybot assistant
+    ///   lingshu profile rename mybot assistant
     Rename {
         /// Current profile name
         old_name: String,
@@ -1201,8 +1201,8 @@ pub enum ProfileCommand {
     /// Export a profile as a compressed tar.gz archive
     ///
     /// Examples:
-    ///   edgecrab profile export work
-    ///   edgecrab profile export work -o ./work-2026-04-01.tar.gz
+    ///   lingshu profile export work
+    ///   lingshu profile export work -o ./work-2026-04-01.tar.gz
     Export {
         /// Profile to export
         name: String,
@@ -1214,8 +1214,8 @@ pub enum ProfileCommand {
     /// Import a profile from a tar.gz archive
     ///
     /// Examples:
-    ///   edgecrab profile import ./work-2026-04-01.tar.gz
-    ///   edgecrab profile import ./work-2026-04-01.tar.gz --name work-restored
+    ///   lingshu profile import ./work-2026-04-01.tar.gz
+    ///   lingshu profile import ./work-2026-04-01.tar.gz --name work-restored
     Import {
         /// Path to the tar.gz archive to import
         archive: String,
@@ -1294,7 +1294,7 @@ mod tests {
 
     #[test]
     fn parse_minimal() {
-        let args = CliArgs::parse_from(["edgecrab"]);
+        let args = CliArgs::parse_from(["lingshu"]);
         assert!(args.prompt.is_empty());
         assert!(args.model.is_none());
         assert!(!args.quiet);
@@ -1304,7 +1304,7 @@ mod tests {
     #[test]
     fn parse_with_model_and_prompt() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "--model",
             "copilot/gpt-4.1-mini",
             "hello",
@@ -1316,20 +1316,20 @@ mod tests {
 
     #[test]
     fn parse_quiet_mode() {
-        let args = CliArgs::parse_from(["edgecrab", "-q", "explain", "this", "code"]);
+        let args = CliArgs::parse_from(["lingshu", "-q", "explain", "this", "code"]);
         assert!(args.quiet);
         assert_eq!(args.prompt_text().as_deref(), Some("explain this code"));
     }
 
     #[test]
     fn parse_setup_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "setup"]);
+        let args = CliArgs::parse_from(["lingshu", "setup"]);
         assert!(matches!(args.command, Some(Command::Setup { .. })));
     }
 
     #[test]
     fn parse_setup_force() {
-        let args = CliArgs::parse_from(["edgecrab", "setup", "--force"]);
+        let args = CliArgs::parse_from(["lingshu", "setup", "--force"]);
         assert!(matches!(
             args.command,
             Some(Command::Setup { force: true, .. })
@@ -1338,7 +1338,7 @@ mod tests {
 
     #[test]
     fn parse_setup_section() {
-        let args = CliArgs::parse_from(["edgecrab", "setup", "model"]);
+        let args = CliArgs::parse_from(["lingshu", "setup", "model"]);
         match args.command {
             Some(Command::Setup {
                 section: Some(s), ..
@@ -1349,13 +1349,13 @@ mod tests {
 
     #[test]
     fn parse_doctor_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "doctor"]);
+        let args = CliArgs::parse_from(["lingshu", "doctor"]);
         assert!(matches!(args.command, Some(Command::Doctor)));
     }
 
     #[test]
     fn parse_chat_subcommand_with_prompt() {
-        let args = CliArgs::parse_from(["edgecrab", "chat", "explain", "this", "crate"]);
+        let args = CliArgs::parse_from(["lingshu", "chat", "explain", "this", "crate"]);
         assert!(matches!(
             args.command,
             Some(Command::Chat { prompt }) if prompt == vec!["explain", "this", "crate"]
@@ -1364,13 +1364,13 @@ mod tests {
 
     #[test]
     fn parse_model_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "model"]);
+        let args = CliArgs::parse_from(["lingshu", "model"]);
         assert!(matches!(args.command, Some(Command::Model)));
     }
 
     #[test]
     fn parse_slash_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "slash", "insights", "14"]);
+        let args = CliArgs::parse_from(["lingshu", "slash", "insights", "14"]);
         assert!(matches!(
             args.command,
             Some(Command::Slash { command }) if command == vec!["insights", "14"]
@@ -1383,7 +1383,7 @@ mod tests {
 
     #[test]
     fn parse_btw_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "btw", "quick", "question"]);
+        let args = CliArgs::parse_from(["lingshu", "btw", "quick", "question"]);
         assert!(matches!(
             args.command,
             Some(Command::Btw { args }) if args == vec!["quick", "question"]
@@ -1392,7 +1392,7 @@ mod tests {
 
     #[test]
     fn parse_prompt_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "prompt", "clear"]);
+        let args = CliArgs::parse_from(["lingshu", "prompt", "clear"]);
         assert!(matches!(
             args.command,
             Some(Command::Prompt { args }) if args == vec!["clear"]
@@ -1401,7 +1401,7 @@ mod tests {
 
     #[test]
     fn parse_reload_mcp_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "reload-mcp"]);
+        let args = CliArgs::parse_from(["lingshu", "reload-mcp"]);
         assert!(matches!(args.command, Some(Command::ReloadMcp)));
     }
 
@@ -1455,7 +1455,7 @@ mod tests {
             "update",
             "quit",
         ] {
-            let args = CliArgs::parse_from(["edgecrab", "slash", name]);
+            let args = CliArgs::parse_from(["lingshu", "slash", name]);
             assert!(
                 matches!(
                     args.command,
@@ -1468,7 +1468,7 @@ mod tests {
 
     #[test]
     fn parse_insights_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "insights", "--days", "14"]);
+        let args = CliArgs::parse_from(["lingshu", "insights", "--days", "14"]);
         assert!(matches!(args.command, Some(Command::Insights { days: 14 })));
     }
 
@@ -1476,13 +1476,13 @@ mod tests {
 
     #[test]
     fn parse_acp_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "acp"]);
+        let args = CliArgs::parse_from(["lingshu", "acp"]);
         assert!(matches!(args.command, Some(Command::Acp { command: None })));
     }
 
     #[test]
     fn parse_acp_init_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "acp", "init", "--force"]);
+        let args = CliArgs::parse_from(["lingshu", "acp", "init", "--force"]);
         assert!(matches!(
             args.command,
             Some(Command::Acp {
@@ -1493,13 +1493,13 @@ mod tests {
 
     #[test]
     fn parse_version_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "version"]);
+        let args = CliArgs::parse_from(["lingshu", "version"]);
         assert!(matches!(args.command, Some(Command::Version)));
     }
 
     #[test]
     fn parse_sessions_list_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "sessions", "list", "--limit", "5"]);
+        let args = CliArgs::parse_from(["lingshu", "sessions", "list", "--limit", "5"]);
         assert!(matches!(
             args.command,
             Some(Command::Sessions {
@@ -1513,7 +1513,7 @@ mod tests {
 
     #[test]
     fn parse_sessions_browse_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "sessions", "browse", "--query", "rust"]);
+        let args = CliArgs::parse_from(["lingshu", "sessions", "browse", "--query", "rust"]);
         assert!(matches!(
             args.command,
             Some(Command::Sessions {
@@ -1525,7 +1525,7 @@ mod tests {
     #[test]
     fn parse_config_set_subcommand() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "config",
             "set",
             "model.default",
@@ -1541,7 +1541,7 @@ mod tests {
 
     #[test]
     fn parse_tools_disable_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "tools", "disable", "browser"]);
+        let args = CliArgs::parse_from(["lingshu", "tools", "disable", "browser"]);
         assert!(matches!(
             args.command,
             Some(Command::Tools {
@@ -1553,7 +1553,7 @@ mod tests {
     #[test]
     fn parse_mcp_add_subcommand() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "mcp",
             "add",
             "github",
@@ -1571,7 +1571,7 @@ mod tests {
 
     #[test]
     fn parse_mcp_search_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "mcp", "search", "github"]);
+        let args = CliArgs::parse_from(["lingshu", "mcp", "search", "github"]);
         assert!(matches!(
             args.command,
             Some(Command::Mcp {
@@ -1583,7 +1583,7 @@ mod tests {
     #[test]
     fn parse_mcp_install_subcommand() {
         let args =
-            CliArgs::parse_from(["edgecrab", "mcp", "install", "filesystem", "--path", "/tmp"]);
+            CliArgs::parse_from(["lingshu", "mcp", "install", "filesystem", "--path", "/tmp"]);
         assert!(matches!(
             args.command,
             Some(Command::Mcp {
@@ -1594,7 +1594,7 @@ mod tests {
 
     #[test]
     fn parse_mcp_doctor_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "mcp", "doctor", "github"]);
+        let args = CliArgs::parse_from(["lingshu", "mcp", "doctor", "github"]);
         assert!(matches!(
             args.command,
             Some(Command::Mcp {
@@ -1605,7 +1605,7 @@ mod tests {
 
     #[test]
     fn parse_mcp_auth_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "mcp", "auth", "github"]);
+        let args = CliArgs::parse_from(["lingshu", "mcp", "auth", "github"]);
         assert!(matches!(
             args.command,
             Some(Command::Mcp {
@@ -1616,7 +1616,7 @@ mod tests {
 
     #[test]
     fn parse_mcp_login_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "mcp", "login", "github"]);
+        let args = CliArgs::parse_from(["lingshu", "mcp", "login", "github"]);
         assert!(matches!(
             args.command,
             Some(Command::Mcp {
@@ -1627,7 +1627,7 @@ mod tests {
 
     #[test]
     fn parse_plugins_list_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "plugins", "list"]);
+        let args = CliArgs::parse_from(["lingshu", "plugins", "list"]);
         assert!(matches!(
             args.command,
             Some(Command::Plugins {
@@ -1639,7 +1639,7 @@ mod tests {
     #[test]
     fn parse_plugins_search_subcommand_with_source() {
         let args = CliArgs::parse_from([
-            "edgecrab", "plugins", "search", "--source", "hermes", "weather",
+            "lingshu", "plugins", "search", "--source", "hermes", "weather",
         ]);
         assert!(matches!(
             args.command,
@@ -1654,7 +1654,7 @@ mod tests {
 
     #[test]
     fn parse_gateway_start_foreground() {
-        let args = CliArgs::parse_from(["edgecrab", "gateway", "start", "--foreground"]);
+        let args = CliArgs::parse_from(["lingshu", "gateway", "start", "--foreground"]);
         assert!(matches!(
             args.command,
             Some(Command::Gateway {
@@ -1665,7 +1665,7 @@ mod tests {
 
     #[test]
     fn parse_gateway_run_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "gateway", "run"]);
+        let args = CliArgs::parse_from(["lingshu", "gateway", "run"]);
         assert!(matches!(
             args.command,
             Some(Command::Gateway {
@@ -1676,25 +1676,25 @@ mod tests {
 
     #[test]
     fn parse_whatsapp_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "whatsapp"]);
+        let args = CliArgs::parse_from(["lingshu", "whatsapp"]);
         assert!(matches!(args.command, Some(Command::Whatsapp)));
     }
 
     #[test]
     fn parse_status_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "status"]);
+        let args = CliArgs::parse_from(["lingshu", "status"]);
         assert!(matches!(args.command, Some(Command::Status)));
     }
 
     #[test]
     fn parse_dump_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "dump", "--all"]);
+        let args = CliArgs::parse_from(["lingshu", "dump", "--all"]);
         assert!(matches!(args.command, Some(Command::Dump { all: true })));
     }
 
     #[test]
     fn parse_logs_show_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "logs", "show", "gateway", "--lines", "50"]);
+        let args = CliArgs::parse_from(["lingshu", "logs", "show", "gateway", "--lines", "50"]);
         assert!(matches!(
             args.command,
             Some(Command::Logs {
@@ -1705,7 +1705,7 @@ mod tests {
 
     #[test]
     fn parse_pairing_approve_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "pairing", "approve", "telegram", "ABCD1234"]);
+        let args = CliArgs::parse_from(["lingshu", "pairing", "approve", "telegram", "ABCD1234"]);
         assert!(matches!(
             args.command,
             Some(Command::Pairing {
@@ -1716,7 +1716,7 @@ mod tests {
 
     #[test]
     fn parse_memory_edit_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "memory", "edit", "user"]);
+        let args = CliArgs::parse_from(["lingshu", "memory", "edit", "user"]);
         assert!(matches!(
             args.command,
             Some(Command::Memory {
@@ -1727,7 +1727,7 @@ mod tests {
 
     #[test]
     fn parse_profile_show_without_name_defaults_later() {
-        let args = CliArgs::parse_from(["edgecrab", "profile", "show"]);
+        let args = CliArgs::parse_from(["lingshu", "profile", "show"]);
         assert!(matches!(
             args.command,
             Some(Command::Profile {
@@ -1738,7 +1738,7 @@ mod tests {
 
     #[test]
     fn parse_profile_show_with_name() {
-        let args = CliArgs::parse_from(["edgecrab", "profile", "show", "work"]);
+        let args = CliArgs::parse_from(["lingshu", "profile", "show", "work"]);
         assert!(matches!(
             args.command,
             Some(Command::Profile {
@@ -1750,7 +1750,7 @@ mod tests {
     #[test]
     fn parse_cron_create_subcommand() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "cron",
             "create",
             "0 * * * *",
@@ -1768,7 +1768,7 @@ mod tests {
 
     #[test]
     fn parse_skills_list_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "skills", "list"]);
+        let args = CliArgs::parse_from(["lingshu", "skills", "list"]);
         assert!(matches!(
             args.command,
             Some(Command::Skills {
@@ -1779,7 +1779,7 @@ mod tests {
 
     #[test]
     fn parse_skills_view_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "skills", "view", "my_skill"]);
+        let args = CliArgs::parse_from(["lingshu", "skills", "view", "my_skill"]);
         assert!(matches!(
             args.command,
             Some(Command::Skills {
@@ -1790,7 +1790,7 @@ mod tests {
 
     #[test]
     fn parse_skills_search_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "skills", "search", "rust"]);
+        let args = CliArgs::parse_from(["lingshu", "skills", "search", "rust"]);
         assert!(matches!(
             args.command,
             Some(Command::Skills {
@@ -1802,7 +1802,7 @@ mod tests {
     #[test]
     fn parse_skills_install_subcommand() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "skills",
             "install",
             "https://github.com/example/my-skill",
@@ -1817,7 +1817,7 @@ mod tests {
 
     #[test]
     fn parse_skills_remove_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "skills", "remove", "old_skill"]);
+        let args = CliArgs::parse_from(["lingshu", "skills", "remove", "old_skill"]);
         assert!(matches!(
             args.command,
             Some(Command::Skills {
@@ -1828,7 +1828,7 @@ mod tests {
 
     #[test]
     fn parse_skills_update_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "skills", "update", "remote_skill"]);
+        let args = CliArgs::parse_from(["lingshu", "skills", "update", "remote_skill"]);
         assert!(matches!(
             args.command,
             Some(Command::Skills {
@@ -1840,7 +1840,7 @@ mod tests {
     #[test]
     fn parse_auth_add_subcommand() {
         let args =
-            CliArgs::parse_from(["edgecrab", "auth", "add", "copilot", "--token", "ghu_test"]);
+            CliArgs::parse_from(["lingshu", "auth", "add", "copilot", "--token", "ghu_test"]);
         assert!(matches!(
             args.command,
             Some(Command::Auth {
@@ -1864,7 +1864,7 @@ mod tests {
     #[test]
     fn parse_webhook_subscribe_subcommand() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "webhook",
             "subscribe",
             "github",
@@ -1882,7 +1882,7 @@ mod tests {
     #[test]
     fn parse_webhook_subscribe_with_delivery_and_skills() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "webhook",
             "subscribe",
             "github",
@@ -1915,7 +1915,7 @@ mod tests {
     #[test]
     fn parse_uninstall_subcommand() {
         let args = CliArgs::parse_from([
-            "edgecrab",
+            "lingshu",
             "uninstall",
             "--dry-run",
             "--purge-data",

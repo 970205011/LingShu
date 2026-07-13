@@ -4,7 +4,7 @@
 
 ```
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-gateway/src/platforms/discord.rs                  │
+   │       lingshu-gateway/src/platforms/discord.rs                  │
    │                                                                  │
    │   on_channel_first_seen(channel_id) {                            │
    │       if marker_exists(channel_id) return;                       │
@@ -22,7 +22,7 @@
                                   │
                                   ▼
    ┌──────────────────────────────────────────────────────────────────┐
-   │       edgecrab-state — channel_markers table (NEW)               │
+   │       lingshu-state — channel_markers table (NEW)               │
    │                                                                  │
    │   CREATE TABLE channel_markers (                                 │
    │     platform TEXT NOT NULL,                                      │
@@ -38,9 +38,9 @@
 
 | Action | Path |
 |--------|------|
-| **Modify** | `crates/edgecrab-gateway/src/platforms/discord.rs` — backfill on first-seen + `/backfill` slash command |
-| **New helper** | `crates/edgecrab-gateway/src/backfill.rs` — conversion functions (bot vs human → role) reusable by future platforms |
-| **Migration** | `crates/edgecrab-state/migrations/NNN_channel_markers.sql` |
+| **Modify** | `crates/lingshu-gateway/src/platforms/discord.rs` — backfill on first-seen + `/backfill` slash command |
+| **New helper** | `crates/lingshu-gateway/src/backfill.rs` — conversion functions (bot vs human → role) reusable by future platforms |
+| **Migration** | `crates/lingshu-state/migrations/NNN_channel_markers.sql` |
 | **Config** | `gateway.discord.backfill_limit: 50`, `gateway.discord.backfill_on_join: true` |
 | **Tests** | mock Discord HTTP; assert messages converted with correct roles + author prefix |
 

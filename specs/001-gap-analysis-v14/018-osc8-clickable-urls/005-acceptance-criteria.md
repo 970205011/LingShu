@@ -4,7 +4,7 @@
 
 - [ ] In iTerm2, a URL in agent output is clickable (cmd+click opens
       browser).
-- [ ] A `crates/edgecrab-core/src/agent.rs:142` ref is clickable; with
+- [ ] A `crates/lingshu-core/src/agent.rs:142` ref is clickable; with
       `editor_scheme: vscode`, opens VS Code at line 142.
 - [ ] In a terminal without OSC 8 support, output is unchanged plain
       text (no garbage escape characters visible).

@@ -1,11 +1,11 @@
 ---
 title: Language Server Protocol
-description: Semantic code navigation, rename, formatting, diagnostics, and code actions via EdgeCrab's dedicated edgecrab-lsp crate.
+description: Semantic code navigation, rename, formatting, diagnostics, and code actions via Lingshu's dedicated lingshu-lsp crate.
 sidebar:
   order: 5
 ---
 
-EdgeCrab includes a dedicated `edgecrab-lsp` crate and a first-class `lsp` toolset. This gives the agent semantic code intelligence instead of relying only on text search.
+Lingshu includes a dedicated `lingshu-lsp` crate and a first-class `lsp` toolset. This gives the agent semantic code intelligence instead of relying only on text search.
 
 ## Why It Matters
 
@@ -21,7 +21,7 @@ The LSP subsystem answers those questions directly from the language server.
 
 ## Tool Surface
 
-EdgeCrab exposes 25 LSP operations.
+Lingshu exposes 25 LSP operations.
 
 ### Claude-Parity Navigation
 
@@ -35,7 +35,7 @@ EdgeCrab exposes 25 LSP operations.
 - `lsp_incoming_calls`
 - `lsp_outgoing_calls`
 
-### EdgeCrab Extensions
+### Lingshu Extensions
 
 - `lsp_code_actions`
 - `lsp_apply_code_action`
@@ -60,7 +60,7 @@ Default server entries cover Rust, TypeScript, JavaScript, Python, Go, C, C++, J
 
 ## Discoverability
 
-EdgeCrab does not rely on the model guessing that these tools exist.
+Lingshu does not rely on the model guessing that these tools exist.
 
 - The `core` and `coding` toolset aliases expand to include `lsp`
 - `CORE_TOOLS` and `ACP_TOOLS` both expose the full `lsp_*` surface
@@ -70,7 +70,7 @@ That prompt guidance tells the agent to prefer definitions, references, diagnost
 
 ## Configuration
 
-Add or override servers in `~/.edgecrab/config.yaml`:
+Add or override servers in `~/.lingshu/config.yaml`:
 
 ```yaml
 lsp:
@@ -111,7 +111,7 @@ The feature is covered by:
 
 - prompt-builder tests for LSP guidance injection
 - alias tests proving `core` and `coding` include `lsp`
-- surface tests proving EdgeCrab exposes more than the 9-operation Claude baseline
+- surface tests proving Lingshu exposes more than the 9-operation Claude baseline
 - end-to-end integration tests against a mock LSP server
 
 That is the standard for this feature: code-backed behavior, not marketing copy.

@@ -6,7 +6,7 @@ Cross-ref: [003-official-references.md](./003-official-references.md) · [004-ho
 
 ## 1. One local tool turn is a single blocking HTTP transaction
 
-EdgeCrab’s ReAct loop eventually calls:
+Lingshu’s ReAct loop eventually calls:
 
 ```text
 POST http://localhost:1234/v1/chat/completions
@@ -21,7 +21,7 @@ POST http://localhost:1234/v1/chat/completions
 **First principle:** The TUI “awaiting / negotiating” state is **one thread blocked on this HTTP response**. Tool handlers already returned.
 
 ```text
-  EdgeCrab execute_loop                LM Studio server
+  Lingshu execute_loop                LM Studio server
   ─────────────────────                ────────────────
        │                                    │
        │  POST chat/completions             │
@@ -58,7 +58,7 @@ OpenAI semantics: `max_tokens` limits **generated** tokens, not prompt ([API ref
 
 **First principle:** Prefill cost grows with **prompt tokens**. It is normal for 34k to take tens of seconds on a 35B local model.
 
-**Compression gap:** EdgeCrab compresses at `context_window × threshold` (default 50%). After LM Studio syncs **262k** ctx, threshold = **131k** — so **57k never compresses**. See [004-homelab-evidence.md](./004-homelab-evidence.md).
+**Compression gap:** Lingshu compresses at `context_window × threshold` (default 50%). After LM Studio syncs **262k** ctx, threshold = **131k** — so **57k never compresses**. See [004-homelab-evidence.md](./004-homelab-evidence.md).
 
 ```text
   prompt tokens
@@ -82,7 +82,7 @@ Official / community consensus:
 - OpenAI community: truncating function JSON at `max_tokens` yields **ill-formed** arguments — parser may emit **no** `tool_calls` ([functions + max_tokens](https://community.openai.com/t/issue-with-max-tokens-in-case-of-using-functions/434887)).
 - LM Studio: if tool calls cannot be parsed, content falls back to `message.content` ([Tool Use — parsing](https://lmstudio.ai/docs/developer/openai-compat/tools)).
 
-EdgeCrab derives arg limit deterministically:
+Lingshu derives arg limit deterministically:
 
 ```text
   max_arg_bytes = min(config_limit, max_tokens × 4 chars/tok × 0.85)
@@ -135,7 +135,7 @@ Homelab: early failures showed `thinking_tokens=324`; post-wire-fix failures sho
 
 ## 4. Non-streaming is intentional (not the bug)
 
-EdgeCrab forces non-streaming tool turns for `lmstudio` / `ollama` because:
+Lingshu forces non-streaming tool turns for `lmstudio` / `ollama` because:
 
 1. Streaming tool args arrive in chunks; partial assembly fails on large payloads ([LM Studio streaming tools](https://lmstudio.ai/docs/developer/openai-compat/tools)).
 2. Retrying after timeout starts a **second** server generation (LM Studio queues jobs).
@@ -150,7 +150,7 @@ See `prefers_nonstreaming_tool_turns` in [005-code-anchors.md](./005-code-anchor
 
 Homelab screenshot: `write_file tmp/pptx_builder.py` → `No such file or directory`; then `mkdir -p`.
 
-**WHY:** `write_file` defaults `create_dirs=false`; parent `tmp/` must exist ([file_write.rs](../../crates/edgecrab-tools/src/tools/file_write.rs)).
+**WHY:** `write_file` defaults `create_dirs=false`; parent `tmp/` must exist ([file_write.rs](../../crates/lingshu-tools/src/tools/file_write.rs)).
 
 This adds error round-trips to context and triggers **another** monolithic write attempt — amplifying Layer 2.
 

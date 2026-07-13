@@ -1,12 +1,12 @@
-# 015 — EdgeCrab Current State
+# 015 — Lingshu Current State
 
 | Existing | File |
 |----------|------|
-| `clarify` tool | `crates/edgecrab-tools/src/tools/clarify.rs` |
-| Telegram adapter | `crates/edgecrab-gateway/src/platforms/telegram.rs` |
-| Discord adapter | `crates/edgecrab-gateway/src/platforms/discord.rs` |
-| Slack adapter | `crates/edgecrab-gateway/src/platforms/slack.rs` |
-| `DeliveryRouter` | `crates/edgecrab-gateway/src/run.rs` |
+| `clarify` tool | `crates/lingshu-tools/src/tools/clarify.rs` |
+| Telegram adapter | `crates/lingshu-gateway/src/platforms/telegram.rs` |
+| Discord adapter | `crates/lingshu-gateway/src/platforms/discord.rs` |
+| Slack adapter | `crates/lingshu-gateway/src/platforms/slack.rs` |
+| `DeliveryRouter` | `crates/lingshu-gateway/src/run.rs` |
 | `MEDIA://` protocol | intercept pattern in `DeliveryRouter` (reference for similar interception) |
 
 ## What Is Missing

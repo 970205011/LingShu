@@ -1,13 +1,13 @@
 # Spec 11: Argument Type Coercion
 
 **Priority:** P1 — High
-**Crate:** `edgecrab-tools` (registry.rs)
+**Crate:** `lingshu-tools` (registry.rs)
 **Cross-ref:** [09-assessment-round2.md](09-assessment-round2.md) Gap 2
 
 ## Problem
 
 LLMs frequently send `"42"` (string) when the schema says `integer`, or
-`"true"` (string) when the schema says `boolean`. EdgeCrab passes raw args
+`"true"` (string) when the schema says `boolean`. Lingshu passes raw args
 to `serde_json::from_value::<MyArgs>()` which fails → `InvalidArgs` → wasted
 turn.
 
@@ -56,7 +56,7 @@ turn.
 
 ## Implementation
 
-**File:** `crates/edgecrab-tools/src/registry.rs`
+**File:** `crates/lingshu-tools/src/registry.rs`
 **Function:** `coerce_tool_args(args: &mut Value, schema: &Value)`
 **Call site:** `ToolRegistry::dispatch()` — after successful parse, before handler
 

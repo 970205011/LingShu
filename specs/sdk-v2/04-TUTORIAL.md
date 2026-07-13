@@ -1,4 +1,4 @@
-# EdgeCrab SDK — Tutorial
+# Lingshu SDK — Tutorial
 
 > **Cross-references:** [WHY](01-WHY.md) | [SPEC](02-SPEC.md) | [DEVELOPER-DOCS](08-DEVELOPER-DOCS.md)
 
@@ -14,13 +14,13 @@ Every SDK tutorial starts with "install" and "hello world." Most stop there. Thi
 
 ```bash
 # Python
-pip install edgecrab
+pip install lingshu
 
 # Node.js
-npm install edgecrab
+npm install lingshu
 
 # Rust
-cargo add edgecrab-sdk
+cargo add lingshu-sdk
 ```
 
 Set at least one provider API key:
@@ -39,7 +39,7 @@ export OPENAI_API_KEY="sk-..."
 ### Python
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 async def main():
     agent = Agent()
@@ -53,7 +53,7 @@ print(agent.chat_sync("What is the meaning of life?"))
 ### Node.js
 
 ```typescript
-import { Agent } from "edgecrab";
+import { Agent } from "lingshu";
 
 const agent = new Agent();
 console.log(await agent.chat("What is the meaning of life?"));
@@ -62,7 +62,7 @@ console.log(await agent.chat("What is the meaning of life?"));
 ### Rust
 
 ```rust
-use edgecrab_sdk::Agent;
+use lingshu_sdk::Agent;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -72,16 +72,16 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-**What happened:** The SDK loaded `~/.edgecrab/config.yaml`, resolved the API key from environment, created a session in SQLite, ran the LLM call, saved the conversation, and returned the response. All automatic.
+**What happened:** The SDK loaded `~/.lingshu/config.yaml`, resolved the API key from environment, created a session in SQLite, ran the LLM call, saved the conversation, and returned the response. All automatic.
 
 ---
 
 ## Part 2: Choosing a Model
 
-EdgeCrab supports 15 providers and 200+ models. Model names use `provider/model` format:
+Lingshu supports 15 providers and 200+ models. Model names use `provider/model` format:
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 # Anthropic
 agent = Agent("anthropic/claude-sonnet-4")
@@ -107,7 +107,7 @@ agent = Agent("ollama/llama3.3:70b")
 ### Checking Available Models
 
 ```python
-from edgecrab import ModelCatalog
+from lingshu import ModelCatalog
 
 catalog = ModelCatalog.get()
 for provider_id in catalog.provider_ids():
@@ -122,7 +122,7 @@ for provider_id in catalog.provider_ids():
 ### Python — Async Iterator
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent("anthropic/claude-sonnet-4")
 
@@ -141,7 +141,7 @@ async for event in agent.stream("Write me a haiku about Rust"):
 ### Python — Callback Style
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(
     "anthropic/claude-sonnet-4",
@@ -153,7 +153,7 @@ result = await agent.run("Write me a haiku about Rust")
 ### Node.js
 
 ```typescript
-import { Agent, StreamEvent } from "edgecrab";
+import { Agent, StreamEvent } from "lingshu";
 
 const agent = new Agent("anthropic/claude-sonnet-4");
 
@@ -167,7 +167,7 @@ for await (const event of agent.stream("Write me a haiku about Rust")) {
 ### Rust
 
 ```rust
-use edgecrab_sdk::{Agent, StreamEvent};
+use lingshu_sdk::{Agent, StreamEvent};
 use futures::StreamExt;
 
 let agent = Agent::new("anthropic/claude-sonnet-4").build()?;
@@ -191,7 +191,7 @@ while let Some(event) = stream.next().await {
 ### Simple Tool (Python)
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 
 @Tool("get_weather", description="Get weather for a city")
 async def get_weather(city: str, units: str = "celsius") -> dict:
@@ -212,7 +212,7 @@ print(await agent.chat("What's the weather in Tokyo?"))
 ### Tool with Context (Python)
 
 ```python
-from edgecrab import Agent, Tool, ToolContext
+from lingshu import Agent, Tool, ToolContext
 
 @Tool("query_db", description="Query the application database")
 async def query_db(sql: str, ctx: ToolContext) -> dict:
@@ -234,7 +234,7 @@ agent = Agent("claude-sonnet-4", tools=[query_db])
 ### Multiple Tools (Node.js)
 
 ```typescript
-import { Agent, Tool } from "edgecrab";
+import { Agent, Tool } from "lingshu";
 
 const searchDocs = Tool.create({
     name: "search_docs",
@@ -267,7 +267,7 @@ const agent = new Agent("claude-sonnet-4", { tools: [searchDocs, createTicket] }
 ### Tool in Rust
 
 ```rust
-use edgecrab_sdk::{Agent, ToolHandler, ToolSchema, ToolContext, ToolError};
+use lingshu_sdk::{Agent, ToolHandler, ToolSchema, ToolContext, ToolError};
 use async_trait::async_trait;
 use serde_json::json;
 
@@ -310,10 +310,10 @@ let agent = Agent::new("anthropic/claude-sonnet-4")
 
 ## Part 5: Using Built-in Tools
 
-EdgeCrab ships with 90+ tools organized into toolsets. By default, CORE_TOOLS are enabled:
+Lingshu ships with 90+ tools organized into toolsets. By default, CORE_TOOLS are enabled:
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 # Default agent — has file I/O, terminal, web search, memory, etc.
 agent = Agent("claude-sonnet-4")
@@ -355,15 +355,15 @@ agent = Agent(
 ### Multi-turn Conversation
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent("claude-sonnet-4")
 
 # Each chat() call maintains conversation history
 await agent.chat("My name is Alice")
-await agent.chat("I work on the EdgeCrab project")
+await agent.chat("I work on the Lingshu project")
 response = await agent.chat("What's my name and what do I work on?")
-# Agent remembers: "Your name is Alice and you work on EdgeCrab"
+# Agent remembers: "Your name is Alice and you work on Lingshu"
 ```
 
 ### Session Persistence
@@ -403,7 +403,7 @@ await child.chat("Summarize our conversation")  # Uses cheaper model
 ## Part 7: Cost Tracking
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent("claude-sonnet-4")
 result = await agent.run("Analyze the codebase and suggest improvements")
@@ -423,7 +423,7 @@ print(f"API calls: {result.api_calls}")
 ### Stdio MCP Server
 
 ```python
-from edgecrab import Agent, McpServer
+from lingshu import Agent, McpServer
 
 agent = Agent(
     "claude-sonnet-4",
@@ -461,7 +461,7 @@ agent = Agent(
 For production agents, you want human approval for dangerous operations:
 
 ```python
-from edgecrab import Agent, ApprovalRequest, ApprovalResponse
+from lingshu import Agent, ApprovalRequest, ApprovalResponse
 
 async def my_approval(request: ApprovalRequest) -> ApprovalResponse:
     """Called before dangerous commands (rm, git push, etc.)"""
@@ -493,7 +493,7 @@ result = await agent.run("Delete all .tmp files and restart the server")
 ### Error Handling
 
 ```python
-from edgecrab import Agent, AgentError, ToolError
+from lingshu import Agent, AgentError, ToolError
 
 agent = Agent("claude-sonnet-4")
 
@@ -517,7 +517,7 @@ if result.tool_errors:
 ### Configuration from File
 
 ```python
-from edgecrab import Agent, Config
+from lingshu import Agent, Config
 
 # Load custom config
 config = Config.load_from("./my-agent-config.yaml")
@@ -527,7 +527,7 @@ agent = Agent("claude-sonnet-4", config=config)
 ### Multi-Agent Pipeline
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 # Stage 1: Research
 researcher = Agent("claude-sonnet-4", toolsets=["web", "file"])
@@ -549,7 +549,7 @@ review = await reviewer.run(
 ### Background Monitoring
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 import asyncio
 
 agent = Agent("claude-sonnet-4", toolsets=["terminal", "file"])
@@ -573,7 +573,7 @@ async def monitor():
 
 ```python
 import pytest
-from edgecrab import Agent
+from lingshu import Agent
 
 @pytest.mark.asyncio
 async def test_weather_agent():
@@ -607,12 +607,12 @@ async def test_agent_session_persistence():
 
 ### What's Missing
 - **Real-world examples with specific APIs** (e.g., Stripe, GitHub, AWS) — needs SDK to be built first
-- **Deployment tutorial** — how to run an EdgeCrab agent in Docker, Kubernetes, Lambda
+- **Deployment tutorial** — how to run an Lingshu agent in Docker, Kubernetes, Lambda
 - **Performance tuning guide** — when to use compression, how to optimize token usage
 - **Migration guide from competing SDKs** — "switching from Pydantic AI" tutorial
 
 ### Improvements Made After Assessment
-- Added session forking example (unique to EdgeCrab)
+- Added session forking example (unique to Lingshu)
 - Added cost tracking section — developers care about money
 - Added testing section — SDK must be testable from day one
 - Noted that MCP examples use real npm package names (verifiable)

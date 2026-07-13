@@ -9,8 +9,8 @@ Accepted
 A provider gets live discovery only if at least one of these is true:
 
 1. It exposes a provider-native model listing API with stable semantics.
-2. It exposes a typed SDK method already used by EdgeCrab or `edgequake-llm`.
-3. EdgeCrab can determine that returned models are chat-usable without model-name
+2. It exposes a typed SDK method already used by Lingshu or `edgequake-llm`.
+3. Lingshu can determine that returned models are chat-usable without model-name
    guesswork.
 
 If none of the above are true, the provider remains static-only.
@@ -40,7 +40,7 @@ If none of the above are true, the provider remains static-only.
 EdgeCode already uses an adapter pattern for dynamic providers. That part is
 correct and should be mirrored.
 
-EdgeCode also relies on more inference inside adapter conversions. EdgeCrab
+EdgeCode also relies on more inference inside adapter conversions. Lingshu
 should be stricter:
 
 - prefer provider-native contracts over guessed capability inference
@@ -50,6 +50,6 @@ should be stricter:
 
 ## Consequences
 
-- EdgeCrab advertises fewer live-discovery providers than a naive
+- Lingshu advertises fewer live-discovery providers than a naive
   OpenAI-compatible sweep.
 - The result is more honest and less failure-prone in the model selector.

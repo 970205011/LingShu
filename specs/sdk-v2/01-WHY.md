@@ -1,4 +1,4 @@
-# WHY: The EdgeCrab SDK Philosophy
+# WHY: The Lingshu SDK Philosophy
 
 > **Cross-references:** [SPEC](02-SPEC.md) | [COMPARISON](03-COMPARISON.md) | [TUTORIAL](04-TUTORIAL.md)
 
@@ -13,7 +13,7 @@ Every AI agent framework today forces developers to choose:
 - **Cloud-locked OR bare-metal** — Tied to one provider, or you wire everything yourself
 - **Tools OR security** — 30+ tools but zero guardrails, or safe but useless
 
-EdgeCrab SDK refuses these trade-offs. It is the first SDK built from a **production agent runtime** (EdgeCrab) that exposes the full capabilities — 90+ tools, 15 providers, multi-platform delivery, security stack, session persistence, MCP, plugins, skills, and profile-aware context — through a developer experience that feels like writing a simple function.
+Lingshu SDK refuses these trade-offs. It is the first SDK built from a **production agent runtime** (Lingshu) that exposes the full capabilities — 90+ tools, 15 providers, multi-platform delivery, security stack, session persistence, MCP, plugins, skills, and profile-aware context — through a developer experience that feels like writing a simple function.
 
 ---
 
@@ -23,24 +23,24 @@ EdgeCrab SDK refuses these trade-offs. It is the first SDK built from a **produc
 
 ```python
 # Python
-from edgecrab import Agent
-reply = await Agent("claude-sonnet-4").chat("What is EdgeCrab?")
+from lingshu import Agent
+reply = await Agent("claude-sonnet-4").chat("What is Lingshu?")
 ```
 
 ```typescript
 // Node.js
-import { Agent } from "edgecrab";
-const reply = await new Agent("claude-sonnet-4").chat("What is EdgeCrab?");
+import { Agent } from "lingshu";
+const reply = await new Agent("claude-sonnet-4").chat("What is Lingshu?");
 ```
 
 ```rust
 // Rust
-let reply = Agent::new("claude-sonnet-4").chat("What is EdgeCrab?").await?;
+let reply = Agent::new("claude-sonnet-4").chat("What is Lingshu?").await?;
 ```
 
 Three languages. Same mental model. One line to value.
 
-**This is non-negotiable.** If your first experience requires importing 5 modules, configuring a provider, setting up an event loop, and reading 3 pages of docs — you've already lost. Claude SDK requires `anyio.run()` and an async iterator. Google ADK requires `Agent` + `Runner.run_sync()`. OpenAI requires `Runner.run_sync()`. Pydantic AI gets close with `agent.run_sync()` but requires explicit model string parsing. EdgeCrab SDK does it in one expression.
+**This is non-negotiable.** If your first experience requires importing 5 modules, configuring a provider, setting up an event loop, and reading 3 pages of docs — you've already lost. Claude SDK requires `anyio.run()` and an async iterator. Google ADK requires `Agent` + `Runner.run_sync()`. OpenAI requires `Runner.run_sync()`. Pydantic AI gets close with `agent.run_sync()` but requires explicit model string parsing. Lingshu SDK does it in one expression.
 
 ---
 
@@ -49,7 +49,7 @@ Three languages. Same mental model. One line to value.
 Building a real agent with tools, streaming, cost tracking, and security should feel like composing LEGO bricks, not wiring a circuit board:
 
 ```python
-from edgecrab import Agent, Tool, StreamEvent
+from lingshu import Agent, Tool, StreamEvent
 
 @Tool("lookup_user", description="Find user by email")
 async def lookup_user(email: str) -> dict:
@@ -77,7 +77,7 @@ Compare this to Claude SDK where you must create an MCP server, register it via 
 
 ```
 +-----------------------------------------------------------+
-|                    EdgeCrab SDK Stack                     |
+|                    Lingshu SDK Stack                     |
 +-----------------------------------------------------------+
 |                                                           |
 |  +----------+  +----------+  +---------+  +-----------+  |
@@ -89,7 +89,7 @@ Compare this to Claude SDK where you must create an MCP server, register it via 
 |       +------+------+-------------+             |         |
 |              |                                  |         |
 |       +------v-----------+    +---------v------+         |
-|       | edgecrab-core    |    | edgecrab-core  |         |
+|       | lingshu-core    |    | lingshu-core  |         |
 |       | (Full: Agent,    |    | (Lite: Agent,  |         |
 |       |  Tools, Security |    |  Custom Tools, |         |
 |       |  State, Plugins) |    |  Streaming)    |         |
@@ -97,7 +97,7 @@ Compare this to Claude SDK where you must create an MCP server, register it via 
 +-----------------------------------------------------------+
 ```
 
-**Why this matters:** Claude SDK spawns a CLI subprocess per query. Google ADK is pure Python with no native performance path. OpenAI Agents SDK makes HTTP calls for every operation. EdgeCrab's Python/Node.js SDKs are **native bindings** to the Rust engine — the agent loop, tool dispatch, and compression run at compiled speed. The WASM SDK brings the same Rust agent core to **browsers and edge runtimes** with no server needed.
+**Why this matters:** Claude SDK spawns a CLI subprocess per query. Google ADK is pure Python with no native performance path. OpenAI Agents SDK makes HTTP calls for every operation. Lingshu's Python/Node.js SDKs are **native bindings** to the Rust engine — the agent loop, tool dispatch, and compression run at compiled speed. The WASM SDK brings the same Rust agent core to **browsers and edge runtimes** with no server needed.
 
 - **10-100x faster tool dispatch** vs subprocess/HTTP SDKs
 - **Zero cold start** — no CLI download, no subprocess spawn
@@ -110,7 +110,7 @@ No other SDK ships with this breadth of production-ready tools:
 
 ```
 +----------------------------------------------------------------+
-|                    EdgeCrab Tool Ecosystem                       |
+|                    Lingshu Tool Ecosystem                       |
 +----------------------------------------------------------------+
 |                                                                |
 |  FILE I/O          TERMINAL         WEB              BROWSER   |
@@ -148,7 +148,7 @@ No other SDK ships with this breadth of production-ready tools:
 
 **Claude SDK** has ~8 tools (Read, Write, Edit, Bash, Browser, MCP). **Google ADK** has google_search and code execution. **OpenAI** has hosted tools (web search, code interpreter, file search) + MCP. **Pydantic AI** has zero built-in tools.
 
-EdgeCrab ships 90+ tools with **security baked in**: SSRF protection on every URL, path traversal prevention on every file op, command injection scanning on every shell command, prompt injection detection on every context file.
+Lingshu ships 90+ tools with **security baked in**: SSRF protection on every URL, path traversal prevention on every file op, command injection scanning on every shell command, prompt injection detection on every context file.
 
 ### Pillar 3: True Multi-Provider, Zero Lock-in
 
@@ -173,13 +173,13 @@ EdgeCrab ships 90+ tools with **security baked in**: SSRF protection on every UR
 
 **Claude SDK** only works with Claude models. **Google ADK** is "optimized for Gemini" (despite claiming model-agnostic). **OpenAI Agents SDK** supports OpenAI natively, others via LiteLLM adapter. **Pydantic AI** supports many providers but requires per-provider setup.
 
-EdgeCrab: change one string, everything works. The model catalog has pricing, context windows, and capabilities for every model built in.
+Lingshu: change one string, everything works. The model catalog has pricing, context windows, and capabilities for every model built in.
 
 ### Pillar 4: Security Is Not Optional
 
 Every other SDK treats security as the developer's problem:
 
-| Security Layer | EdgeCrab | Claude SDK | Google ADK | OpenAI | Pydantic AI |
+| Security Layer | Lingshu | Claude SDK | Google ADK | OpenAI | Pydantic AI |
 |---------------|----------|------------|------------|--------|-------------|
 | Path traversal prevention | Built-in | Basic | None | None | None |
 | SSRF guard (private IP block) | Built-in | None | None | None | None |
@@ -189,7 +189,7 @@ Every other SDK treats security as the developer's problem:
 | Tool approval workflow | Built-in | Hook-based | HITL | None | Deferred tools |
 | Skill/plugin security scan | 23 patterns | None | None | None | None |
 
-EdgeCrab SDK inherits the full `edgecrab-security` crate. Every file read is path-jailed. Every URL is SSRF-checked. Every shell command is scanned. This happens **automatically** — developers get security without writing security code.
+Lingshu SDK inherits the full `lingshu-security` crate. Every file read is path-jailed. Every URL is SSRF-checked. Every shell command is scanned. This happens **automatically** — developers get security without writing security code.
 
 ### Pillar 5: Observable by Default
 
@@ -207,7 +207,7 @@ print(result.session_id)     # "ses_abc123" — persist and resume
 
 **Claude SDK** returns message objects with no cost data. **Google ADK** requires separate Logfire/OTel setup. **OpenAI** has tracing but no built-in cost tracking. **Pydantic AI** has Logfire integration but it's a separate paid service.
 
-EdgeCrab gives you cost, usage, trace, errors, and session ID on every single run — zero config.
+Lingshu gives you cost, usage, trace, errors, and session ID on every single run — zero config.
 
 ### Pillar 6: Session Persistence & Memory
 
@@ -273,8 +273,8 @@ Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Email, SMS, Mattermost, Ding
 
 After studying the most loved SDKs in history (Stripe, Twilio, FastAPI, Prisma, Supabase), these are the patterns:
 
-1. **Time to first success < 60 seconds** — EdgeCrab: `pip install edgecrab && python -c "from edgecrab import Agent; ..."`
-2. **Error messages that teach** — EdgeCrab SDK returns `ToolError` variants with suggested actions, not stack traces
+1. **Time to first success < 60 seconds** — Lingshu: `pip install lingshu && python -c "from lingshu import Agent; ..."`
+2. **Error messages that teach** — Lingshu SDK returns `ToolError` variants with suggested actions, not stack traces
 3. **Types that guide** — Full type hints in Python, TypeScript interfaces, Rust traits — your IDE becomes your teacher
 4. **Escape hatches** — Simple API for 80% of cases, full control for 20%: `agent.run_conversation()` gives you everything
 5. **Documentation by example** — Every feature has a runnable example, not just prose
@@ -283,7 +283,7 @@ After studying the most loved SDKs in history (Stripe, Twilio, FastAPI, Prisma, 
 
 ### The Killer Feature Matrix
 
-| Feature | EdgeCrab v2 | Claude SDK | Google ADK | OpenAI Agents | Pydantic AI |
+| Feature | Lingshu v2 | Claude SDK | Google ADK | OpenAI Agents | Pydantic AI |
 |---------|-------------|------------|------------|---------------|-------------|
 | Languages | Rust, Python, Node.js, **WASM** | Python | Python, Go, Java, TS | Python, TS | Python |
 | Line to first agent | 1 | 3+ | 4+ | 3+ | 3+ |
@@ -305,7 +305,7 @@ After studying the most loved SDKs in history (Stripe, Twilio, FastAPI, Prisma, 
 
 ---
 
-## The EdgeCrab Developer Experience Manifesto
+## The Lingshu Developer Experience Manifesto
 
 1. **Respect developer time.** Every API should do the most useful thing by default.
 2. **Fail loudly, fail helpfully.** Errors should tell you what went wrong AND what to do.
@@ -320,7 +320,7 @@ After studying the most loved SDKs in history (Stripe, Twilio, FastAPI, Prisma, 
 ## Brutal Honest Assessment
 
 ### What's Strong
-- The underlying EdgeCrab runtime is genuinely more capable than any competing SDK's backend
+- The underlying Lingshu runtime is genuinely more capable than any competing SDK's backend
 - 90+ tools with built-in security is a real moat — nobody else has this
 - Tri-language support with native Rust bindings is technically superior
 - Automatic cost tracking and session persistence are killer features
@@ -328,12 +328,12 @@ After studying the most loved SDKs in history (Stripe, Twilio, FastAPI, Prisma, 
 ### What's Risky
 - **PyO3/Napi bindings add build complexity** — cross-platform wheel building is non-trivial
 - **"90+ tools" can overwhelm** — need excellent tool discovery and progressive disclosure
-- **Ecosystem size matters** — Claude/OpenAI/Google have massive communities; EdgeCrab needs to earn trust
+- **Ecosystem size matters** — Claude/OpenAI/Google have massive communities; Lingshu needs to earn trust
 - **Documentation debt** — the runtime exists, but SDK docs must be world-class from day one
 - **Maintenance burden** — four language SDKs (+ WASM lite) means wider surface area for bugs
 
 ### What Must Be True For This To Succeed
-1. The Python SDK must install with `pip install edgecrab` and work on the first try
+1. The Python SDK must install with `pip install lingshu` and work on the first try
 2. Documentation must have runnable examples for every feature
 3. Error messages must be best-in-class
 4. The first 10 minutes of developer experience must be flawless

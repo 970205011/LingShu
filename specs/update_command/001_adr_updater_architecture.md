@@ -6,12 +6,12 @@ Accepted
 
 ## Context
 
-EdgeCrab is distributed through:
+Lingshu is distributed through:
 
-- npm wrapper package: `edgecrab-cli`
-- PyPI wrapper package: `edgecrab-cli`
-- crates.io binary crate: `edgecrab-cli`
-- Homebrew formula: `edgecrab`
+- npm wrapper package: `lingshu-cli`
+- PyPI wrapper package: `lingshu-cli`
+- crates.io binary crate: `lingshu-cli`
+- Homebrew formula: `lingshu`
 - source checkout and manual binary installs
 
 Each channel has different ownership semantics. A self-replacing updater would
@@ -64,7 +64,7 @@ Reasoning:
 
 Use the latest GitHub release API as the release signal:
 
-- endpoint: `https://api.github.com/repos/raphaelmansuy/edgecrab/releases/latest`
+- endpoint: `https://api.github.com/repos/raphaelmansuy/lingshu/releases/latest`
 - timeout: short and bounded
 - result cached on disk with timestamp
 
@@ -79,10 +79,10 @@ Reasoning:
 
 Update commands by channel:
 
-- `npm` -> `npm install -g edgecrab-cli@<version>`
-- `pypi` -> prefer `pipx upgrade edgecrab-cli` when running under pipx, else `python -m pip install --upgrade edgecrab-cli`
-- `cargo` -> `cargo install edgecrab-cli --locked --force --version <version>`
-- `brew` -> `brew update && brew upgrade edgecrab`
+- `npm` -> `npm install -g lingshu-cli@<version>`
+- `pypi` -> prefer `pipx upgrade lingshu-cli` when running under pipx, else `python -m pip install --upgrade lingshu-cli`
+- `cargo` -> `cargo install lingshu-cli --locked --force --version <version>`
+- `brew` -> `brew update && brew upgrade lingshu`
 - `source` -> report actionable source-update steps, do not mutate checkout automatically
 - `binary` -> report GitHub Releases download URL, do not overwrite the running binary automatically
 
@@ -103,7 +103,7 @@ Behavior:
 
 ### Persistence
 
-Persist state under `~/.edgecrab/update-check.json`.
+Persist state under `~/.lingshu/update-check.json`.
 
 State includes:
 
@@ -149,4 +149,4 @@ Rejected as the primary startup signal because:
 - npm/PyPI wrappers are binary wrappers around GitHub release assets anyway
 - it creates inconsistent user messaging between channels
 
-Registry-specific availability can still be mentioned in `edgecrab update` reports if needed.
+Registry-specific availability can still be mentioned in `lingshu update` reports if needed.

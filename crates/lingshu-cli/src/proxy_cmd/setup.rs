@@ -1,11 +1,11 @@
-//! Guided proxy setup (`edgecrab proxy setup [grok|nous|xai]`).
+//! Guided proxy setup (`lingshu proxy setup [grok|nous|xai]`).
 
 use std::io::{self, IsTerminal};
 
 use anyhow::{Context, Result, bail};
 use dialoguer::{Confirm, Select, theme::ColorfulTheme};
 
-use edgecrab_proxy::{ALL_RECIPES, BuiltinRecipe, apply_recipe, resolve_recipe};
+use lingshu_proxy::{ALL_RECIPES, BuiltinRecipe, apply_recipe, resolve_recipe};
 
 use crate::proxy_hub::{client_report, enable_by_name, format_recipe_auth_line};
 
@@ -21,7 +21,7 @@ fn pick_recipe(provider: Option<String>) -> Result<&'static BuiltinRecipe> {
             .with_context(|| format!("unknown provider '{name}' (try: grok, xai, nous)"));
     }
     if !io::stdin().is_terminal() {
-        bail!("non-interactive shell: pass provider, e.g. `edgecrab proxy setup grok`");
+        bail!("non-interactive shell: pass provider, e.g. `lingshu proxy setup grok`");
     }
     let items: Vec<String> = ALL_RECIPES
         .iter()
@@ -70,8 +70,8 @@ pub fn run_setup(provider: Option<String>, yes: bool) -> Result<()> {
     println!("{}", client_report(&session, true)?);
 
     println!("\nNext:");
-    println!("  edgecrab proxy doctor");
-    println!("  edgecrab proxy start --provider {}", recipe.key);
+    println!("  lingshu proxy doctor");
+    println!("  lingshu proxy start --provider {}", recipe.key);
     Ok(())
 }
 

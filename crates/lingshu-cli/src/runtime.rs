@@ -6,14 +6,14 @@ use anyhow::Context;
 use async_trait::async_trait;
 
 use crate::profile;
-use edgecrab_core::{Agent, AgentBuilder, AppConfig, ensure_edgecrab_home};
-use edgecrab_plugins::script::engine::ScriptRuntime;
-use edgecrab_plugins::tool_server::client::ToolServerClient;
-use edgecrab_plugins::{DiscoveredPlugin, PluginKind, PluginStatus, discover_plugins};
-use edgecrab_state::SessionDb;
-use edgecrab_tools::ToolRegistry;
-use edgecrab_tools::registry::{ToolContext, ToolHandler, normalize_json_schema};
-use edgecrab_types::{Message, ToolError, ToolSchema};
+use lingshu_core::{Agent, AgentBuilder, AppConfig, ensure_lingshu_home};
+use lingshu_plugins::script::engine::ScriptRuntime;
+use lingshu_plugins::tool_server::client::ToolServerClient;
+use lingshu_plugins::{DiscoveredPlugin, PluginKind, PluginStatus, discover_plugins};
+use lingshu_state::SessionDb;
+use lingshu_tools::ToolRegistry;
+use lingshu_tools::registry::{ToolContext, ToolHandler, normalize_json_schema};
+use lingshu_types::{Message, ToolError, ToolSchema};
 use edgequake_llm::LLMProvider;
 use serde_json::{Value, json};
 
@@ -36,7 +36,7 @@ pub fn load_runtime(
             .unwrap_or_else(|| Path::new("."))
             .to_path_buf()
     } else {
-        ensure_edgecrab_home().context("failed to initialize edgecrab home")?
+        ensure_lingshu_home().context("failed to initialize lingshu home")?
     };
 
     let profile_report =
@@ -45,9 +45,9 @@ pub fn load_runtime(
         tracing::info!(profiles_sync = %profile_report.summary(), "bundled profiles synced");
     }
 
-    // Load secrets from ~/.edgecrab/.env into the process environment BEFORE
-    // config parsing so that tokens saved by `edgecrab gateway configure`
-    // (or `edgecrab setup`) are available to adapter constructors and
+    // Load secrets from ~/.lingshu/.env into the process environment BEFORE
+    // config parsing so that tokens saved by `lingshu gateway configure`
+    // (or `lingshu setup`) are available to adapter constructors and
     // `apply_env_overrides()`. This is safe: set_var only affects the current
     // process and existing env vars are NOT overwritten.
     load_dot_env(&home.join(".env"));
@@ -83,7 +83,7 @@ fn schedule_startup_skills_sync() {
         // Skills sync can scan and hash a non-trivial tree. Run it off the
         // blocking startup path so the CLI can render sooner.
         std::thread::spawn(|| {
-            if let Some(report) = edgecrab_tools::tools::skills_sync::sync_on_startup() {
+            if let Some(report) = lingshu_tools::tools::skills_sync::sync_on_startup() {
                 let summary = report.summary();
                 if summary != "No changes" {
                     tracing::info!(skills_sync = %summary, "bundled skills synced");
@@ -94,7 +94,7 @@ fn schedule_startup_skills_sync() {
 }
 
 pub fn open_state_db(_path: &Path) -> anyhow::Result<Arc<SessionDb>> {
-    match edgecrab_state::ensure_surreal_running() {
+    match lingshu_state::ensure_surreal_running() {
         Ok(_) => {
             tracing::debug!("SurrealDB is running and ready");
         }
@@ -126,10 +126,10 @@ pub fn build_tool_registry() -> Arc<ToolRegistry> {
 ///
 /// Falls back to a plain registry if MCP configuration is not present.
 pub async fn build_tool_registry_with_mcp_discovery(
-    config: &edgecrab_core::AppConfig,
+    config: &lingshu_core::AppConfig,
 ) -> Arc<ToolRegistry> {
     let mut registry = ToolRegistry::new();
-    edgecrab_tools::tools::mcp_client::discover_and_register_mcp_tools(&mut registry).await;
+    lingshu_tools::tools::mcp_client::discover_and_register_mcp_tools(&mut registry).await;
     register_plugin_tools(&mut registry, config);
     Arc::new(registry)
 }
@@ -214,7 +214,7 @@ impl ToolHandler for PluginToolProxy {
 }
 
 fn register_plugin_tools(registry: &mut ToolRegistry, config: &AppConfig) {
-    let discovery = match discover_plugins(&config.plugins, edgecrab_types::Platform::Cli) {
+    let discovery = match discover_plugins(&config.plugins, lingshu_types::Platform::Cli) {
         Ok(discovery) => discovery,
         Err(error) => {
             tracing::warn!(?error, "plugin discovery failed");
@@ -387,9 +387,9 @@ mod tests {
             skill: None,
             tools: Vec::new(),
             hooks: Vec::new(),
-            trust_level: edgecrab_plugins::TrustLevel::Unverified,
+            trust_level: lingshu_plugins::TrustLevel::Unverified,
             enabled: true,
-            source: edgecrab_plugins::SkillSource::User,
+            source: lingshu_plugins::SkillSource::User,
             install_source: None,
             missing_env: vec!["API_KEY".into()],
             related_skills: Vec::new(),
@@ -412,18 +412,18 @@ mod tests {
             backend: PluginToolBackend::ToolServer(Arc::new(ToolServerClient::new(
                 PathBuf::from("."),
                 "demo".into(),
-                edgecrab_plugins::manifest::PluginExecConfig {
+                lingshu_plugins::manifest::PluginExecConfig {
                     command: "true".into(),
                     args: Vec::new(),
                     cwd: None,
                     env: std::collections::HashMap::new(),
                     startup_timeout_secs: 1,
                     call_timeout_secs: 1,
-                    restart_policy: edgecrab_plugins::manifest::PluginRestartPolicy::Never,
+                    restart_policy: lingshu_plugins::manifest::PluginRestartPolicy::Never,
                     restart_max_attempts: 0,
                     idle_timeout_secs: 1,
                 },
-                edgecrab_plugins::manifest::PluginCapabilities::default(),
+                lingshu_plugins::manifest::PluginCapabilities::default(),
             ))),
         };
 
@@ -459,7 +459,7 @@ pub async fn build_agent(
     provider: Arc<dyn LLMProvider>,
     state_db: Arc<SessionDb>,
     tool_registry: Arc<ToolRegistry>,
-    platform: edgecrab_types::Platform,
+    platform: lingshu_types::Platform,
     quiet: bool,
     session_id: Option<String>,
 ) -> anyhow::Result<Arc<Agent>> {
@@ -474,7 +474,7 @@ pub async fn build_agent(
     if let Some(ref engine_name) = runtime.config.context.engine {
         let ctx_length = 128_000_usize; // informational; conversation.rs uses model catalog
         let threshold = runtime.config.compression.threshold as f64;
-        let engine = edgecrab_core::context_engine::load_context_engine(
+        let engine = lingshu_core::context_engine::load_context_engine(
             Some(engine_name),
             ctx_length,
             threshold,
@@ -492,7 +492,7 @@ pub async fn build_agent(
 
 pub fn render_markdown_export(messages: &[Message], model: &str, session_id: &str) -> String {
     let mut out = format!(
-        "# EdgeCrab Conversation\n\nSession: `{session_id}`\n\nModel: `{model}`\n\n---\n\n"
+        "# Lingshu Conversation\n\nSession: `{session_id}`\n\nModel: `{model}`\n\n---\n\n"
     );
     for msg in messages {
         out.push_str(&format!(
