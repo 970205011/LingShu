@@ -269,23 +269,7 @@ edgecrab-cli
 
 ---
 
-## 七、已知问题
-
-### 7.1 编译问题（待修复）
-
-当前 `feature/vector-search` 分支编译失败，原因是 `refactor/surrealdb-storage` 分支的改动影响了其他模块：
-
-- `edgecrab-tools`: SessionDb API 变更（async 方法调用问题）
-- `edgecrab-migrate`: SessionDb::open 方法不存在
-
-**解决方案**：
-1. 切回 `refactor/surrealdb-storage` 分支
-2. 修复 edgecrab-tools 和 edgecrab-migrate 的兼容性
-3. 回到 `feature/vector-search` 测试
-
----
-
-## 八、未来扩展
+## 七、未来扩展
 
 - [ ] 批量嵌入优化
 - [ ] 向量缓存

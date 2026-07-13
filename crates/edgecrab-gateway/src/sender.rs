@@ -75,7 +75,7 @@ impl GatewaySender for GatewaySenderBridge {
                 message,
                 "gateway",
                 target.thread_id.as_deref(),
-            );
+            ).await;
         }
 
         Ok(())

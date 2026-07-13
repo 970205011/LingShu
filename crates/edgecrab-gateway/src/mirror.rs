@@ -18,7 +18,7 @@ use std::sync::Arc;
 /// a mirror entry to the state DB. Returns `true` if mirrored successfully.
 ///
 /// All errors are caught — this is never fatal.
-pub fn mirror_to_session(
+pub async fn mirror_to_session(
     db: &Arc<SessionDb>,
     platform: &str,
     chat_id: &str,
@@ -27,7 +27,7 @@ pub fn mirror_to_session(
     thread_id: Option<&str>,
 ) -> bool {
     // Find the session matching this platform + chat_id
-    let session_id = match find_session_id(db, platform, chat_id, thread_id) {
+    let session_id = match find_session_id(db, platform, chat_id, thread_id).await {
         Some(id) => id,
         None => {
             tracing::debug!(platform, chat_id, thread_id, "mirror: no session found");
@@ -47,11 +47,7 @@ pub fn mirror_to_session(
         reasoning: None,
         finish_reason: None,
     };
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs_f64())
-        .unwrap_or(0.0);
-    match db.save_message(&session_id, &msg, now) {
+    match db.save_message(&session_id, &msg).await {
         Ok(()) => {
             tracing::debug!(session_id, source_label, "mirror: wrote to session");
             true
@@ -70,13 +66,13 @@ pub fn mirror_to_session(
 /// as `chat_id` or `chat_id:thread_id`, which makes mirroring and channel
 /// discovery deterministic without overloading the session title.
 /// Returns the most recently active matching session.
-fn find_session_id(
+async fn find_session_id(
     db: &Arc<SessionDb>,
     platform: &str,
     chat_id: &str,
     thread_id: Option<&str>,
 ) -> Option<String> {
-    let sessions = db.list_sessions(100).ok()?;
+    let sessions = db.list_sessions(100).await.ok()?;
     let platform_lower = platform.to_lowercase();
     let exact_routing_key = match thread_id {
         Some(thread_id) if !thread_id.is_empty() => format!("{chat_id}:{thread_id}"),
@@ -91,7 +87,7 @@ fn find_session_id(
             continue;
         }
 
-        let record = match db.get_session(&session.id) {
+        let record = match db.get_session(&session.id).await {
             Ok(Some(record)) => record,
             _ => continue,
         };
@@ -121,16 +117,5 @@ fn find_session_id(
 mod tests {
     use super::*;
 
-    #[test]
-    fn mirror_module_exports_function() {
-        let _symbol = mirror_to_session
-            as fn(
-                &std::sync::Arc<edgecrab_state::SessionDb>,
-                &str,
-                &str,
-                &str,
-                &str,
-                Option<&str>,
-            ) -> bool;
-    }
+
 }

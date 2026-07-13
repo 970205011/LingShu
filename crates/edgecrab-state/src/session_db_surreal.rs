@@ -16,7 +16,7 @@ use surrealdb::engine::remote::ws::{Client, Ws};
 use surrealdb::opt::auth::Root;
 use surrealdb::Surreal;
 
-use edgecrab_types::{AgentError, Content, Message, Role};
+use edgecrab_types::AgentError;
 
 // ── Public types (same as SQLite version) ──────────────────────────────
 
@@ -270,9 +270,9 @@ impl SessionDb {
 
     /// Open with default database name ("sessions").
     pub fn open_default() -> Result<Self, AgentError> {
-        let backend = SurrealBackend::open_default()?;
-        Self::init_schema(&backend)?;
-        Ok(Self { backend })
+        let rt = tokio::runtime::Runtime::new()
+            .map_err(|e| AgentError::Database(format!("Failed to create tokio runtime: {}", e)))?;
+        rt.block_on(Self::connect_local())
     }
 
     // ── Session CRUD ──────────────────────────────────────────────────
@@ -306,6 +306,49 @@ impl SessionDb {
             .await
             .map_err(|e| AgentError::Database(format!("Failed to save session: {}", e)))?;
         Ok(())
+    }
+
+    pub async fn ensure_session_row(
+        &self,
+        session_id: &str,
+        source: &str,
+        user_id: Option<&str>,
+        model: Option<&str>,
+    ) -> Result<(), AgentError> {
+        if session_id.trim().is_empty() {
+            return Err(AgentError::Config(
+                "session_id is required for session persistence".into(),
+            ));
+        }
+        let existing = self.get_session(session_id).await?;
+        if existing.is_some() {
+            return Ok(());
+        }
+        let now = chrono::Utc::now().timestamp_millis() as f64 / 1000.0;
+        let session = SessionRecord {
+            id: session_id.to_string(),
+            source: source.to_string(),
+            user_id: user_id.map(str::to_string),
+            model: model.map(str::to_string),
+            system_prompt: None,
+            parent_session_id: None,
+            started_at: now,
+            ended_at: None,
+            end_reason: None,
+            message_count: 0,
+            tool_call_count: 0,
+            input_tokens: 0,
+            output_tokens: 0,
+            cache_read_tokens: 0,
+            cache_write_tokens: 0,
+            reasoning_tokens: 0,
+            estimated_cost_usd: None,
+            title: None,
+            handoff_state: None,
+            handoff_platform: None,
+            handoff_error: None,
+        };
+        self.save_session(&session).await
     }
 
     pub async fn save_session_with_messages(
@@ -389,6 +432,116 @@ impl SessionDb {
         }).collect())
     }
 
+    pub async fn list_sessions_by_source(&self, source: &str, limit: usize) -> Result<Vec<SessionSummary>, AgentError> {
+        let result: Vec<serde_json::Value> = self.db
+            .query("SELECT * FROM session WHERE source = $source ORDER BY started_at DESC LIMIT $limit")
+            .bind(("source", source.to_string()))
+            .bind(("limit", limit as i64))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to list sessions by source: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse results: {}", e)))?;
+
+        let records: Vec<SessionRecord> = result
+            .into_iter()
+            .filter_map(|v| serde_json::from_value(v).ok())
+            .collect();
+
+        Ok(records.into_iter().map(|s| SessionSummary {
+            id: s.id,
+            source: s.source,
+            model: s.model,
+            started_at: s.started_at,
+            message_count: s.message_count,
+            title: s.title,
+        }).collect())
+    }
+
+    pub async fn list_sessions_rich(
+        &self,
+        source: Option<&str>,
+        limit: usize,
+    ) -> Result<Vec<SessionRichSummary>, AgentError> {
+        let result: Vec<serde_json::Value> = self.db
+            .query("SELECT * FROM session ORDER BY started_at DESC LIMIT $limit")
+            .bind(("limit", limit as i64))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to list sessions: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse results: {}", e)))?;
+
+        let records: Vec<SessionRecord> = result
+            .into_iter()
+            .filter_map(|v| serde_json::from_value(v).ok())
+            .collect();
+
+        let mut summaries = Vec::new();
+        for record in records {
+            if let Some(source_filter) = source {
+                if record.source != source_filter {
+                    continue;
+                }
+            }
+
+            let preview = self.get_session_preview(&record.id).await.unwrap_or_default();
+            let last_active = self.get_session_last_active(&record.id).await.unwrap_or(record.started_at);
+
+            summaries.push(SessionRichSummary {
+                id: record.id,
+                source: record.source,
+                model: record.model,
+                started_at: record.started_at,
+                message_count: record.message_count,
+                title: record.title,
+                preview,
+                last_active,
+            });
+        }
+
+        Ok(summaries)
+    }
+
+    async fn get_session_preview(&self, session_id: &str) -> Result<String, AgentError> {
+        let result: Vec<serde_json::Value> = self.db
+            .query("SELECT content FROM message WHERE session_id = $id AND role = 'user' ORDER BY timestamp ASC LIMIT 1")
+            .bind(("id", session_id))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to get preview: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse preview: {}", e)))?;
+
+        if let Some(v) = result.into_iter().next() {
+            if let Some(content) = v.get("content") {
+                let s = content.as_str().unwrap_or("");
+                let s: String = s.chars().take(63).collect();
+                Ok(s.replace('\n', " ").replace('\r', " "))
+            } else {
+                Ok(String::new())
+            }
+        } else {
+            Ok(String::new())
+        }
+    }
+
+    async fn get_session_last_active(&self, session_id: &str) -> Result<f64, AgentError> {
+        let result: Vec<serde_json::Value> = self.db
+            .query("SELECT MAX(timestamp) as last FROM message WHERE session_id = $id")
+            .bind(("id", session_id))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to get last active: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse last active: {}", e)))?;
+
+        if let Some(v) = result.into_iter().next() {
+            if let Some(last) = v.get("last") {
+                if let Some(n) = last.as_f64() {
+                    return Ok(n);
+                }
+            }
+        }
+        Ok(0.0)
+    }
+
     pub async fn delete_session(&self, id: &str) -> Result<(), AgentError> {
         self.db
             .query("DELETE message WHERE session_id = $id")
@@ -445,6 +598,60 @@ impl SessionDb {
             .await
             .map_err(|e| AgentError::Database(format!("Failed to reopen session: {}", e)))?;
         Ok(())
+    }
+
+    pub async fn prune_sessions(
+        &self,
+        older_than_days: u32,
+        source: Option<&str>,
+    ) -> Result<usize, AgentError> {
+        let cutoff = chrono::Utc::now().timestamp_millis() as f64 / 1000.0
+            - (older_than_days as f64 * 86400.0);
+
+        let query = if let Some(src) = source {
+            self.db
+                .query("SELECT id FROM session WHERE started_at < $cutoff AND ended_at IS NOT NULL AND source = $source")
+                .bind(("cutoff", cutoff))
+                .bind(("source", src.to_string()))
+        } else {
+            self.db
+                .query("SELECT id FROM session WHERE started_at < $cutoff AND ended_at IS NOT NULL")
+                .bind(("cutoff", cutoff))
+        };
+
+        let result: Vec<serde_json::Value> = query.await
+            .map_err(|e| AgentError::Database(format!("Failed to query sessions for pruning: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse results: {}", e)))?;
+
+        let session_ids: Vec<String> = result
+            .into_iter()
+            .filter_map(|v| {
+                if let Some(id) = v.as_str() {
+                    Some(id.to_string())
+                } else if let Some(obj) = v.as_object() {
+                    obj.get("id").and_then(|id| id.as_str()).map(|s| s.to_string())
+                } else {
+                    None
+                }
+            })
+            .collect();
+
+        let count = session_ids.len();
+        for sid in &session_ids {
+            self.db
+                .query("DELETE message WHERE session_id = $sid")
+                .bind(("sid", sid.clone()))
+                .await
+                .map_err(|e| AgentError::Database(format!("Failed to delete messages for session {}: {}", sid, e)))?;
+            self.db
+                .query("DELETE session WHERE id = type::record('session', $sid)")
+                .bind(("sid", sid.clone()))
+                .await
+                .map_err(|e| AgentError::Database(format!("Failed to delete session {}: {}", sid, e)))?;
+        }
+
+        Ok(count)
     }
 
     // ── Title utilities ────────────────────────────────────────────────
@@ -575,6 +782,30 @@ impl SessionDb {
                 finish_reason: None,
             }
         }).collect())
+    }
+
+    pub async fn export_session_jsonl(&self, id: &str) -> Result<Option<SessionExport>, AgentError> {
+        let session = match self.get_session(id).await? {
+            Some(s) => s,
+            None => return Ok(None),
+        };
+        let messages = self.get_messages(id).await?;
+        Ok(Some(SessionExport { session, messages }))
+    }
+
+    pub async fn export_all_jsonl(&self, source: Option<&str>) -> Result<Vec<SessionExport>, AgentError> {
+        let sessions = if let Some(src) = source {
+            self.list_sessions_by_source(src, 100_000).await?
+        } else {
+            self.list_sessions(100_000).await?
+        };
+        let mut result = Vec::new();
+        for summary in &sessions {
+            if let Some(export) = self.export_session_jsonl(&summary.id).await? {
+                result.push(export);
+            }
+        }
+        Ok(result)
     }
 
     pub async fn replace_messages(&self, session_id: &str, messages: &[edgecrab_types::Message]) -> Result<(), AgentError> {
@@ -793,6 +1024,51 @@ impl SessionDb {
         Ok(InsightsReport::default())
     }
 
+    pub async fn session_statistics(&self) -> Result<SessionStats, AgentError> {
+        let result: Vec<serde_json::Value> = self.db
+            .query("SELECT COUNT(*) as total_sessions, COALESCE(SUM(message_count), 0) as total_messages FROM session")
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to get session stats: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse stats: {}", e)))?;
+
+        let (total_sessions, total_messages) = if let Some(v) = result.first() {
+            match v.as_object() {
+                Some(obj) => (
+                    obj.get("total_sessions").and_then(|v| v.as_i64()).unwrap_or(0),
+                    obj.get("total_messages").and_then(|v| v.as_i64()).unwrap_or(0),
+                ),
+                None => (0, 0),
+            }
+        } else {
+            (0, 0)
+        };
+
+        let source_result: Vec<serde_json::Value> = self.db
+            .query("SELECT source, COUNT(*) as count FROM session GROUP BY source ORDER BY count DESC")
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to get source stats: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse source stats: {}", e)))?;
+
+        let by_source: Vec<(String, i64)> = source_result
+            .into_iter()
+            .filter_map(|v| {
+                let obj = v.as_object()?;
+                let source = obj.get("source")?.as_str()?.to_string();
+                let count = obj.get("count")?.as_i64()?;
+                Some((source, count))
+            })
+            .collect();
+
+        Ok(SessionStats {
+            total_sessions,
+            total_messages,
+            by_source,
+            db_size_bytes: 0,
+        })
+    }
+
     // ── Model Transfer / Handoff ───────────────────────────────────────
 
     pub async fn record_model_transfer(
@@ -848,14 +1124,35 @@ impl SessionDb {
 
     // ── Session Handoff (platform) ─────────────────────────────────────
 
-    pub async fn request_session_handoff(&self, session_id: &str, platform: &str) -> Result<(), AgentError> {
+    pub async fn request_session_handoff(&self, session_id: &str, platform: &str) -> Result<bool, AgentError> {
+        let result: Vec<serde_json::Value> = self.db
+            .query("SELECT handoff_state FROM session WHERE id = type::record('session', $id)")
+            .bind(("id", session_id.to_string()))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to check handoff state: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse handoff state: {}", e)))?;
+
+        if result.is_empty() {
+            return Ok(false);
+        }
+
+        if let Some(v) = result.into_iter().next() {
+            if let Some(state) = v.get("handoff_state") {
+                let state_str = state.as_str().unwrap_or("");
+                if state_str == "pending" {
+                    return Ok(false);
+                }
+            }
+        }
+
         self.db
-            .query("UPDATE session SET handoff_state = 'pending', handoff_platform = $platform WHERE id = type::record('session', $id)")
+            .query("UPDATE session SET handoff_state = 'pending', handoff_platform = $platform, handoff_error = NULL WHERE id = type::record('session', $id)")
             .bind(("id", session_id.to_string()))
             .bind(("platform", platform.to_string()))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to request handoff: {}", e)))?;
-        Ok(())
+        Ok(true)
     }
 
     pub async fn get_session_handoff_status(&self, session_id: &str) -> Result<Option<SessionHandoffStatus>, AgentError> {
@@ -1026,6 +1323,73 @@ impl SessionDb {
         Ok(())
     }
 
+    pub async fn goals_complete_subgoal(&self, session_id: &str) -> Result<Option<StoredSubGoal>, AgentError> {
+        let goal = self.goals_active(session_id).await?;
+        if let Some((idx, sub)) = goal.subgoals.iter().enumerate().rev().find(|(_, sg)| !sg.done) {
+            let mut updated = goal.subgoals.clone();
+            updated[idx].done = true;
+            let subgoals_json = serde_json::to_string(&updated)
+                .map_err(|e| AgentError::Database(format!("Failed to serialize subgoals: {}", e)))?;
+            self.db
+                .query("UPDATE goal SET subgoals = parse_json($subgoals) WHERE session_id = $session_id")
+                .bind(("session_id", session_id.to_string()))
+                .bind(("subgoals", subgoals_json))
+                .await
+                .map_err(|e| AgentError::Database(format!("Failed to complete subgoal: {}", e)))?;
+            Ok(Some(sub.clone()))
+        } else {
+            Ok(None)
+        }
+    }
+
+    pub async fn goals_clear_subgoals(&self, session_id: &str) -> Result<u32, AgentError> {
+        if session_id.trim().is_empty() {
+            return Ok(0);
+        }
+        let goal = self.goals_active(session_id).await?;
+        if goal.goal_text.is_none() || goal.goal_text.as_ref().map(|t| t.trim().is_empty()).unwrap_or(true) {
+            return Err(AgentError::Database(
+                "set a top-level goal with /goal before managing subgoals".to_string(),
+            ));
+        }
+        let count = goal.subgoals.len() as u32;
+        self.db
+            .query("UPDATE goal SET subgoals = [] WHERE session_id = $session_id")
+            .bind(("session_id", session_id.to_string()))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to clear subgoals: {}", e)))?;
+        Ok(count)
+    }
+
+    pub async fn goals_remove_subgoal(&self, session_id: &str, index_1based: usize) -> Result<String, AgentError> {
+        if session_id.trim().is_empty() {
+            return Err(AgentError::Config("session_id is required".to_string()));
+        }
+        let goal = self.goals_active(session_id).await?;
+        if goal.goal_text.is_none() || goal.goal_text.as_ref().map(|t| t.trim().is_empty()).unwrap_or(true) {
+            return Err(AgentError::Database(
+                "set a top-level goal with /goal before managing subgoals".to_string(),
+            ));
+        }
+        let idx = index_1based.checked_sub(1).ok_or_else(|| {
+            AgentError::Database("index out of range".to_string())
+        })?;
+        if idx >= goal.subgoals.len() {
+            return Err(AgentError::Database("index out of range".to_string()));
+        }
+        let mut updated = goal.subgoals.clone();
+        let removed = updated.remove(idx);
+        let subgoals_json = serde_json::to_string(&updated)
+            .map_err(|e| AgentError::Database(format!("Failed to serialize subgoals: {}", e)))?;
+        self.db
+            .query("UPDATE goal SET subgoals = parse_json($subgoals) WHERE session_id = $session_id")
+            .bind(("session_id", session_id.to_string()))
+            .bind(("subgoals", subgoals_json))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to remove subgoal: {}", e)))?;
+        Ok(removed.text)
+    }
+
     pub async fn goals_pause(&self, session_id: &str, reason: &str) -> Result<(), AgentError> {
         self.db
             .query("UPDATE goal SET status = 'paused', paused_reason = $reason WHERE session_id = $session_id")
@@ -1056,16 +1420,21 @@ impl SessionDb {
     pub async fn goals_save_loop_state(
         &self,
         session_id: &str,
-        turns_used: u32,
-        verdict: Option<&str>,
-        reason: Option<&str>,
+        state: &StoredGoalState,
     ) -> Result<(), AgentError> {
+        let subgoals_json = serde_json::to_string(&state.subgoals)
+            .map_err(|e| AgentError::Database(format!("Failed to serialize subgoals: {}", e)))?;
         self.db
-            .query("UPDATE goal SET turns_used = $turns, last_verdict = $verdict, last_reason = $reason WHERE session_id = $session_id")
+            .query("UPDATE goal SET status = $status, turns_used = $turns, max_turns = $max_turns, paused_reason = $paused_reason, last_verdict = $verdict, last_reason = $reason, consecutive_parse_failures = $failures, subgoals = parse_json($subgoals) WHERE session_id = $session_id")
             .bind(("session_id", session_id.to_string()))
-            .bind(("turns", turns_used))
-            .bind(("verdict", verdict.map(|s| s.to_string())))
-            .bind(("reason", reason.map(|s| s.to_string())))
+            .bind(("status", state.status.clone()))
+            .bind(("turns", state.turns_used))
+            .bind(("max_turns", state.max_turns))
+            .bind(("paused_reason", state.paused_reason.clone()))
+            .bind(("verdict", state.last_verdict.clone()))
+            .bind(("reason", state.last_reason.clone()))
+            .bind(("failures", state.consecutive_parse_failures))
+            .bind(("subgoals", subgoals_json))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to save loop state: {}", e)))?;
         Ok(())

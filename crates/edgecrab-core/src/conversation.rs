@@ -2844,9 +2844,12 @@ impl Agent {
                 reasoning_tokens: session.session_reasoning_tokens as i64,
                 estimated_cost_usd: cost_result.amount_usd,
                 title: Some(title),
+                handoff_state: None,
+                handoff_platform: None,
+                handoff_error: None,
             };
 
-            if let Err(e) = db.save_session_with_messages(&record, &session.messages, now) {
+            if let Err(e) = db.save_session_with_messages(&record, &session.messages).await {
                 tracing::warn!(error = %e, "failed to atomically save session to state DB");
             }
 
@@ -5969,7 +5972,7 @@ async fn auto_title_session(
     provider: Arc<dyn LLMProvider>,
 ) {
     // Check if a user-set title already exists — if so, don't overwrite it
-    match db.get_session(&session_id) {
+    match db.get_session(&session_id).await {
         Ok(Some(rec)) => {
             if let Some(ref existing) = rec.title {
                 // A proper (non-truncated) title is already set
@@ -6006,7 +6009,7 @@ async fn auto_title_session(
                 title = format!("{}…", crate::safe_truncate(&title, 77));
             }
             if !title.is_empty() {
-                if let Err(e) = db.update_session_title(&session_id, &title) {
+                if let Err(e) = db.update_session_title(&session_id, &title).await {
                     tracing::debug!(error = %e, "auto-title DB update failed");
                 } else {
                     tracing::debug!(title, "auto-generated session title");

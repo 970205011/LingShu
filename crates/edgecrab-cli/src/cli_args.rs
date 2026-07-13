@@ -396,12 +396,6 @@ pub enum Command {
         command: MemoryCommand,
     },
 
-    /// Hermes-compatible OpenClaw migration entrypoint
-    Claw {
-        #[command(subcommand)]
-        command: ClawCommand,
-    },
-
     /// Manage dynamic webhook subscriptions for the gateway
     Webhook {
         #[command(subcommand)]
@@ -731,47 +725,6 @@ pub enum AuthCommand {
         /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
         target: Option<String>,
     },
-}
-
-#[derive(Subcommand, Debug, Clone)]
-pub enum ClawCommand {
-    /// Migrate OpenClaw data into EdgeCrab
-    Migrate {
-        #[arg(long)]
-        dry_run: bool,
-        /// Override the default OpenClaw source directory (~/.openclaw, ~/.clawdbot, ~/.moldbot)
-        #[arg(long)]
-        source: Option<PathBuf>,
-        /// Migration preset: user-data or full
-        #[arg(long, value_enum, default_value_t = OpenClawPresetArg::Full)]
-        preset: OpenClawPresetArg,
-        /// Overwrite conflicting target files instead of skipping them
-        #[arg(long)]
-        overwrite: bool,
-        /// Import allowlisted secrets such as provider API keys
-        #[arg(long)]
-        migrate_secrets: bool,
-        /// Copy OpenClaw workspace AGENTS.md into this absolute workspace path
-        #[arg(long)]
-        workspace_target: Option<PathBuf>,
-        /// How to handle skill name conflicts under ~/.edgecrab/skills/openclaw-imports/
-        #[arg(long, value_enum, default_value_t = SkillConflictModeArg::Skip)]
-        skill_conflict: SkillConflictModeArg,
-    },
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-pub enum OpenClawPresetArg {
-    #[value(alias = "user_data")]
-    UserData,
-    Full,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-pub enum SkillConflictModeArg {
-    Skip,
-    Overwrite,
-    Rename,
 }
 
 #[derive(Subcommand, Debug, Clone)]
@@ -1523,37 +1476,6 @@ mod tests {
                 "slash bridge failed for {name}"
             );
         }
-    }
-
-    #[test]
-    fn parse_claw_migrate_subcommand() {
-        let args = CliArgs::parse_from([
-            "edgecrab",
-            "claw",
-            "migrate",
-            "--dry-run",
-            "--preset",
-            "user-data",
-            "--overwrite",
-            "--migrate-secrets",
-            "--skill-conflict",
-            "rename",
-            "--workspace-target",
-            "/tmp/workspace",
-        ]);
-        assert!(matches!(
-            args.command,
-            Some(Command::Claw {
-                command: ClawCommand::Migrate {
-                    dry_run: true,
-                    preset: OpenClawPresetArg::UserData,
-                    overwrite: true,
-                    migrate_secrets: true,
-                    skill_conflict: SkillConflictModeArg::Rename,
-                    ..
-                }
-            })
-        ));
     }
 
     #[test]

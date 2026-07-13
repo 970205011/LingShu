@@ -1101,7 +1101,7 @@ fn configure_embedding(config: &mut CurrentConfig) -> anyhow::Result<()> {
     config.embedding_dimension = dimension_str.parse().ok();
 
     // API Key
-    println!("\n💡 Tip: Use env reference format: ${SILICONFLOW_API_KEY}");
+    println!("\n💡 Tip: Use env reference format: ${}{}", "{", "SILICONFLOW_API_KEY}");
     let api_key = prompt_input_optional("API key (or env reference, optional for local)")?;
     config.embedding_api_key = api_key;
 
@@ -1543,6 +1543,39 @@ fn prompt_secret(prompt_str: &str) -> io::Result<String> {
         .allow_empty_password(true)
         .interact()
         .map_err(dialoguer_to_io)
+}
+
+/// Read input with a prompt and optional default value.
+fn prompt_input(prompt_str: &str, default: Option<&str>) -> io::Result<String> {
+    let clean = prompt_str
+        .trim_end_matches(':')
+        .trim_end_matches(']')
+        .trim_end_matches('[')
+        .trim();
+    
+    let theme = wizard_theme();
+    let mut input = Input::<String>::with_theme(&theme)
+        .with_prompt(clean)
+        .allow_empty(true);
+    
+    if let Some(def) = default {
+        input = input.default(def.to_string());
+    }
+    
+    input
+        .interact_text()
+        .map_err(dialoguer_to_io)
+        .map(sanitize_input)
+}
+
+/// Read optional input with a prompt. Returns None if input is empty.
+fn prompt_input_optional(prompt_str: &str) -> io::Result<Option<String>> {
+    let result = prompt_input(prompt_str, None)?;
+    if result.trim().is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(result))
+    }
 }
 
 /// Write the initial config.yaml file (fresh setup only).

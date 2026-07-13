@@ -143,6 +143,7 @@ async fn handle_host_request_inner(
             };
             let hits = db
                 .search_sessions_rich(query, limit)
+                .await
                 .map_err(|error| (-32006, error.to_string()))?;
             Ok(json!({
                 "hits": hits.into_iter().map(|hit| json!({

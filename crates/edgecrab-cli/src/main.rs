@@ -115,10 +115,11 @@ use edgequake_llm::{
 use shell_words::split as shell_split;
 use tokio_util::sync::CancellationToken;
 
+
 use crate::logging::{LoggingMode, StderrMode, init_logging};
 use app::App;
 use cli_args::{
-    AcpCommand, AuthCommand, ClawCommand, CliArgs, Command, ConfigCommand, CronCommand,
+    AcpCommand, AuthCommand, CliArgs, Command, ConfigCommand, CronCommand,
     GatewayCommand, LogsCommand, McpCommand, MemoryCommand,
     PairingCommand, PluginsCommand, ProfileCommand, SessionCommand,
     SkillsCommand, ToolsCommand, WebhookCommand,
@@ -991,10 +992,6 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
             checkpoints_cmd::run(command)?;
         }
 
-        Command::Migrate { dry_run, source } => {
-            run_migrate(dry_run, source.as_deref())?;
-        }
-
         Command::Acp { command } => match command {
             Some(AcpCommand::Init { workspace, force }) => {
                 acp_setup::run_init(workspace, force)?;
@@ -1062,10 +1059,6 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
 
         Command::Memory { command } => {
             run_memory(command)?;
-        }
-
-        Command::Claw { command } => {
-            run_claw(command)?;
         }
 
         Command::Webhook { command } => {
@@ -1178,7 +1171,8 @@ fn run_insights(args: &CliArgs, days: u32) -> anyhow::Result<()> {
         args.toolset.as_deref(),
     )?;
     let db = open_state_db(&runtime.state_db_path)?;
-    let report = db.query_insights(days)?;
+    let rt = tokio::runtime::Runtime::new()?;
+    let report = rt.block_on(db.query_insights(days))?;
     println!("{}", format_insights_report(&report));
     Ok(())
 }
@@ -1197,28 +1191,6 @@ fn run_pairing(command: PairingCommand) -> anyhow::Result<()> {
 
 fn run_memory(command: MemoryCommand) -> anyhow::Result<()> {
     memory_cmd::run(command)
-}
-
-fn run_claw(command: ClawCommand) -> anyhow::Result<()> {
-    match command {
-        ClawCommand::Migrate {
-            dry_run,
-            source,
-            preset,
-            overwrite,
-            migrate_secrets,
-            workspace_target,
-            skill_conflict,
-        } => run_openclaw_migrate(
-            dry_run,
-            source.as_deref(),
-            preset,
-            overwrite,
-            migrate_secrets,
-            workspace_target.as_deref(),
-            skill_conflict,
-        ),
-    }
 }
 
 async fn run_webhook(command: WebhookCommand) -> anyhow::Result<()> {
@@ -1277,211 +1249,6 @@ fn format_insights_report(report: &edgecrab_state::InsightsReport) -> String {
     text
 }
 
-/// Run the Hermes → EdgeCrab migrator.
-///
-/// WHY separate fn: isolates edgecrab-migrate dependency linkage so
-/// the ACP/doctor paths don't transitively pull in migration code.
-fn run_migrate(dry_run: bool, source: Option<&std::path::Path>) -> anyhow::Result<()> {
-    use dirs::home_dir;
-    use edgecrab_migrate::hermes::HermesMigrator;
-
-    let hermes_home = match source {
-        Some(path) => path.to_path_buf(),
-        None => home_dir()
-            .ok_or_else(|| anyhow::anyhow!("cannot determine home directory"))?
-            .join(".hermes"),
-    };
-    let edgecrab_home = home_dir()
-        .ok_or_else(|| anyhow::anyhow!("cannot determine home directory"))?
-        .join(".edgecrab");
-
-    if !hermes_home.exists() {
-        println!(
-            "ℹ  No hermes-agent config found at: {}",
-            hermes_home.display()
-        );
-        println!("   Nothing to migrate.");
-        return Ok(());
-    }
-
-    if dry_run {
-        println!("🔍 Dry-run mode — no files will be written.\n");
-    } else {
-        println!("🚀 Migrating hermes-agent → EdgeCrab...\n");
-    }
-
-    println!("  Source:      {}", hermes_home.display());
-    println!("  Destination: {}\n", edgecrab_home.display());
-
-    // In dry-run mode we use a /tmp directory as destination so no files are
-    // actually written to the real edgecrab home.
-    let (effective_dest, tmp_path) = if dry_run {
-        let tmp = std::env::temp_dir().join(format!(
-            "edgecrab-migrate-dry-run-{}",
-            uuid::Uuid::new_v4().simple()
-        ));
-        std::fs::create_dir_all(&tmp)?;
-        (tmp.clone(), Some(tmp))
-    } else {
-        std::fs::create_dir_all(&edgecrab_home)?;
-        (edgecrab_home.clone(), None)
-    };
-
-    let migrator = HermesMigrator::new(hermes_home, effective_dest);
-    let report = migrator.migrate_all()?;
-
-    // Cleanup dry-run temp dir
-    if let Some(tmp) = tmp_path {
-        let _ = std::fs::remove_dir_all(&tmp);
-    }
-
-    // Print report
-    for item in &report.items {
-        use edgecrab_migrate::report::MigrationStatus;
-        let icon = match item.status {
-            MigrationStatus::Success => "✓",
-            MigrationStatus::Skipped => "⟳",
-            MigrationStatus::Failed => "✗",
-        };
-        println!("  {icon} {:12} — {}", item.name, item.detail);
-    }
-
-    let succeeded = report
-        .items
-        .iter()
-        .filter(|i| i.status == edgecrab_migrate::report::MigrationStatus::Success)
-        .count();
-    let failed = report
-        .items
-        .iter()
-        .filter(|i| i.status == edgecrab_migrate::report::MigrationStatus::Failed)
-        .count();
-
-    println!();
-    if failed == 0 {
-        if dry_run {
-            println!("✅ Dry-run complete. {succeeded} item(s) would be migrated.");
-            println!("   Run without --dry-run to apply.");
-        } else {
-            println!("✅ Migration complete. {succeeded} item(s) migrated.");
-            println!("   Run `edgecrab doctor` to verify the new configuration.");
-        }
-    } else {
-        println!("⚠  Migration completed with {failed} failure(s). Check output above.");
-    }
-
-    Ok(())
-}
-
-fn run_openclaw_migrate(
-    dry_run: bool,
-    source: Option<&std::path::Path>,
-    preset: OpenClawPresetArg,
-    overwrite: bool,
-    migrate_secrets: bool,
-    workspace_target: Option<&std::path::Path>,
-    skill_conflict: SkillConflictModeArg,
-) -> anyhow::Result<()> {
-    use dirs::home_dir;
-    use edgecrab_migrate::openclaw::{
-        OpenClawMigrationOptions, OpenClawMigrator, OpenClawPreset, SkillConflictMode,
-    };
-
-    let source_root = match source {
-        Some(path) => path.to_path_buf(),
-        None => OpenClawMigrator::default_source_home().ok_or_else(|| {
-            anyhow::anyhow!("no OpenClaw home found in ~/.openclaw, ~/.clawdbot, or ~/.moldbot")
-        })?,
-    };
-    let edgecrab_home = home_dir()
-        .ok_or_else(|| anyhow::anyhow!("cannot determine home directory"))?
-        .join(".edgecrab");
-
-    if !source_root.exists() {
-        anyhow::bail!(
-            "OpenClaw source directory does not exist: {}",
-            source_root.display()
-        );
-    }
-
-    let migrate_secrets = migrate_secrets || matches!(preset, OpenClawPresetArg::Full);
-    let options = OpenClawMigrationOptions {
-        execute: !dry_run,
-        overwrite,
-        migrate_secrets,
-        preset: match preset {
-            OpenClawPresetArg::UserData => OpenClawPreset::UserData,
-            OpenClawPresetArg::Full => OpenClawPreset::Full,
-        },
-        workspace_target: workspace_target.map(std::path::Path::to_path_buf),
-        skill_conflict_mode: match skill_conflict {
-            SkillConflictModeArg::Skip => SkillConflictMode::Skip,
-            SkillConflictModeArg::Overwrite => SkillConflictMode::Overwrite,
-            SkillConflictModeArg::Rename => SkillConflictMode::Rename,
-        },
-    };
-
-    if dry_run {
-        println!("🔍 Dry-run mode — no files will be written.\n");
-    } else {
-        println!("🚀 Migrating OpenClaw → EdgeCrab...\n");
-    }
-
-    println!("  Source:      {}", source_root.display());
-    println!("  Destination: {}", edgecrab_home.display());
-    println!("  Preset:      {}", options.preset.as_str());
-    println!("  Overwrite:   {}", if overwrite { "yes" } else { "no" });
-    println!(
-        "  Secrets:     {}\n",
-        if options.migrate_secrets {
-            "yes (allowlisted only)"
-        } else {
-            "no"
-        }
-    );
-
-    if !dry_run {
-        std::fs::create_dir_all(&edgecrab_home)?;
-    }
-
-    let migrator = OpenClawMigrator::new(source_root, edgecrab_home, options);
-    let report = migrator.migrate_all()?;
-
-    for item in &report.items {
-        use edgecrab_migrate::report::MigrationStatus;
-        let icon = match item.status {
-            MigrationStatus::Success => "✓",
-            MigrationStatus::Skipped => "⟳",
-            MigrationStatus::Failed => "✗",
-        };
-        println!("  {icon} {:18} — {}", item.name, item.detail);
-    }
-
-    println!();
-    if report.has_failures() {
-        println!(
-            "⚠  OpenClaw migration completed with {} failure(s).",
-            report.failed_count()
-        );
-    } else if dry_run {
-        println!(
-            "✅ Dry-run complete. {} item(s) would be migrated.",
-            report.success_count()
-        );
-        println!("   Re-run without --dry-run to apply.");
-    } else {
-        println!(
-            "✅ Migration complete. {} item(s) migrated.",
-            report.success_count()
-        );
-        println!(
-            "   Advanced OpenClaw-only settings that EdgeCrab cannot import directly were archived under ~/.edgecrab/migration/openclaw/."
-        );
-    }
-
-    Ok(())
-}
-
 /// Start the ACP stdio server for editor integration.
 async fn run_acp(args: &CliArgs) -> anyhow::Result<()> {
     use edgecrab_acp::server::AcpServer;
@@ -1521,10 +1288,11 @@ fn run_version() {
 fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
     let runtime = load_runtime(args.config.as_deref(), args.model.as_deref(), None)?;
     let db = open_state_db(&runtime.state_db_path)?;
+    let rt = tokio::runtime::Runtime::new()?;
 
     match command {
         SessionCommand::List { limit, source } => {
-            let sessions = db.list_sessions_rich(source.as_deref(), limit)?;
+            let sessions = rt.block_on(db.list_sessions_rich(source.as_deref(), limit))?;
             if sessions.is_empty() {
                 println!("No persisted sessions.");
                 return Ok(());
@@ -1533,7 +1301,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
         }
         SessionCommand::Browse { query, limit } => {
             if let Some(query) = query {
-                let results = db.search_sessions_rich(&query, limit)?;
+                let results = rt.block_on(db.search_sessions_rich(&query, limit))?;
                 if results.is_empty() {
                     println!("No sessions matched '{}'.", query);
                     return Ok(());
@@ -1558,7 +1326,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                     }
                 }
             } else {
-                let sessions = db.list_sessions_rich(None, limit)?;
+                let sessions = rt.block_on(db.list_sessions_rich(None, limit))?;
                 if sessions.is_empty() {
                     println!("No persisted sessions.");
                     return Ok(());
@@ -1570,11 +1338,10 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
             }
         }
         SessionCommand::Export { id, output, format } => {
-            let session_id = resolve_session_id(&db, &id)?;
+            let session_id = rt.block_on(resolve_session_id_async(&db, &id))?;
             match format.as_str() {
                 "jsonl" => {
-                    let export = db
-                        .export_session_jsonl(&session_id)?
+                    let export = rt.block_on(db.export_session_jsonl(&session_id))?
                         .ok_or_else(|| anyhow::anyhow!("session not found: {session_id}"))?;
                     let jsonl = serde_json::to_string(&export)
                         .map_err(|e| anyhow::anyhow!("JSON serialization failed: {e}"))?;
@@ -1593,10 +1360,9 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                     );
                 }
                 "markdown" | "md" => {
-                    let record = db
-                        .get_session(&session_id)?
+                    let record = rt.block_on(db.get_session(&session_id))?
                         .ok_or_else(|| anyhow::anyhow!("session not found: {session_id}"))?;
-                    let messages = db.get_messages(&session_id)?;
+                    let messages = rt.block_on(db.get_messages(&session_id))?;
                     let out_path = output.map(PathBuf::from).unwrap_or_else(|| {
                         default_export_path(
                             "edgecrab-session",
@@ -1622,20 +1388,20 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
             }
         }
         SessionCommand::Delete { id } => {
-            let session_id = resolve_session_id(&db, &id)?;
-            db.delete_session(&session_id)?;
+            let session_id = rt.block_on(resolve_session_id_async(&db, &id))?;
+            rt.block_on(db.delete_session(&session_id))?;
             println!(
                 "Deleted session {}",
                 &session_id[..session_id.len().min(12)]
             );
         }
         SessionCommand::Rename { id, title } => {
-            let session_id = resolve_session_id(&db, &id)?;
+            let session_id = rt.block_on(resolve_session_id_async(&db, &id))?;
             let new_title = title.join(" ");
             if new_title.is_empty() {
                 anyhow::bail!("Usage: edgecrab sessions rename <id> <new title>");
             }
-            db.update_session_title(&session_id, &new_title)?;
+            rt.block_on(db.update_session_title(&session_id, &new_title))?;
             println!(
                 "Renamed {} → \"{}\"",
                 &session_id[..session_id.len().min(12)],
@@ -1666,11 +1432,11 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                     return Ok(());
                 }
             }
-            let count = db.prune_sessions(older_than, source.as_deref())?;
+            let count = rt.block_on(db.prune_sessions(older_than, source.as_deref()))?;
             println!("Pruned {count} session(s).");
         }
         SessionCommand::Stats => {
-            let stats = db.session_statistics()?;
+            let stats = rt.block_on(db.session_statistics())?;
             println!("Total sessions: {}", stats.total_sessions);
             println!("Total messages: {}", stats.total_messages);
             for (source, count) in &stats.by_source {
@@ -2444,7 +2210,7 @@ fn run_profile(command: ProfileCommand) -> anyhow::Result<()> {
 /// `--continue` with no value resumes the most recent CLI session.
 /// `--continue "title"` resolves by title (with lineage).
 /// `--resume <id-or-title>` resolves by ID prefix or title.
-fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option<String>> {
+async fn resolve_session_flag_async(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option<String>> {
     // --session takes precedence (exact ID)
     if let Some(ref id) = args.session {
         return Ok(Some(id.clone()));
@@ -2452,7 +2218,7 @@ fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option
 
     // --resume resolves by ID prefix or title
     if let Some(ref id_or_title) = args.resume {
-        match db.resolve_session(id_or_title)? {
+        match db.resolve_session(id_or_title).await? {
             Some(id) => return Ok(Some(id)),
             None => anyhow::bail!("no session matching '{id_or_title}'"),
         }
@@ -2463,14 +2229,14 @@ fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option
         match maybe_title {
             Some(title) => {
                 // Resolve by title (with lineage support)
-                match db.resolve_session(title)? {
+                match db.resolve_session(title).await? {
                     Some(id) => return Ok(Some(id)),
                     None => anyhow::bail!("no session matching title '{title}'"),
                 }
             }
             None => {
                 // Most recent CLI session
-                let sessions = db.list_sessions_by_source("cli", 1)?;
+                let sessions = db.list_sessions_by_source("cli", 1).await?;
                 match sessions.first() {
                     Some(s) => return Ok(Some(s.id.clone())),
                     None => anyhow::bail!("no previous CLI sessions found"),
@@ -2482,12 +2248,28 @@ fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option
     Ok(None)
 }
 
-fn resolve_session_id(db: &SessionDb, prefix: &str) -> anyhow::Result<String> {
+fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option<String>> {
+    let rt = tokio::runtime::Runtime::new()?;
+    rt.block_on(resolve_session_flag_async(args, db))
+}
+
+async fn resolve_session_id_async(db: &SessionDb, prefix: &str) -> anyhow::Result<String> {
     // Try the new resolve_session which handles ID prefix + title + lineage
-    if let Some(id) = db.resolve_session(prefix)? {
+    if let Some(id) = db.resolve_session(prefix).await? {
         return Ok(id);
     }
     anyhow::bail!("no session matching '{}'", prefix)
+}
+
+fn resolve_session_id(db: &SessionDb, prefix: &str) -> anyhow::Result<String> {
+    // Try the new resolve_session which handles ID prefix + title + lineage
+    let rt = tokio::runtime::Runtime::new()?;
+    rt.block_on(async {
+        if let Some(id) = db.resolve_session(prefix).await? {
+            return Ok(id);
+        }
+        anyhow::bail!("no session matching '{}'", prefix)
+    })
 }
 
 fn format_timestamp(ts: f64) -> String {

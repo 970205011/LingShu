@@ -10516,13 +10516,14 @@ impl App {
             };
             let session_title = db
                 .get_session(&session_id)
+                .await
                 .ok()
                 .flatten()
                 .and_then(|r| r.title)
                 .filter(|t| !t.trim().is_empty())
                 .unwrap_or_else(|| session_id[..session_id.len().min(8)].to_string());
 
-            match db.request_session_handoff(&session_id, &platform) {
+            match db.request_session_handoff(&session_id, &platform).await {
                 Ok(true) => {}
                 Ok(false) => {
                     let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(
@@ -10540,7 +10541,7 @@ impl App {
 
             let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
             while std::time::Instant::now() < deadline {
-                match db.get_session_handoff_status(&session_id) {
+                match db.get_session_handoff_status(&session_id).await {
                     Ok(Some(status)) if status.state == "completed" => {
                         let message = edgecrab_core::format_session_handoff_cli_success(
                             &platform,
@@ -13599,11 +13600,11 @@ impl App {
         }
     }
 
-    fn load_session_browser_entries(
+    async fn load_session_browser_entries(
         db: &edgecrab_state::SessionDb,
         query: &str,
     ) -> Result<(Vec<SessionBrowserEntry>, Option<String>), edgecrab_types::AgentError> {
-        let recent = db.list_sessions_rich(None, SESSION_BROWSER_LIMIT)?;
+        let recent = db.list_sessions_rich(None, SESSION_BROWSER_LIMIT).await?;
         let trimmed = query.trim();
         if trimmed.is_empty() {
             let entries = recent
@@ -13616,7 +13617,7 @@ impl App {
             ));
         }
 
-        let hits = db.search_sessions_rich(trimmed, SESSION_BROWSER_SEARCH_LIMIT)?;
+        let hits = db.search_sessions_rich(trimmed, SESSION_BROWSER_SEARCH_LIMIT).await?;
         let mut entries = Vec::new();
         let mut seen = HashSet::new();
         for hit in &hits {
@@ -13646,7 +13647,7 @@ impl App {
         let Some(db) = self.require_session_db() else {
             return false;
         };
-        match Self::load_session_browser_entries(db.as_ref(), &query) {
+        match self.rt_handle.block_on(Self::load_session_browser_entries(db.as_ref(), &query)) {
             Ok((entries, status_note)) => {
                 self.session_browser.replace_items_preserving_state(entries);
                 self.session_browser_status_note = status_note;
@@ -13687,7 +13688,7 @@ impl App {
             return;
         };
 
-        match db.get_messages(&entry.id) {
+        match self.rt_handle.block_on(db.get_messages(&entry.id)) {
             Ok(messages) => {
                 let items = messages
                     .iter()
@@ -13796,7 +13797,7 @@ impl App {
         if let Some(session_id) = snapshot.session_id.as_deref()
             && let Some(db) = agent.state_db_handle()
         {
-            match db.get_session(session_id) {
+            match self.rt_handle.block_on(db.get_session(session_id)) {
                 Ok(Some(record)) => {
                     meta.id = record.id;
                     meta.title = record.title.unwrap_or_else(|| "Current session".into());
@@ -13841,7 +13842,8 @@ impl App {
         let Some(agent) = self.require_agent() else {
             return;
         };
-        match agent.delete_session(session_id) {
+        let session_id_str = session_id.to_string();
+        match self.rt_handle.block_on(agent.delete_session(&session_id_str)) {
             Ok(()) => {
                 self.push_output(
                     format!(
@@ -13967,7 +13969,7 @@ impl App {
             self.push_output("No state database configured.", OutputRole::System);
             return;
         }
-        match agent.list_sessions(100) {
+        match self.rt_handle.block_on(agent.list_sessions(100)) {
             Ok(sessions) => {
                 let matches: Vec<_> = sessions
                     .iter()
@@ -13980,7 +13982,7 @@ impl App {
                     ),
                     1 => {
                         let sid = matches[0].id.clone();
-                        match agent.delete_session(&sid) {
+                        match self.rt_handle.block_on(agent.delete_session(&sid)) {
                             Ok(()) => self.push_output(
                                 format!("Deleted session {}", &sid[..sid.len().min(8)]),
                                 OutputRole::System,
@@ -14015,7 +14017,7 @@ impl App {
                 // Try resolve via DB (ID prefix, exact ID, title, lineage)
                 let db = agent.state_db_handle();
                 match db {
-                    Some(db) => match db.resolve_session(&id_or_title) {
+                    Some(db) => match self.rt_handle.block_on(db.resolve_session(&id_or_title)) {
                         Ok(Some(resolved)) => resolved,
                         Ok(None) => {
                             self.push_output(
@@ -14035,7 +14037,7 @@ impl App {
                     }
                 }
             }
-            None => match agent.list_sessions(1) {
+            None => match self.rt_handle.block_on(agent.list_sessions(1)) {
                 Ok(sessions) if !sessions.is_empty() => sessions[0].id.clone(),
                 Ok(_) => {
                     self.push_output("No saved sessions.", OutputRole::System);
@@ -14096,7 +14098,7 @@ impl App {
             self.push_output("No state database configured.", OutputRole::System);
             return;
         }
-        match agent.list_sessions(100) {
+        match self.rt_handle.block_on(agent.list_sessions(100)) {
             Ok(sessions) => {
                 let matches: Vec<_> = sessions
                     .iter()
@@ -14109,7 +14111,8 @@ impl App {
                     ),
                     1 => {
                         let sid = matches[0].id.clone();
-                        match agent.rename_session(&sid, &title) {
+                        let title_str = title.to_string();
+                        match self.rt_handle.block_on(agent.rename_session(&sid, &title_str)) {
                             Ok(()) => self.push_output(
                                 format!("Renamed {} → \"{}\"", &sid[..sid.len().min(8)], title),
                                 OutputRole::System,
@@ -14137,7 +14140,7 @@ impl App {
             self.push_output("No state database configured.", OutputRole::System);
             return;
         }
-        match agent.prune_sessions(older_than_days, None) {
+        match self.rt_handle.block_on(agent.prune_sessions(older_than_days, None)) {
             Ok(count) => self.push_output(
                 format!("Pruned {count} ended session(s) older than {older_than_days} days."),
                 OutputRole::System,
@@ -14529,16 +14532,19 @@ impl App {
 
             let current_record = db
                 .get_session(&current_session_id)
+                .await
                 .map_err(|e| e.to_string())?;
             let base_title = current_record
                 .as_ref()
                 .and_then(|record| record.title.as_deref())
                 .filter(|title| !title.trim().is_empty())
                 .unwrap_or("branch");
+            let base_title_str = base_title.to_string();
             let new_title = match name {
                 Some(explicit) if !explicit.trim().is_empty() => explicit,
                 _ => db
-                    .next_title_in_lineage(base_title)
+                    .next_title_in_lineage(&base_title_str)
+                    .await
                     .map_err(|e| e.to_string())?,
             };
 
@@ -14568,9 +14574,13 @@ impl App {
                 reasoning_tokens: snapshot.reasoning_tokens as i64,
                 estimated_cost_usd: Some(session_cost),
                 title: Some(new_title.clone()),
+                handoff_state: None,
+                handoff_platform: None,
+                handoff_error: None,
             };
 
-            db.save_session_with_messages(&record, &messages, now)
+            db.save_session_with_messages(&record, &messages)
+                .await
                 .map_err(|e| e.to_string())?;
             agent
                 .restore_session(&new_session_id)
@@ -17184,135 +17194,135 @@ impl App {
         let Some(agent) = self.require_agent() else {
             return;
         };
-        let snap = self
-            .rt_handle
-            .block_on(async { agent.session_snapshot().await });
 
-        // ── Current session ────────────────────────────────────────────
-        let cost = edgecrab_core::pricing::estimate_cost(
-            &edgecrab_core::pricing::CanonicalUsage {
-                input_tokens: snap.input_tokens,
-                output_tokens: snap.output_tokens,
-                cache_read_tokens: snap.cache_read_tokens,
-                cache_write_tokens: snap.cache_write_tokens,
-                reasoning_tokens: snap.reasoning_tokens,
-            },
-            &snap.model,
-        );
+        let result = self.rt_handle.block_on(async {
+            let snap = agent.session_snapshot().await;
+            let cost = edgecrab_core::pricing::estimate_cost(
+                &edgecrab_core::pricing::CanonicalUsage {
+                    input_tokens: snap.input_tokens,
+                    output_tokens: snap.output_tokens,
+                    cache_read_tokens: snap.cache_read_tokens,
+                    cache_write_tokens: snap.cache_write_tokens,
+                    reasoning_tokens: snap.reasoning_tokens,
+                },
+                &snap.model,
+            );
 
-        let mut text = String::from("── Current session ─────────────────────\n");
-        text.push_str(&format!("  User turns:     {}\n", snap.user_turn_count));
-        text.push_str(&format!("  Messages:       {}\n", snap.message_count));
-        text.push_str(&format!("  API calls:      {}\n", snap.api_call_count));
-        text.push_str(&format!(
-            "  Current prompt: {}\n",
-            snap.context_pressure_tokens()
-        ));
-        text.push_str(&format!("  Input tokens:   {}\n", snap.input_tokens));
-        if snap.cache_read_tokens > 0 {
-            text.push_str(&format!("  Cache read:     {}\n", snap.cache_read_tokens));
-        }
-        if snap.cache_write_tokens > 0 {
-            text.push_str(&format!("  Cache write:    {}\n", snap.cache_write_tokens));
-        }
-        text.push_str(&format!("  Output tokens:  {}\n", snap.output_tokens));
-        text.push_str(&format!("  Total tokens:   {}\n", snap.total_tokens()));
-        if snap.reasoning_tokens > 0 {
-            text.push_str(&format!("  Reasoning:      {}\n", snap.reasoning_tokens));
-        }
-        text.push_str(&format!(
-            "  Budget left:    {}/{}\n",
-            snap.budget_remaining, snap.budget_max
-        ));
-        text.push_str(&format!(
-            "  Est. cost:      ${:.4}\n",
-            cost.amount_usd.unwrap_or(0.0)
-        ));
-
-        if let Some(session_id) = snap.session_id.as_deref()
-            && let Some(db) = agent.state_db_handle()
-        {
-            match db.list_model_transfers(session_id) {
-                Ok(handoffs) => {
-                    text.push_str(&edgecrab_core::format_model_transfer_insights_section(
-                        &handoffs,
-                    ));
-                }
-                Err(e) => {
-                    text.push_str(&format!("\n  (Handoff history unavailable: {e})\n"));
-                }
+            let mut text = String::from("── Current session ─────────────────────\n");
+            text.push_str(&format!("  User turns:     {}\n", snap.user_turn_count));
+            text.push_str(&format!("  Messages:       {}\n", snap.message_count));
+            text.push_str(&format!("  API calls:      {}\n", snap.api_call_count));
+            text.push_str(&format!(
+                "  Current prompt: {}\n",
+                snap.context_pressure_tokens()
+            ));
+            text.push_str(&format!("  Input tokens:   {}\n", snap.input_tokens));
+            if snap.cache_read_tokens > 0 {
+                text.push_str(&format!("  Cache read:     {}\n", snap.cache_read_tokens));
             }
-        }
+            if snap.cache_write_tokens > 0 {
+                text.push_str(&format!("  Cache write:    {}\n", snap.cache_write_tokens));
+            }
+            text.push_str(&format!("  Output tokens:  {}\n", snap.output_tokens));
+            text.push_str(&format!("  Total tokens:   {}\n", snap.total_tokens()));
+            if snap.reasoning_tokens > 0 {
+                text.push_str(&format!("  Reasoning:      {}\n", snap.reasoning_tokens));
+            }
+            text.push_str(&format!(
+                "  Budget left:    {}/{}\n",
+                snap.budget_remaining, snap.budget_max
+            ));
+            text.push_str(&format!(
+                "  Est. cost:      ${:.4}\n",
+                cost.amount_usd.unwrap_or(0.0)
+            ));
 
-        // ── Historical window ──────────────────────────────────────────
-        let db_opt = agent.state_db_handle();
-        if let Some(db) = db_opt {
-            match db.query_insights(days) {
-                Ok(report) if report.overview.total_sessions > 0 => {
-                    let ov = &report.overview;
-                    text.push_str(&format!("\n── Last {days} days (all sessions) ─────────\n"));
-                    text.push_str(&format!("  Sessions:       {}\n", ov.total_sessions));
-                    text.push_str(&format!("  Messages:       {}\n", ov.total_messages));
-                    text.push_str(&format!("  Tool calls:     {}\n", ov.total_tool_calls));
-                    let hist_total = ov.total_input_tokens
-                        + ov.total_output_tokens
-                        + ov.total_cache_read_tokens
-                        + ov.total_cache_write_tokens;
-                    text.push_str(&format!("  Total tokens:   {hist_total}\n"));
-                    if ov.total_cache_read_tokens > 0 {
-                        text.push_str(&format!(
-                            "  Cache hits:     {}\n",
-                            ov.total_cache_read_tokens
+            if let Some(session_id) = snap.session_id.as_deref()
+                && let Some(db) = agent.state_db_handle()
+            {
+                match db.list_model_transfers(session_id).await {
+                    Ok(handoffs) => {
+                        text.push_str(&edgecrab_core::format_model_transfer_insights_section(
+                            &handoffs,
                         ));
                     }
-                    text.push_str(&format!(
-                        "  Est. cost:      ${:.2}\n",
-                        ov.estimated_total_cost_usd
-                    ));
-
-                    if !report.models.is_empty() {
-                        text.push_str("\n  Models:\n");
-                        for m in report.models.iter().take(5) {
-                            text.push_str(&format!(
-                                "    {:30} {:4} sessions  ${:.2}\n",
-                                m.model, m.sessions, m.estimated_cost_usd
-                            ));
-                        }
+                    Err(e) => {
+                        text.push_str(&format!("\n  (Handoff history unavailable: {e})\n"));
                     }
-                    if !report.top_tools.is_empty() {
-                        text.push_str("\n  Top tools:\n");
-                        for t in report.top_tools.iter().take(5) {
-                            text.push_str(&format!("    {:30} {} calls\n", t.name, t.count));
-                        }
-                    }
-                    if !report.daily_activity.is_empty() {
-                        text.push_str("\n  Daily activity (last 14 days):\n");
-                        let peak = report
-                            .daily_activity
-                            .iter()
-                            .map(|d| d.sessions)
-                            .max()
-                            .unwrap_or(1)
-                            .max(1);
-                        for d in &report.daily_activity {
-                            let bar_len = (d.sessions * 20 / peak) as usize;
-                            let bar = "█".repeat(bar_len);
-                            text.push_str(&format!("    {} {:>2} {}\n", d.day, d.sessions, bar));
-                        }
-                    }
-                }
-                Ok(_) => {
-                    text.push_str(&format!(
-                        "\n  No historical sessions found for the last {days} days.\n"
-                    ));
-                }
-                Err(e) => {
-                    text.push_str(&format!("\n  (Historical insights unavailable: {e})\n"));
                 }
             }
-        }
 
-        self.push_output(text, OutputRole::System);
+            let db_opt = agent.state_db_handle();
+            if let Some(db) = db_opt {
+                match db.query_insights(days).await {
+                    Ok(report) if report.overview.total_sessions > 0 => {
+                        let ov = &report.overview;
+                        text.push_str(&format!("\n── Last {days} days (all sessions) ─────────\n"));
+                        text.push_str(&format!("  Sessions:       {}\n", ov.total_sessions));
+                        text.push_str(&format!("  Messages:       {}\n", ov.total_messages));
+                        text.push_str(&format!("  Tool calls:     {}\n", ov.total_tool_calls));
+                        let hist_total = ov.total_input_tokens
+                            + ov.total_output_tokens
+                            + ov.total_cache_read_tokens
+                            + ov.total_cache_write_tokens;
+                        text.push_str(&format!("  Total tokens:   {hist_total}\n"));
+                        if ov.total_cache_read_tokens > 0 {
+                            text.push_str(&format!(
+                                "  Cache hits:     {}\n",
+                                ov.total_cache_read_tokens
+                            ));
+                        }
+                        text.push_str(&format!(
+                            "  Est. cost:      ${:.2}\n",
+                            ov.estimated_total_cost_usd
+                        ));
+
+                        if !report.models.is_empty() {
+                            text.push_str("\n  Models:\n");
+                            for m in report.models.iter().take(5) {
+                                text.push_str(&format!(
+                                    "    {:30} {:4} sessions  ${:.2}\n",
+                                    m.model, m.sessions, m.estimated_cost_usd
+                                ));
+                            }
+                        }
+                        if !report.top_tools.is_empty() {
+                            text.push_str("\n  Top tools:\n");
+                            for t in report.top_tools.iter().take(5) {
+                                text.push_str(&format!("    {:30} {} calls\n", t.name, t.count));
+                            }
+                        }
+                        if !report.daily_activity.is_empty() {
+                            text.push_str("\n  Daily activity (last 14 days):\n");
+                            let peak = report
+                                .daily_activity
+                                .iter()
+                                .map(|d| d.sessions)
+                                .max()
+                                .unwrap_or(1)
+                                .max(1);
+                            for d in &report.daily_activity {
+                                let bar_len = (d.sessions * 20 / peak) as usize;
+                                let bar = "█".repeat(bar_len);
+                                text.push_str(&format!("    {} {:>2} {}\n", d.day, d.sessions, bar));
+                            }
+                        }
+                    }
+                    Ok(_) => {
+                        text.push_str(&format!(
+                            "\n  No historical sessions found for the last {days} days.\n"
+                        ));
+                    }
+                    Err(e) => {
+                        text.push_str(&format!("\n  (Historical insights unavailable: {e})\n"));
+                    }
+                }
+            }
+
+            text
+        });
+
+        self.push_output(result, OutputRole::System);
     }
 
     fn with_tui_suspended<T, F>(&mut self, action: F) -> anyhow::Result<T>

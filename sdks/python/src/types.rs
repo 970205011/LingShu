@@ -1,6 +1,7 @@
 //! Python type bindings for SDK types.
 
 use pyo3::prelude::*;
+use tokio;
 
 /// Result of a full conversation run.
 #[pyclass(name = "ConversationResult")]
@@ -327,6 +328,7 @@ impl From<edgecrab_sdk_core::SessionSearchHit> for PySessionSearchHit {
 #[pyclass(name = "Session")]
 pub struct PySession {
     inner: edgecrab_sdk_core::SdkSession,
+    rt: tokio::runtime::Runtime,
 }
 
 #[pymethods]
@@ -339,44 +341,51 @@ impl PySession {
             Some(p) => std::path::PathBuf::from(p),
             None => edgecrab_sdk_core::edgecrab_home().join("sessions.db"),
         };
-        let inner = edgecrab_sdk_core::SdkSession::open(&db_path).map_err(
+        let inner = edgecrab_sdk_core::SdkSession::open_default().map_err(
             |e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             },
         )?;
-        Ok(Self { inner })
+        let rt = tokio::runtime::Runtime::new().map_err(|e| {
+            pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to create tokio runtime: {}", e))
+        })?;
+        Ok(Self { inner, rt })
     }
 
     /// List recent sessions.
     #[pyo3(signature = (limit=20))]
     fn list_sessions(&self, limit: usize) -> PyResult<Vec<PySessionSummary>> {
-        let sessions =
-            self.inner
-                .list_sessions(limit)
-                .map_err(|e: edgecrab_sdk_core::error::SdkError| {
-                    pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-                })?;
+        let sessions = self
+            .rt
+            .block_on(async move { self.inner.list_sessions(limit).await })
+            .map_err(|e: edgecrab_sdk_core::error::SdkError| {
+                pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
+            })?;
         Ok(sessions.into_iter().map(PySessionSummary::from).collect())
     }
 
     /// Search sessions by text.
     #[pyo3(signature = (query, limit=10))]
     fn search_sessions(&self, query: &str, limit: usize) -> PyResult<Vec<PySessionSearchHit>> {
-        let hits = self.inner.search_sessions(query, limit).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let query_str = query.to_string();
+        let hits = self
+            .rt
+            .block_on(async move { self.inner.search_sessions(&query_str, limit).await })
+            .map_err(|e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )?;
+            })?;
         Ok(hits.into_iter().map(PySessionSearchHit::from).collect())
     }
 
     /// Get all messages for a session as a list of dicts.
     fn get_messages(&self, session_id: &str) -> PyResult<Vec<PyObject>> {
-        let messages = self.inner.get_messages(session_id).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let session_id_str = session_id.to_string();
+        let messages = self
+            .rt
+            .block_on(async move { self.inner.get_messages(&session_id_str).await })
+            .map_err(|e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )?;
+            })?;
         Python::with_gil(|py| {
             messages
                 .into_iter()
@@ -410,8 +419,9 @@ impl PySession {
 
     /// Delete a session by ID.
     fn delete_session(&self, session_id: &str) -> PyResult<()> {
-        self.inner
-            .delete_session(session_id)
+        let session_id_str = session_id.to_string();
+        self.rt
+            .block_on(async move { self.inner.delete_session(&session_id_str).await })
             .map_err(|e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })
@@ -419,29 +429,32 @@ impl PySession {
 
     /// Rename a session (set its title).
     fn rename_session(&self, session_id: &str, title: &str) -> PyResult<()> {
-        self.inner.rename_session(session_id, title).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let session_id_str = session_id.to_string();
+        let title_str = title.to_string();
+        self.rt
+            .block_on(async move { self.inner.rename_session(&session_id_str, &title_str).await })
+            .map_err(|e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )
+            })
     }
 
     /// Prune sessions older than the given number of days.
     /// Optionally filter by source. Returns number of deleted sessions.
     #[pyo3(signature = (older_than_days, source=None))]
     fn prune_sessions(&self, older_than_days: u32, source: Option<&str>) -> PyResult<usize> {
-        self.inner.prune_sessions(older_than_days, source).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let source_str = source.map(|s| s.to_string());
+        self.rt
+            .block_on(async move { self.inner.prune_sessions(older_than_days, source_str.as_deref()).await })
+            .map_err(|e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )
+            })
     }
 
     /// Get aggregate statistics about the session store.
     fn stats(&self) -> PyResult<PySessionStats> {
         let s = self
-            .inner
-            .stats()
+            .rt
+            .block_on(async move { self.inner.stats().await })
             .map_err(|e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })?;

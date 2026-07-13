@@ -201,14 +201,23 @@ impl PyAgent {
     /// List recent sessions.
     #[pyo3(signature = (limit=20))]
     fn list_sessions(&self, limit: usize) -> PyResult<Vec<PySessionSummary>> {
-        let sessions = self.inner.list_sessions(limit).map_err(sdk_err)?;
+        let agent = Arc::clone(&self.inner);
+        let sessions = self
+            .rt
+            .block_on(async move { agent.list_sessions(limit).await })
+            .map_err(sdk_err)?;
         Ok(sessions.into_iter().map(PySessionSummary::from).collect())
     }
 
     /// Search sessions by text.
     #[pyo3(signature = (query, limit=10))]
     fn search_sessions(&self, query: &str, limit: usize) -> PyResult<Vec<PySessionSearchHit>> {
-        let hits = self.inner.search_sessions(query, limit).map_err(sdk_err)?;
+        let agent = Arc::clone(&self.inner);
+        let query_str = query.to_string();
+        let hits = self
+            .rt
+            .block_on(async move { agent.search_sessions(&query_str, limit).await })
+            .map_err(sdk_err)?;
         Ok(hits.into_iter().map(PySessionSearchHit::from).collect())
     }
 

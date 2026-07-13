@@ -12,7 +12,8 @@ pub fn run(args: &CliArgs) -> anyhow::Result<()> {
         args.toolset.as_deref(),
     )?;
     let db = open_state_db(&runtime.state_db_path)?;
-    let sessions = db.list_sessions(500)?;
+    let rt = tokio::runtime::Runtime::new()?;
+    let sessions = rt.block_on(db.list_sessions(500))?;
     let gateway = gateway_cmd::snapshot()?;
     let cron = cron_cmd::status_snapshot()?;
 

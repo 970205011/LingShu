@@ -2612,7 +2612,6 @@ dependencies = [
  "edgecrab-core",
  "edgecrab-cron",
  "edgecrab-gateway",
- "edgecrab-migrate",
  "edgecrab-plugins",
  "edgecrab-proxy",
  "edgecrab-state",
@@ -2798,21 +2797,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "edgecrab-migrate"
-version = "0.10.0"
-dependencies = [
- "anyhow",
- "chrono",
- "dirs 5.0.1",
- "edgecrab-state",
- "rusqlite",
- "serde_json",
- "serde_norway",
- "tempfile",
- "tokio",
-]
-
-[[package]]
 name = "edgecrab-napi"
 version = "0.1.0"
 dependencies = [
@@ -2979,6 +2963,7 @@ dependencies = [
  "dirs 5.0.1",
  "edgecrab-types",
  "rand 0.9.4",
+ "rusqlite",
  "serde",
  "serde_json",
  "serde_norway",

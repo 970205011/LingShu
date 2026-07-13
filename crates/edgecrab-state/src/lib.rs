@@ -28,6 +28,9 @@ pub mod session_db;
 #[cfg(feature = "surrealdb")]
 pub mod session_db_surreal;
 
+#[cfg(feature = "surrealdb")]
+pub mod surreal_backend;
+
 // ── Kanban module ─────────────────────────────────────────────────────────────
 
 #[cfg(feature = "surrealdb")]
@@ -37,16 +40,13 @@ pub mod kanban_db_surreal;
 pub mod kanban_db;
 
 pub mod kanban_board;
+pub mod kanban_worker_context;
 
 #[cfg(feature = "sqlite")]
 pub mod kanban_rate_limit;
 
-#[cfg(feature = "sqlite")]
-pub mod kanban_worker_context;
-
 // ── Re-exports ──────────────────────────────────────────────────────────────
 
-#[cfg(feature = "sqlite")]
 pub use kanban_board::{
     DEFAULT_BOARD, ensure_board, get_current_board, kanban_db_path_for_board, kanban_home,
     list_board_slugs, set_current_board,
@@ -81,4 +81,9 @@ pub use session_db_surreal::{
     ModelTransferRecord, PendingSessionHandoff, PlatformBreakdown, SearchResult, SessionDb,
     SessionExport, SessionHandoffStatus, SessionRecord, SessionRichSummary, SessionSearchHit,
     SessionStats, SessionSummary, StoredGoalState, StoredSubGoal, ToolUsage,
+};
+
+#[cfg(feature = "surrealdb")]
+pub use surreal_backend::{
+    ensure_surreal_available, ensure_surreal_running, surreal_status, surreal_stop,
 };

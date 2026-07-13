@@ -208,29 +208,30 @@ impl JsSession {
     /// Open the session database. If path is not given, opens the default DB.
     #[napi(constructor)]
     pub fn new(path: Option<String>) -> napi::Result<Self> {
-        let db_path = match path {
+        let _db_path = match path {
             Some(p) => std::path::PathBuf::from(p),
             None => edgecrab_sdk_core::edgecrab_home().join("sessions.db"),
         };
-        let inner = edgecrab_sdk_core::SdkSession::open(&db_path)
+        let inner = edgecrab_sdk_core::SdkSession::open_default()
             .map_err(|e| napi::Error::from_reason(e.to_string()))?;
         Ok(Self { inner })
     }
 
     /// List recent sessions.
     #[napi]
-    pub fn list_sessions(&self, limit: Option<u32>) -> napi::Result<Vec<JsSessionSummary>> {
+    pub async fn list_sessions(&self, limit: Option<u32>) -> napi::Result<Vec<JsSessionSummary>> {
         let lim = limit.unwrap_or(20) as usize;
         let sessions = self
             .inner
             .list_sessions(lim)
+            .await
             .map_err(|e| napi::Error::from_reason(e.to_string()))?;
         Ok(sessions.into_iter().map(JsSessionSummary::from).collect())
     }
 
     /// Search sessions by text.
     #[napi]
-    pub fn search_sessions(
+    pub async fn search_sessions(
         &self,
         query: String,
         limit: Option<u32>,
@@ -239,16 +240,18 @@ impl JsSession {
         let hits = self
             .inner
             .search_sessions(&query, lim)
+            .await
             .map_err(|e| napi::Error::from_reason(e.to_string()))?;
         Ok(hits.into_iter().map(JsSessionSearchHit::from).collect())
     }
 
     /// Get all messages for a session.
     #[napi]
-    pub fn get_messages(&self, session_id: String) -> napi::Result<Vec<serde_json::Value>> {
+    pub async fn get_messages(&self, session_id: String) -> napi::Result<Vec<serde_json::Value>> {
         let messages = self
             .inner
             .get_messages(&session_id)
+            .await
             .map_err(|e| napi::Error::from_reason(e.to_string()))?;
         Ok(messages
             .into_iter()
@@ -281,30 +284,33 @@ impl JsSession {
 
     /// Delete a session by ID.
     #[napi]
-    pub fn delete_session(&self, session_id: String) -> napi::Result<()> {
+    pub async fn delete_session(&self, session_id: String) -> napi::Result<()> {
         self.inner
             .delete_session(&session_id)
+            .await
             .map_err(|e| napi::Error::from_reason(e.to_string()))
     }
 
     /// Rename a session (set its title).
     #[napi]
-    pub fn rename_session(&self, session_id: String, title: String) -> napi::Result<()> {
+    pub async fn rename_session(&self, session_id: String, title: String) -> napi::Result<()> {
         self.inner
             .rename_session(&session_id, &title)
+            .await
             .map_err(|e| napi::Error::from_reason(e.to_string()))
     }
 
     /// Prune sessions older than the given number of days.
     /// Optionally filter by source. Returns number of deleted sessions.
     #[napi]
-    pub fn prune_sessions(
+    pub async fn prune_sessions(
         &self,
         older_than_days: u32,
         source: Option<String>,
     ) -> napi::Result<u32> {
         self.inner
             .prune_sessions(older_than_days, source.as_deref())
+            .await
             .map(|n| n as u32)
             .map_err(|e| napi::Error::from_reason(e.to_string()))
     }
@@ -312,10 +318,11 @@ impl JsSession {
     /// Get aggregate statistics about the session store.
     /// Returns { total_sessions, total_messages, db_size_bytes }.
     #[napi]
-    pub fn stats(&self) -> napi::Result<JsSessionStats> {
+    pub async fn stats(&self) -> napi::Result<JsSessionStats> {
         let s = self
             .inner
             .stats()
+            .await
             .map_err(|e| napi::Error::from_reason(e.to_string()))?;
         Ok(JsSessionStats {
             total_sessions: s.total_sessions,

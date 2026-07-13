@@ -965,10 +965,10 @@ impl Agent {
                     "kanban worker profile '{profile_name}' model must be provider/model form, got '{model}'"
                 )));
             };
-            let profile_home =
+            let _profile_home =
                 crate::kanban_profiles::profile_effective_home(&root, &profile_name);
             let db = Arc::new(
-                edgecrab_state::SessionDb::open(&profile_home.join("state.db"))
+                edgecrab_state::SessionDb::open_default()
                     .map_err(|e| AgentError::Database(format!("profile state db: {e}")))?,
             );
             let agent_cfg = AgentBuilder::from_config(&profile_cfg).into_agent_config();
@@ -1164,9 +1164,10 @@ impl Agent {
 
         if let Some(db) = &self.state_db
             && let Some(session_id) = self.session.read().await.session_id.as_deref()
-            && let Err(err) = db.update_session_model(session_id, &target.display)
         {
-            tracing::warn!(error = %err, "fast model switch session DB update failed");
+            if let Err(err) = db.update_session_model(session_id, &target.display).await {
+                tracing::warn!(error = %err, "fast model switch session DB update failed");
+            }
         }
 
         Ok(ModelSwitchOutcome {
@@ -1230,20 +1231,15 @@ impl Agent {
         if let Some(db) = &self.state_db
             && let Some(session_id) = self.session.read().await.session_id.as_deref()
         {
-            if let Err(err) = db.update_session_model(session_id, &outcome.to_model) {
+            if let Err(err) = db.update_session_model(session_id, &outcome.to_model).await {
                 tracing::warn!(error = %err, "handoff session model DB update failed");
             }
-            let ts = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_secs_f64())
-                .unwrap_or(0.0);
             if let Err(err) = db.record_model_transfer(
                 session_id,
                 &outcome.from_model,
                 &outcome.to_model,
                 &outcome.brief,
-                ts,
-            ) {
+            ).await {
                 tracing::warn!(error = %err, "handoff DB record failed");
             }
         }
@@ -1513,7 +1509,7 @@ impl Agent {
                 &source,
                 user_id.as_deref(),
                 Some(config.model.as_str()),
-            )?;
+            ).await?;
         }
 
         Ok(session_id)
@@ -1715,9 +1711,9 @@ impl Agent {
             .ok_or_else(|| AgentError::Config("No state database configured".into()))?;
 
         let record = db
-            .get_session(id)?
+            .get_session(id).await?
             .ok_or_else(|| AgentError::Config(format!("Session not found: {id}")))?;
-        let messages = db.get_messages(id)?;
+        let messages = db.get_messages(id).await?;
 
         {
             let mut session = self.session.write().await;
@@ -1747,40 +1743,40 @@ impl Agent {
     }
 
     /// List persisted sessions (delegates to SessionDb).
-    pub fn list_sessions(
+    pub async fn list_sessions(
         &self,
         limit: usize,
     ) -> Result<Vec<edgecrab_state::SessionSummary>, AgentError> {
         match &self.state_db {
-            Some(db) => db.list_sessions(limit),
+            Some(db) => db.list_sessions(limit).await,
             None => Ok(Vec::new()),
         }
     }
 
     /// Delete a persisted session by ID (delegates to SessionDb).
-    pub fn delete_session(&self, id: &str) -> Result<(), AgentError> {
+    pub async fn delete_session(&self, id: &str) -> Result<(), AgentError> {
         match &self.state_db {
-            Some(db) => db.delete_session(id),
+            Some(db) => db.delete_session(id).await,
             None => Err(AgentError::Config("No state database configured".into())),
         }
     }
 
     /// Rename a persisted session (set or change its title).
-    pub fn rename_session(&self, id: &str, title: &str) -> Result<(), AgentError> {
+    pub async fn rename_session(&self, id: &str, title: &str) -> Result<(), AgentError> {
         match &self.state_db {
-            Some(db) => db.update_session_title(id, title),
+            Some(db) => db.update_session_title(id, title).await,
             None => Err(AgentError::Config("No state database configured".into())),
         }
     }
 
     /// Prune old ended sessions. Returns the number of sessions deleted.
-    pub fn prune_sessions(
+    pub async fn prune_sessions(
         &self,
         older_than_days: u32,
         source: Option<&str>,
     ) -> Result<usize, AgentError> {
         match &self.state_db {
-            Some(db) => db.prune_sessions(older_than_days, source),
+            Some(db) => db.prune_sessions(older_than_days, source).await,
             None => Ok(0),
         }
     }

@@ -1587,13 +1587,13 @@ impl Gateway {
             return "Session database is not configured.".into();
         };
 
-        match db.resolve_session(query) {
+        match db.resolve_session(query).await {
             Ok(Some(id)) => match agent.restore_session(&id).await {
-                Ok(count) => format!("Resumed session {id} ({count} message(s) restored)."),
-                Err(error) => format!("Failed to restore session {id}: {error}"),
+                Ok(count) => format!("Resumed session {} ({} message(s) restored).", id, count),
+                Err(error) => format!("Failed to restore session {}: {}", id, error),
             },
-            Ok(None) => format!("No session found matching '{query}'."),
-            Err(error) => format!("Failed to resolve session '{query}': {error}"),
+            Ok(None) => format!("No session found matching '{}'.", query),
+            Err(error) => format!("Failed to resolve session '{}': {}", query, error),
         }
     }
 
@@ -1687,14 +1687,17 @@ impl Gateway {
             .unwrap_or(30);
         let snapshot = agent.session_snapshot().await;
         let handoffs = match agent.state_db_handle() {
-            Some(db) => snapshot
-                .session_id
-                .as_deref()
-                .and_then(|sid| db.list_model_transfers(sid).ok()),
+            Some(db) => {
+                if let Some(sid) = snapshot.session_id.as_deref() {
+                    db.list_model_transfers(sid).await.ok()
+                } else {
+                    None
+                }
+            }
             None => None,
         };
         let historical = match agent.state_db_handle() {
-            Some(db) => db.query_insights(days).ok(),
+            Some(db) => db.query_insights(days).await.ok(),
             None => None,
         };
         format_gateway_insights(&snapshot, historical.as_ref(), handoffs.as_deref())
@@ -1957,7 +1960,7 @@ impl Gateway {
         if let Some(agent) = self.agent.as_ref()
             && let Some(db) = agent.state_db_handle()
         {
-            let _ = crate::channel_directory::build_from_sessions(&db);
+            let _ = crate::channel_directory::build_from_sessions(&db).await;
         }
 
         // Build axum router

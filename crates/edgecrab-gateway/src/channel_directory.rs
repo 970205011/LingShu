@@ -65,11 +65,11 @@ pub fn save_directory(directory: &ChannelDirectory) -> Result<(), std::io::Error
 /// Scans the session database for gateway sessions and their persisted
 /// routing keys (`SessionRecord.user_id`), building a directory of reachable
 /// targets without depending on live platform enumeration.
-pub fn build_from_sessions(db: &edgecrab_state::SessionDb) -> ChannelDirectory {
+pub async fn build_from_sessions(db: &edgecrab_state::SessionDb) -> ChannelDirectory {
     let mut platforms: HashMap<String, Vec<ChannelEntry>> = HashMap::new();
 
     // Query recent sessions to extract platform + chat_id mappings
-    if let Ok(sessions) = db.list_sessions(500) {
+    if let Ok(sessions) = db.list_sessions(500).await {
         let mut seen: HashMap<String, std::collections::HashSet<String>> = HashMap::new();
 
         for session in sessions {
@@ -78,7 +78,7 @@ pub fn build_from_sessions(db: &edgecrab_state::SessionDb) -> ChannelDirectory {
                 continue;
             }
 
-            let record = match db.get_session(&session.id) {
+            let record = match db.get_session(&session.id).await {
                 Ok(Some(record)) => record,
                 _ => continue,
             };

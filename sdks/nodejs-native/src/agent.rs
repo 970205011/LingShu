@@ -317,21 +317,21 @@ impl JsAgent {
 
     /// List recent sessions.
     #[napi]
-    pub fn list_sessions(&self, limit: Option<u32>) -> Result<Vec<JsSessionSummary>> {
+    pub async fn list_sessions(&self, limit: Option<u32>) -> Result<Vec<JsSessionSummary>> {
         let lim = limit.unwrap_or(20) as usize;
-        let sessions = self.inner.list_sessions(lim).map_err(sdk_err)?;
+        let sessions = self.inner.list_sessions(lim).await.map_err(sdk_err)?;
         Ok(sessions.into_iter().map(JsSessionSummary::from).collect())
     }
 
     /// Search sessions by text.
     #[napi]
-    pub fn search_sessions(
+    pub async fn search_sessions(
         &self,
         query: String,
         limit: Option<u32>,
     ) -> Result<Vec<JsSessionSearchHit>> {
         let lim = limit.unwrap_or(10) as usize;
-        let hits = self.inner.search_sessions(&query, lim).map_err(sdk_err)?;
+        let hits = self.inner.search_sessions(&query, lim).await.map_err(sdk_err)?;
         Ok(hits.into_iter().map(JsSessionSearchHit::from).collect())
     }
 

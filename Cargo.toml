@@ -16,7 +16,6 @@ members = [
     "crates/edgecrab-gateway",
     "crates/edgecrab-proxy",
     "crates/edgecrab-acp",
-    "crates/edgecrab-migrate",
     "crates/edgecrab-sdk-core",
     "crates/edgecrab-sdk-macros",
     "crates/edgecrab-sdk",
@@ -46,7 +45,6 @@ edgecrab-core = { path = "crates/edgecrab-core", version = "0.10.0" }
 edgecrab-gateway = { path = "crates/edgecrab-gateway", version = "0.10.0" }
 edgecrab-proxy = { path = "crates/edgecrab-proxy", version = "0.10.0" }
 edgecrab-acp = { path = "crates/edgecrab-acp", version = "0.10.0" }
-edgecrab-migrate = { path = "crates/edgecrab-migrate", version = "0.10.0" }
 edgecrab-sdk-core = { path = "crates/edgecrab-sdk-core", version = "0.10.0" }
 edgecrab-sdk-macros = { path = "crates/edgecrab-sdk-macros", version = "0.10.0" }
 edgecrab-sdk = { path = "crates/edgecrab-sdk", version = "0.10.0" }

@@ -743,11 +743,11 @@ SurrealDB Server
 │  fn try_embed_with_retry(text: &str)    │
 │      -> Result<Option<Vec<f32>>, SearchError> {    │
 │          for attempt in 0..MAX_RETRIES {   │
-│              // Layer 1: 本地模型               │
+│              // Layer 1:  云端 API               │
 │              if let Ok(vec) = local_provider.embed(text).await { │
 │                  return Ok(Some(vec));      │
 │              }                               │
-│              // Layer 2: 云端 API              │
+│              // Layer 2: 本地模型             │
 │              if let Ok(vec) = cloud_provider.embed(text).await { │
 │                  return Ok(Some(vec));      │
 │              }                               │
@@ -814,19 +814,19 @@ SurrealDB Server
 │                    EmbeddingService 容错机制                  │
 └─────────────────────────────────────────────────────────────┘
 
-Layer 1: 本地模型优先
+Layer 1: 云端 API 备选
     │
     ▼
-LocalProvider (nomic-embed-text)
+CloudProvider (OpenAI/Azure)
     │
     ├─ 成功 → 返回向量 → 使用 SurrealDB 向量搜索
     │
     └─ 失败 → 进入 Layer 2
 
-Layer 2: 云端 API 备选
+Layer 2: 本地模型优先
     │
     ▼
-CloudProvider (OpenAI/Azure)
+LocalProvider (nomic-embed-text)
     │
     ├─ 成功 → 返回向量 → 使用 SurrealDB 向量搜索
     │
@@ -989,14 +989,14 @@ $ ./edgecrab
 
 ### 7.3 Cargo.toml 配置
 
-#### 嵌入式模式（当前）
+#### 嵌入式模式
 
 ```toml
 [workspace.dependencies]
 surrealdb = { version = "3.2", default-features = false, features = ["kv-mem", "kv-rocksdb"] }
 ```
 
-#### 独立进程模式（推荐）
+#### 独立进程模式（当前）
 
 ```toml
 [workspace.dependencies]
@@ -1235,7 +1235,6 @@ docker run -d \
 
 | 方向 | 描述 | 预期收益 |
 |------|------|----------|
-| **向量数据库演进** | 从 SurrealDB 迁移到专用向量数据库（如 Qdrant、Milvus） | 更好的性能和功能 |
 | **流式处理** | 实时消息处理与分析 | 低延迟洞察 |
 | **联邦学习** | 多租户模型训练 | 隐私保护 + 模型提升 |
 | **边缘计算** | 本地部署与离线模式 | 数据主权 + 低延迟 |
@@ -1247,4 +1246,3 @@ docker run -d \
 - [SurrealDB 官方文档](https://docs.surrealdb.com/)
 - [SurrealDB crate 文档](https://docs.rs/surrealdb/)
 - [SurrealDB 架构设计](https://code.organicdesign.nz/organicdesign/4qx-holarchy/src/commit/72062df8a31809e701a69b4571e9d6b1c30cd981/OpenClaw/doc/surreal.md)
-- [本项目架构文档](../architecture/complete_architecture.md)

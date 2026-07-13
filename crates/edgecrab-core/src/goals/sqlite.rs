@@ -1,4 +1,4 @@
-//! SQLite-backed persistent goal store (per session_id).
+//! Database-backed persistent goal store (per session_id).
 
 use std::sync::Arc;
 
@@ -37,6 +37,13 @@ fn map_subgoal(sub: StoredSubGoal) -> SubGoal {
     }
 }
 
+fn block_on<T>(f: impl std::future::Future<Output = T>) -> T {
+    tokio::runtime::Runtime::new()
+        .map_err(|e| panic!("Failed to create tokio runtime for goal store: {}", e))
+        .unwrap()
+        .block_on(f)
+}
+
 pub struct SqliteGoalStore {
     db: Arc<SessionDb>,
 }
@@ -49,19 +56,19 @@ impl SqliteGoalStore {
 
 impl GoalStore for SqliteGoalStore {
     fn active(&self, session_id: &str) -> Result<GoalState, AgentError> {
-        Ok(map_state(self.db.goals_active(session_id)?))
+        Ok(map_state(block_on(self.db.goals_active(session_id))?))
     }
 
     fn set_goal(&self, session_id: &str, text: &str, max_turns: u32) -> Result<(), AgentError> {
-        self.db.goals_set(session_id, text, max_turns)
+        block_on(self.db.goals_set(session_id, text, max_turns))
     }
 
     fn clear(&self, session_id: &str) -> Result<(), AgentError> {
-        self.db.goals_clear(session_id)
+        block_on(self.db.goals_clear(session_id))
     }
 
     fn push_subgoal(&self, session_id: &str, text: &str) -> Result<(), AgentError> {
-        match self.db.goals_push_subgoal(session_id, text) {
+        match block_on(self.db.goals_push_subgoal(session_id, text)) {
             Ok(()) => Ok(()),
             Err(AgentError::Database(msg)) if msg.contains("top-level goal") => {
                 Err(AgentError::Config(msg))
@@ -71,11 +78,11 @@ impl GoalStore for SqliteGoalStore {
     }
 
     fn complete_subgoal(&self, session_id: &str) -> Result<Option<SubGoal>, AgentError> {
-        Ok(self.db.goals_complete_subgoal(session_id)?.map(map_subgoal))
+        Ok(block_on(self.db.goals_complete_subgoal(session_id))?.map(map_subgoal))
     }
 
     fn clear_subgoals(&self, session_id: &str) -> Result<u32, AgentError> {
-        match self.db.goals_clear_subgoals(session_id) {
+        match block_on(self.db.goals_clear_subgoals(session_id)) {
             Ok(count) => Ok(count),
             Err(AgentError::Database(msg)) if msg.contains("top-level goal") => {
                 Err(AgentError::Config(msg))
@@ -85,7 +92,7 @@ impl GoalStore for SqliteGoalStore {
     }
 
     fn remove_subgoal(&self, session_id: &str, index_1based: usize) -> Result<String, AgentError> {
-        match self.db.goals_remove_subgoal(session_id, index_1based) {
+        match block_on(self.db.goals_remove_subgoal(session_id, index_1based)) {
             Ok(text) => Ok(text),
             Err(AgentError::Database(msg))
                 if msg.contains("top-level goal") || msg.contains("index out of range") =>
@@ -97,11 +104,11 @@ impl GoalStore for SqliteGoalStore {
     }
 
     fn pause(&self, session_id: &str, reason: &str) -> Result<(), AgentError> {
-        self.db.goals_pause(session_id, reason)
+        block_on(self.db.goals_pause(session_id, reason))
     }
 
     fn resume(&self, session_id: &str, reset_budget: bool) -> Result<(), AgentError> {
-        self.db.goals_resume(session_id, reset_budget)
+        block_on(self.db.goals_resume(session_id, reset_budget))
     }
 
     fn save_loop_state(&self, session_id: &str, state: &GoalState) -> Result<(), AgentError> {
@@ -124,6 +131,6 @@ impl GoalStore for SqliteGoalStore {
             last_reason: state.last_reason.clone(),
             consecutive_parse_failures: state.consecutive_parse_failures,
         };
-        self.db.goals_save_loop_state(session_id, &stored)
+        block_on(self.db.goals_save_loop_state(session_id, &stored))
     }
 }

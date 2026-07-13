@@ -58,21 +58,21 @@ impl SessionHandoffWatcher {
     }
 
     async fn tick(&self) -> anyhow::Result<()> {
-        let pending = self.db.list_pending_session_handoffs()?;
+        let pending = self.db.list_pending_session_handoffs().await?;
         for row in pending {
             let session_id = row.session_id.clone();
-            if !self.db.claim_session_handoff(&session_id)? {
+            if !self.db.claim_session_handoff(&session_id).await? {
                 continue;
             }
             match self.process_one(&row).await {
                 Ok(()) => {
-                    if let Err(err) = self.db.complete_session_handoff(&session_id) {
+                    if let Err(err) = self.db.complete_session_handoff(&session_id).await {
                         tracing::warn!(error = %err, %session_id, "complete_session_handoff failed");
                     }
                 }
                 Err(err) => {
                     tracing::warn!(error = %err, %session_id, "session handoff failed");
-                    let _ = self.db.fail_session_handoff(&session_id, &err.to_string());
+                    let _ = self.db.fail_session_handoff(&session_id, &err.to_string()).await;
                 }
             }
         }
@@ -127,7 +127,8 @@ impl SessionHandoffWatcher {
             .await?;
 
         self.db
-            .rebind_session_routing(&row.session_id, &platform_name, &routing_key)?;
+            .rebind_session_routing(&row.session_id, &platform_name, Some(&routing_key))
+            .await?;
 
         let synthetic = format_session_handoff_synthetic_message(cli_title);
         let agent = {

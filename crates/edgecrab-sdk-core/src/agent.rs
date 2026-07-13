@@ -425,12 +425,12 @@ impl SdkAgent {
     }
 
     /// List recent sessions from the state database.
-    pub fn list_sessions(&self, limit: usize) -> Result<Vec<SessionSummary>, SdkError> {
-        self.inner.list_sessions(limit).map_err(SdkError::Agent)
+    pub async fn list_sessions(&self, limit: usize) -> Result<Vec<SessionSummary>, SdkError> {
+        self.inner.list_sessions(limit).await.map_err(SdkError::Agent)
     }
 
     /// Search sessions using full-text search.
-    pub fn search_sessions(
+    pub async fn search_sessions(
         &self,
         query: &str,
         limit: usize,
@@ -438,6 +438,7 @@ impl SdkAgent {
         match self.inner.state_db_handle() {
             Some(db) => db
                 .search_sessions_rich(query, limit)
+                .await
                 .map_err(SdkError::Agent),
             None => Ok(vec![]),
         }

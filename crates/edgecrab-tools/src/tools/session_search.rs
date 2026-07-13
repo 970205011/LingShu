@@ -132,9 +132,8 @@ impl ToolHandler for SessionSearchTool {
 
         if query_str.is_empty() {
             // ── List mode: return most-recent sessions ─────────────────
-            let results = tokio::task::spawn_blocking(move || db.list_sessions(limit))
+            let results = db.list_sessions(limit)
                 .await
-                .map_err(|e| ToolError::Other(format!("Task join error: {}", e)))?
                 .map_err(|e| ToolError::Other(format!("List sessions error: {}", e)))?;
 
             if results.is_empty() {
@@ -157,13 +156,10 @@ impl ToolHandler for SessionSearchTool {
             }
             Ok(output)
         } else {
-            // ── Search mode: FTS5 full-text search ─────────────────────
-            // Clone before move: query_str is consumed by spawn_blocking's closure,
-            // but we need it again for the result header (DRY — one source of truth).
+            // ── Search mode: BM25 full-text search ─────────────────────
             let display_query = query_str.clone();
-            let results = tokio::task::spawn_blocking(move || db.search(&query_str, limit))
+            let results = db.search(&query_str, limit)
                 .await
-                .map_err(|e| ToolError::Other(format!("Task join error: {}", e)))?
                 .map_err(|e| ToolError::Other(format!("Search error: {}", e)))?;
 
             if results.is_empty() {

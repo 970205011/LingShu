@@ -1236,15 +1236,17 @@ fn count_skills(path: &Path) -> usize {
     total
 }
 
-fn count_sessions(state_db_path: &Path) -> usize {
-    SessionDb::open(state_db_path)
-        .ok()
-        .and_then(|db| {
-            db.list_sessions(100_000)
-                .ok()
-                .map(|sessions| sessions.len())
-        })
-        .unwrap_or(0)
+fn count_sessions(_state_db_path: &Path) -> usize {
+    match SessionDb::open_default().ok() {
+        Some(db) => {
+            if let Ok(rt) = tokio::runtime::Runtime::new() {
+                rt.block_on(db.list_sessions(100_000)).ok().map(|sessions| sessions.len())
+            } else {
+                None
+            }
+        }
+        None => None,
+    }.unwrap_or(0)
 }
 
 fn effective_home_for_existing(name: &str) -> Result<PathBuf> {
