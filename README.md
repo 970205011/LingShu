@@ -1,18 +1,15 @@
-# EdgeCrab 🦀
+# Lingshu 灵枢
 
 > **"Your SuperAgent — built in Rust."**
 
 [![License](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-1.86%2B-orange.svg)](https://www.rust-lang.org/)
-[![crates.io](https://img.shields.io/crates/v/edgecrab-cli.svg)](https://crates.io/crates/edgecrab-cli)
-[![PyPI](https://img.shields.io/pypi/v/edgecrab-cli.svg)](https://pypi.org/project/edgecrab-cli/)
-[![npm](https://img.shields.io/npm/v/edgecrab-cli.svg)](https://www.npmjs.com/package/edgecrab-cli)
-[![CI](https://github.com/raphaelmansuy/edgecrab/actions/workflows/ci.yml/badge.svg)](https://github.com/raphaelmansuy/edgecrab/actions/workflows/ci.yml)
-[![Website](https://img.shields.io/badge/Website-edgecrab.com-orange.svg)](https://www.edgecrab.com)
+[![Rust](https://img.shields.io/badge/Rust-1.95%2B-orange.svg)](https://www.rust-lang.org/)
+[![crates.io](https://img.shields.io/crates/v/lingshu-cli.svg)](https://crates.io/crates/lingshu-cli)
+[![CI](https://github.com/raphaelmansuy/lingshu/actions/workflows/ci.yml/badge.svg)](https://github.com/raphaelmansuy/lingshu/actions/workflows/ci.yml)
 
 [![Changelog](https://img.shields.io/badge/Changelog-CHANGELOG.md-blue.svg)](CHANGELOG.md)
 
-EdgeCrab is a **SuperAgent** — a personal assistant and coding agent forged in Rust. It carries the soul of **Nous Hermes Agent** (autonomous reasoning, persistent memory, user-first alignment) and the always-on presence of **OpenClaw** (17 messaging gateways, smart-home integration), packaged as a stripped native release binary of about **49 MB** on current macOS arm64 builds, with zero Python or Node.js runtime dependencies. Runs on Linux, macOS, and Android (Termux).
+Lingshu is a **SuperAgent** — a personal assistant and coding agent forged in Rust. It carries the soul of **Nous Hermes Agent** (autonomous reasoning, persistent memory, user-first alignment) and the always-on presence of **OpenClaw** (17 messaging gateways, smart-home integration), packaged as a stripped native release binary of about **49 MB** on current macOS arm64 builds, with zero Python or Node.js runtime dependencies. Runs on Linux, macOS, and Android (Termux).
 
 > **Latest release: v0.10.0** — Hermes-parity **terminal UX**: live activity shelf with tool-progress tails, `/agents` delegation dashboard (kill · replay · Gantt · spawn pause), queued-message composer, `/model` instant hot-swap, and modular TUI overlay stack. Plus Ralph loop goals, LSP diagnostics, native web search, OpenAI proxy, and subscription OAuth.
 
@@ -22,11 +19,11 @@ EdgeCrab is a **SuperAgent** — a personal assistant and coding agent forged in
 ![Architecture](./assets/edgecrab-archi.jpg)
 
 ```
-hermes-agent soul  +  OpenClaw vision  =  EdgeCrab
+hermes-agent soul  +  OpenClaw vision  =  Lingshu
    (reasoning)          (presence)        (Rust)
 ```
 
-| Metric              | EdgeCrab 🦀                     | hermes-agent ☤   |
+| Metric              | Lingshu 灵枢                   | hermes-agent ☤   |
 | ------------------- | ------------------------------ | ---------------- |
 | Binary              | ~49 MB stripped release build  | Python venv + uv |
 | Runtime bootstrap   | None                           | Python + uv      |
@@ -34,7 +31,6 @@ hermes-agent soul  +  OpenClaw vision  =  EdgeCrab
 | LLM providers       | 16 built-in                    | varies           |
 | Messaging platforms | 17 gateways                    | 7 platforms      |
 | Tests               | 1629 passing (Rust)            | —                |
-| Migrate from hermes | `edgecrab migrate`             | N/A              |
 
 ![EdgeCrab — The Clash of the Crustaceans](assets/edgecrab-hero.jpeg)
 
@@ -42,10 +38,10 @@ hermes-agent soul  +  OpenClaw vision  =  EdgeCrab
 
 ## Table of Contents
 
-- [EdgeCrab 🦀](#edgecrab-)
+- [Lingshu 灵枢](#lingshu-灵枢)
   - [Architecture](#architecture)
   - [Table of Contents](#table-of-contents)
-  - [Why EdgeCrab?](#why-edgecrab)
+  - [Why Lingshu?](#why-lingshu)
   - [Quick Start (90 seconds)](#quick-start-90-seconds)
     - [Option A — npm (no Rust required)](#option-a--npm-no-rust-required)
     - [Option B — pip (no Rust required)](#option-b--pip-no-rust-required)
@@ -105,64 +101,45 @@ hermes-agent soul  +  OpenClaw vision  =  EdgeCrab
 
 ---
 
-## Why EdgeCrab?
+## Why Lingshu?
 
-Most AI agents are either too constrained (coding agents that forget you exist after the session) or too heavy (Python runtimes, Node daemons, GBs of RAM). EdgeCrab is different.
+Most AI agents are either too constrained (coding agents that forget you exist after the session) or too heavy (Python runtimes, Node daemons, GBs of RAM). Lingshu is different.
 
-**It learns.** Like Nous Hermes Agent, EdgeCrab maintains persistent memory across sessions, auto-generates reusable skills, and builds a cross-session Honcho user model that gets smarter over time.
+**It learns.** Like Nous Hermes Agent, Lingshu maintains persistent memory across sessions, auto-generates reusable skills, and builds a cross-session Honcho user model that gets smarter over time.
 
-**It's everywhere.** Like OpenClaw, EdgeCrab lives in your channels — Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Mattermost, DingTalk, SMS, Email, Home Assistant, and more. Send it a voice memo on WhatsApp and get a PR back.
+**It's everywhere.** Like OpenClaw, Lingshu lives in your channels — Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Mattermost, DingTalk, SMS, Email, Home Assistant, and more. Send it a voice memo on WhatsApp and get a PR back.
 
-**It's fast and lean.** Unlike Python agents, EdgeCrab ships as a native Rust binary instead of a Python or Node.js runtime stack. Current stripped macOS arm64 release builds land around 49 MB, and security is compiled in — path jails, SSRF guards, command scanners — not runtime patches.
+**It's fast and lean.** Unlike Python agents, Lingshu ships as a native Rust binary instead of a Python or Node.js runtime stack. Current stripped macOS arm64 release builds land around 49 MB, and security is compiled in — path jails, SSRF guards, command scanners — not runtime patches.
 
 **It's extensible.** MCP servers, custom Rust tools, Python/JS sandboxes, sub-agents, Mixture-of-Agents consensus — the full toolkit for heavy-duty automation.
 
-**It's now plugin-native.** Skill plugins inject prompt expertise, tool-server plugins expose external JSON-RPC tools, and script plugins run safe Rhai logic, all from `~/.edgecrab/plugins/` with persisted enable/disable policy.
+**It's now plugin-native.** Skill plugins inject prompt expertise, tool-server plugins expose external JSON-RPC tools, and script plugins run safe Rhai logic, all from `~/.lingshu/plugins/` with persisted enable/disable policy.
 
 ---
 
 ## Quick Start (90 seconds)
 
-### Option A — npm (no Rust required)
+### Option A — cargo
 
 ```bash
-npm install -g edgecrab-cli
-edgecrab update              # channel-aware updater
-edgecrab setup               # interactive wizard — detects API keys, writes config
-edgecrab doctor              # verify health
-edgecrab                     # launch TUI
+cargo install lingshu-cli
+lingshu update --check
+lingshu setup && lingshu doctor && lingshu
 ```
 
-### Option B — pip (no Rust required)
+### Option B — build from source
 
 ```bash
-pip install edgecrab-cli
-# OR: pipx install edgecrab-cli  (isolated install)
-edgecrab update
-edgecrab setup && edgecrab doctor && edgecrab
-```
-
-### Option C — cargo
-
-```bash
-cargo install edgecrab-cli
-edgecrab update --check
-edgecrab setup && edgecrab doctor && edgecrab
-```
-
-### Option D — build from source
-
-```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
+git clone https://github.com/raphaelmansuy/lingshu
+cd lingshu
 cargo build --workspace --release         # ~30 s first build
-./target/release/edgecrab setup
+./target/release/lingshu setup
 ```
 
 ### Guided Setup Output
 
 ```
-EdgeCrab Setup Wizard
+Lingshu Setup Wizard
 ──────────────────────────────────────────────────────────────
 ✓ Detected GitHub Copilot (GITHUB_TOKEN)
 ✓ Detected OpenAI (OPENAI_API_KEY)
@@ -175,27 +152,27 @@ Choose LLM provider:
   ...
 Provider [1]: 1
 
-✓ Config written to ~/.edgecrab/config.yaml
-✓ Created ~/.edgecrab/memories/
-✓ Created ~/.edgecrab/skills/
+✓ Config written to ~/.lingshu/config.yaml
+✓ Created ~/.lingshu/memories/
+✓ Created ~/.lingshu/skills/
 
-Run `edgecrab` to start chatting!
+Run `lingshu` to start chatting!
 ```
 
 ### First Prompts
 
 ```bash
-edgecrab "summarise the git log for today and open PRs"
-edgecrab --model openai/gpt-5 "review this codebase for security issues"
-edgecrab --model ollama/llama3.3 "explain this code offline"
-edgecrab --quiet "count lines in src/**/*.rs"   # pipe-safe, no banner
-edgecrab -C "continue-my-refactor"              # resume named session
-edgecrab -w "explore that perf idea"            # isolated git worktree
+lingshu "summarise the git log for today and open PRs"
+lingshu --model openai/gpt-5 "review this codebase for security issues"
+lingshu --model ollama/llama3.3 "explain this code offline"
+lingshu --quiet "count lines in src/**/*.rs"   # pipe-safe, no banner
+lingshu -C "continue-my-refactor"              # resume named session
+lingshu -w "explore that perf idea"            # isolated git worktree
 ```
 
 ### OpenAI-compatible proxy (Aider, Cline, OpenAI SDK)
 
-Expose EdgeCrab-configured LLM providers to third-party clients — **not** the full agent API
+Expose Lingshu-configured LLM providers to third-party clients — **not** the full agent API
 (distinct from the gateway `api_server` platform):
 
 ```bash

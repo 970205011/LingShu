@@ -1,14 +1,14 @@
 [package]
-name = "edgecrab-cli"
-description = "Interactive TUI CLI for the EdgeCrab agent"
+name = "lingshu-cli"
+description = "Interactive TUI CLI for the Lingshu agent"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-default-run = "edgecrab"
+default-run = "lingshu"
 
 [[bin]]
-name = "edgecrab"
+name = "lingshu"
 path = "src/main.rs"
 
 [features]

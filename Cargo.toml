@@ -1,6 +1,7 @@
 [workspace]
+name = "lingshu"
 resolver = "2"
-default-members = ["crates/edgecrab-cli"]
+default-members = ["crates/lingshu-cli"]
 members = [
     "crates/edgecrab-command-catalog",
     "crates/edgecrab-types",
@@ -12,7 +13,7 @@ members = [
     "crates/edgecrab-lsp",
     "crates/edgecrab-tools",
     "crates/edgecrab-core",
-    "crates/edgecrab-cli",
+    "crates/lingshu-cli",
     "crates/edgecrab-gateway",
     "crates/edgecrab-proxy",
     "crates/edgecrab-acp",
@@ -25,9 +26,9 @@ members = [
 [workspace.package]
 version = "0.10.0"
 edition = "2024"
-rust-version = "1.95.0"
+rust-version = "1.97.0"
 license = "AGPL-3.0-or-later"
-repository = "https://github.com/raphaelmansuy/edgecrab"
+repository = "https://github.com/970205011/LingShu"
 authors = ["Raphael Mansuy"]
 
 [workspace.dependencies]
@@ -42,6 +43,7 @@ edgecrab-cron = { path = "crates/edgecrab-cron", version = "0.10.0" }
 edgecrab-lsp = { path = "crates/edgecrab-lsp", version = "0.10.0" }
 edgecrab-tools = { path = "crates/edgecrab-tools", version = "0.10.0" }
 edgecrab-core = { path = "crates/edgecrab-core", version = "0.10.0" }
+lingshu-cli = { path = "crates/lingshu-cli", version = "0.10.0" }
 edgecrab-gateway = { path = "crates/edgecrab-gateway", version = "0.10.0" }
 edgecrab-proxy = { path = "crates/edgecrab-proxy", version = "0.10.0" }
 edgecrab-acp = { path = "crates/edgecrab-acp", version = "0.10.0" }
