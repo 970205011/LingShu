@@ -25,7 +25,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("\nSession ID: [redacted] (len={})", session_id.len());
 
     // ── 2. List recent sessions ─────────────────────────────────────
-    let sessions = agent.list_sessions(5)?;
+    let sessions = agent.list_sessions(5).await?;
     println!("\nRecent sessions ({}):", sessions.len());
     for s in &sessions {
         println!(
@@ -38,7 +38,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     // ── 3. Search across all sessions ───────────────────────────────
-    let hits = agent.search_sessions("borrow checker", 5)?;
+    let hits = agent.search_sessions("borrow checker", 5).await?;
     println!("\nSearch results ({}):", hits.len());
     for h in &hits {
         println!(

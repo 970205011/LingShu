@@ -382,30 +382,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     section("6. Session store and memory");
     {
-        let db_path = edgecrab_home().join("sessions.db");
-        let db = SdkSession::open(&db_path)?;
+        let db = SdkSession::open_default()?;
 
-        let sessions = db.list_sessions(5)?;
+        let sessions = db.list_sessions(5).await?;
         covered.insert("SdkSession.list_sessions");
         ok(&format!("list_sessions → {} sessions", sessions.len()));
 
-        let hits = db.search_sessions("PONG", 5)?;
+        let hits = db.search_sessions("PONG", 5).await?;
         covered.insert("SdkSession.search_sessions");
         ok(&format!("search_sessions → {} hits", hits.len()));
 
-        let messages = db.get_messages(&run_session_id)?;
+        let messages = db.get_messages(&run_session_id).await?;
         covered.insert("SdkSession.get_messages");
         ok(&format!("get_messages → {} messages", messages.len()));
 
-        db.rename_session(&run_session_id, "Rust SDK E2E")?;
+        db.rename_session(&run_session_id, "Rust SDK E2E").await?;
         covered.insert("SdkSession.rename_session");
         ok("rename_session applied");
 
-        let pruned = db.prune_sessions(36500, None)?;
+        let pruned = db.prune_sessions(36500, None).await?;
         covered.insert("SdkSession.prune_sessions");
         ok(&format!("prune_sessions → {} deleted", pruned));
 
-        let stats = db.stats()?;
+        let stats = db.stats().await?;
         covered.insert("SdkSession.stats");
         ok(&format!(
             "session stats → {} sessions / {} messages",

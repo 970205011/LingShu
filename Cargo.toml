@@ -76,7 +76,6 @@ edgequake-llm = { version = "0.6.25", features = ["bedrock"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
 # Database
-rusqlite = { version = "0.32", features = ["bundled", "functions"] }
 surrealdb = { version = "3.2", default-features = false, features = ["protocol-ws"] }
 
 # CLI / TUI

@@ -19,8 +19,7 @@ fn demo_db() -> Arc<edgecrab_state::SessionDb> {
         root.to_string_lossy().into_owned()
     });
     std::fs::create_dir_all(&home).expect("demo home dir");
-    let path = std::path::Path::new(&home).join("state.db");
-    Arc::new(edgecrab_state::SessionDb::open(&path).expect("open demo state.db"))
+    Arc::new(edgecrab_state::SessionDb::open_default().expect("open demo state.db"))
 }
 
 fn copilot_available() -> bool {
@@ -82,7 +81,7 @@ async fn mock_demo_flow() {
         .await
         .session_id
         .expect("session id after chat");
-    let persisted = db.goals_active(&sid).expect("db goals");
+    let persisted = db.goals_active(&sid).await.expect("db goals");
     assert_eq!(persisted.goal_text.as_deref(), Some(DEMO_GOAL));
 }
 

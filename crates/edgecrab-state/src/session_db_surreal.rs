@@ -1426,6 +1426,7 @@ impl SessionDb {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use edgecrab_types::{Content, Message, Role};
 
     #[test]
     fn test_escape_fts5_query() {

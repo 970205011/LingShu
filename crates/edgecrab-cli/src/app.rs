@@ -19851,6 +19851,9 @@ description = "Demo plugin tool"
             reasoning_tokens: 0,
             estimated_cost_usd: None,
             title: Some(title.into()),
+            handoff_state: None,
+            handoff_platform: None,
+            handoff_error: None,
         }
     }
 

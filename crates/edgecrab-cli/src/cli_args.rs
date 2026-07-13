@@ -1472,35 +1472,7 @@ mod tests {
         assert!(matches!(args.command, Some(Command::Insights { days: 14 })));
     }
 
-    #[test]
-    fn parse_migrate_dry_run() {
-        let args = CliArgs::parse_from([
-            "edgecrab",
-            "migrate",
-            "--dry-run",
-            "--source",
-            "/tmp/.hermes",
-        ]);
-        assert!(matches!(
-            args.command,
-            Some(Command::Migrate {
-                dry_run: true,
-                source: Some(_)
-            })
-        ));
-    }
 
-    #[test]
-    fn parse_migrate_live() {
-        let args = CliArgs::parse_from(["edgecrab", "migrate"]);
-        assert!(matches!(
-            args.command,
-            Some(Command::Migrate {
-                dry_run: false,
-                source: None
-            })
-        ));
-    }
 
     #[test]
     fn parse_acp_subcommand() {

@@ -349,7 +349,7 @@ mod tests {
     #[test]
     fn format_completed_with_summary() {
         let ev = KanbanEvent {
-            id: 1,
+            id: "1".into(),
             task_id: "kb-1".into(),
             kind: "completed".into(),
             payload: Some(r#"{"summary":"Shipped auth refactor"}"#.into()),
@@ -364,7 +364,7 @@ mod tests {
     #[test]
     fn format_gave_up() {
         let ev = KanbanEvent {
-            id: 2,
+            id: "2".into(),
             task_id: "kb-2".into(),
             kind: "gave_up".into(),
             payload: Some(r#"{"error":"spawn failed"}"#.into()),

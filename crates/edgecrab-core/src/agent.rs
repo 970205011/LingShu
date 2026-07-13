@@ -3462,7 +3462,7 @@ def register(ctx):
     #[tokio::test]
     async fn restore_session_reuses_persisted_system_prompt() {
         let tmp = tempfile::tempdir().expect("tempdir");
-        let db = Arc::new(SessionDb::open(&tmp.path().join("sessions.db")).expect("db"));
+        let db = Arc::new(SessionDb::open_default().expect("db"));
         let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
         let session = edgecrab_state::SessionRecord {
             id: "restore-me".into(),
@@ -3483,11 +3483,16 @@ def register(ctx):
             reasoning_tokens: 0,
             estimated_cost_usd: None,
             title: Some("restore".into()),
+            handoff_state: None,
+            handoff_platform: None,
+            handoff_error: None,
         };
-        db.save_session(&session).expect("save session");
-        db.save_message("restore-me", &Message::user("hello"), 1.0)
+        db.save_session(&session).await.expect("save session");
+        db.save_message("restore-me", &Message::user("hello"))
+            .await
             .expect("save user");
-        db.save_message("restore-me", &Message::assistant("hi"), 2.0)
+        db.save_message("restore-me", &Message::assistant("hi"))
+            .await
             .expect("save assistant");
 
         let agent = AgentBuilder::new("mock/model")
@@ -3578,9 +3583,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn goal_set_before_first_chat_avoids_foreign_key_error() {
-        let dir = tempfile::TempDir::new().expect("tempdir");
-        let db_path = dir.path().join("state.db");
-        let db = Arc::new(edgecrab_state::SessionDb::open(&db_path).expect("open db"));
+        let db = Arc::new(edgecrab_state::SessionDb::open_default().expect("open db"));
         let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
@@ -3629,10 +3632,7 @@ def register(ctx):
 
         let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
         let goal_store = Arc::new(InMemoryGoalStore::new());
-        let tmp = tempfile::TempDir::new().expect("tempdir");
-        let db = Arc::new(
-            edgecrab_state::SessionDb::open(&tmp.path().join("sessions.db")).expect("open db"),
-        );
+        let db = Arc::new(edgecrab_state::SessionDb::open_default().expect("open db"));
         let agent = AgentBuilder::new("anthropic/claude-opus-4.6")
             .provider(provider.clone())
             .goal_store(goal_store.clone())
@@ -3707,10 +3707,7 @@ def register(ctx):
         };
 
         let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
-        let tmp = tempfile::TempDir::new().expect("tempdir");
-        let db = Arc::new(
-            edgecrab_state::SessionDb::open(&tmp.path().join("sessions.db")).expect("open db"),
-        );
+        let db = Arc::new(edgecrab_state::SessionDb::open_default().expect("open db"));
         let agent = AgentBuilder::new("anthropic/claude-opus-4.6")
             .provider(provider.clone())
             .state_db(db.clone())
@@ -3749,14 +3746,15 @@ def register(ctx):
             .swap_model(outcome.to_model.clone(), new_provider)
             .await;
         db.update_session_model(&session_id, &outcome.to_model)
+            .await
             .expect("session model update");
         db.record_model_transfer(
             &session_id,
             &outcome.from_model,
             &outcome.to_model,
             &outcome.brief,
-            0.0,
         )
+        .await
         .expect("record transfer");
 
         assert_eq!(outcome.to_model, "anthropic/claude-haiku-4.5");
@@ -3764,6 +3762,7 @@ def register(ctx):
 
         let records = db
             .list_model_transfers(&session_id)
+            .await
             .expect("list transfers");
         assert_eq!(records.len(), 1);
         assert_eq!(records[0].from_model, "anthropic/claude-opus-4.6");

@@ -276,14 +276,12 @@ mod tests {
     // ── Integration tests: real in-memory SessionDb ────────────────────
 
     /// Build a ToolContext backed by an on-disk SessionDb in a temp dir, seeded with sessions.
-    fn ctx_with_db(sessions: &[(&str, &str)]) -> (ToolContext, tempfile::TempDir) {
+    async fn ctx_with_db(sessions: &[(&str, &str)]) -> (ToolContext, tempfile::TempDir) {
         use edgecrab_state::{SessionDb, SessionRecord};
         use edgecrab_types::Message;
         use std::sync::Arc;
 
-        let tmp = tempfile::TempDir::new().expect("temp dir");
-        let db_path = tmp.path().join("state.db");
-        let db = SessionDb::open(&db_path).expect("open DB");
+        let db = SessionDb::open_default().expect("open DB");
 
         for (sid, content) in sessions {
             let record = SessionRecord {
@@ -305,9 +303,13 @@ mod tests {
                 reasoning_tokens: 0,
                 estimated_cost_usd: None,
                 title: Some(format!("Session {sid}")),
+                handoff_state: None,
+                handoff_platform: None,
+                handoff_error: None,
             };
-            db.save_session(&record).expect("save session");
-            db.save_message(sid, &Message::user(content), 1_720_000_001.0)
+            db.save_session(&record).await.expect("save session");
+            db.save_message(sid, &Message::user(content))
+                .await
                 .expect("save message");
         }
         let mut ctx = ToolContext::test_context();
@@ -322,7 +324,7 @@ mod tests {
         let (ctx, _tmp) = ctx_with_db(&[
             ("sess-a", "Rust ownership and borrowing"),
             ("sess-b", "Python asyncio patterns"),
-        ]);
+        ]).await;
         let result = SessionSearchTool
             .execute(json!({}), &ctx)
             .await
@@ -343,7 +345,7 @@ mod tests {
         let (ctx, _tmp) = ctx_with_db(&[
             ("sess-rust", "Rust ownership and borrowing concepts"),
             ("sess-py", "Python asyncio event loop patterns"),
-        ]);
+        ]).await;
         let result = SessionSearchTool
             .execute(json!({"query": "Rust"}), &ctx)
             .await
@@ -362,7 +364,7 @@ mod tests {
     /// FTS query with no matching content → "No results found" message.
     #[tokio::test]
     async fn fts5_search_no_match_returns_no_results_message() {
-        let (ctx, _tmp) = ctx_with_db(&[("sess-x", "completely unrelated content")]);
+        let (ctx, _tmp) = ctx_with_db(&[("sess-x", "completely unrelated content")]).await;
         let result = SessionSearchTool
             .execute(json!({"query": "xyzzy_never_matches"}), &ctx)
             .await
@@ -380,7 +382,7 @@ mod tests {
             ("s1", "first session"),
             ("s2", "second session"),
             ("s3", "third session"),
-        ]);
+        ]).await;
         let result = SessionSearchTool
             .execute(json!({"limit": 1}), &ctx)
             .await
@@ -395,7 +397,7 @@ mod tests {
     /// Whitespace-only query with a real DB → falls back to list mode.
     #[tokio::test]
     async fn whitespace_query_with_db_falls_back_to_list() {
-        let (ctx, _tmp) = ctx_with_db(&[("s1", "some content")]);
+        let (ctx, _tmp) = ctx_with_db(&[("s1", "some content")]).await;
         let result = SessionSearchTool
             .execute(json!({"query": "   "}), &ctx)
             .await
@@ -409,7 +411,7 @@ mod tests {
     /// Empty DB with no sessions → "No sessions found." message.
     #[tokio::test]
     async fn empty_db_list_returns_no_sessions_message() {
-        let (ctx, _tmp) = ctx_with_db(&[]);
+        let (ctx, _tmp) = ctx_with_db(&[]).await;
         let result = SessionSearchTool
             .execute(json!({}), &ctx)
             .await

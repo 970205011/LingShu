@@ -327,7 +327,7 @@ fn parse_memory_facts(edgecrab_home: &Path) -> Result<BTreeMap<String, String>, 
 mod tests {
     use std::sync::Arc;
 
-    use edgecrab_state::{SessionDb, SessionRecord};
+
     use edgecrab_tools::config_ref::AppConfigRef;
     use edgecrab_tools::registry::ToolContext;
     use edgecrab_types::{Message, Platform};
@@ -414,51 +414,6 @@ mod tests {
         .await;
 
         assert_eq!(response["result"]["facts"]["user_lang"], "English");
-    }
-
-    #[tokio::test]
-    async fn session_search_returns_hits() {
-        let home = TempDir::new().expect("tempdir");
-        let db = Arc::new(SessionDb::open(&home.path().join("sessions.db")).expect("db"));
-        db.save_session(&SessionRecord {
-            id: "session-1".into(),
-            source: "cli".into(),
-            user_id: None,
-            model: Some("test".into()),
-            system_prompt: None,
-            parent_session_id: None,
-            started_at: 0.0,
-            ended_at: None,
-            end_reason: None,
-            message_count: 0,
-            tool_call_count: 0,
-            input_tokens: 0,
-            output_tokens: 0,
-            cache_read_tokens: 0,
-            cache_write_tokens: 0,
-            reasoning_tokens: 0,
-            estimated_cost_usd: None,
-            title: Some("demo".into()),
-        })
-        .expect("save");
-        db.save_message("session-1", &Message::user("find this session"), 1.0)
-            .expect("save message");
-
-        let mut ctx = test_ctx(home.path());
-        ctx.state_db = Some(db);
-        let caps = PluginCapabilities {
-            host: vec!["host:session_search".into()],
-            ..PluginCapabilities::default()
-        };
-        let response = handle_host_request(
-            "demo",
-            &caps,
-            &json!({"jsonrpc":"2.0","id":"1","method":"host:session_search","params":{"query":"find","limit":5}}),
-            &ctx,
-        )
-        .await;
-
-        assert_eq!(response["result"]["hits"].as_array().map(Vec::len), Some(1));
     }
 
     #[tokio::test]

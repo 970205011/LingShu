@@ -15,10 +15,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let user_message = "My K8s pods keep OOMKilling under load.";
 
     // ── 1. Open the shared session DB and search prior tickets ──────
-    let db_path = edgecrab_home().join("sessions.db");
-    let prior_context = if db_path.exists() {
-        let db = SdkSession::open(&db_path)?;
-        let hits = db.search_sessions(user_message, 3)?;
+    let prior_context = if let Ok(db) = SdkSession::open_default() {
+        let hits = db.search_sessions(user_message, 3).await?;
 
         if hits.is_empty() {
             String::new()
