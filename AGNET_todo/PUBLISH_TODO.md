@@ -7,30 +7,20 @@
 - [x] lingshu-state v0.10.0
 - [x] lingshu-cron v0.10.0
 - [x] lingshu-command-catalog v0.10.0
+- [x] lingshu-embedding v0.10.0
+- [x] lingshu-tools v0.10.0
+- [x] lingshu-plugins v0.10.0
+- [x] lingshu-lsp v0.10.0
+- [x] lingshu-core v0.10.0
+- [x] lingshu-gateway v0.10.0
+- [x] lingshu-proxy v0.10.0
+- [x] lingshu-acp v0.10.0
+- [x] lingshu-sdk-core v0.10.0
+- [x] lingshu-sdk-macros v0.10.0
+- [x] lingshu-sdk v0.10.0
+- [x] lingshu-cli v0.10.0
 
-## ⏳ 待发布（crates.io 限流中，等待 2026-07-13 10:53:24 GMT 后重试）
-
-### 第二批（依赖基础包）
-- [ ] lingshu-embedding
-- [ ] lingshu-tools
-- [ ] lingshu-plugins
-- [ ] lingshu-lsp
-
-### 第三批（核心包）
-- [ ] lingshu-core
-
-### 第四批（网关/代理）
-- [ ] lingshu-gateway
-- [ ] lingshu-proxy
-- [ ] lingshu-acp
-
-### 第五批（SDK）
-- [ ] lingshu-sdk-core
-- [ ] lingshu-sdk-macros
-- [ ] lingshu-sdk
-
-### 第六批（CLI）
-- [ ] lingshu-cli
+## 🎉 全部发布完成！
 
 ## 🚀 发布命令
 

@@ -1,71 +1,38 @@
 # lingshu-state
 
-> **Why this crate?** An agent without memory forgets everything the moment you close your  
-> terminal. `lingshu-state` gives Lingshu a durable, searchable brain: SQLite WAL for  
-> sessions, FTS5 for instant full-text search across your entire conversation history, plus  
-> a config manager, memory store, and skill store — all behind a clean async API.
+> **为什么需要这个 crate？** 没有记忆的 Agent，在你关闭终端的那一刻就会忘记一切。`lingshu-state` 为 Lingshu 提供了一个持久化、可搜索的大脑：用于在全部对话历史中即时全文检索，外加配置管理器、记忆存储和技能存储。
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+[Lingshu](https://www.lingshu.com) 的组成部分 —— Rust 超级 Agent。
 
 ---
 
-## What's inside
+## 内部结构
 
-| Store | Purpose | Key type |
-|-------|---------|---------|
-| `SessionDb` | Save / resume / search conversations | `Session`, `SessionMessage` |
-| `ConfigManager` | Read & write `~/.lingshu/config.yaml` | `AppConfig` |
-| `MemoryStore` | Persistent agent memories (MEMORY.md) | `MemoryEntry` |
-| `SkillStore` | Install / list / remove skills | `Skill` |
+| 存储 | 用途 | 关键类型 |
+|------|------|---------|
+| `SessionDb` | 保存 / 恢复 / 搜索对话 | `Session`, `SessionMessage` |
+| `ConfigManager` | 读写 `~/.lingshu/config.yaml` | `AppConfig` |
+| `MemoryStore` | 持久化 Agent 记忆（MEMORY.md） | `MemoryEntry` |
+| `SkillStore` | 安装 / 列出 / 移除技能 | `Skill` |
 
-## Add to your crate
+## 添加到你的 crate
 
 ```toml
 [dependencies]
 lingshu-state = { path = "../lingshu-state" }
 ```
 
-## Quick start
-
-```rust
-use lingshu_state::SessionDb;
-
-// Open (or create) the session database
-let db = SessionDb::open("~/.lingshu/sessions.db").await?;
-
-// Save a session after a conversation
-db.save_session(&session).await?;
-
-// Resume a previous session by ID
-let messages = db.get_messages(&session_id).await?;
-
-// Full-text search across all sessions (FTS5)
-let hits = db.search_sessions("refactor the auth module").await?;
-for hit in hits {
-    println!("{} — {}", hit.session_id, hit.snippet);
-}
-```
-
-## Storage layout
+## 存储布局
 
 ```
 ~/.lingshu/
-├── sessions.db        # SQLite WAL + FTS5 (sessions, messages)
-├── config.yaml        # User config (managed by ConfigManager)
+├── sessions.db        # SQLite WAL + FTS5（会话、消息）
+├── config.yaml        # 用户配置（由 ConfigManager 管理）
 ├── memories/
-│   ├── MEMORY.md      # Agent's long-term episodic memory
-│   └── USER.md        # User profile facts
-└── skills/            # Installed skill markdown files
+│   ├── MEMORY.md      # Agent 的长期情景记忆
+│   └── USER.md        # 用户画像事实
+└── skills/            # 已安装的技能 markdown 文件
     └── my-skill.md
 ```
 
-## Design notes
-
-- **WAL mode** keeps reads non-blocking while writes are in progress.
-- **FTS5** index is updated on every `save_session` call — no manual sync needed.
-- **`~/.lingshu/`** path is overridable via the `LINGSHU_HOME` env var for profiles and tests.
-- All async functions are `tokio`-compatible.
-
 ---
-
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
