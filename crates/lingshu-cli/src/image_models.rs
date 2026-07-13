@@ -2,9 +2,9 @@
 //!
 //! WHY a dedicated module: `generate_image`, `/image_model`, and persisted
 //! config must agree on provider aliases and the available provider/model
-//! combinations exposed by `edgequake-llm`.
+//! combinations exposed by `lingshu-llm`.
 
-use edgequake_llm::{FalImageGen, GeminiImageGenProvider, ImageGenProvider, VertexAIImageGen};
+use lingshu_llm::{FalImageGen, GeminiImageGenProvider, ImageGenProvider, VertexAIImageGen};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageModelOption {
@@ -45,33 +45,33 @@ pub fn available_image_model_options() -> Vec<ImageModelOption> {
     append_provider_models(
         &mut options,
         "gemini",
-        "Google Gemini image via edgequake-llm",
+        "Google Gemini image via lingshu-llm",
         GeminiImageGenProvider::new("test-key").available_models(),
     );
     append_provider_models(
         &mut options,
         "vertexai",
-        "Vertex AI Gemini image via edgequake-llm",
+        "Vertex AI Gemini image via lingshu-llm",
         GeminiImageGenProvider::vertex_ai("test-project", "us-central1", "token")
             .available_models(),
     );
     append_provider_models(
         &mut options,
         "imagen",
-        "Vertex Imagen via edgequake-llm",
+        "Vertex Imagen via lingshu-llm",
         VertexAIImageGen::new("test-project", "us-central1", "token").available_models(),
     );
     append_provider_models(
         &mut options,
         "fal",
-        "FAL image generation via edgequake-llm",
+        "FAL image generation via lingshu-llm",
         FalImageGen::new("test-key").available_models(),
     );
     options.push(ImageModelOption {
         selection_spec: "openai/dall-e-3".into(),
         provider: "openai".into(),
         model: "dall-e-3".into(),
-        detail: "Legacy OpenAI fallback outside edgequake-llm".into(),
+        detail: "Legacy OpenAI fallback outside lingshu-llm".into(),
     });
 
     options.sort_by(|left, right| {

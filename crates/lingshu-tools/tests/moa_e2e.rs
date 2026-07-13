@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use lingshu_tools::{AppConfigRef, ToolContext, ToolRegistry};
 use lingshu_types::Platform;
-use edgequake_llm::traits::{ChatMessage, CompletionOptions};
+use lingshu_llm::traits::{ChatMessage, CompletionOptions};
 use serde_json::json;
 use tokio_util::sync::CancellationToken;
 
@@ -16,7 +16,7 @@ fn copilot_available() -> bool {
             .unwrap_or(false)
 }
 
-fn live_tool_context(provider: Arc<dyn edgequake_llm::LLMProvider>) -> ToolContext {
+fn live_tool_context(provider: Arc<dyn lingshu_llm::LLMProvider>) -> ToolContext {
     ToolContext {
         task_id: "moa-e2e".into(),
         cwd: std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),

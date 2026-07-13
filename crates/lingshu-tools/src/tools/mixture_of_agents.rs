@@ -30,7 +30,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use lingshu_types::{ToolError, ToolSchema};
-use edgequake_llm::traits::{CacheControl, ChatMessage, CompletionOptions};
+use lingshu_llm::types::{ChatMessage, CompletionOptions};
 
 use crate::registry::{ToolContext, ToolHandler};
 use crate::vision_models::{
@@ -185,7 +185,7 @@ const AGGREGATOR_TEMPERATURE: f32 = 0.4;
 const MIN_SUCCESSFUL_REFERENCES: usize = 1;
 
 /// Maximum tokens per reference model response.
-const REFERENCE_MAX_TOKENS: usize = 8192;
+const REFERENCE_MAX_TOKENS: u32 = 8192;
 
 /// Aggregator system prompt from the research paper.
 const AGGREGATOR_SYSTEM_PROMPT: &str = "You have been provided with a set of responses from \
@@ -254,9 +254,9 @@ fn build_provider_request(
 }
 
 fn provider_for_request(
-    active_provider: &Arc<dyn edgequake_llm::LLMProvider>,
+    active_provider: &Arc<dyn lingshu_llm::LLMProvider>,
     request: &ProviderRequest,
-) -> Result<Arc<dyn edgequake_llm::LLMProvider>, String> {
+) -> Result<Arc<dyn lingshu_llm::LLMProvider>, String> {
     if request.reuse_active {
         return Ok(Arc::clone(active_provider));
     }
@@ -414,8 +414,7 @@ async fn run_aggregator_with_fallbacks(
                 }
             };
 
-        let mut agg_system_msg = ChatMessage::system(request.aggregator_system);
-        agg_system_msg.cache_control = Some(CacheControl::ephemeral());
+        let agg_system_msg = ChatMessage::system(request.aggregator_system);
 
         let agg_messages = vec![agg_system_msg, ChatMessage::user(request.prompt)];
         let agg_options = CompletionOptions {
@@ -456,7 +455,7 @@ async fn run_aggregator_with_fallbacks(
 }
 
 struct AggregatorRunRequest<'a> {
-    active_provider: &'a Arc<dyn edgequake_llm::LLMProvider>,
+    active_provider: &'a Arc<dyn lingshu_llm::LLMProvider>,
     requested_aggregator_model: &'a str,
     active_provider_name: &'a str,
     active_model: &'a str,

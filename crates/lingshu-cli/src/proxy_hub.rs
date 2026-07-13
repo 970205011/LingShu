@@ -2,7 +2,7 @@
 
 use anyhow::{Context, Result};
 use lingshu_core::ProxyConfig;
-use lingshu_proxy::{
+use lingshu_llm::{
     ALL_RECIPES, AuthProbe, BuiltinRecipe, ClientSnippet, apply_recipe, auth_probe_message,
     builtin_upstream_catalog_lines, client_snippet, format_upstream_status_table, probe_oauth_auth,
     resolve_recipe,

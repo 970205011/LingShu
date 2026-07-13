@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use tokio_tungstenite::tungstenite::Message;
 
 use lingshu_types::{ToolError, ToolSchema};
-use edgequake_llm::traits::{ChatMessage, ImageData};
+use lingshu_llm::types::{ChatMessage, ImageData};
 
 use crate::registry::{ToolContext, ToolHandler};
 use crate::tool_progress_tail::{
@@ -2039,7 +2039,7 @@ async fn summarize_snapshot(
     snapshot: &str,
     full: bool,
     user_task: Option<&str>,
-    provider: &Option<Arc<dyn edgequake_llm::LLMProvider>>,
+    provider: &Option<Arc<dyn lingshu_llm::LLMProvider>>,
 ) -> String {
     // ── full=true: hard cap, no LLM, tell agent to scroll for more ──────────
     if full {
@@ -2092,7 +2092,7 @@ async fn summarize_snapshot(
     );
 
     let msg = ChatMessage::user(prompt);
-    let options = edgequake_llm::traits::CompletionOptions {
+    let options = lingshu_llm::types::CompletionOptions {
         temperature: Some(0.1),
         max_tokens: Some(1500),
         ..Default::default()

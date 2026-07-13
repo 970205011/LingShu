@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -200,10 +200,10 @@ pub async fn describe_profile(
         skill_names.len()
     );
     let messages = vec![
-        edgequake_llm::ChatMessage::system(SYSTEM_PROMPT),
-        edgequake_llm::ChatMessage::user(&user),
+        lingshu_llm::ChatMessage::system(SYSTEM_PROMPT),
+        lingshu_llm::ChatMessage::user(&user),
     ];
-    let options = edgequake_llm::CompletionOptions {
+    let options = lingshu_llm::CompletionOptions {
         max_tokens: Some(describer_cfg.max_tokens as usize),
         temperature: Some(0.3),
         ..Default::default()

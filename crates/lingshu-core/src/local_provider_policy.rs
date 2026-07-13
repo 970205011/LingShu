@@ -10,7 +10,7 @@
 //! - **`reasoning_effort: none`** always on tool turns (reasoning burns the completion budget).
 //! - **`tool_choice: required`** when tools are present (model must emit tool JSON, not prose).
 
-use edgequake_llm::{CompletionOptions, LlmError, ToolChoice, LLMProvider};
+use lingshu_llm::{CompletionOptions, LlmError, ToolChoice, LLMProvider};
 
 /// Default HTTP timeout for LM Studio chat/completions (seconds).
 pub const DEFAULT_LOCAL_HTTP_TIMEOUT_SECS: u64 = 600;
@@ -599,24 +599,24 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
         async fn chat(
             &self,
-            messages: &[edgequake_llm::ChatMessage],
+            messages: &[lingshu_llm::ChatMessage],
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(
                 messages
                     .last()
                     .map(|message| message.content.as_str())

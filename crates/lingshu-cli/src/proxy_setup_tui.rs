@@ -6,7 +6,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::ListItem;
 
-use lingshu_proxy::{ALL_RECIPES, AuthProbe, BuiltinRecipe, probe_oauth_auth};
+use lingshu_llm::{ALL_RECIPES, AuthProbe, BuiltinRecipe, probe_oauth_auth};
 
 use crate::proxy_cmd::ProxySession;
 use crate::proxy_hub::{self, PROXY_ACCENT};
@@ -138,7 +138,7 @@ impl ProxySetupTui {
     pub fn selected_recipe(&self) -> &'static BuiltinRecipe {
         ALL_RECIPES
             .get(self.list_cursor)
-            .unwrap_or(&lingshu_proxy::RECIPE_XAI)
+            .unwrap_or(&lingshu_llm::RECIPE_XAI)
     }
 
     pub fn detail_lines(&self) -> Vec<Line<'static>> {

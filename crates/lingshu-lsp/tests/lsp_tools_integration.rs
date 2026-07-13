@@ -6,7 +6,7 @@ use lingshu_lsp::EdgecrabLspGate;
 use lingshu_tools::config_ref::LspServerConfigRef;
 use lingshu_tools::{ToolContext, ToolRegistry};
 use lingshu_types::Platform;
-use edgequake_llm::{LLMProvider, MockProvider};
+use lingshu_llm::{LLMProvider, MockProvider};
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tokio::time::sleep;

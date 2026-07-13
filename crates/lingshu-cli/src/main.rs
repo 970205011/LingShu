@@ -109,7 +109,7 @@ use anyhow::{Context, anyhow};
 use async_trait::async_trait;
 use clap::{CommandFactory, Parser};
 use lingshu_plugins::{discover_plugins, invoke_hermes_cli_command};
-use edgequake_llm::{
+use lingshu_llm::{
     ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
 };
 use shell_words::split as shell_split;
@@ -145,17 +145,17 @@ use runtime::{
 ///       ↓ fails
 ///   MockProvider                        ← fallback for dev/test
 /// ```
-pub(crate) fn create_provider(model: &str) -> anyhow::Result<Arc<dyn edgequake_llm::LLMProvider>> {
+pub(crate) fn create_provider(model: &str) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
     create_provider_inner(model)
 }
 
 pub(crate) async fn create_provider_async(
     model: &str,
-) -> anyhow::Result<Arc<dyn edgequake_llm::LLMProvider>> {
+) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
     let normalized_model = model.trim().to_ascii_lowercase();
     if normalized_model == "mock" || normalized_model.starts_with("mock/") {
         tracing::info!(model, "using explicit mock provider");
-        return Ok(Arc::new(edgequake_llm::MockProvider::new()));
+        return Ok(Arc::new(lingshu_llm::MockProvider::new()));
     }
 
     if let Some((provider_name, model_name)) = explicit_provider_request(model) {
@@ -210,7 +210,7 @@ pub(crate) async fn create_provider_with_config_async(
     model: &str,
     base_url: Option<&str>,
     api_key_env: Option<&str>,
-) -> anyhow::Result<Arc<dyn edgequake_llm::LLMProvider>> {
+) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
     tracing::debug!(model = model, base_url = ?base_url, api_key_env = ?api_key_env, "create_provider_with_config_async called");
     
     apply_provider_config_env(model, base_url, api_key_env);
@@ -218,10 +218,10 @@ pub(crate) async fn create_provider_with_config_async(
     create_provider_async(model).await
 }
 
-fn create_provider_inner(model: &str) -> anyhow::Result<Arc<dyn edgequake_llm::LLMProvider>> {
+fn create_provider_inner(model: &str) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
     let normalized_model = model.trim().to_ascii_lowercase();
     if normalized_model == "mock" || normalized_model.starts_with("mock/") {
-        return Ok(Arc::new(edgequake_llm::MockProvider::new()));
+        return Ok(Arc::new(lingshu_llm::MockProvider::new()));
     }
 
     if let Some((provider_name, model_name)) = explicit_provider_request(model) {
@@ -231,12 +231,12 @@ fn create_provider_inner(model: &str) -> anyhow::Result<Arc<dyn edgequake_llm::L
 
     // Fallback: environment auto-detection (only reached when no explicit
     // "provider/model" syntax was used).
-    if let Ok((llm, _embedding)) = edgequake_llm::ProviderFactory::from_env() {
+    if let Ok((llm, _embedding)) = lingshu_llm::ProviderFactory::from_env() {
         return Ok(llm);
     }
 
     tracing::warn!("no provider configured, falling back to mock");
-    Ok(Arc::new(edgequake_llm::MockProvider::new()))
+    Ok(Arc::new(lingshu_llm::MockProvider::new()))
 }
 
 fn explicit_provider_request(model: &str) -> Option<(&str, &str)> {
@@ -250,11 +250,11 @@ async fn prepare_super_grok_oauth_env() -> anyhow::Result<()> {
     {
         return Ok(());
     }
-    let auth_path = lingshu_proxy::auth_path_for_provider(lingshu_proxy::XAI_OAUTH_PROVIDER);
-    let (bearer, base_url) = lingshu_proxy::resolve_xai_credentials_async(
+    let auth_path = lingshu_llm::auth_path_for_provider(lingshu_llm::XAI_OAUTH_PROVIDER);
+    let (bearer, base_url) = lingshu_llm::resolve_xai_credentials_async(
         &auth_path,
-        lingshu_proxy::XAI_OAUTH_PROVIDER,
-        lingshu_proxy::DEFAULT_XAI_API,
+        lingshu_llm::XAI_OAUTH_PROVIDER,
+        lingshu_llm::DEFAULT_XAI_API,
         0,
         false,
     )
@@ -280,7 +280,7 @@ async fn prepare_super_grok_oauth_env() -> anyhow::Result<()> {
 fn create_explicit_provider(
     provider_name: &str,
     model_name: &str,
-) -> anyhow::Result<Arc<dyn edgequake_llm::LLMProvider>> {
+) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
     let provider = create_explicit_provider_raw(provider_name, model_name)?;
     Ok(OAuthRefreshingProvider::wrap_if_needed(
         provider_name,
@@ -292,10 +292,10 @@ fn create_explicit_provider(
 fn create_explicit_provider_raw(
     provider_name: &str,
     model_name: &str,
-) -> anyhow::Result<Arc<dyn edgequake_llm::LLMProvider>> {
+) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
     if provider_name == "openai-codex" {
         lingshu_core::oauth::prepare_openai_codex_compatible_env();
-        return edgequake_llm::ProviderFactory::create_llm_provider(
+        return lingshu_llm::ProviderFactory::create_llm_provider(
             "openai-compatible",
             model_name,
         )
@@ -335,7 +335,7 @@ fn create_explicit_provider_raw(
     })
 }
 
-fn oauth_error_needs_refresh(err: &edgequake_llm::LlmError) -> bool {
+fn oauth_error_needs_refresh(err: &lingshu_llm::LlmError) -> bool {
     let msg = err.to_string().to_ascii_lowercase();
     msg.contains("401")
         || msg.contains("unauthorized")
@@ -366,13 +366,13 @@ impl OAuthRefreshingProvider {
         }
     }
 
-    async fn refresh_oauth_token(&self) -> Result<(), edgequake_llm::LlmError> {
+    async fn refresh_oauth_token(&self) -> Result<(), lingshu_llm::LlmError> {
         match self.provider_name.as_str() {
             "anthropic" => {
                 let token = lingshu_core::oauth::refresh_anthropic_from_store()
                     .await
                     .map_err(|e| {
-                        edgequake_llm::LlmError::AuthError(format!(
+                        lingshu_llm::LlmError::AuthError(format!(
                             "re-login required: /login claude-pro ({e})"
                         ))
                     })?;
@@ -384,7 +384,7 @@ impl OAuthRefreshingProvider {
                 let token = lingshu_core::oauth::refresh_codex_from_store()
                     .await
                     .map_err(|e| {
-                        edgequake_llm::LlmError::AuthError(format!(
+                        lingshu_llm::LlmError::AuthError(format!(
                             "re-login required: /login chatgpt-pro ({e})"
                         ))
                     })?;
@@ -400,9 +400,9 @@ impl OAuthRefreshingProvider {
         }
     }
 
-    fn rebuild_inner(&self) -> Result<Arc<dyn LLMProvider>, edgequake_llm::LlmError> {
+    fn rebuild_inner(&self) -> Result<Arc<dyn LLMProvider>, lingshu_llm::LlmError> {
         create_explicit_provider_raw(&self.provider_name, &self.model_name)
-            .map_err(|e| edgequake_llm::LlmError::ProviderError(e.to_string()))
+            .map_err(|e| lingshu_llm::LlmError::ProviderError(e.to_string()))
     }
 }
 
@@ -420,7 +420,7 @@ impl LLMProvider for OAuthRefreshingProvider {
         self.inner.max_context_length()
     }
 
-    async fn complete(&self, prompt: &str) -> edgequake_llm::Result<LLMResponse> {
+    async fn complete(&self, prompt: &str) -> lingshu_llm::Result<LLMResponse> {
         match self.inner.complete(prompt).await {
             Ok(ok) => Ok(ok),
             Err(err) if oauth_error_needs_refresh(&err) => {
@@ -436,7 +436,7 @@ impl LLMProvider for OAuthRefreshingProvider {
         &self,
         prompt: &str,
         options: &CompletionOptions,
-    ) -> edgequake_llm::Result<LLMResponse> {
+    ) -> lingshu_llm::Result<LLMResponse> {
         match self.inner.complete_with_options(prompt, options).await {
             Ok(ok) => Ok(ok),
             Err(err) if oauth_error_needs_refresh(&err) => {
@@ -452,7 +452,7 @@ impl LLMProvider for OAuthRefreshingProvider {
         &self,
         messages: &[ChatMessage],
         options: Option<&CompletionOptions>,
-    ) -> edgequake_llm::Result<LLMResponse> {
+    ) -> lingshu_llm::Result<LLMResponse> {
         match self.inner.chat(messages, options).await {
             Ok(ok) => Ok(ok),
             Err(err) if oauth_error_needs_refresh(&err) => {
@@ -470,7 +470,7 @@ impl LLMProvider for OAuthRefreshingProvider {
         tools: &[ToolDefinition],
         tool_choice: Option<ToolChoice>,
         options: Option<&CompletionOptions>,
-    ) -> edgequake_llm::Result<LLMResponse> {
+    ) -> lingshu_llm::Result<LLMResponse> {
         match self
             .inner
             .chat_with_tools(messages, tools, tool_choice.clone(), options)

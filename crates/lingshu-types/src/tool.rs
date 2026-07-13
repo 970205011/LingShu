@@ -27,35 +27,22 @@ impl ToolCall {
     pub fn parsed_args(&self) -> std::result::Result<serde_json::Value, serde_json::Error> {
         serde_json::from_str(&self.function.arguments)
     }
+}
 
-    /// Convert from edgequake-llm's ToolCall into our internal type.
-    ///
-    /// WHY a manual conversion: edgequake-llm uses `call_type` while we
-    /// use `r#type` (matching OpenAI's raw JSON key). Both represent the
-    /// same concept so this is a straightforward field rename.
-    pub fn from_llm(tc: &edgequake_llm::ToolCall) -> Self {
+impl ToolCall {
+    /// Build a ToolCall from the standard OpenAI-style components.
+    pub fn from_openai_parts(id: String, r#type: String, name: String, arguments: String) -> Self {
         Self {
-            id: tc.id.clone(),
-            r#type: tc.call_type.clone(),
-            function: FunctionCall {
-                name: tc.function.name.clone(),
-                arguments: tc.function.arguments.clone(),
-            },
-            thought_signature: tc.thought_signature.clone(),
+            id,
+            r#type,
+            function: FunctionCall { name, arguments },
+            thought_signature: None,
         }
     }
 
-    /// Convert to edgequake-llm's ToolCall for ChatMessage construction.
-    pub fn to_llm(&self) -> edgequake_llm::ToolCall {
-        edgequake_llm::ToolCall {
-            id: self.id.clone(),
-            call_type: self.r#type.clone(),
-            function: edgequake_llm::FunctionCall {
-                name: self.function.name.clone(),
-                arguments: self.function.arguments.clone(),
-            },
-            thought_signature: self.thought_signature.clone(),
-        }
+    /// Export as OpenAI-style components.
+    pub fn into_openai_parts(self) -> (String, String, String, String) {
+        (self.id, self.r#type, self.function.name, self.function.arguments)
     }
 }
 

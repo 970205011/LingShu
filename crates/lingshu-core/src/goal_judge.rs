@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 use crate::config::GoalJudgeConfig;
 use crate::goals::GoalState;
@@ -117,10 +117,10 @@ pub async fn run_goal_judge(
 
     let max_tokens = judge_cfg.max_tokens.max(1) as usize;
     let messages = vec![
-        edgequake_llm::ChatMessage::system(JUDGE_SYSTEM_PROMPT),
-        edgequake_llm::ChatMessage::user(&user_prompt),
+        lingshu_llm::ChatMessage::system(JUDGE_SYSTEM_PROMPT),
+        lingshu_llm::ChatMessage::user(&user_prompt),
     ];
-    let options = edgequake_llm::CompletionOptions {
+    let options = lingshu_llm::CompletionOptions {
         max_tokens: Some(max_tokens),
         temperature: Some(0.0),
         ..Default::default()

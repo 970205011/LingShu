@@ -49,5 +49,5 @@ md5 = "0.7"
 tokio = { workspace = true }
 tower = { version = "0.5", features = ["util"] }
 tempfile = { workspace = true }
-edgequake-llm = { workspace = true }
+lingshu-llm = { workspace = true }
 serial_test = "3"

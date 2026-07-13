@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use lingshu_state::{KanbanDb, KanbanDecomposeChild, KanbanStatus, kanban_db_path_for_board, list_board_slugs};
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -203,10 +203,10 @@ pub(crate) async fn decompose_task(
         ctx.default_assignee,
     );
     let messages = vec![
-        edgequake_llm::ChatMessage::system(SYSTEM_PROMPT),
-        edgequake_llm::ChatMessage::user(&user),
+        lingshu_llm::ChatMessage::system(SYSTEM_PROMPT),
+        lingshu_llm::ChatMessage::user(&user),
     ];
-    let options = edgequake_llm::CompletionOptions {
+    let options = lingshu_llm::CompletionOptions {
         max_tokens: Some(decomposer_cfg.max_tokens as usize),
         temperature: Some(0.3),
         ..Default::default()

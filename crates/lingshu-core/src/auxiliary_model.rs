@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 /// Resolve `(provider, model_string)` for a side-task LLM call.
 ///
@@ -49,7 +49,7 @@ pub fn resolve_side_task_provider_and_model(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use edgequake_llm::MockProvider;
+    use lingshu_llm::MockProvider;
 
     #[test]
     fn falls_back_to_main_when_no_override() {

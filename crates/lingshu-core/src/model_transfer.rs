@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use lingshu_types::Message;
-use edgequake_llm::{ChatMessage, LLMProvider};
+use lingshu_llm::{ChatMessage, LLMProvider};
 
 use crate::compression::{
     CompressionParams, check_compression_status_for_estimate, compress_with_llm, estimate_tokens,
@@ -541,7 +541,7 @@ impl ModelTransferOrchestrator {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use edgequake_llm::MockProvider;
+    use lingshu_llm::MockProvider;
 
     fn sample_messages(count: usize) -> Vec<Message> {
         (0..count)

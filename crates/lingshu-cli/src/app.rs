@@ -137,7 +137,7 @@ use lingshu_tools::tools::transcribe::TranscribeAudioTool;
 use lingshu_tools::tools::tts::{TextToSpeechTool, sanitize_text_for_tts};
 use lingshu_tools::{AppConfigRef, ToolContext};
 #[cfg(test)]
-use edgequake_llm::ProviderFactory;
+use lingshu_llm::ProviderFactory;
 use tokio_util::sync::CancellationToken;
 
 mod approval_overlay;
@@ -17523,7 +17523,7 @@ impl App {
     }
 
     fn handle_copilot_auth(&mut self) {
-        use edgequake_llm::providers::vscode::token::TokenManager;
+        use lingshu_llm::providers::vscode::token::TokenManager;
         self.push_output("Checking for GitHub Copilot token...", OutputRole::System);
         let result = self.rt_handle.block_on(async {
             let manager = TokenManager::new()?;
@@ -19751,8 +19751,8 @@ mod tests {
     }
 
     fn mock_agent() -> Arc<lingshu_core::Agent> {
-        let provider: Arc<dyn edgequake_llm::LLMProvider> =
-            Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn lingshu_llm::LLMProvider> =
+            Arc::new(lingshu_llm::MockProvider::new());
         Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
@@ -19763,8 +19763,8 @@ mod tests {
     }
 
     fn mock_agent_with_state_db(db: Arc<lingshu_state::SessionDb>) -> Arc<lingshu_core::Agent> {
-        let provider: Arc<dyn edgequake_llm::LLMProvider> =
-            Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn lingshu_llm::LLMProvider> =
+            Arc::new(lingshu_llm::MockProvider::new());
         Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
@@ -20410,9 +20410,9 @@ description = "Demo plugin tool"
 
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
-        let provider = Arc::new(edgequake_llm::MockProvider::new());
+        let provider = Arc::new(lingshu_llm::MockProvider::new());
         rt.block_on(provider.add_response("A".repeat(160)));
-        let provider_dyn: Arc<dyn edgequake_llm::LLMProvider> = provider.clone();
+        let provider_dyn: Arc<dyn lingshu_llm::LLMProvider> = provider.clone();
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
@@ -20483,8 +20483,8 @@ description = "Demo plugin tool"
     #[tokio::test]
     #[ignore] // Skip - fragile due to runtime/session state pollution
     async fn background_prompt_uses_isolated_session() {
-        let provider: Arc<dyn edgequake_llm::LLMProvider> =
-            Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn lingshu_llm::LLMProvider> =
+            Arc::new(lingshu_llm::MockProvider::new());
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
@@ -20523,11 +20523,11 @@ description = "Demo plugin tool"
     #[tokio::test]
     #[ignore] // Skip - fragile due to conversation history state pollution
     async fn btw_works_without_existing_conversation_history() {
-        let provider = Arc::new(edgequake_llm::MockProvider::new());
+        let provider = Arc::new(lingshu_llm::MockProvider::new());
         provider
             .add_response("Short side-answer from isolated context.")
             .await;
-        let provider_dyn: Arc<dyn edgequake_llm::LLMProvider> = provider.clone();
+        let provider_dyn: Arc<dyn lingshu_llm::LLMProvider> = provider.clone();
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
@@ -22543,8 +22543,8 @@ kind = "skill"
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
         let mut app = App::new();
-        let provider: Arc<dyn edgequake_llm::LLMProvider> =
-            Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn lingshu_llm::LLMProvider> =
+            Arc::new(lingshu_llm::MockProvider::new());
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("copilot/gpt-5-mini")
                 .provider(provider)

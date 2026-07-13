@@ -101,20 +101,20 @@ pub fn last_computer_use_disk_capture_index(messages: &[Message]) -> Option<usiz
 }
 
 /// Legacy inline base64 images stored in `Content::Parts` (pre path-only captures).
-pub fn legacy_inline_tool_images(content: &Content) -> Option<Vec<edgequake_llm::ImageData>> {
+pub fn legacy_inline_tool_images(content: &Content) -> Option<Vec<lingshu_llm::ImageData>> {
     let Content::Parts(parts) = content else {
         return None;
     };
-    let images: Vec<edgequake_llm::ImageData> = parts
+    let images: Vec<lingshu_llm::ImageData> = parts
         .iter()
         .filter_map(|p| match p {
             ContentPart::ImageUrl { image_url } => {
                 let url = &image_url.url;
                 url.strip_prefix("data:image/png;base64,")
-                    .map(|b64| edgequake_llm::ImageData::new(b64, "image/png"))
+                    .map(|b64| lingshu_llm::ImageData::new(b64, "image/png"))
                     .or_else(|| {
                         url.strip_prefix("data:image/jpeg;base64,")
-                            .map(|b64| edgequake_llm::ImageData::new(b64, "image/jpeg"))
+                            .map(|b64| lingshu_llm::ImageData::new(b64, "image/jpeg"))
                     })
             }
             _ => None,
@@ -129,7 +129,7 @@ pub fn legacy_inline_tool_images(content: &Content) -> Option<Vec<edgequake_llm:
 
 /// Read disk capture and attach as base64 on the API tool message (session stays path-only).
 pub fn attach_disk_capture_to_tool_message(
-    chat_msg: &mut edgequake_llm::ChatMessage,
+    chat_msg: &mut lingshu_llm::ChatMessage,
     raw_json: &str,
 ) -> bool {
     use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -141,13 +141,13 @@ pub fn attach_disk_capture_to_tool_message(
         return false;
     };
     let b64 = STANDARD.encode(bytes);
-    chat_msg.images = Some(vec![edgequake_llm::ImageData::new(b64, mime)]);
+    chat_msg.images = Some(vec![lingshu_llm::ImageData::new(b64, mime)]);
     true
 }
 
 /// Apply multimodal parts to a provider tool message (inline legacy + optional disk attach).
 pub fn enrich_tool_chat_message(
-    chat_msg: &mut edgequake_llm::ChatMessage,
+    chat_msg: &mut lingshu_llm::ChatMessage,
     message: &Message,
     attach_computer_use_disk: bool,
     is_latest_disk_capture: bool,
@@ -174,12 +174,12 @@ pub fn enrich_tool_chat_message(
 ///
 /// Returns true when at least one tool message was downgraded.
 pub fn downgrade_tool_images_in_chat_messages(
-    messages: &mut [edgequake_llm::ChatMessage],
+    messages: &mut [lingshu_llm::ChatMessage],
     record_downgrade: Option<(&str, &str, &mut HashSet<ProviderModelKey>)>,
 ) -> bool {
     let mut changed = false;
     for msg in messages.iter_mut() {
-        if msg.role != edgequake_llm::ChatRole::Tool {
+        if msg.role != lingshu_llm::ChatRole::Tool {
             continue;
         }
         if msg.images.as_ref().is_some_and(|imgs| !imgs.is_empty()) {
@@ -260,8 +260,8 @@ mod tests {
 
     #[test]
     fn downgrade_strips_tool_images() {
-        let mut msgs = vec![edgequake_llm::ChatMessage::tool_result("id", "summary")];
-        msgs[0].images = Some(vec![edgequake_llm::ImageData::new("abc", "image/png")]);
+        let mut msgs = vec![lingshu_llm::ChatMessage::tool_result("id", "summary")];
+        msgs[0].images = Some(vec![lingshu_llm::ImageData::new("abc", "image/png")]);
         let mut downgrades = HashSet::new();
         assert!(downgrade_tool_images_in_chat_messages(
             &mut msgs,
@@ -332,7 +332,7 @@ mod tests {
             r#"{{"_multimodal":true,"_image_path":"{}","_image_mime":"image/png","text_summary":"ok","content":[]}}"#,
             path.display()
         );
-        let mut chat = edgequake_llm::ChatMessage::tool_result("id", "ok");
+        let mut chat = lingshu_llm::ChatMessage::tool_result("id", "ok");
         assert!(attach_disk_capture_to_tool_message(&mut chat, &raw));
         assert!(chat.images.as_ref().is_some_and(|i| !i.is_empty()));
     }

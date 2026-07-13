@@ -6,7 +6,7 @@
 //! for several modern families, so we combine declared capability flags with
 //! conservative family-level heuristics.
 
-use edgequake_llm::ModelsConfig;
+use lingshu_llm::ModelsConfig;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum VisionSupportLevel {

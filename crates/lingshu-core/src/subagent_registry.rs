@@ -80,7 +80,7 @@ mod tests {
     use super::*;
     use std::sync::Arc;
 
-    use edgequake_llm::{LLMProvider, MockProvider};
+    use lingshu_llm::{LLMProvider, MockProvider};
 
     use crate::AgentBuilder;
 

@@ -211,7 +211,7 @@ impl SessionManager {
 mod tests {
     use super::*;
     use lingshu_core::AgentBuilder;
-    use edgequake_llm::MockProvider;
+    use lingshu_llm::MockProvider;
 
     fn base_agent() -> Arc<Agent> {
         Arc::new(

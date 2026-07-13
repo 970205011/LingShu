@@ -6,8 +6,8 @@ mod print;
 mod setup;
 
 use anyhow::{Context, Result, bail};
-use lingshu_proxy::write_proxy_token;
-use lingshu_proxy::{ProxyRunOptions, client_snippet, resolve_recipe, run_server};
+use lingshu_llm::write_proxy_token;
+use lingshu_llm::{ProxyRunOptions, client_snippet, resolve_recipe, run_server};
 
 use crate::cli_args::{ProxyCommand, ProxyTokenCommand};
 
@@ -54,7 +54,7 @@ async fn run_start(
     let forward_only = if let Some(p) = provider {
         let key = p.trim().to_ascii_lowercase();
         if let Some(recipe) = resolve_recipe(&key) {
-            lingshu_proxy::apply_recipe(&mut session.app.proxy, recipe);
+            lingshu_llm::apply_recipe(&mut session.app.proxy, recipe);
             session.save_mut().ok();
         }
         if !session.proxy().forward_upstreams.contains_key(&key) {
@@ -158,13 +158,13 @@ fn run_upstreams() -> Result<()> {
     if keys.is_empty() {
         println!("No forward upstreams in config.\n");
         println!("Quick enable:");
-        for line in lingshu_proxy::builtin_upstream_catalog_lines() {
+        for line in lingshu_llm::builtin_upstream_catalog_lines() {
             println!("{line}");
         }
         return Ok(());
     }
     println!("Forward upstreams (Mode A):\n");
-    for line in lingshu_proxy::format_upstream_status_table(session.proxy()) {
+    for line in lingshu_llm::format_upstream_status_table(session.proxy()) {
         println!("{line}");
     }
     println!(
@@ -193,7 +193,7 @@ fn run_token(command: ProxyTokenCommand) -> Result<()> {
             }
             if show {
                 let value =
-                    lingshu_proxy::load_proxy_token(path).map_err(|e| anyhow::anyhow!("{e}"))?;
+                    lingshu_llm::load_proxy_token(path).map_err(|e| anyhow::anyhow!("{e}"))?;
                 println!("{value}");
             } else {
                 println!(

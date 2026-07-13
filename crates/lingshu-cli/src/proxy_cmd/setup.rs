@@ -5,7 +5,7 @@ use std::io::{self, IsTerminal};
 use anyhow::{Context, Result, bail};
 use dialoguer::{Confirm, Select, theme::ColorfulTheme};
 
-use lingshu_proxy::{ALL_RECIPES, BuiltinRecipe, apply_recipe, resolve_recipe};
+use lingshu_llm::{ALL_RECIPES, BuiltinRecipe, apply_recipe, resolve_recipe};
 
 use crate::proxy_hub::{client_report, enable_by_name, format_recipe_auth_line};
 

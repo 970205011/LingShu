@@ -16,7 +16,7 @@ use lingshu_tools::mutation_turn_policy::{
 };
 use lingshu_tools::registry::{annotate_llm_definitions_for_local_turn, to_llm_definitions};
 use lingshu_types::{Platform, ToolError};
-use edgequake_llm::{CompletionOptions, LLMProvider};
+use lingshu_llm::{CompletionOptions, LLMProvider};
 use tokio_util::sync::CancellationToken;
 
 const LMSTUDIO_SYNCED_CTX: usize = 262_144;
@@ -94,24 +94,24 @@ impl LLMProvider for NamedProvider {
     async fn complete(
         &self,
         prompt: &str,
-    ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-        Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+    ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+        Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
     }
 
     async fn complete_with_options(
         &self,
         prompt: &str,
         _options: &CompletionOptions,
-    ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+    ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
         self.complete(prompt).await
     }
 
     async fn chat(
         &self,
-        _messages: &[edgequake_llm::ChatMessage],
+        _messages: &[lingshu_llm::ChatMessage],
         _options: Option<&CompletionOptions>,
-    ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-        Ok(edgequake_llm::LLMResponse::new("", self.model()))
+    ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+        Ok(lingshu_llm::LLMResponse::new("", self.model()))
     }
 }
 

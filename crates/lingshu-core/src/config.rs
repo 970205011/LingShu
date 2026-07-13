@@ -132,7 +132,7 @@ impl Default for PromptPrefixCacheConfig {
 }
 
 impl PromptPrefixCacheConfig {
-    /// Normalized TTL passed to edgequake-llm (`5m` or `1h`; unknown values → `5m`).
+    /// Normalized TTL passed to lingshu-llm (`5m` or `1h`; unknown values → `5m`).
     pub fn normalized_ttl(&self) -> &'static str {
         match self.ttl.as_str() {
             "1h" => "1h",
@@ -2437,7 +2437,7 @@ pub struct ImageGenerationConfig {
     /// Preferred provider-native image model.
     ///
     /// Default is the cheapest broadly useful Gemini image model exposed by
-    /// `edgequake-llm`.
+    /// `lingshu-llm`.
     pub model: String,
 }
 

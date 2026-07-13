@@ -21,7 +21,7 @@ use std::sync::Arc;
 
 use lingshu_core::agent::{AgentBuilder, ApprovalChoice, StreamEvent};
 use lingshu_tools::registry::ToolRegistry;
-use edgequake_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
+use lingshu_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
 use tempfile::TempDir;
 
 const COPILOT_TEST_MODEL: &str = "gpt-5-mini";

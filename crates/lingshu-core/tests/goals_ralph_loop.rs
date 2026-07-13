@@ -11,9 +11,9 @@ use lingshu_core::{
 };
 use lingshu_tools::registry::ToolRegistry;
 use lingshu_types::Platform;
-use edgequake_llm::Result as LlmResult;
-use edgequake_llm::traits::StreamChunk;
-use edgequake_llm::{
+use lingshu_llm::Result as LlmResult;
+use lingshu_llm::traits::StreamChunk;
+use lingshu_llm::{
     ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
 };
 use futures::StreamExt;

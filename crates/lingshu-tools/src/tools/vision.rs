@@ -24,17 +24,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 use lingshu_types::{ToolError, ToolSchema};
-use edgequake_llm::{
-    ChatMessage, CompletionOptions, ConfigProviderType, LLMProvider, ModelCapabilities, ModelCard,
-    ModelType, ModelsConfig, OpenAICompatibleProvider, ProviderConfig, ProviderFactory,
-    ProviderType,
-};
+use lingshu_llm::{ChatMessage, CompletionOptions, LLMProvider, LlmConfig, ModelsConfig};
 
 use crate::path_utils::jail_read_path_multi;
 use crate::registry::{ToolContext, ToolHandler};
-use crate::vision_models::{
-    model_supports_vision, normalize_model_name, normalize_provider_name, parse_provider_model_spec,
-};
+use crate::vision_models::{normalize_model_name, normalize_provider_name};
 
 /// Maximum image file size for local files (10 MB).
 const MAX_IMAGE_SIZE: usize = 10 * 1024 * 1024;
@@ -219,234 +213,51 @@ struct VisionTarget {
     source: &'static str,
 }
 
-fn load_models_config() -> Option<ModelsConfig> {
-    match ModelsConfig::load() {
-        Ok(config) => Some(config),
-        Err(err) => {
-            tracing::debug!(error = %err, "vision: unable to load models config");
-            None
-        }
-    }
-}
-
-fn select_provider_vision_model(
-    models: Option<&ModelsConfig>,
-    config: &ProviderConfig,
-) -> Option<String> {
-    let default = config.default_llm_model.as_deref().and_then(|model| {
-        config
-            .models
-            .iter()
-            .find(|card| {
-                card.name == model
-                    && matches!(card.model_type, ModelType::Llm | ModelType::Multimodal)
-                    && model_supports_vision(models, &config.name, &card.name)
-                    && !card.deprecated
-            })
-            .map(|card| card.name.clone())
-    });
-
-    default.or_else(|| {
-        config
-            .models
-            .iter()
-            .find(|card| {
-                matches!(card.model_type, ModelType::Llm | ModelType::Multimodal)
-                    && model_supports_vision(models, &config.name, &card.name)
-                    && !card.deprecated
-            })
-            .or_else(|| {
-                config.models.iter().find(|card| {
-                    matches!(card.model_type, ModelType::Llm | ModelType::Multimodal)
-                        && model_supports_vision(models, &config.name, &card.name)
-                })
-            })
-            .map(|card| card.name.clone())
-    })
-}
-
-fn build_custom_openai_compatible_target(
-    target: &VisionTarget,
-) -> Result<Arc<dyn LLMProvider>, String> {
-    let model_card = ModelCard {
-        name: target.model.clone(),
-        display_name: target.model.clone(),
-        model_type: ModelType::Multimodal,
-        capabilities: ModelCapabilities {
-            supports_vision: true,
-            supports_streaming: true,
-            ..Default::default()
-        },
-        ..Default::default()
-    };
-
-    let provider = ProviderConfig {
-        name: target.provider.clone(),
-        display_name: format!("{} (custom vision)", target.provider),
-        provider_type: ConfigProviderType::OpenAICompatible,
-        api_key_env: target.api_key_env.clone().filter(|v| !v.trim().is_empty()),
+fn build_custom_openai_compatible_target(target: &VisionTarget) -> Result<Arc<dyn LLMProvider>, String> {
+    let config = LlmConfig {
+        provider: "openai".to_string(),
+        model: target.model.clone(),
         base_url: target.base_url.clone(),
-        default_llm_model: Some(target.model.clone()),
-        models: vec![model_card],
+        api_key_env: target.api_key_env.clone(),
+        api_key: None,
         ..Default::default()
     };
-
-    let provider = OpenAICompatibleProvider::from_config(provider)
-        .map_err(|err| err.to_string())?
-        .with_model(target.model.clone());
-    Ok(Arc::new(provider))
+    lingshu_llm::create_provider(config).map_err(|e| e.to_string())
 }
 
 fn build_provider_for_target(
     target: &VisionTarget,
-    models: Option<&ModelsConfig>,
+    _models: Option<&ModelsConfig>,
 ) -> Result<Arc<dyn LLMProvider>, String> {
     if target.base_url.is_some() {
         return build_custom_openai_compatible_target(target);
     }
-
-    if ProviderType::from_str(&target.provider).is_some() {
-        return crate::create_provider_for_model(&target.provider, &target.model);
-    }
-
-    let Some(models) = models else {
-        return Err(format!(
-            "provider '{}' is not built-in and no models config is available",
-            target.provider
-        ));
-    };
-
-    let config = models
-        .get_provider(&target.provider)
-        .ok_or_else(|| format!("provider '{}' not found in models config", target.provider))?;
-
-    match config.provider_type {
-        ConfigProviderType::OpenAICompatible => {
-            let provider = OpenAICompatibleProvider::from_config(config.clone())
-                .map_err(|err| err.to_string())?
-                .with_model(target.model.clone());
-            Ok(Arc::new(provider))
-        }
-        ConfigProviderType::OpenAI => ProviderFactory::create_llm_provider("openai", &target.model)
-            .map_err(|err| err.to_string()),
-        ConfigProviderType::Anthropic => {
-            ProviderFactory::create_llm_provider("anthropic", &target.model)
-                .map_err(|err| err.to_string())
-        }
-        ConfigProviderType::OpenRouter => {
-            ProviderFactory::create_llm_provider("openrouter", &target.model)
-                .map_err(|err| err.to_string())
-        }
-        ConfigProviderType::Ollama => ProviderFactory::create_llm_provider("ollama", &target.model)
-            .map_err(|err| err.to_string()),
-        ConfigProviderType::LMStudio => {
-            ProviderFactory::create_llm_provider("lmstudio", &target.model)
-                .map_err(|err| err.to_string())
-        }
-        ConfigProviderType::Azure => ProviderFactory::create_llm_provider("azure", &target.model)
-            .map_err(|err| err.to_string()),
-        ConfigProviderType::Mistral => {
-            ProviderFactory::create_llm_provider("mistral", &target.model)
-                .map_err(|err| err.to_string())
-        }
-        ConfigProviderType::Mock => Err("mock provider is not a real vision backend".to_string()),
-    }
-}
-
-fn resolve_explicit_target(
-    ctx: &ToolContext,
-    current_provider: &str,
-    current_model: &str,
-    models: Option<&ModelsConfig>,
-) -> Option<VisionTarget> {
-    let explicit_provider = ctx
-        .config
-        .auxiliary_provider
-        .as_deref()
-        .map(normalize_provider_name);
-    let explicit_model = ctx
-        .config
-        .auxiliary_model
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(ToOwned::to_owned);
-    let explicit_base_url = ctx
-        .config
-        .auxiliary_base_url
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(ToOwned::to_owned);
-    let explicit_api_key_env = ctx
-        .config
-        .auxiliary_api_key_env
-        .as_deref()
-        .map(str::trim)
-        .filter(|value| !value.is_empty())
-        .map(ToOwned::to_owned);
-
-    if explicit_provider.is_none() && explicit_model.is_none() && explicit_base_url.is_none() {
-        return None;
-    }
-
-    let from_spec = explicit_model
-        .as_deref()
-        .and_then(parse_provider_model_spec)
-        .map(|(provider, model)| (Some(provider), Some(model)));
-
-    let provider = from_spec
-        .as_ref()
-        .and_then(|(provider, _)| provider.clone())
-        .or(explicit_provider)
-        .unwrap_or_else(|| normalize_provider_name(current_provider));
-    let model = from_spec
-        .as_ref()
-        .and_then(|(_, model)| model.clone())
-        .or(explicit_model)
-        .or_else(|| {
-            if normalize_provider_name(current_provider) == provider {
-                Some(normalize_model_name(&provider, current_model))
-            } else {
-                None
-            }
-        })
-        .or_else(|| {
-            models
-                .and_then(|cfg| cfg.get_provider(&provider))
-                .and_then(|cfg| select_provider_vision_model(models, cfg))
-        })?;
-
-    Some(VisionTarget {
-        provider: provider.clone(),
-        model: normalize_model_name(&provider, &model),
-        base_url: explicit_base_url,
-        api_key_env: explicit_api_key_env,
-        source: "auxiliary override",
-    })
+    crate::create_provider_for_model(&target.provider, &target.model)
 }
 
 fn resolve_vision_targets(
     ctx: &ToolContext,
     provider: Arc<dyn LLMProvider>,
 ) -> Vec<(VisionTarget, Arc<dyn LLMProvider>)> {
-    let models = load_models_config();
-    let models_ref = models.as_ref();
     let current_provider = normalize_provider_name(provider.name());
     let current_model = normalize_model_name(&current_provider, provider.model());
     let mut resolved = Vec::new();
-    let mut seen = std::collections::HashSet::new();
 
-    if let Some(target) =
-        resolve_explicit_target(ctx, &current_provider, &current_model, models_ref)
-    {
-        match build_provider_for_target(&target, models_ref) {
+    // If the user configured an auxiliary vision provider, try it first.
+    if let Some(aux_model) = ctx.config.auxiliary_model.as_deref() {
+        let aux_provider = normalize_provider_name(
+            ctx.config.auxiliary_provider.as_deref().unwrap_or(&current_provider),
+        );
+        let aux_model = normalize_model_name(&aux_provider, aux_model);
+        let target = VisionTarget {
+            provider: aux_provider.clone(),
+            model: aux_model.clone(),
+            base_url: ctx.config.auxiliary_base_url.clone(),
+            api_key_env: ctx.config.auxiliary_api_key_env.clone(),
+            source: "auxiliary override",
+        };
+        match build_provider_for_target(&target, None) {
             Ok(explicit_provider) => {
-                seen.insert((
-                    target.provider.clone(),
-                    target.model.clone(),
-                    target.base_url.clone(),
-                ));
                 resolved.push((target, explicit_provider));
             }
             Err(err) => {
@@ -455,57 +266,17 @@ fn resolve_vision_targets(
         }
     }
 
-    if model_supports_vision(models_ref, &current_provider, &current_model)
-        && seen.insert((current_provider.clone(), current_model.clone(), None))
-    {
-        resolved.push((
-            VisionTarget {
-                provider: current_provider.clone(),
-                model: current_model.clone(),
-                base_url: None,
-                api_key_env: None,
-                source: "current chat model",
-            },
-            provider.clone(),
-        ));
-    }
-
-    if let Some(models) = models_ref {
-        let mut providers: Vec<&ProviderConfig> =
-            models.providers.iter().filter(|cfg| cfg.enabled).collect();
-        providers.sort_by_key(|cfg| cfg.priority);
-
-        for config in providers {
-            let Some(model) = select_provider_vision_model(models_ref, config) else {
-                continue;
-            };
-            let provider_name = normalize_provider_name(&config.name);
-            let key = (provider_name.clone(), model.clone(), None);
-            if !seen.insert(key) {
-                continue;
-            }
-
-            let target = VisionTarget {
-                provider: provider_name,
-                model,
-                base_url: None,
-                api_key_env: config.api_key_env.clone(),
-                source: "auto fallback",
-            };
-
-            match build_provider_for_target(&target, Some(models)) {
-                Ok(candidate_provider) => resolved.push((target, candidate_provider)),
-                Err(err) => {
-                    tracing::debug!(
-                        provider = %target.provider,
-                        model = %target.model,
-                        error = %err,
-                        "vision: skipping unavailable fallback backend"
-                    );
-                }
-            }
-        }
-    }
+    // Always include the current chat model as a fallback.
+    resolved.push((
+        VisionTarget {
+            provider: current_provider,
+            model: current_model,
+            base_url: None,
+            api_key_env: None,
+            source: "current chat model",
+        },
+        provider,
+    ));
 
     resolved
 }
@@ -560,7 +331,7 @@ pub async fn analyze_local_image(
 
     use base64::Engine as _;
     let b64 = base64::engine::general_purpose::STANDARD.encode(&image_bytes);
-    let image_data = edgequake_llm::ImageData::new(b64, mime_type);
+    let image_data = lingshu_llm::ImageData::new(b64, mime_type);
 
     let message = ChatMessage::user_with_images(prompt, vec![image_data]);
     let messages = vec![message];
@@ -726,7 +497,7 @@ impl ToolHandler for VisionAnalyzeTool {
             || args.image_source.starts_with("http://")
         {
             validate_image_url(&args.image_source)?;
-            let mut img = edgequake_llm::ImageData::from_url(&args.image_source);
+            let mut img = lingshu_llm::ImageData::from_url(&args.image_source);
             if let Some(ref d) = args.detail {
                 img = img.with_detail(d.clone());
             }
@@ -778,7 +549,7 @@ impl ToolHandler for VisionAnalyzeTool {
 
             use base64::Engine as _;
             let b64 = base64::engine::general_purpose::STANDARD.encode(&image_bytes);
-            let mut img = edgequake_llm::ImageData::new(b64, mime_type);
+            let mut img = lingshu_llm::ImageData::new(b64, mime_type);
             if let Some(ref d) = args.detail {
                 img = img.with_detail(d.clone());
             }

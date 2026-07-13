@@ -1,7 +1,7 @@
 //! E2E: Copilot gpt-5-mini agent invokes `web_search` with pluggable backends.
 
 use lingshu_core::agent::AgentBuilder;
-use edgequake_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
+use lingshu_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
 
 const COPILOT_SPEC: &str = "vscode-copilot/gpt-5-mini";
 

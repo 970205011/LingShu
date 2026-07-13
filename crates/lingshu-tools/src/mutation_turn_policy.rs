@@ -7,7 +7,7 @@
 //! Budget derivation (not heuristics):
 //!   max_arg_bytes = min(configured_mutation_limit, output_token_budget × chars/token × safety)
 
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 use crate::edit_contract::{DEFAULT_MAX_MUTATION_PAYLOAD_BYTES, DEFAULT_MAX_MUTATION_PAYLOAD_KIB};
 
@@ -314,7 +314,7 @@ pub fn default_code_editing_guidance() -> String {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use edgequake_llm::{ChatMessage, CompletionOptions};
+    use lingshu_llm::{ChatMessage, CompletionOptions};
     use std::sync::Arc;
 
     struct StubProvider {
@@ -343,15 +343,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -359,8 +359,8 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(
                 messages
                     .last()
                     .map(|m| m.content.as_str())
@@ -397,24 +397,24 @@ mod tests {
             async fn complete(
                 &self,
                 prompt: &str,
-            ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-                Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+            ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+                Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
             }
 
             async fn complete_with_options(
                 &self,
                 _prompt: &str,
                 _options: &CompletionOptions,
-            ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-                Ok(edgequake_llm::LLMResponse::new("", self.model()))
+            ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+                Ok(lingshu_llm::LLMResponse::new("", self.model()))
             }
 
             async fn chat(
                 &self,
                 _messages: &[ChatMessage],
                 _options: Option<&CompletionOptions>,
-            ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-                Ok(edgequake_llm::LLMResponse::new("", self.model()))
+            ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+                Ok(lingshu_llm::LLMResponse::new("", self.model()))
             }
         }
 

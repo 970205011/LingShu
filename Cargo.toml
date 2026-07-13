@@ -11,11 +11,11 @@ members = [
     "crates/lingshu-plugins",
     "crates/lingshu-cron",
     "crates/lingshu-lsp",
+    "crates/lingshu-llm",
     "crates/lingshu-tools",
     "crates/lingshu-core",
     "crates/lingshu-cli",
     "crates/lingshu-gateway",
-    "crates/lingshu-proxy",
     "crates/lingshu-acp",
     "crates/lingshu-sdk-core",
     "crates/lingshu-sdk-macros",
@@ -41,11 +41,11 @@ lingshu-state = { path = "crates/lingshu-state", version = "0.10.0" }
 lingshu-plugins = { path = "crates/lingshu-plugins", version = "0.10.0" }
 lingshu-cron = { path = "crates/lingshu-cron", version = "0.10.0" }
 lingshu-lsp = { path = "crates/lingshu-lsp", version = "0.10.0" }
+lingshu-llm = { path = "crates/lingshu-llm", version = "0.10.0" }
 lingshu-tools = { path = "crates/lingshu-tools", version = "0.10.0" }
 lingshu-core = { path = "crates/lingshu-core", version = "0.10.0" }
 lingshu-cli = { path = "crates/lingshu-cli", version = "0.10.0" }
 lingshu-gateway = { path = "crates/lingshu-gateway", version = "0.10.0" }
-lingshu-proxy = { path = "crates/lingshu-proxy", version = "0.10.0" }
 lingshu-acp = { path = "crates/lingshu-acp", version = "0.10.0" }
 lingshu-sdk-core = { path = "crates/lingshu-sdk-core", version = "0.10.0" }
 lingshu-sdk-macros = { path = "crates/lingshu-sdk-macros", version = "0.10.0" }

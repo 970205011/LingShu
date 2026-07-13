@@ -3,7 +3,7 @@
 //! Copilot advertises routing/picker models that must not be sent to `/chat/completions`.
 //! Filtering at discovery + preflight avoids infinite "waiting for first token" stalls.
 
-use edgequake_llm::CopilotModel;
+use lingshu_llm::CopilotModel;
 
 /// Fast local check — no network. Returns a user-facing reason when the model id
 /// is obviously not a direct agent chat target.
@@ -63,7 +63,7 @@ mod tests {
 
     #[test]
     fn filters_copilot_catalog_entries() {
-        let response: edgequake_llm::CopilotModelsResponse =
+        let response: lingshu_llm::CopilotModelsResponse =
             serde_json::from_value(serde_json::json!({
                 "data": [
                     {

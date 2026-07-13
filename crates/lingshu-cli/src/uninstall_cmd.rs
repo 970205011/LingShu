@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use anyhow::Context;
 use clap::Parser;
-use edgequake_llm::providers::vscode::token::TokenManager;
+use lingshu_llm::providers::vscode::token::TokenManager;
 
 use crate::gateway_cmd;
 

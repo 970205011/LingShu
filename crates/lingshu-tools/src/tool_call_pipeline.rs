@@ -54,9 +54,14 @@ pub fn is_tool_registered(
 /// Normalize a provider tool call (name repair + arg canonicalization) for session storage.
 pub fn normalize_incoming_tool_call(
     registry: &ToolRegistry,
-    tc: &edgequake_llm::ToolCall,
+    tc: &lingshu_llm::ToolCall,
 ) -> ToolCall {
-    let mut our = ToolCall::from_llm(tc);
+    let mut our = ToolCall::from_openai_parts(
+        tc.id.clone(),
+        tc.call_type.clone().unwrap_or_else(|| "function".to_string()),
+        tc.function.name.clone(),
+        tc.function.arguments.clone().unwrap_or_default(),
+    );
     let resolved = registry.resolve_tool_call_name(&our.function.name);
     if !resolved.canonical.is_empty() {
         our.function.name = resolved.canonical;

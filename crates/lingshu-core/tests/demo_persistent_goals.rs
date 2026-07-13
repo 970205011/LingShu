@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use lingshu_core::agent::AgentBuilder;
 use lingshu_core::is_goal_continuation_text;
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 const COPILOT_SPEC: &str = "vscode-copilot/gpt-5-mini";
 const DEMO_GOAL: &str = "Refactor demo/persistent-goals/sample_task.md to async/await";
@@ -40,7 +40,7 @@ fn copilot_available() -> bool {
 #[tokio::test]
 async fn mock_demo_flow() {
     let db = demo_db();
-    let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+    let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
     let agent = AgentBuilder::new("mock")
         .provider(provider)
         .state_db(db.clone())

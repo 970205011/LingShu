@@ -11,7 +11,7 @@ use lingshu_core::ModelCatalog;
 use lingshu_tools::vision_models::{
     VisionSupportLevel, model_supports_vision, parse_provider_model_spec, vision_support_level,
 };
-use edgequake_llm::{ModelType, ModelsConfig};
+use lingshu_llm::{ModelType, ModelsConfig};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VisionModelOption {

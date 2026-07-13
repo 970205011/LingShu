@@ -59,8 +59,8 @@ use lingshu_types::trajectory::{
 use lingshu_types::{
     AgentError, Content, Cost, Message, Role, ToolError, ToolErrorResponse, Trajectory, Usage,
 };
-use edgequake_llm::traits::{CacheControl, StreamChunk, StreamUsage};
-use edgequake_llm::{CachePromptConfig, LLMProvider, apply_cache_control};
+use lingshu_llm::traits::{CacheControl, StreamChunk, StreamUsage};
+use lingshu_llm::{CachePromptConfig, LLMProvider, apply_cache_control};
 use futures::StreamExt;
 use tokio_util::sync::CancellationToken;
 
@@ -172,7 +172,7 @@ fn saturating_dec(counter: &AtomicUsize) {
 }
 
 struct ApiCallContext<'a> {
-    options: Option<&'a edgequake_llm::CompletionOptions>,
+    options: Option<&'a lingshu_llm::CompletionOptions>,
     cancel: &'a CancellationToken,
     event_tx: Option<&'a tokio::sync::mpsc::UnboundedSender<crate::StreamEvent>>,
     use_native_streaming: bool,
@@ -186,24 +186,24 @@ fn provider_manages_transport_retries(provider: &dyn LLMProvider) -> bool {
     matches!(provider.name(), "vscode-copilot")
 }
 
-fn is_transport_retry_error(error: &edgequake_llm::LlmError) -> bool {
+fn is_transport_retry_error(error: &lingshu_llm::LlmError) -> bool {
     matches!(
         error,
-        edgequake_llm::LlmError::RateLimited(_)
-            | edgequake_llm::LlmError::NetworkError(_)
-            | edgequake_llm::LlmError::Timeout
-            | edgequake_llm::LlmError::AuthError(_)
+        lingshu_llm::LlmError::RateLimited(_)
+            | lingshu_llm::LlmError::NetworkError(_)
+            | lingshu_llm::LlmError::Timeout
+            | lingshu_llm::LlmError::AuthError(_)
     )
 }
 
-fn is_retryable_nonvisible_stream_error(error: &edgequake_llm::LlmError) -> bool {
+fn is_retryable_nonvisible_stream_error(error: &lingshu_llm::LlmError) -> bool {
     matches!(
         error,
-        edgequake_llm::LlmError::RateLimited(_)
-            | edgequake_llm::LlmError::NetworkError(_)
-            | edgequake_llm::LlmError::Timeout
-            | edgequake_llm::LlmError::ProviderError(_)
-            | edgequake_llm::LlmError::NotSupported(_)
+        lingshu_llm::LlmError::RateLimited(_)
+            | lingshu_llm::LlmError::NetworkError(_)
+            | lingshu_llm::LlmError::Timeout
+            | lingshu_llm::LlmError::ProviderError(_)
+            | lingshu_llm::LlmError::NotSupported(_)
     )
 }
 
@@ -249,12 +249,12 @@ fn parse_retry_after(error_msg: &str) -> Option<Duration> {
     None
 }
 
-fn is_retryable_stream_tool_assembly_error(error: &edgequake_llm::LlmError) -> bool {
+fn is_retryable_stream_tool_assembly_error(error: &lingshu_llm::LlmError) -> bool {
     let message = match error {
-        edgequake_llm::LlmError::ApiError(message)
-        | edgequake_llm::LlmError::InvalidRequest(message)
-        | edgequake_llm::LlmError::ProviderError(message)
-        | edgequake_llm::LlmError::NotSupported(message) => message,
+        lingshu_llm::LlmError::ApiError(message)
+        | lingshu_llm::LlmError::InvalidRequest(message)
+        | lingshu_llm::LlmError::ProviderError(message)
+        | lingshu_llm::LlmError::NotSupported(message) => message,
         _ => return false,
     };
 
@@ -266,12 +266,12 @@ fn is_retryable_stream_tool_assembly_error(error: &edgequake_llm::LlmError) -> b
             || normalized.contains("arguments must be a json object"))
 }
 
-fn is_streamed_tool_capability_error(error: &edgequake_llm::LlmError) -> bool {
+fn is_streamed_tool_capability_error(error: &lingshu_llm::LlmError) -> bool {
     let message = match error {
-        edgequake_llm::LlmError::ApiError(message)
-        | edgequake_llm::LlmError::InvalidRequest(message)
-        | edgequake_llm::LlmError::ProviderError(message)
-        | edgequake_llm::LlmError::NotSupported(message) => message,
+        lingshu_llm::LlmError::ApiError(message)
+        | lingshu_llm::LlmError::InvalidRequest(message)
+        | lingshu_llm::LlmError::ProviderError(message)
+        | lingshu_llm::LlmError::NotSupported(message) => message,
         _ => return false,
     };
 
@@ -287,8 +287,8 @@ fn is_streamed_tool_capability_error(error: &edgequake_llm::LlmError) -> bool {
     mentions_streaming && mentions_tools && rejects_capability
 }
 
-fn completion_options_for(config: &crate::agent::AgentConfig) -> edgequake_llm::CompletionOptions {
-    edgequake_llm::CompletionOptions {
+fn completion_options_for(config: &crate::agent::AgentConfig) -> lingshu_llm::CompletionOptions {
+    lingshu_llm::CompletionOptions {
         max_tokens: config.model_config.max_tokens.map(|tokens| tokens as usize),
         temperature: config.temperature.or(config.model_config.temperature),
         reasoning_effort: config.reasoning_effort.clone(),
@@ -302,7 +302,7 @@ fn provider_prefers_nonstreaming_tool_turns(provider: &dyn LLMProvider) -> bool 
 
 pub(crate) fn should_use_native_streaming(
     provider: &dyn LLMProvider,
-    tool_defs: &[edgequake_llm::ToolDefinition],
+    tool_defs: &[lingshu_llm::ToolDefinition],
     streaming_enabled: bool,
     event_tx_present: bool,
 ) -> bool {
@@ -365,7 +365,7 @@ fn build_tool_context(
     state_db: &Option<Arc<lingshu_state::SessionDb>>,
     platform: lingshu_types::Platform,
     process_table: &Arc<lingshu_tools::ProcessTable>,
-    provider: Option<Arc<dyn edgequake_llm::LLMProvider>>,
+    provider: Option<Arc<dyn lingshu_llm::LLMProvider>>,
     tool_registry: Option<Arc<ToolRegistry>>,
     sub_agent_runner: Option<Arc<dyn lingshu_tools::SubAgentRunner>>,
     delegation_event_tx: Option<tokio::sync::mpsc::UnboundedSender<DelegationEvent>>,
@@ -591,7 +591,7 @@ struct DispatchContext {
     state_db: Option<Arc<lingshu_state::SessionDb>>,
     platform: lingshu_types::Platform,
     process_table: Arc<lingshu_tools::ProcessTable>,
-    provider: Option<Arc<dyn edgequake_llm::LLMProvider>>,
+    provider: Option<Arc<dyn lingshu_llm::LLMProvider>>,
     gateway_sender: Option<Arc<dyn lingshu_tools::registry::GatewaySender>>,
     sub_agent_runner: Option<Arc<dyn lingshu_tools::SubAgentRunner>>,
     event_tx: Option<tokio::sync::mpsc::UnboundedSender<crate::StreamEvent>>,
@@ -760,7 +760,7 @@ impl Agent {
 
         // Build tool definitions first so we can pass available tool names to
         // PromptBuilder. The schemas are computed once per session; converting
-        // to edgequake-llm ToolDefinition here avoids allocations in the loop.
+        // to lingshu-llm ToolDefinition here avoids allocations in the loop.
         //
         // WHY before prompt: PromptBuilder gates guidance sections (memory,
         // session_search, skills) on whether the corresponding tools are
@@ -1135,7 +1135,7 @@ impl Agent {
                     // routes to Google AI Studio (free tier, 20 RPM) instead of
                     // aiplatform.googleapis.com, exhausting the quote and causing 429 errors.
                     //
-                    // WHY the fix is simple now: edgequake-llm has `ProviderType::VertexAI` as a
+                    // WHY the fix is simple now: lingshu-llm has `ProviderType::VertexAI` as a
                     // distinct variant. Passing canonical = "vertexai" calls
                     // `GeminiProvider::from_env_vertex_ai()` unconditionally — it never touches
                     // GEMINI_API_KEY.
@@ -1841,7 +1841,7 @@ impl Agent {
                 }
             }
 
-            // Build edgequake-llm messages from our message history
+            // Build lingshu-llm messages from our message history
             //
             // WHY cache config here: Anthropic prompt caching requires stable
             // cache_control breakpoints on the system prompt and last N messages.
@@ -2201,8 +2201,8 @@ impl Agent {
             session.api_call_count += 1;
 
             // Track usage — prompt, completion, cache, and reasoning tokens
-            session.session_input_tokens += response.prompt_tokens as u64;
-            session.session_output_tokens += response.completion_tokens as u64;
+            session.session_input_tokens += response.prompt_tokens() as u64;
+            session.session_output_tokens += response.completion_tokens() as u64;
             if let Some(cache_tokens) = response.cache_hit_tokens {
                 session.session_cache_read_tokens += cache_tokens as u64;
             }
@@ -2213,7 +2213,7 @@ impl Agent {
                 session.session_reasoning_tokens += reasoning_tokens as u64;
             }
             session.last_prompt_tokens =
-                response.prompt_tokens as u64 + response.cache_hit_tokens.unwrap_or(0) as u64;
+                response.prompt_tokens() as u64 + response.cache_hit_tokens.unwrap_or(0) as u64;
 
             // Estimation fallback: some providers (e.g. VSCode Copilot in
             // non-streaming mode) return prompt_tokens = 0.  In the streaming
@@ -2248,8 +2248,8 @@ impl Agent {
                 let length_metrics = crate::local_provider_policy::LocalLlmResponseMetrics {
                     elapsed_ms: 0,
                     finish_reason: Some("length".to_string()),
-                    prompt_tokens: response.prompt_tokens,
-                    completion_tokens: response.completion_tokens,
+                    prompt_tokens: response.prompt_tokens(),
+                    completion_tokens: response.completion_tokens(),
                     thinking_tokens: Some(thinking_tokens),
                     tool_call_count: 0,
                     content_len: response.content.len(),
@@ -2267,7 +2267,7 @@ impl Agent {
                     let _ = tx.send(crate::StreamEvent::ActivityNotice(
                         lingshu_tools::tool_progress_tail::format_local_length_without_tools_notice(
                             provider.name(),
-                            response.completion_tokens,
+                            response.completion_tokens(),
                             thinking_tokens,
                             max_tokens,
                         ),
@@ -2968,7 +2968,7 @@ fn build_api_chat_messages(
     cache_cfg: Option<&CachePromptConfig>,
     provider: &dyn LLMProvider,
     app_cfg: &lingshu_tools::config_ref::AppConfigRef,
-) -> Vec<edgequake_llm::ChatMessage> {
+) -> Vec<lingshu_llm::ChatMessage> {
     let messages_for_api =
         crate::compression::ensure_api_safe_tool_pairs(messages_for_api.to_vec());
     let messages_for_api = messages_for_api.as_slice();
@@ -2993,13 +2993,13 @@ fn build_api_chat_messages(
     }
 }
 
-/// Shared helper: append `messages` as edgequake-llm `ChatMessage`s into `out`.
+/// Shared helper: append `messages` as lingshu-llm `ChatMessage`s into `out`.
 ///
 /// Extracted to avoid duplicating the role-mapping logic between
 /// `build_chat_messages` (single system block) and
 /// `build_chat_messages_blocks` (stable + dynamic blocks).
 fn append_conversation_messages(
-    out: &mut Vec<edgequake_llm::ChatMessage>,
+    out: &mut Vec<lingshu_llm::ChatMessage>,
     messages: &[Message],
     attach_computer_use_images: bool,
 ) {
@@ -3009,24 +3009,24 @@ fn append_conversation_messages(
     for (idx, m) in messages.iter().enumerate() {
         let text = m.text_content();
         match m.role {
-            Role::System => out.push(edgequake_llm::ChatMessage::system(&text)),
-            Role::User => out.push(edgequake_llm::ChatMessage::user(&text)),
+            Role::System => out.push(lingshu_llm::ChatMessage::system(&text)),
+            Role::User => out.push(lingshu_llm::ChatMessage::user(&text)),
             Role::Assistant => {
                 if let Some(ref tool_calls) = m.tool_calls
                     && !tool_calls.is_empty()
                 {
-                    let llm_calls: Vec<edgequake_llm::ToolCall> =
+                    let llm_calls: Vec<lingshu_llm::ToolCall> =
                         tool_calls.iter().map(|tc| tc.to_llm()).collect();
-                    out.push(edgequake_llm::ChatMessage::assistant_with_tools(
+                    out.push(lingshu_llm::ChatMessage::assistant_with_tools(
                         &text, llm_calls,
                     ));
                     continue;
                 }
-                out.push(edgequake_llm::ChatMessage::assistant(&text));
+                out.push(lingshu_llm::ChatMessage::assistant(&text));
             }
             Role::Tool => {
                 let tool_call_id = m.tool_call_id.as_deref().unwrap_or("unknown");
-                let mut chat_msg = edgequake_llm::ChatMessage::tool_result(tool_call_id, &text);
+                let mut chat_msg = lingshu_llm::ChatMessage::tool_result(tool_call_id, &text);
                 chat_msg.name = m.name.clone();
                 crate::multimodal_tool_content::enrich_tool_chat_message(
                     &mut chat_msg,
@@ -3061,7 +3061,7 @@ fn stable_cache_control(cache_config: Option<&CachePromptConfig>) -> Option<Cach
     })
 }
 
-/// Build edgequake-llm `ChatMessage`s using the stable/dynamic system prompt split.
+/// Build lingshu-llm `ChatMessage`s using the stable/dynamic system prompt split.
 ///
 /// ## Cache strategy
 /// - `stable` block → emitted as `ChatMessage::system(stable)` with
@@ -3082,14 +3082,14 @@ pub fn build_chat_messages_blocks(
     messages: &[Message],
     cache_config: Option<&CachePromptConfig>,
     attach_computer_use_images: bool,
-) -> Vec<edgequake_llm::ChatMessage> {
+) -> Vec<lingshu_llm::ChatMessage> {
     let mut out = Vec::with_capacity(messages.len() + 2);
 
     // Stable system block — mark as cacheable so Anthropic can amortise the
     // one-time cache-write cost across every turn of the session and across
     // all sessions that share the same model/toolset configuration.
     if !stable.is_empty() {
-        let mut sys = edgequake_llm::ChatMessage::system(stable);
+        let mut sys = lingshu_llm::ChatMessage::system(stable);
         sys.cache_control = stable_cache_control(cache_config);
         out.push(sys);
     }
@@ -3097,7 +3097,7 @@ pub fn build_chat_messages_blocks(
     // Dynamic system block — emitted without cache_control because its content
     // (datetime, context files, memory) differs between sessions.
     if !dynamic.is_empty() {
-        out.push(edgequake_llm::ChatMessage::system(dynamic));
+        out.push(lingshu_llm::ChatMessage::system(dynamic));
     }
 
     append_conversation_messages(&mut out, messages, attach_computer_use_images);
@@ -3115,11 +3115,11 @@ pub fn build_chat_messages_blocks(
     out
 }
 
-/// Build edgequake-llm ChatMessages from our internal message list.
+/// Build lingshu-llm ChatMessages from our internal message list.
 ///
 /// WHY careful role mapping matters:
 /// ```text
-///   Internal Role    edgequake-llm ChatMessage
+///   Internal Role    lingshu-llm ChatMessage
 ///   ─────────────    ──────────────────────────
 ///   System        →  ChatMessage::system(text)
 ///   User          →  ChatMessage::user(text)
@@ -3135,7 +3135,7 @@ pub fn build_chat_messages_blocks(
 ///
 /// WHY cache_config param: Anthropic prompt caching requires
 /// `cache_control: ephemeral` breakpoints on the system message
-/// and last N user messages. edgequake-llm's `apply_cache_control()`
+/// and last N user messages. lingshu-llm's `apply_cache_control()`
 /// injects these markers. We call it here so both the conversation
 /// loop and streaming path get consistent cache annotations.
 pub fn build_chat_messages(
@@ -3143,12 +3143,12 @@ pub fn build_chat_messages(
     messages: &[Message],
     cache_config: Option<&CachePromptConfig>,
     attach_computer_use_images: bool,
-) -> Vec<edgequake_llm::ChatMessage> {
+) -> Vec<lingshu_llm::ChatMessage> {
     let mut out = Vec::with_capacity(messages.len() + 1);
 
     // Prepend system message
     if let Some(sys) = system_prompt {
-        out.push(edgequake_llm::ChatMessage::system(sys));
+        out.push(lingshu_llm::ChatMessage::system(sys));
     }
 
     append_conversation_messages(&mut out, messages, attach_computer_use_images);
@@ -3740,19 +3740,19 @@ struct PartialToolCall {
 
 fn finalize_streamed_tool_calls(
     partials: BTreeMap<usize, PartialToolCall>,
-) -> edgequake_llm::Result<Vec<edgequake_llm::ToolCall>> {
+) -> lingshu_llm::Result<Vec<lingshu_llm::ToolCall>> {
     partials
         .into_iter()
         .map(|(index, partial)| {
             let id = partial.id.unwrap_or_else(|| format!("stream_call_{index}"));
             let function_name = partial.function_name.ok_or_else(|| {
-                edgequake_llm::LlmError::ApiError(format!(
+                lingshu_llm::LlmError::ApiError(format!(
                     "streamed tool call {id} finished without a function name"
                 ))
             })?;
             let arguments_raw = partial.arguments.trim();
             if arguments_raw.is_empty() {
-                return Err(edgequake_llm::LlmError::ApiError(format!(
+                return Err(lingshu_llm::LlmError::ApiError(format!(
                     "streamed tool call {id} ({function_name}) finished without arguments"
                 )));
             }
@@ -3760,22 +3760,22 @@ fn finalize_streamed_tool_calls(
             let repaired =
                 lingshu_tools::tool_argument_pipeline::repair_stream_tool_arguments(arguments_raw);
             let parsed: serde_json::Value = serde_json::from_str(&repaired).map_err(|err| {
-                edgequake_llm::LlmError::ApiError(format!(
+                lingshu_llm::LlmError::ApiError(format!(
                     "streamed tool call {id} ({function_name}) produced invalid JSON arguments: \
                      {err}"
                 ))
             })?;
             if !parsed.is_object() {
-                return Err(edgequake_llm::LlmError::ApiError(format!(
+                return Err(lingshu_llm::LlmError::ApiError(format!(
                     "streamed tool call {id} ({function_name}) arguments must be a JSON object"
                 )));
             }
             let arguments =
                 lingshu_tools::tool_argument_pipeline::canonical_tool_args_json(&parsed);
-            Ok(edgequake_llm::ToolCall {
+            Ok(lingshu_llm::ToolCall {
                 id,
                 call_type: "function".to_string(),
-                function: edgequake_llm::FunctionCall {
+                function: lingshu_llm::FunctionCall {
                     name: function_name,
                     arguments,
                 },
@@ -3838,13 +3838,13 @@ fn tool_arg_stall_break(
 /// text/reasoning deltas to the UI.
 async fn api_call_streaming(
     provider: &Arc<dyn LLMProvider>,
-    messages: &[edgequake_llm::ChatMessage],
-    tool_defs: &[edgequake_llm::ToolDefinition],
-    tool_choice: Option<edgequake_llm::ToolChoice>,
-    options: Option<&edgequake_llm::CompletionOptions>,
+    messages: &[lingshu_llm::ChatMessage],
+    tool_defs: &[lingshu_llm::ToolDefinition],
+    tool_choice: Option<lingshu_llm::ToolChoice>,
+    options: Option<&lingshu_llm::CompletionOptions>,
     event_tx: &tokio::sync::mpsc::UnboundedSender<crate::StreamEvent>,
     any_tokens_sent: &std::sync::atomic::AtomicBool,
-) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
     tracing::info!(
         provider = provider.name(),
         "api_call_streaming: opening SSE stream"
@@ -3905,7 +3905,7 @@ async fn api_call_streaming(
                 .unwrap_or(Duration::ZERO);
             match tokio::time::timeout(remaining, stream.next()).await {
                 Ok(chunk) => chunk,
-                Err(_) => return Err(edgequake_llm::LlmError::Timeout),
+                Err(_) => return Err(lingshu_llm::LlmError::Timeout),
             }
         };
         let Some(chunk) = next_chunk else {
@@ -4043,7 +4043,7 @@ async fn api_call_streaming(
         }
     }
 
-    let mut response = edgequake_llm::LLMResponse::new(content, provider.model().to_string());
+    let mut response = lingshu_llm::LLMResponse::new(content, provider.model().to_string());
     if let Some(reason) = finish_reason {
         response.finish_reason = Some(reason);
     }
@@ -4105,8 +4105,8 @@ async fn api_call_streaming(
 }
 
 fn estimate_stream_prompt_tokens(
-    messages: &[edgequake_llm::ChatMessage],
-    tool_defs: &[edgequake_llm::ToolDefinition],
+    messages: &[lingshu_llm::ChatMessage],
+    tool_defs: &[lingshu_llm::ToolDefinition],
 ) -> usize {
     use lingshu_types::MULTIMODAL_IMAGE_TOKEN_ESTIMATE;
 
@@ -4123,7 +4123,7 @@ fn estimate_stream_prompt_tokens(
 fn estimate_request_prompt_tokens(
     system_prompt: Option<&str>,
     messages: &[Message],
-    tool_defs: &[edgequake_llm::ToolDefinition],
+    tool_defs: &[lingshu_llm::ToolDefinition],
 ) -> usize {
     let mut total = estimate_tokens_from_json(tool_defs);
     if let Some(sp) = system_prompt {
@@ -4161,7 +4161,7 @@ fn try_local_structural_prune_request(
     phase: crate::local_provider_policy::LocalStructuralPrunePhase,
     system_prompt: Option<&str>,
     messages: &[Message],
-    tool_defs: &[edgequake_llm::ToolDefinition],
+    tool_defs: &[lingshu_llm::ToolDefinition],
     spill_ctx: &crate::compression::PruneSpillContext<'_>,
     active_context_length: usize,
 ) -> Option<(Vec<Message>, usize, usize, usize)> {
@@ -4186,8 +4186,8 @@ fn try_local_structural_prune_request(
 async fn invoke_pre_api_request_hooks(
     ctx: &ApiCallContext<'_>,
     provider: &Arc<dyn LLMProvider>,
-    messages: &[edgequake_llm::ChatMessage],
-    tool_defs: &[edgequake_llm::ToolDefinition],
+    messages: &[lingshu_llm::ChatMessage],
+    tool_defs: &[lingshu_llm::ToolDefinition],
     attempt: u32,
 ) {
     let Some(discovery) = ctx.discovered_plugins else {
@@ -4237,9 +4237,9 @@ async fn invoke_pre_api_request_hooks(
 async fn invoke_post_api_request_hooks(
     ctx: &ApiCallContext<'_>,
     provider: &Arc<dyn LLMProvider>,
-    messages: &[edgequake_llm::ChatMessage],
-    tool_defs: &[edgequake_llm::ToolDefinition],
-    response: &edgequake_llm::LLMResponse,
+    messages: &[lingshu_llm::ChatMessage],
+    tool_defs: &[lingshu_llm::ToolDefinition],
+    response: &lingshu_llm::LLMResponse,
     attempt: u32,
     started_at: std::time::Instant,
 ) {
@@ -4248,9 +4248,9 @@ async fn invoke_post_api_request_hooks(
     };
 
     let usage = serde_json::json!({
-        "prompt_tokens": response.prompt_tokens,
-        "completion_tokens": response.completion_tokens,
-        "total_tokens": response.total_tokens,
+        "prompt_tokens": response.prompt_tokens(),
+        "completion_tokens": response.completion_tokens(),
+        "total_tokens": response.total_tokens(),
         "cache_hit_tokens": response.cache_hit_tokens,
         "thinking_tokens": response.thinking_tokens,
     });
@@ -4304,7 +4304,7 @@ fn available_toolsets_for_prompt(
 fn estimate_stream_completion_tokens(
     content: &str,
     thinking: Option<&str>,
-    tool_calls: &[edgequake_llm::ToolCall],
+    tool_calls: &[lingshu_llm::ToolCall],
 ) -> usize {
     estimate_tokens_from_json(&(content, thinking, tool_calls))
 }
@@ -4408,7 +4408,7 @@ fn emit_local_transport_stall_notice(
 
 /// API call with exponential backoff retry.
 ///
-/// WHY application-level retry: edgequake-llm doesn't retry internally.
+/// WHY application-level retry: lingshu-llm doesn't retry internally.
 /// Transient 429/503/529 errors are common with high-traffic providers.
 /// 3 retries with 500ms/1s/2s backoff covers most transient failures
 /// without being so aggressive that we anger rate limiters further.
@@ -4430,8 +4430,8 @@ fn emit_local_transport_stall_notice(
 ///   futures are cancel-safe (no protocol-level cleanup needed).
 async fn api_call_with_retry(
     provider: &Arc<dyn LLMProvider>,
-    messages: &[edgequake_llm::ChatMessage],
-    tool_defs: &[edgequake_llm::ToolDefinition],
+    messages: &[lingshu_llm::ChatMessage],
+    tool_defs: &[lingshu_llm::ToolDefinition],
     max_retries: u32,
     ctx: ApiCallContext<'_>,
 ) -> Result<ApiCallOutcome, AgentError> {
@@ -4608,8 +4608,8 @@ async fn api_call_with_retry(
                     let response_metrics = crate::local_provider_policy::LocalLlmResponseMetrics {
                         elapsed_ms,
                         finish_reason: response.finish_reason.clone(),
-                        prompt_tokens: response.prompt_tokens,
-                        completion_tokens: response.completion_tokens,
+                        prompt_tokens: response.prompt_tokens(),
+                        completion_tokens: response.completion_tokens(),
                         thinking_tokens: response.thinking_tokens,
                         tool_call_count: response.tool_calls.len(),
                         content_len: response.content.len(),
@@ -4638,8 +4638,8 @@ async fn api_call_with_retry(
                         let ctx_json = serde_json::json!({
                             "event": "llm:post",
                             "model": provider.model(),
-                            "prompt_tokens": response.prompt_tokens,
-                            "completion_tokens": response.completion_tokens,
+                            "prompt_tokens": response.prompt_tokens(),
+                            "completion_tokens": response.completion_tokens(),
                             "native_tool_streaming": use_native_streaming_this_attempt,
                         })
                         .to_string();
@@ -4682,7 +4682,7 @@ async fn api_call_with_retry(
                     if use_native_streaming_this_attempt {
                         let visible_output_sent =
                             tokens_sent.load(std::sync::atomic::Ordering::Relaxed);
-                        if !visible_output_sent && matches!(e, edgequake_llm::LlmError::Timeout) {
+                        if !visible_output_sent && matches!(e, lingshu_llm::LlmError::Timeout) {
                             tracing::warn!(
                                 provider = provider.name(),
                                 model = provider.model(),
@@ -4742,10 +4742,10 @@ async fn api_call_with_retry(
                     // (geo-block, bad API key, invalid request, etc.).
                     if matches!(
                         &e,
-                        edgequake_llm::LlmError::AuthError(_)
-                            | edgequake_llm::LlmError::InvalidRequest(_)
-                            | edgequake_llm::LlmError::ModelNotFound(_)
-                            | edgequake_llm::LlmError::TokenLimitExceeded { .. }
+                        lingshu_llm::LlmError::AuthError(_)
+                            | lingshu_llm::LlmError::InvalidRequest(_)
+                            | lingshu_llm::LlmError::ModelNotFound(_)
+                            | lingshu_llm::LlmError::TokenLimitExceeded { .. }
                     ) || crate::multimodal_tool_content::is_tool_message_order_error(
                         &e.to_string(),
                     ) {
@@ -4754,7 +4754,7 @@ async fn api_call_with_retry(
                     // FP19: For rate-limit errors, parse the provider-stated
                     // retry-after duration so the next backoff sleeps the
                     // correct amount rather than a fixed BASE_BACKOFF.
-                    if let edgequake_llm::LlmError::RateLimited(msg) = &e {
+                    if let lingshu_llm::LlmError::RateLimited(msg) = &e {
                         rate_limit_delay = parse_retry_after(msg);
                         if let Some(d) = rate_limit_delay {
                             tracing::info!(
@@ -4819,7 +4819,7 @@ async fn api_call_with_retry(
 
 #[derive(Debug)]
 struct ApiCallOutcome {
-    response: edgequake_llm::LLMResponse,
+    response: lingshu_llm::LLMResponse,
     disabled_native_tool_streaming: bool,
 }
 
@@ -5140,7 +5140,7 @@ fn append_tool_result_to_session(
 }
 
 async fn process_response(
-    response: &edgequake_llm::LLMResponse,
+    response: &lingshu_llm::LLMResponse,
     session: &mut SessionState,
     dctx: &DispatchContext,
     tool_errors: &mut Vec<lingshu_types::ToolErrorRecord>,
@@ -5228,13 +5228,13 @@ async fn process_response(
         }
 
         let tool_turn_start = session.messages.len();
-        let dispatch_calls: Vec<edgequake_llm::ToolCall> = effective_tool_calls
+        let dispatch_calls: Vec<lingshu_llm::ToolCall> = effective_tool_calls
             .iter()
             .zip(our_tool_calls.iter())
-            .map(|(raw, normalized)| edgequake_llm::ToolCall {
+            .map(|(raw, normalized)| lingshu_llm::ToolCall {
                 id: raw.id.clone(),
                 call_type: raw.call_type.clone(),
-                function: edgequake_llm::FunctionCall {
+                function: lingshu_llm::FunctionCall {
                     name: normalized.function.name.clone(),
                     arguments: normalized.function.arguments.clone(),
                 },
@@ -5657,9 +5657,9 @@ async fn process_response(
 }
 
 fn cap_delegate_task_calls(
-    tool_calls: &[edgequake_llm::ToolCall],
+    tool_calls: &[lingshu_llm::ToolCall],
     max_delegate_calls: usize,
-) -> Vec<edgequake_llm::ToolCall> {
+) -> Vec<lingshu_llm::ToolCall> {
     let delegate_count = tool_calls
         .iter()
         .filter(|tc| tc.function.name == "delegate_task")
@@ -5991,10 +5991,10 @@ async fn auto_title_session(
          Return ONLY the title. No quotes, no punctuation at the end, no prefixes."
     );
     let messages = vec![
-        edgequake_llm::ChatMessage::system(
+        lingshu_llm::ChatMessage::system(
             "You generate ultra-short session titles. Respond with ONLY the title, nothing else.",
         ),
-        edgequake_llm::ChatMessage::user(&prompt),
+        lingshu_llm::ChatMessage::user(&prompt),
     ];
 
     match provider.chat(&messages, None).await {
@@ -6031,14 +6031,14 @@ async fn auto_title_session(
 struct BackgroundReflectionCtx {
     messages: Vec<Message>,
     system_prompt: Option<String>,
-    tool_defs: Vec<edgequake_llm::ToolDefinition>,
+    tool_defs: Vec<lingshu_llm::ToolDefinition>,
     cwd: std::path::PathBuf,
     registry: Option<Arc<ToolRegistry>>,
     cancel: CancellationToken,
     state_db: Option<Arc<lingshu_state::SessionDb>>,
     platform: lingshu_types::Platform,
     process_table: Arc<lingshu_tools::ProcessTable>,
-    provider: Arc<dyn edgequake_llm::LLMProvider>,
+    provider: Arc<dyn lingshu_llm::LLMProvider>,
     gateway_sender: Option<Arc<dyn lingshu_tools::registry::GatewaySender>>,
     sub_agent_runner: Option<Arc<dyn lingshu_tools::SubAgentRunner>>,
     app_config_ref: AppConfigRef,
@@ -6122,7 +6122,7 @@ async fn run_learning_reflection_bg(ctx: BackgroundReflectionCtx) {
 /// Returns the number of tool calls made during reflection (0 if skipped).
 async fn run_learning_reflection(
     session: &mut SessionState,
-    tool_defs: &[edgequake_llm::ToolDefinition],
+    tool_defs: &[lingshu_llm::ToolDefinition],
     provider: &Arc<dyn LLMProvider>,
     dctx: &DispatchContext,
 ) {
@@ -6227,8 +6227,8 @@ mod tests {
     use crate::goals::GoalStore;
     use async_trait::async_trait;
     use lingshu_tools::{ProcessTable, ToolRegistry};
-    use edgequake_llm::traits::StreamUsage;
-    use edgequake_llm::{ChatMessage, CompletionOptions, FunctionCall, ToolChoice, ToolDefinition};
+    use lingshu_llm::traits::StreamUsage;
+    use lingshu_llm::{ChatMessage, CompletionOptions, FunctionCall, ToolChoice, ToolDefinition};
     use serde_json::json;
     use tempfile::TempDir;
 
@@ -6282,15 +6282,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6298,7 +6298,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -6308,8 +6308,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new("non-stream", self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new("non-stream", self.model()))
         }
 
         async fn chat_with_tools_stream(
@@ -6318,8 +6318,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<
-            futures::stream::BoxStream<'static, edgequake_llm::Result<StreamChunk>>,
+        ) -> lingshu_llm::Result<
+            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
         > {
             use futures::StreamExt;
 
@@ -6348,15 +6348,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6364,9 +6364,9 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.assert_no_orphaned_tool_result(messages)?;
-            Ok(edgequake_llm::LLMResponse::new(
+            Ok(lingshu_llm::LLMResponse::new(
                 "clean history",
                 self.model(),
             ))
@@ -6377,10 +6377,10 @@ mod tests {
         fn assert_no_orphaned_tool_result(
             &self,
             messages: &[ChatMessage],
-        ) -> edgequake_llm::Result<()> {
+        ) -> lingshu_llm::Result<()> {
             let mut valid_tool_ids = std::collections::HashSet::new();
             for message in messages {
-                if matches!(message.role, edgequake_llm::ChatRole::Assistant)
+                if matches!(message.role, lingshu_llm::ChatRole::Assistant)
                     && let Some(tool_calls) = &message.tool_calls
                 {
                     for tool_call in tool_calls {
@@ -6388,10 +6388,10 @@ mod tests {
                     }
                 }
                 let tool_call_id = message.tool_call_id.as_deref();
-                if matches!(message.role, edgequake_llm::ChatRole::Tool)
+                if matches!(message.role, lingshu_llm::ChatRole::Tool)
                     && tool_call_id.is_none_or(|id| !valid_tool_ids.contains(id))
                 {
-                    return Err(edgequake_llm::LlmError::ApiError(
+                    return Err(lingshu_llm::LlmError::ApiError(
                         "orphaned tool result reached provider".into(),
                     ));
                 }
@@ -6417,15 +6417,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6433,11 +6433,11 @@ mod tests {
             &self,
             _messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.attempts
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             *self.last_options.lock().expect("lock") = options.cloned();
-            Err(edgequake_llm::LlmError::NetworkError(
+            Err(lingshu_llm::LlmError::NetworkError(
                 "synthetic network failure".into(),
             ))
         }
@@ -6460,15 +6460,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6476,7 +6476,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -6486,8 +6486,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new("non-stream", self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new("non-stream", self.model()))
         }
 
         async fn chat_with_tools_stream(
@@ -6496,8 +6496,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<
-            futures::stream::BoxStream<'static, edgequake_llm::Result<StreamChunk>>,
+        ) -> lingshu_llm::Result<
+            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
         > {
             use futures::StreamExt;
 
@@ -6555,15 +6555,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6571,7 +6571,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -6581,10 +6581,10 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.nonstream_attempts
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            Ok(edgequake_llm::LLMResponse::new(
+            Ok(lingshu_llm::LLMResponse::new(
                 "fallback after stalled stream",
                 self.model(),
             ))
@@ -6596,8 +6596,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<
-            futures::stream::BoxStream<'static, edgequake_llm::Result<StreamChunk>>,
+        ) -> lingshu_llm::Result<
+            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
         > {
             use futures::StreamExt;
 
@@ -6628,15 +6628,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6644,7 +6644,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -6654,10 +6654,10 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.nonstream_attempts
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            Ok(edgequake_llm::LLMResponse::new(
+            Ok(lingshu_llm::LLMResponse::new(
                 "tool fallback",
                 self.model(),
             ))
@@ -6669,12 +6669,12 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<
-            futures::stream::BoxStream<'static, edgequake_llm::Result<StreamChunk>>,
+        ) -> lingshu_llm::Result<
+            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
         > {
             self.stream_attempts
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            Err(edgequake_llm::LlmError::InvalidRequest(
+            Err(lingshu_llm::LlmError::InvalidRequest(
                 "Tool calling is not supported in streaming mode".into(),
             ))
         }
@@ -6706,15 +6706,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6722,7 +6722,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -6732,12 +6732,12 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             let tail = messages.iter().rev().find_map(|m| {
-                matches!(m.role, edgequake_llm::ChatRole::User).then(|| m.content.clone())
+                matches!(m.role, lingshu_llm::ChatRole::User).then(|| m.content.clone())
             });
             *self.last_user_tail.lock().expect("lock") = tail;
-            Ok(edgequake_llm::LLMResponse::new("ok", self.model()))
+            Ok(lingshu_llm::LLMResponse::new("ok", self.model()))
         }
     }
 
@@ -6758,15 +6758,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -6774,8 +6774,8 @@ mod tests {
             &self,
             _messages: &[ChatMessage],
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new("ok", self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new("ok", self.model()))
         }
     }
 
@@ -6869,9 +6869,9 @@ def register(ctx):
         .await
         .expect("stream call");
 
-        assert_eq!(response.prompt_tokens, 11);
-        assert_eq!(response.completion_tokens, 7);
-        assert_eq!(response.total_tokens, 18);
+        assert_eq!(response.prompt_tokens(), 11);
+        assert_eq!(response.completion_tokens(), 7);
+        assert_eq!(response.total_tokens(), 18);
         assert_eq!(response.cache_hit_tokens, Some(2));
         assert_eq!(response.thinking_tokens, Some(5));
         assert_eq!(response.finish_reason.as_deref(), Some("stop"));
@@ -6927,11 +6927,11 @@ def register(ctx):
         .expect("stream call");
 
         assert!(
-            response.prompt_tokens > 0,
+            response.prompt_tokens() > 0,
             "prompt tokens should be estimated"
         );
         assert!(
-            response.completion_tokens > 0,
+            response.completion_tokens() > 0,
             "completion tokens should be estimated"
         );
         assert_eq!(response.thinking_tokens, Some(3));
@@ -7348,12 +7348,12 @@ def register(ctx):
     #[test]
     fn streamed_tool_capability_error_detection_is_specific() {
         assert!(is_streamed_tool_capability_error(
-            &edgequake_llm::LlmError::InvalidRequest(
+            &lingshu_llm::LlmError::InvalidRequest(
                 "Tool calling is not supported in streaming mode".into(),
             )
         ));
         assert!(!is_streamed_tool_capability_error(
-            &edgequake_llm::LlmError::InvalidRequest("temperature must be <= 2".into())
+            &lingshu_llm::LlmError::InvalidRequest("temperature must be <= 2".into())
         ));
     }
 
@@ -7420,7 +7420,7 @@ def register(ctx):
 
     #[test]
     fn cap_delegate_task_calls_truncates_excess_and_preserves_other_calls() {
-        let delegate = |id: &str| edgequake_llm::ToolCall {
+        let delegate = |id: &str| lingshu_llm::ToolCall {
             id: id.into(),
             call_type: "function".into(),
             function: FunctionCall {
@@ -7429,7 +7429,7 @@ def register(ctx):
             },
             thought_signature: None,
         };
-        let terminal = edgequake_llm::ToolCall {
+        let terminal = lingshu_llm::ToolCall {
             id: "tool-terminal".into(),
             call_type: "function".into(),
             function: FunctionCall {
@@ -7457,7 +7457,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn execute_loop_basic() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -7475,7 +7475,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn execute_loop_with_history() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -7594,7 +7594,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn execute_loop_uses_cwd_override_for_context_discovery() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -7646,7 +7646,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn execute_loop_resets_preexisting_interrupt() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -7677,7 +7677,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn execute_loop_budget_exhaust() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(1)
@@ -7742,7 +7742,7 @@ def register(ctx):
         let chat = build_chat_messages(None, &messages, None, attach);
         let tool = chat
             .iter()
-            .find(|m| m.role == edgequake_llm::ChatRole::Tool)
+            .find(|m| m.role == lingshu_llm::ChatRole::Tool)
             .expect("tool");
         assert!(tool.images.is_none());
         assert!(multimodal_disk_image_from_content(&tool.content).is_some());
@@ -7761,7 +7761,7 @@ def register(ctx):
         let chat = build_chat_messages(None, &messages, None, true);
         let tool = chat
             .iter()
-            .find(|m| m.role == edgequake_llm::ChatRole::Tool)
+            .find(|m| m.role == lingshu_llm::ChatRole::Tool)
             .expect("tool");
         assert!(tool.images.as_ref().is_some_and(|imgs| !imgs.is_empty()));
     }
@@ -7855,7 +7855,7 @@ def register(ctx):
 
     #[test]
     fn prompt_cache_config_is_provider_aware() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let prefix = crate::config::PromptPrefixCacheConfig::default();
         assert!(
             prompt_cache_config_for(&provider, true, &prefix).is_none(),
@@ -7877,7 +7877,7 @@ def register(ctx):
     #[test]
     fn estimate_request_prompt_tokens_includes_fixed_prompt_mass() {
         let messages = vec![Message::user("hi")];
-        let tool_defs = vec![edgequake_llm::ToolDefinition::function(
+        let tool_defs = vec![lingshu_llm::ToolDefinition::function(
             "terminal",
             "Run shell commands.",
             serde_json::json!({
@@ -7951,7 +7951,7 @@ def register(ctx):
     /// fallback — NOT an empty string — and set budget_exhausted=true.
     #[tokio::test]
     async fn budget_exhaustion_at_gate_returns_synthetic_response() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         // max_iterations=0 → remaining=0 → try_consume() fails immediately
         let agent = AgentBuilder::new("mock")
             .provider(provider)
@@ -7993,7 +7993,7 @@ def register(ctx):
     /// non-empty even when max_iterations forces immediate exhaustion.
     #[tokio::test]
     async fn chat_never_returns_empty_on_budget_exhaustion() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
 
         // max_iterations=0 → budget gate fires immediately, no API calls
         let agent = AgentBuilder::new("mock")
@@ -8016,7 +8016,7 @@ def register(ctx):
     /// budget_exhausted must be false, response non-empty.
     #[tokio::test]
     async fn normal_completion_resets_budget_exhausted_flag() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(10)
@@ -8041,7 +8041,7 @@ def register(ctx):
     /// normally. budget_exhausted must be false (a response WAS produced).
     #[tokio::test]
     async fn budget_exactly_one_produces_response() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(1)
@@ -8066,7 +8066,7 @@ def register(ctx):
     /// budget gate fired when max_iterations=0.
     #[tokio::test]
     async fn budget_exhausted_exactly_on_tool_turn_boundary() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
 
         // budget=0 → gate fires before first API call → budget_exhausted=true
         let agent = AgentBuilder::new("mock")
@@ -8095,7 +8095,7 @@ def register(ctx):
     async fn multi_turn_tool_chain_completes_with_sufficient_budget() {
         // MockProvider (basic) always returns "Mock response" as text.
         // With budget ≥ 1, the first API call -> text response -> Done.
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(10)
@@ -8749,7 +8749,7 @@ def register(ctx):
         // Cancel a long-running agent mid-loop and verify the flags are correct.
         // With MockProvider (always returns text), the first iteration completes
         // before we can cancel — so we verify the agent recovers cleanly.
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(100)

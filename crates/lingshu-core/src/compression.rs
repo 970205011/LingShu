@@ -62,7 +62,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use lingshu_types::{Content, ContentPart, Message, Role};
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 use crate::config::CompressionConfig;
 use crate::model_catalog::ModelCatalog;
@@ -1052,7 +1052,7 @@ async fn llm_summarize(
     context_window: usize,
     provider: &Arc<dyn LLMProvider>,
     prior_summary: Option<&str>,
-) -> Result<String, edgequake_llm::LlmError> {
+) -> Result<String, lingshu_llm::LlmError> {
     let content = serialize_for_summary(messages);
     let content_tokens = estimate_tokens(messages);
     let summary_budget = compute_summary_budget(content_tokens, context_window);
@@ -1086,12 +1086,12 @@ async fn llm_summarize(
         ),
     };
 
-    let options = edgequake_llm::CompletionOptions {
+    let options = lingshu_llm::CompletionOptions {
         max_tokens: Some(summary_budget * 2),
         temperature: Some(0.3),
         ..Default::default()
     };
-    let llm_messages = vec![edgequake_llm::ChatMessage::user(&prompt)];
+    let llm_messages = vec![lingshu_llm::ChatMessage::user(&prompt)];
     let response = provider.chat(&llm_messages, Some(&options)).await?;
     Ok(response.content.trim().to_string())
 }
@@ -1828,8 +1828,8 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_returns_false_on_llm_failure() {
         use async_trait::async_trait;
-        use edgequake_llm::error::LlmError;
-        use edgequake_llm::traits::{
+        use lingshu_llm::error::LlmError;
+        use lingshu_llm::traits::{
             ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
         };
         // futures::stream::BoxStream not needed
@@ -1848,21 +1848,21 @@ mod tests {
                 128_000
             }
 
-            async fn complete(&self, _: &str) -> edgequake_llm::Result<LLMResponse> {
+            async fn complete(&self, _: &str) -> lingshu_llm::Result<LLMResponse> {
                 Err(LlmError::ApiError("simulated failure".to_string()))
             }
             async fn complete_with_options(
                 &self,
                 _: &str,
                 _: &CompletionOptions,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Err(LlmError::ApiError("simulated failure".to_string()))
             }
             async fn chat(
                 &self,
                 _: &[ChatMessage],
                 _: Option<&CompletionOptions>,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Err(LlmError::ApiError("simulated failure".to_string()))
             }
             async fn chat_with_tools(
@@ -1871,7 +1871,7 @@ mod tests {
                 _: &[ToolDefinition],
                 _: Option<ToolChoice>,
                 _: Option<&CompletionOptions>,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Err(LlmError::ApiError("simulated failure".to_string()))
             }
         }
@@ -1913,7 +1913,7 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_returns_true_on_llm_success() {
         use async_trait::async_trait;
-        use edgequake_llm::traits::{
+        use lingshu_llm::traits::{
             ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
         };
 
@@ -1931,21 +1931,21 @@ mod tests {
                 128_000
             }
 
-            async fn complete(&self, _: &str) -> edgequake_llm::Result<LLMResponse> {
+            async fn complete(&self, _: &str) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
             async fn complete_with_options(
                 &self,
                 _: &str,
                 _: &CompletionOptions,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
             async fn chat(
                 &self,
                 _: &[ChatMessage],
                 _: Option<&CompletionOptions>,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
             async fn chat_with_tools(
@@ -1954,7 +1954,7 @@ mod tests {
                 _: &[ToolDefinition],
                 _: Option<ToolChoice>,
                 _: Option<&CompletionOptions>,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
         }
@@ -1990,7 +1990,7 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_fp30_avoids_adjacent_system_messages() {
         use async_trait::async_trait;
-        use edgequake_llm::traits::{
+        use lingshu_llm::traits::{
             ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
         };
 
@@ -2008,21 +2008,21 @@ mod tests {
                 128_000
             }
 
-            async fn complete(&self, _: &str) -> edgequake_llm::Result<LLMResponse> {
+            async fn complete(&self, _: &str) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
             async fn complete_with_options(
                 &self,
                 _: &str,
                 _: &CompletionOptions,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
             async fn chat(
                 &self,
                 _: &[ChatMessage],
                 _: Option<&CompletionOptions>,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
             async fn chat_with_tools(
@@ -2031,7 +2031,7 @@ mod tests {
                 _: &[ToolDefinition],
                 _: Option<ToolChoice>,
                 _: Option<&CompletionOptions>,
-            ) -> edgequake_llm::Result<LLMResponse> {
+            ) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
             }
         }

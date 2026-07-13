@@ -14,7 +14,7 @@ use lingshu_state::SessionDb;
 use lingshu_tools::ToolRegistry;
 use lingshu_tools::registry::{ToolContext, ToolHandler, normalize_json_schema};
 use lingshu_types::{Message, ToolError, ToolSchema};
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 use serde_json::{Value, json};
 
 static STARTUP_SKILLS_SYNC: Once = Once::new();

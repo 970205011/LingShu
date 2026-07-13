@@ -32,7 +32,7 @@ use lingshu_tools::registry::{GatewaySender, ToolInventoryEntry, ToolRegistry};
 use lingshu_types::{
     AgentError, ApiMode, Cost, Message, OriginChat, Platform, Role, RunOutcome, Usage,
 };
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 use crate::config::AppConfig;
 
@@ -2743,7 +2743,7 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use lingshu_tools::registry::GatewaySender;
-    use edgequake_llm::traits::{
+    use lingshu_llm::traits::{
         ChatMessage, CompletionOptions, StreamChunk, ToolChoice, ToolDefinition,
     };
     use futures::StreamExt;
@@ -2779,8 +2779,8 @@ mod tests {
         async fn complete(
             &self,
             _prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(
                 "fallback complete",
                 self.model(),
             ))
@@ -2790,7 +2790,7 @@ mod tests {
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -2798,7 +2798,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -2808,8 +2808,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            let mut response = edgequake_llm::LLMResponse::new("nonstreamed answer", self.model());
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            let mut response = lingshu_llm::LLMResponse::new("nonstreamed answer", self.model());
             response.thinking_content = Some("hidden reasoning".to_string());
             Ok(response)
         }
@@ -2817,7 +2817,7 @@ mod tests {
         async fn stream(
             &self,
             _prompt: &str,
-        ) -> edgequake_llm::Result<futures::stream::BoxStream<'static, edgequake_llm::Result<String>>>
+        ) -> lingshu_llm::Result<futures::stream::BoxStream<'static, lingshu_llm::Result<String>>>
         {
             Ok(futures::stream::iter(vec![Ok("plain stream".to_string())]).boxed())
         }
@@ -2828,8 +2828,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<
-            futures::stream::BoxStream<'static, edgequake_llm::Result<StreamChunk>>,
+        ) -> lingshu_llm::Result<
+            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
         > {
             let chunks = vec![
                 Ok(StreamChunk::ThinkingContent {
@@ -2877,15 +2877,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -2893,7 +2893,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -2903,10 +2903,10 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.started.notify_waiters();
             self.release.notified().await;
-            Ok(edgequake_llm::LLMResponse::new("slow answer", self.model()))
+            Ok(lingshu_llm::LLMResponse::new("slow answer", self.model()))
         }
     }
 
@@ -2987,7 +2987,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn builder_with_mock_provider() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(10)
@@ -3002,7 +3002,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn chat_with_mock_provider() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -3115,7 +3115,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn new_session_resets_state() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(5)
@@ -3144,7 +3144,7 @@ def register(ctx):
         std::fs::create_dir_all(&plugin_dir).expect("plugin dir");
         write_session_hook_plugin(&plugin_dir);
 
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let mut config = AppConfig::default();
         config.plugins.external_dirs = vec![temp.path().to_string_lossy().to_string()];
 
@@ -3175,7 +3175,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn interrupt_triggers_cancellation() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -3192,7 +3192,7 @@ def register(ctx):
     /// session.
     #[tokio::test]
     async fn cancel_resets_between_turns() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -3211,7 +3211,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn conversation_result_structure() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .session_id("test-session".into())
@@ -3233,7 +3233,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn session_state_gets_session_id_after_chat() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -3255,7 +3255,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn fork_isolated_creates_fresh_session_state() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let parent = AgentBuilder::new("mock")
             .provider(provider)
             .max_iterations(7)
@@ -3295,7 +3295,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn fork_isolated_preserves_gateway_sender() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let parent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -3312,7 +3312,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn model_config_propagates_to_agent() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -3406,7 +3406,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn session_personality_overlay_replaces_previous_overlay() {
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .build()
@@ -3463,7 +3463,7 @@ def register(ctx):
     async fn restore_session_reuses_persisted_system_prompt() {
         let tmp = tempfile::tempdir().expect("tempdir");
         let db = Arc::new(SessionDb::open_default().expect("db"));
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let session = lingshu_state::SessionRecord {
             id: "restore-me".into(),
             source: "cli".into(),
@@ -3513,7 +3513,7 @@ def register(ctx):
 
     #[test]
     fn llm_response_cache_write_tokens_defaults_to_none() {
-        let r = edgequake_llm::LLMResponse::new("hello", "test-model");
+        let r = lingshu_llm::LLMResponse::new("hello", "test-model");
         assert!(
             r.cache_write_tokens.is_none(),
             "cache_write_tokens must default to None"
@@ -3522,13 +3522,13 @@ def register(ctx):
 
     #[test]
     fn llm_response_cache_write_tokens_builder() {
-        let r = edgequake_llm::LLMResponse::new("hello", "test-model").with_cache_write_tokens(42);
+        let r = lingshu_llm::LLMResponse::new("hello", "test-model").with_cache_write_tokens(42);
         assert_eq!(r.cache_write_tokens, Some(42));
     }
 
     #[test]
     fn stream_usage_cache_write_tokens_builder() {
-        use edgequake_llm::traits::StreamUsage;
+        use lingshu_llm::traits::StreamUsage;
         let u = StreamUsage::new(10, 5).with_cache_write_tokens(99);
         assert_eq!(u.cache_write_tokens, Some(99));
     }
@@ -3584,7 +3584,7 @@ def register(ctx):
     #[tokio::test]
     async fn goal_set_before_first_chat_avoids_foreign_key_error() {
         let db = Arc::new(lingshu_state::SessionDb::open_default().expect("open db"));
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
             .state_db(db)
@@ -3605,7 +3605,7 @@ def register(ctx):
     async fn goal_set_does_not_mutate_cached_system_prompt() {
         use crate::goals::InMemoryGoalStore;
 
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let goal_store = Arc::new(InMemoryGoalStore::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
@@ -3630,7 +3630,7 @@ def register(ctx):
             ModelTransferContext, ModelTransferOrchestrator, resolve_model_transfer_target,
         };
 
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let goal_store = Arc::new(InMemoryGoalStore::new());
         let db = Arc::new(lingshu_state::SessionDb::open_default().expect("open db"));
         let agent = AgentBuilder::new("anthropic/claude-opus-4.6")
@@ -3706,7 +3706,7 @@ def register(ctx):
             ModelTransferContext, ModelTransferOrchestrator, resolve_model_transfer_target,
         };
 
-        let provider: Arc<dyn LLMProvider> = Arc::new(edgequake_llm::MockProvider::new());
+        let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let db = Arc::new(lingshu_state::SessionDb::open_default().expect("open db"));
         let agent = AgentBuilder::new("anthropic/claude-opus-4.6")
             .provider(provider.clone())

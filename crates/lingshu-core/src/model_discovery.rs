@@ -12,8 +12,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use anyhow::Context;
 use async_trait::async_trait;
 use lingshu_tools::build_copilot_provider;
-use edgequake_llm::providers::gemini::GeminiModelsResponse;
-use edgequake_llm::{
+use lingshu_llm::providers::gemini::GeminiModelsResponse;
+use lingshu_llm::{
     CopilotModelsResponse, GeminiProvider, LMStudioProvider, OllamaProvider, OpenRouterProvider,
 };
 use futures::future::join_all;
@@ -444,7 +444,7 @@ fn extract_gemini_models(response: GeminiModelsResponse) -> Vec<String> {
         .collect()
 }
 
-fn extract_ollama_models(response: edgequake_llm::OllamaModelsResponse) -> Vec<String> {
+fn extract_ollama_models(response: lingshu_llm::OllamaModelsResponse) -> Vec<String> {
     response
         .models
         .into_iter()
@@ -819,7 +819,7 @@ mod tests {
     fn filters_gemini_models_to_generation_capable_entries() {
         let response = GeminiModelsResponse {
             models: vec![
-                edgequake_llm::providers::gemini::GeminiModelInfo {
+                lingshu_llm::providers::gemini::GeminiModelInfo {
                     name: "models/gemini-2.5-flash".to_string(),
                     display_name: String::new(),
                     description: String::new(),
@@ -827,7 +827,7 @@ mod tests {
                     output_token_limit: None,
                     supported_generation_methods: vec!["generateContent".to_string()],
                 },
-                edgequake_llm::providers::gemini::GeminiModelInfo {
+                lingshu_llm::providers::gemini::GeminiModelInfo {
                     name: "models/text-embedding-004".to_string(),
                     display_name: String::new(),
                     description: String::new(),

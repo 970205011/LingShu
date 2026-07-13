@@ -269,7 +269,7 @@ pub struct ToolContext {
     pub process_table: Option<Arc<ProcessTable>>,
     /// LLM provider for sub-agent delegation (delegate_task).
     /// WHY Option: Most tools don't need an LLM, and tests don't provide one.
-    pub provider: Option<Arc<dyn edgequake_llm::LLMProvider>>,
+    pub provider: Option<Arc<dyn lingshu_llm::LLMProvider>>,
     /// Tool registry for sub-agent delegation (delegate_task).
     /// WHY: Sub-agents need their own filtered tool definitions.
     pub tool_registry: Option<Arc<ToolRegistry>>,
@@ -1240,14 +1240,14 @@ impl Default for ToolRegistry {
     }
 }
 
-// ─── edgequake-llm bridge ─────────────────────────────────────────────
+// ─── lingshu-llm bridge ─────────────────────────────────────────────
 
-/// Convert our ToolSchema to edgequake-llm's ToolDefinition for API calls.
-pub fn to_llm_definitions(schemas: &[ToolSchema]) -> Vec<edgequake_llm::ToolDefinition> {
+/// Convert our ToolSchema to lingshu-llm's ToolDefinition for API calls.
+pub fn to_llm_definitions(schemas: &[ToolSchema]) -> Vec<lingshu_llm::ToolDefinition> {
     schemas
         .iter()
         .map(|s| {
-            edgequake_llm::ToolDefinition::function(
+            lingshu_llm::ToolDefinition::function(
                 &s.name,
                 &s.description,
                 openai_compatible_tool_parameters(&s.parameters),
@@ -1286,10 +1286,10 @@ fn flatten_oneof_object_schema(branches: &[Value]) -> Value {
 
 /// Append live output-geometry limits to mutation-tool descriptions (local providers only).
 pub fn annotate_llm_definitions_for_local_turn(
-    defs: Vec<edgequake_llm::ToolDefinition>,
+    defs: Vec<lingshu_llm::ToolDefinition>,
     provider_name: &str,
     local_turn_budget: Option<(usize, usize)>,
-) -> Vec<edgequake_llm::ToolDefinition> {
+) -> Vec<lingshu_llm::ToolDefinition> {
     let Some((max_arg_bytes, max_output_tokens)) = local_turn_budget else {
         return defs;
     };
@@ -1999,7 +1999,7 @@ mod tests {
 
     #[test]
     fn lh61_annotate_llm_definitions_appends_budget_suffix_for_local_mutation_tools() {
-        let defs = vec![edgequake_llm::ToolDefinition::function(
+        let defs = vec![lingshu_llm::ToolDefinition::function(
             "write_file",
             "Write a file.",
             serde_json::json!({}),
@@ -2013,7 +2013,7 @@ mod tests {
         assert_eq!(unchanged[0].function.description, out[0].function.description);
 
         let no_budget = annotate_llm_definitions_for_local_turn(
-            vec![edgequake_llm::ToolDefinition::function(
+            vec![lingshu_llm::ToolDefinition::function(
                 "write_file",
                 "Write a file.",
                 serde_json::json!({}),

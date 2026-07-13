@@ -15,7 +15,7 @@ use lingshu_core::oauth::{
     remove_codex_oauth,
 };
 use lingshu_tools::tools::mcp_client::{read_mcp_token_status, remove_mcp_token, write_mcp_token};
-use edgequake_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
+use lingshu_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
 use serde::{Deserialize, Serialize};
 
 use crate::cli_args::AuthCommand;
@@ -233,7 +233,7 @@ pub(crate) fn render_grok_oauth_steps(authorize_url: &str, finish_hint: &str) ->
     )
 }
 
-fn print_grok_oauth_signin(prompt: &lingshu_proxy::XaiOAuthAuthorizePrompt, open_browser: bool) {
+fn print_grok_oauth_signin(prompt: &lingshu_llm::XaiOAuthAuthorizePrompt, open_browser: bool) {
     let mut stderr = io::stderr();
     let _ = write!(stderr, "\x1b[2J\x1b[H");
     let _ = writeln!(stderr, "xAI Grok sign-in (SuperGrok / X Premium+)");
@@ -278,13 +278,13 @@ fn xai_oauth_options(
     manual_paste: bool,
     loopback: bool,
     oauth_code: Option<String>,
-) -> lingshu_proxy::XaiOAuthLoginOptions {
+) -> lingshu_llm::XaiOAuthLoginOptions {
     let manual_paste = grok_use_paste_flow(manual_paste, loopback);
     let open_browser = !no_browser && oauth_code.is_none();
-    let on_authorize = Arc::new(move |prompt: lingshu_proxy::XaiOAuthAuthorizePrompt| {
+    let on_authorize = Arc::new(move |prompt: lingshu_llm::XaiOAuthAuthorizePrompt| {
         print_grok_oauth_signin(&prompt, open_browser);
     });
-    lingshu_proxy::XaiOAuthLoginOptions {
+    lingshu_llm::XaiOAuthLoginOptions {
         open_browser,
         manual_paste,
         pasted_code: oauth_code,
@@ -468,9 +468,9 @@ pub async fn login_target_capture(
 }
 
 async fn login_nous_portal_capture(label: Option<&str>) -> anyhow::Result<String> {
-    let msg = lingshu_proxy::login_nous_portal(
+    let msg = lingshu_llm::login_nous_portal(
         None,
-        &lingshu_proxy::NousDeviceLoginOptions::default(),
+        &lingshu_llm::NousDeviceLoginOptions::default(),
         label,
     )
     .await
@@ -555,13 +555,13 @@ async fn run_grok_auth(command: crate::cli_args::GrokAuthCommand) -> anyhow::Res
 }
 
 pub fn grok_pending_path() -> std::path::PathBuf {
-    lingshu_proxy::default_xai_pending_path()
+    lingshu_llm::default_xai_pending_path()
 }
 
 /// Non-expired pending session (stale `oauth-pending/xai-grok.json` is removed).
 pub fn grok_load_valid_pending() -> Option<(String, std::path::PathBuf)> {
     let path = grok_pending_path();
-    let session = lingshu_proxy::peek_xai_pending_session(Some(&path))?;
+    let session = lingshu_llm::peek_xai_pending_session(Some(&path))?;
     Some((session.authorize_url, path))
 }
 
@@ -582,7 +582,7 @@ pub async fn grok_auth_start_for_ui(
 ) -> anyhow::Result<(String, std::path::PathBuf)> {
     let no_browser = oauth_flag(no_browser, "LINGSHU_AUTH_NO_BROWSER");
     let opts = xai_oauth_options(no_browser, true, false, None);
-    let started = lingshu_proxy::start_xai_oauth_login(&opts)
+    let started = lingshu_llm::start_xai_oauth_login(&opts)
         .await
         .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))?;
     Ok((started.authorize_url, started.pending_path))
@@ -595,7 +595,7 @@ pub async fn grok_auth_finish_for_ui(code: String) -> anyhow::Result<String> {
         anyhow::bail!("authorization code is empty");
     }
     let opts = xai_oauth_options(false, true, false, None);
-    lingshu_proxy::login_xai_oauth_finish(None, Some(code), None, &opts)
+    lingshu_llm::login_xai_oauth_finish(None, Some(code), None, &opts)
         .await
         .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))
 }
@@ -654,7 +654,7 @@ pub fn mask_grok_code(code: &str) -> String {
 
 /// Parse clipboard or pasted text into an xAI authorization code.
 pub fn extract_grok_auth_code(input: &str) -> anyhow::Result<String> {
-    lingshu_proxy::extract_xai_oauth_code_from_paste(input)
+    lingshu_llm::extract_xai_oauth_code_from_paste(input)
         .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))
 }
 
@@ -702,7 +702,7 @@ async fn login_xai_oauth_capture(
     let manual_paste = oauth_flag(manual_paste, "LINGSHU_AUTH_MANUAL_PASTE");
     let loopback = oauth_flag(loopback, "LINGSHU_AUTH_LOOPBACK");
     let oauth_code = resolve_oauth_code(oauth_code);
-    let msg = lingshu_proxy::login_xai_oauth(
+    let msg = lingshu_llm::login_xai_oauth(
         None,
         &xai_oauth_options(no_browser, manual_paste, loopback, oauth_code),
     )
@@ -815,24 +815,24 @@ async fn list_targets() -> anyhow::Result<String> {
     )?;
 
     {
-        let path = lingshu_proxy::default_auth_path();
-        let probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_NOUS);
-        let nous_ready = matches!(probe, lingshu_proxy::AuthProbe::Ready);
+        let path = lingshu_llm::default_auth_path();
+        let probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_NOUS);
+        let nous_ready = matches!(probe, lingshu_llm::AuthProbe::Ready);
         writeln!(
             out,
             "nous       auth-file={} oauth={} ({})",
             yes_no(path.exists() && nous_ready),
             yes_no(nous_ready),
-            lingshu_proxy::RECIPE_NOUS.display_name,
+            lingshu_llm::RECIPE_NOUS.display_name,
         )?;
-        let xai_probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_XAI);
-        let xai_ready = matches!(xai_probe, lingshu_proxy::AuthProbe::Ready);
+        let xai_probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_XAI);
+        let xai_ready = matches!(xai_probe, lingshu_llm::AuthProbe::Ready);
         writeln!(
             out,
             "grok       auth-file={} oauth={} ({})",
             yes_no(path.exists() && xai_ready),
             yes_no(xai_ready),
-            lingshu_proxy::RECIPE_XAI.display_name,
+            lingshu_llm::RECIPE_XAI.display_name,
         )?;
     }
 
@@ -1016,8 +1016,8 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
             Ok(format!("Removed cached token for MCP server '{name}'."))
         }
         AuthTarget::NousPortal => {
-            let path = lingshu_proxy::default_auth_path();
-            lingshu_proxy::remove_provider_state(&path, "nous")
+            let path = lingshu_llm::default_auth_path();
+            lingshu_llm::remove_provider_state(&path, "nous")
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
             Ok(format!(
                 "Removed Nous Portal credentials from {}.",
@@ -1025,8 +1025,8 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
             ))
         }
         AuthTarget::XaiOAuth => {
-            let path = lingshu_proxy::default_auth_path();
-            lingshu_proxy::remove_provider_state(&path, lingshu_proxy::XAI_OAUTH_PROVIDER)
+            let path = lingshu_llm::default_auth_path();
+            lingshu_llm::remove_provider_state(&path, lingshu_llm::XAI_OAUTH_PROVIDER)
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
             Ok(format!(
                 "Removed xAI Grok OAuth credentials from {}.",
@@ -1094,13 +1094,13 @@ async fn reset_all() -> anyhow::Result<String> {
 }
 
 fn clear_proxy_oauth_providers() -> anyhow::Result<()> {
-    let path = lingshu_proxy::default_auth_path();
+    let path = lingshu_llm::default_auth_path();
     for provider in [
         "nous",
-        lingshu_proxy::XAI_OAUTH_PROVIDER,
+        lingshu_llm::XAI_OAUTH_PROVIDER,
         OPENAI_CODEX_PROVIDER,
     ] {
-        let _ = lingshu_proxy::remove_provider_state(&path, provider);
+        let _ = lingshu_llm::remove_provider_state(&path, provider);
     }
     Ok(())
 }
@@ -1137,14 +1137,14 @@ async fn show_copilot_status() -> anyhow::Result<String> {
 }
 
 fn show_nous_status() -> anyhow::Result<String> {
-    let path = lingshu_proxy::default_auth_path();
-    let probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_NOUS);
+    let path = lingshu_llm::default_auth_path();
+    let probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_NOUS);
     let mut out = String::from("nous (Nous Portal OAuth)\n");
     writeln!(out, "auth-file:  {}", path.display())?;
     writeln!(
         out,
         "status:     {}",
-        lingshu_proxy::auth_probe_message(&lingshu_proxy::RECIPE_NOUS, probe)
+        lingshu_llm::auth_probe_message(&lingshu_llm::RECIPE_NOUS, probe)
     )?;
     writeln!(
         out,
@@ -1203,14 +1203,14 @@ fn show_openai_codex_status() -> anyhow::Result<String> {
 }
 
 fn show_xai_oauth_status() -> anyhow::Result<String> {
-    let path = lingshu_proxy::default_auth_path();
-    let probe = lingshu_proxy::probe_oauth_auth(&lingshu_proxy::RECIPE_XAI);
+    let path = lingshu_llm::default_auth_path();
+    let probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_XAI);
     let mut out = String::from("grok / xai-oauth (SuperGrok / X Premium+)\n");
     writeln!(out, "auth-file:  {}", path.display())?;
     writeln!(
         out,
         "status:     {}",
-        lingshu_proxy::auth_probe_message(&lingshu_proxy::RECIPE_XAI, probe)
+        lingshu_llm::auth_probe_message(&lingshu_llm::RECIPE_XAI, probe)
     )?;
     writeln!(
         out,
@@ -1519,8 +1519,8 @@ pub fn disconnect_catalog_provider(catalog_provider: &str) -> Result<String, Str
         ));
     }
     if is_xai_oauth_target(&canonical) {
-        let path = lingshu_proxy::default_auth_path();
-        lingshu_proxy::remove_provider_state(&path, lingshu_proxy::XAI_OAUTH_PROVIDER)
+        let path = lingshu_llm::default_auth_path();
+        lingshu_llm::remove_provider_state(&path, lingshu_llm::XAI_OAUTH_PROVIDER)
             .map_err(|e| e.to_string())?;
         return Ok(format!(
             "Removed xAI Grok OAuth credentials from {}.",

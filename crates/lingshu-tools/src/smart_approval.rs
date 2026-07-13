@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use lingshu_security::approval::ApprovalMode;
-use edgequake_llm::{ChatMessage, CompletionOptions, LLMProvider};
+use lingshu_llm::{ChatMessage, CompletionOptions, LLMProvider};
 
 use crate::provider_factory::create_provider_for_model;
 use crate::registry::ToolContext;

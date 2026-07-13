@@ -81,7 +81,7 @@ pub use mutations::{
     render_success_footer_width,
 };
 pub use process_table::ProcessTable;
-pub use provider_factory::{build_copilot_provider, create_provider_for_model};
+pub use provider_factory::{create_copilot_provider_for_model, create_provider_for_model};
 pub use registry::{
     SubAgentResult, SubAgentRunner, ToolContext, ToolHandler, ToolProgressUpdate, ToolRegistry,
     to_llm_definitions,

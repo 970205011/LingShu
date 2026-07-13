@@ -1,4 +1,4 @@
-//! edgequake-llm integration Proof-of-Concept.
+//! lingshu-llm integration Proof-of-Concept.
 //!
 //! Validates that Lingshu can:
 //! 1. Create a MockProvider and complete a chat
@@ -7,7 +7,7 @@
 //!
 //! These tests use MockProvider (no API keys needed).
 
-use edgequake_llm::{
+use lingshu_llm::{
     ChatMessage, CompletionOptions, LLMProvider, MockProvider, ToolChoice, ToolDefinition,
 };
 

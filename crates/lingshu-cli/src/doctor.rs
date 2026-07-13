@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use lingshu_core::{AppConfig, lingshu_home};
-use edgequake_llm::{ProviderFactory, ProviderType};
+use lingshu_llm::{ProviderFactory, ProviderType};
 
 use crate::runtime::load_dot_env;
 use crate::apply_provider_config_env;

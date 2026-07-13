@@ -7,8 +7,8 @@ use std::sync::Arc;
 use anyhow::{Context, Result, bail};
 use lingshu_core::AppConfig;
 use lingshu_core::config::ensure_lingshu_home;
-use lingshu_proxy::backend::adapter::UpstreamAdapter;
-use lingshu_proxy::{
+use lingshu_llm::backend::adapter::UpstreamAdapter;
+use lingshu_llm::{
     build_forward_adapters, ensure_forward_upstream_ready, ensure_proxy_token,
     list_forward_upstream_keys, load_proxy_token,
 };

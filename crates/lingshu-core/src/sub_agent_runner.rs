@@ -17,7 +17,7 @@ use async_trait::async_trait;
 use lingshu_tools::registry::{DelegationEvent, SubAgentRunRequest, ToolRegistry};
 use lingshu_tools::{SubAgentResult, SubAgentRunner};
 use lingshu_types::Platform;
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 use crate::conversation::ExecuteLoopDelegateCtx;
 

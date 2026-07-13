@@ -20,7 +20,7 @@
 use std::sync::Arc;
 
 use lingshu_types::Message;
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 use crate::config::ShadowJudgeConfig;
 use crate::conversation::build_chat_messages;
@@ -117,7 +117,7 @@ pub async fn run_shadow_judge(
 
     // Append the judge query as the final user message.
     // This message is NEVER propagated to session.messages.
-    chat_messages.push(edgequake_llm::ChatMessage::user(SHADOW_JUDGE_QUERY));
+    chat_messages.push(lingshu_llm::ChatMessage::user(SHADOW_JUDGE_QUERY));
 
     // One-shot call with an empty tool list and no streaming.
     // The LLMProvider default for `chat_with_tools` with an empty slice is
@@ -138,8 +138,8 @@ pub async fn run_shadow_judge(
     };
 
     let raw_text = response.content.trim().to_string();
-    let input_tokens = response.prompt_tokens as u32;
-    let output_tokens = response.completion_tokens as u32;
+    let input_tokens = response.prompt_tokens() as u32;
+    let output_tokens = response.completion_tokens() as u32;
 
     tracing::debug!(
         raw = %raw_text,
@@ -328,13 +328,13 @@ mod tests {
         // When no shadow model and no auxiliary model are configured,
         // resolve must return the main_model string unchanged and the
         // same provider pointer.
-        use edgequake_llm::MockProvider;
+        use lingshu_llm::MockProvider;
         use std::sync::Arc;
 
         let cfg = ShadowJudgeConfig::default();
         assert!(cfg.model.is_none());
 
-        let mock: Arc<dyn edgequake_llm::LLMProvider> = Arc::new(MockProvider::new());
+        let mock: Arc<dyn lingshu_llm::LLMProvider> = Arc::new(MockProvider::new());
         let (returned_provider, returned_model) = resolve_shadow_provider_and_model(
             &cfg,
             None,
@@ -350,11 +350,11 @@ mod tests {
     fn resolve_auxiliary_model_overrides_when_no_shadow_model() {
         // When `shadow_cfg.model` is None but `auxiliary_model` is provided,
         // the auxiliary model string should be used as the fallback candidate.
-        use edgequake_llm::MockProvider;
+        use lingshu_llm::MockProvider;
         use std::sync::Arc;
 
         let cfg = ShadowJudgeConfig::default(); // model: None
-        let mock: Arc<dyn edgequake_llm::LLMProvider> = Arc::new(MockProvider::new());
+        let mock: Arc<dyn lingshu_llm::LLMProvider> = Arc::new(MockProvider::new());
         // "bare-model-name" has no '/' so resolve falls through to the
         // (main_provider, raw_model) branch rather than creating a new provider.
         let (returned_provider, returned_model) = resolve_shadow_provider_and_model(

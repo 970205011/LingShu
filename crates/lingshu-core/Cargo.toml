@@ -18,7 +18,7 @@ lingshu-tools = { workspace = true }
 lingshu-state = { workspace = true }
 lingshu-embedding = { workspace = true }
 lingshu-security = { workspace = true }
-edgequake-llm = { workspace = true }
+lingshu-llm = { workspace = true }
 anyhow = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

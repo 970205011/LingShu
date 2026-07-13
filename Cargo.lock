@@ -333,6 +333,32 @@ dependencies = [
 
 [[package]]
 name = "async-openai"
+version = "0.28.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4df839a6643e1e3248733b01f229dc4f462d7256f808bbaf04cac40739b345c2"
+dependencies = [
+ "async-openai-macros",
+ "backoff",
+ "base64 0.22.1",
+ "bytes",
+ "derive_builder",
+ "eventsource-stream",
+ "futures",
+ "rand 0.8.6",
+ "reqwest",
+ "reqwest-eventsource",
+ "secrecy",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-stream",
+ "tokio-util",
+ "tracing",
+]
+
+[[package]]
+name = "async-openai"
 version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ec08254d61379df136135d3d1ac04301be7699fd7d9e57655c63ac7d650a6922"
@@ -2603,7 +2629,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2480a14fb4f0a6e1c6ff05e1d1cd1ade832d96ceb8789ece567dd6cbbe231fd8"
 dependencies = [
  "anyhow",
- "async-openai",
+ "async-openai 0.34.0",
  "async-trait",
  "aws-config",
  "aws-sdk-bedrockruntime",
@@ -4416,7 +4442,6 @@ dependencies = [
  "crossterm",
  "dialoguer",
  "dirs 5.0.1",
- "edgequake-llm",
  "flate2",
  "libc",
  "lingshu-acp",
@@ -4424,8 +4449,8 @@ dependencies = [
  "lingshu-core",
  "lingshu-cron",
  "lingshu-gateway",
+ "lingshu-llm",
  "lingshu-plugins",
- "lingshu-proxy",
  "lingshu-state",
  "lingshu-tools",
  "lingshu-types",
@@ -4470,10 +4495,10 @@ dependencies = [
  "chrono",
  "dirs 5.0.1",
  "dotenvy",
- "edgequake-llm",
  "futures",
  "insta",
  "lingshu-embedding",
+ "lingshu-llm",
  "lingshu-lsp",
  "lingshu-plugins",
  "lingshu-security",
@@ -4544,12 +4569,12 @@ dependencies = [
  "dashmap",
  "dirs 5.0.1",
  "ecb",
- "edgequake-llm",
  "futures",
  "hmac 0.12.1",
  "lettre",
  "lingshu-command-catalog",
  "lingshu-core",
+ "lingshu-llm",
  "lingshu-security",
  "lingshu-state",
  "lingshu-tools",
@@ -4577,6 +4602,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "lingshu-llm"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "async-openai 0.28.3",
+ "async-trait",
+ "chrono",
+ "futures",
+ "lingshu-types",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tokio-util",
+ "tracing",
+]
+
+[[package]]
 name = "lingshu-lsp"
 version = "0.10.0"
 dependencies = [
@@ -4585,9 +4629,9 @@ dependencies = [
  "async-trait",
  "dashmap",
  "dirs 5.0.1",
- "edgequake-llm",
  "futures",
  "inventory",
+ "lingshu-llm",
  "lingshu-security",
  "lingshu-tools",
  "lingshu-types",
@@ -4652,39 +4696,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lingshu-proxy"
-version = "0.10.0"
-dependencies = [
- "anyhow",
- "async-stream",
- "async-trait",
- "axum 0.7.9",
- "base64 0.22.1",
- "chrono",
- "dirs 5.0.1",
- "edgequake-llm",
- "futures",
- "libc",
- "lingshu-core",
- "lingshu-security",
- "lingshu-tools",
- "lingshu-types",
- "reqwest",
- "serde",
- "serde_json",
- "serial_test",
- "subtle",
- "tempfile",
- "thiserror 2.0.18",
- "tokio",
- "tokio-util",
- "tower",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
 name = "lingshu-python"
 version = "0.1.0"
 dependencies = [
@@ -4719,8 +4730,8 @@ name = "lingshu-sdk-core"
 version = "0.10.0"
 dependencies = [
  "async-trait",
- "edgequake-llm",
  "lingshu-core",
+ "lingshu-llm",
  "lingshu-security",
  "lingshu-state",
  "lingshu-tools",
@@ -4794,7 +4805,6 @@ dependencies = [
  "dashmap",
  "dirs 5.0.1",
  "edgeparse-core",
- "edgequake-llm",
  "flate2",
  "futures",
  "image",
@@ -4802,6 +4812,7 @@ dependencies = [
  "libc",
  "lingshu-core",
  "lingshu-cron",
+ "lingshu-llm",
  "lingshu-security",
  "lingshu-state",
  "lingshu-types",

@@ -4459,7 +4459,7 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use lingshu_core::{AgentBuilder, AppConfig};
-    use edgequake_llm::traits::{
+    use lingshu_llm::traits::{
         ChatMessage, ChatRole, CompletionOptions, ToolChoice, ToolDefinition,
     };
     use std::sync::Mutex;
@@ -4646,7 +4646,7 @@ mod tests {
     struct HistoryEchoProvider;
 
     #[async_trait]
-    impl edgequake_llm::LLMProvider for HistoryEchoProvider {
+    impl lingshu_llm::LLMProvider for HistoryEchoProvider {
         fn name(&self) -> &str {
             "history-echo"
         }
@@ -4662,15 +4662,15 @@ mod tests {
         async fn complete(
             &self,
             prompt: &str,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
-            Ok(edgequake_llm::LLMResponse::new(prompt, self.model()))
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new(prompt, self.model()))
         }
 
         async fn complete_with_options(
             &self,
             prompt: &str,
             _options: &CompletionOptions,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.complete(prompt).await
         }
 
@@ -4678,7 +4678,7 @@ mod tests {
             &self,
             messages: &[ChatMessage],
             options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             self.chat_with_tools(messages, &[], None, options).await
         }
 
@@ -4688,7 +4688,7 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> edgequake_llm::Result<edgequake_llm::LLMResponse> {
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             let user_messages = messages
                 .iter()
                 .filter(|message| message.role == ChatRole::User)
@@ -4701,7 +4701,7 @@ mod tests {
                 .filter(|_| prior > 0)
                 .cloned()
                 .unwrap_or_else(|| "-".into());
-            Ok(edgequake_llm::LLMResponse::new(
+            Ok(lingshu_llm::LLMResponse::new(
                 format!("current={current};prior_users={prior};first_prior={first_prior}"),
                 self.model(),
             ))
@@ -5627,7 +5627,7 @@ def register(ctx):
         config.plugins.external_dirs = vec![temp.path().to_string_lossy().to_string()];
         let agent = Arc::new(
             AgentBuilder::from_config(&config)
-                .provider(Arc::new(edgequake_llm::MockProvider::new()))
+                .provider(Arc::new(lingshu_llm::MockProvider::new()))
                 .build()
                 .expect("build agent"),
         );

@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use lingshu_types::AgentError;
-use edgequake_llm::LLMProvider;
+use lingshu_llm::LLMProvider;
 
 use crate::config::{GoalJudgeConfig, GoalsConfig};
 use crate::goal_judge::{
