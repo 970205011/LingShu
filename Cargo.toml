@@ -29,7 +29,7 @@ edition = "2024"
 rust-version = "1.97.0"
 license = "AGPL-3.0-or-later"
 repository = "https://github.com/970205011/LingShu"
-authors = ["Raphael Mansuy"]
+authors = ["zhou&linger"]
 
 [workspace.dependencies]
 # Internal crates

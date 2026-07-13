@@ -101,4 +101,4 @@ Full docs: **[lingshu.com](https://www.lingshu.com)**
 
 ## License
 
-MIT © [Raphael Mansuy](https://github.com/970205011/lingshu)
+MIT © [zhou@linger](https://github.com/970205011/lingshu)
