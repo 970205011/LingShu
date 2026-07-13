@@ -1502,21 +1502,6 @@ Docker 镜像是多阶段的，约 50 MB（无发行版最终阶段）。多架�
 
 ---
 
-## 从 hermes-agent 迁移
-
-EdgeCrab 通过一个命令导入您的整个 hermes-agent 状态：
-
-```bash
-# 先预览（不做任何更改）
-edgecrab migrate --dry-run
-
-# 实时迁移
-edgecrab migrate
-
-# OpenClaw 导入
-edgecrab claw migrate --dry-run
-edgecrab claw migrate
-```
 
 | 内容 | 来源 | 目标 |
 |------|------|------|
