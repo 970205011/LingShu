@@ -73,13 +73,6 @@ pub const CORE_TOOLS: &[&str] = &[
     "report_task_status",
     "memory_read",
     "memory_write",
-    // Honcho — persistent cross-session user modeling (6, runtime-gated)
-    "honcho_conclude",
-    "honcho_search",
-    "honcho_list",
-    "honcho_remove",
-    "honcho_profile",
-    "honcho_context",
     // Home Assistant smart home control (4, runtime-gated)
     "ha_list_entities",
     "ha_get_state",
@@ -240,12 +233,6 @@ pub const ACP_TOOLS: &[&str] = &[
     "report_task_status",
     "memory_read",
     "memory_write",
-    "honcho_conclude",
-    "honcho_search",
-    "honcho_list",
-    "honcho_remove",
-    "honcho_profile",
-    "honcho_context",
     "session_search",
     "checkpoint",
     "execute_code",
@@ -307,7 +294,7 @@ pub struct ToolsetEnableSync {
 /// - `"terminal"`     → terminal, run_process, list_processes, kill_process
 /// - `"web"`          → web_search, web_extract, web_crawl
 /// - `"browser"`      → browser_navigate, browser_snapshot, …
-/// - `"memory"`       → memory_read, memory_write, honcho_*
+/// - `"memory"`       → memory_read, memory_write
 /// - `"skills"`       → skills_list, skills_categories, skill_view, skill_manage, skills_hub
 /// - `"meta"`         → manage_todo_list, report_task_status, clarify
 /// - `"scheduling"`   → manage_cron_jobs

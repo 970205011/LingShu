@@ -1545,7 +1545,7 @@ tools:
     - core       # expands to: file, meta, scheduling, delegation, code_execution, session, mcp, messaging, media, browser, moa
     - web        # web_search, web_extract, web_crawl
     - terminal   # terminal, run_process, list_processes, kill_process
-    - memory     # memory_read, memory_write, honcho_*
+    - memory     # memory_read, memory_write
     - skills     # skills_list, skill_view, skill_manage
 
 gateway:

@@ -11,8 +11,4 @@ display:
   show_status_bar: true
   tool_progress: "verbose"
 
-honcho:
-  enabled: true
-  cloud_sync: false
-
 reasoning_effort: "medium"

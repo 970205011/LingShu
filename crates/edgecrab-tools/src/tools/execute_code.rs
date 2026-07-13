@@ -80,7 +80,7 @@ const MAX_TOOL_CALLS: usize = 50;
 ///                                      should not permanently mutate agent memory
 ///   • send_message                   — external side effect (sends real messages)
 ///   • manage_cron_jobs / manage_todo_list — agentic scheduling side effects
-///   • skill_* / honcho_*             — skill & user-model management from scripts is unsafe
+///   • skill_*                        — skill management from scripts is unsafe
 ///   • ha_* (Home Assistant)          — controls physical devices; irreversible
 ///   • mcp_* (MCP client)             — external MCP servers have uncontrolled side effects
 ///   • text_to_speech / generate_image — generates media files; heavy & side-effecting

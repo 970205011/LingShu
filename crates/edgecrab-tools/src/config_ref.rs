@@ -102,8 +102,6 @@ pub struct LspServerConfigRef {
 pub struct AppConfigRef {
     /// Whether the gateway process is running (gates send_message)
     pub gateway_running: bool,
-    /// Whether Honcho integration is active (gates honcho_* tools)
-    pub honcho_active: bool,
     /// Whether Home Assistant is configured (gates ha_* tools)
     pub home_assistant_active: bool,
     /// Max file size in bytes for read operations
@@ -308,7 +306,6 @@ impl Default for AppConfigRef {
     fn default() -> Self {
         Self {
             gateway_running: false,
-            honcho_active: false,
             home_assistant_active: false,
             max_file_read_bytes: 2 * 1024 * 1024, // 2 MB
             max_terminal_output: 100_000,         // 100K chars

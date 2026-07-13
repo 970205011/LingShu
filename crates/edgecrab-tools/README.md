@@ -26,7 +26,7 @@ Part of [EdgeCrab](https://www.edgecrab.com) — the Rust SuperAgent.
 | `vision` | `vision` (multimodal image analysis) |
 | `tts` | `tts` (text-to-speech) |
 | `transcribe` | `transcribe` (audio → text) |
-| `misc` | `todo`, `cron`, `clarify`, `checkpoint`, `advanced`, `pdf_to_markdown`, `homeassistant`, `honcho` |
+| `misc` | `todo`, `cron`, `clarify`, `checkpoint`, `advanced`, `pdf_to_markdown`, `homeassistant` |
 
 ## Add to your crate
 

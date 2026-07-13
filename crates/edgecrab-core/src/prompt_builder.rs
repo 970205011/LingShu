@@ -1866,14 +1866,6 @@ pub fn load_memory_sections(edgecrab_home: &Path) -> Vec<String> {
         sections.push(s);
     }
 
-    // Load Honcho user model — persistent cross-session observations.
-    // WHY here: The user model is loaded alongside MEMORY.md / USER.md at
-    // session start so the agent immediately knows the user's preferences,
-    // projects, and communication style without needing to ask.
-    if let Some(honcho_section) = edgecrab_tools::tools::honcho::load_honcho_user_context() {
-        sections.push(honcho_section);
-    }
-
     sections
 }
 

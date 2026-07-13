@@ -39,7 +39,6 @@ mod gateway_cmd;
 mod gateway_presentation;
 mod gateway_setup;
 mod grok_auth_tui;
-mod honcho_cmd;
 mod image_models;
 mod live_progress;
 mod logging;
@@ -120,8 +119,8 @@ use crate::logging::{LoggingMode, StderrMode, init_logging};
 use app::App;
 use cli_args::{
     AcpCommand, AuthCommand, ClawCommand, CliArgs, Command, ConfigCommand, CronCommand,
-    GatewayCommand, HonchoCommand, LogsCommand, McpCommand, MemoryCommand, OpenClawPresetArg,
-    PairingCommand, PluginsCommand, ProfileCommand, SessionCommand, SkillConflictModeArg,
+    GatewayCommand, LogsCommand, McpCommand, MemoryCommand,
+    PairingCommand, PluginsCommand, ProfileCommand, SessionCommand,
     SkillsCommand, ToolsCommand, WebhookCommand,
 };
 use edgecrab_core::config::McpServerConfig;
@@ -1065,10 +1064,6 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
             run_memory(command)?;
         }
 
-        Command::Honcho { command } => {
-            run_honcho(command)?;
-        }
-
         Command::Claw { command } => {
             run_claw(command)?;
         }
@@ -1202,10 +1197,6 @@ fn run_pairing(command: PairingCommand) -> anyhow::Result<()> {
 
 fn run_memory(command: MemoryCommand) -> anyhow::Result<()> {
     memory_cmd::run(command)
-}
-
-fn run_honcho(command: HonchoCommand) -> anyhow::Result<()> {
-    honcho_cmd::run(command)
 }
 
 fn run_claw(command: ClawCommand) -> anyhow::Result<()> {

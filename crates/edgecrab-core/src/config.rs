@@ -63,7 +63,6 @@ pub struct AppConfig {
     pub stt: SttConfig,
     pub image_generation: ImageGenerationConfig,
     pub voice: VoiceConfig,
-    pub honcho: HonchoConfig,
     pub approvals: ApprovalsConfig,
     /// Update safety and check settings (Hermes `updates:` section).
     pub updates: UpdatesConfig,
@@ -621,11 +620,6 @@ impl AppConfig {
         }
         if let Ok(val) = std::env::var("ELEVENLABS_API_KEY") {
             let _ = val; // Key is resolved at runtime, but presence enables the provider
-        }
-        // ── Honcho env overrides ──
-        if let Ok(val) = std::env::var("HONCHO_API_KEY") {
-            let _ = val; // resolved at runtime
-            self.honcho.cloud_sync = true;
         }
         if let Ok(val) = std::env::var("LINGSHU_REASONING_EFFORT") {
             self.reasoning_effort = Some(val);
@@ -2484,39 +2478,6 @@ impl Default for VoiceConfig {
             input_device: None,
             continuous: false,
             hallucination_filter: true,
-        }
-    }
-}
-
-/// Honcho user-modeling configuration.
-///
-/// Controls how the persistent cross-session user model behaves.
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(default)]
-pub struct HonchoConfig {
-    /// Enable honcho user modeling.
-    pub enabled: bool,
-    /// Cloud sync via HONCHO_API_KEY when available.
-    pub cloud_sync: bool,
-    /// Environment variable holding the Honcho cloud API key.
-    pub api_key_env: String,
-    /// Honcho cloud API base URL.
-    pub api_url: String,
-    /// Maximum entries to inject into system prompt.
-    pub max_context_entries: usize,
-    /// How often to auto-conclude (in messages). 0 = manual only.
-    pub write_frequency: u32,
-}
-
-impl Default for HonchoConfig {
-    fn default() -> Self {
-        Self {
-            enabled: true,
-            cloud_sync: false,
-            api_key_env: "HONCHO_API_KEY".into(),
-            api_url: "https://api.honcho.dev/v1".into(),
-            max_context_entries: 10,
-            write_frequency: 0,
         }
     }
 }

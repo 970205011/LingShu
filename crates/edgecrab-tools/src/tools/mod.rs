@@ -38,7 +38,6 @@ pub mod file_read;
 pub mod file_search;
 pub mod file_write;
 pub mod homeassistant;
-pub mod honcho;
 pub mod kanban;
 pub mod mcp_client;
 pub mod memory;

@@ -98,8 +98,6 @@ pub struct ProfileSummary {
     pub hook_count: usize,
     pub session_count: usize,
     pub enabled_mcp_servers: usize,
-    pub honcho_enabled: bool,
-    pub honcho_cloud_sync: bool,
     pub alias_path: Option<PathBuf>,
     pub disk_mb: u64,
 }
@@ -117,16 +115,6 @@ impl ProfileSummary {
 
     pub fn kind_label(&self) -> &'static str {
         if self.is_default { "default" } else { "named" }
-    }
-
-    pub fn honcho_label(&self) -> &'static str {
-        if !self.honcho_enabled {
-            "disabled"
-        } else if self.honcho_cloud_sync {
-            "enabled (cloud sync)"
-        } else {
-            "enabled (local-first)"
-        }
     }
 
     pub fn list_detail(&self) -> String {
@@ -439,14 +427,13 @@ impl ProfileManager {
         };
 
         Ok(format!(
-            "Profile:    {}\nHome:       {}\nKind:       {}\nState:      {}\nModel:      {}\nMCP/ACP:    {} server(s) enabled\nHoncho:     {}\nSOUL:       {}\nEnv:        {}\nSkills:     {}\nPlugins:    {}\nHooks:      {}\nSessions:   {}\nAlias:      {}\nState DB:   {}\nDisk:       {} MB",
+            "Profile:    {}\nHome:       {}\nKind:       {}\nState:      {}\nModel:      {}\nMCP/ACP:    {} server(s) enabled\nSOUL:       {}\nEnv:        {}\nSkills:     {}\nPlugins:    {}\nHooks:      {}\nSessions:   {}\nAlias:      {}\nState DB:   {}\nDisk:       {} MB",
             summary.name,
             summary.home.display(),
             summary.kind_label(),
             summary.state_label(),
             summary.model,
             summary.enabled_mcp_servers,
-            summary.honcho_label(),
             soul,
             if summary.has_env {
                 "present"
@@ -583,8 +570,6 @@ impl ProfileManager {
                 .values()
                 .filter(|server| server.enabled)
                 .count(),
-            honcho_enabled: config.honcho.enabled,
-            honcho_cloud_sync: config.honcho.cloud_sync,
             alias_path: summary_alias_path(name),
             disk_mb: dir_size_mb(&home),
         })
@@ -1345,7 +1330,6 @@ pub(crate) fn seed_profile_home(dest: &Path) -> Result<()> {
         "checkpoints",
         "images",
         "mcp-tokens",
-        "honcho",
         "pairing",
     ] {
         fs::create_dir_all(dest.join(dir))

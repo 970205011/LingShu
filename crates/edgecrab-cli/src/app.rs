@@ -6500,7 +6500,7 @@ impl App {
             .map(|path| path.display().to_string())
             .unwrap_or_else(|| "none".into());
         let detail_view = format!(
-            "Profile:  {}\nKind:     {}\nState:    {}\nHome:     {}\nModel:    {}\nSkills:   {}\nPlugins:  {}\nHooks:    {}\nSessions: {}\nGateway:  {}\nEnv:      {}\nSOUL:     {}\nHoncho:   {}\nMCP:      {} enabled\nAlias:    {}\nDisk:     {} MB",
+            "Profile:  {}\nKind:     {}\nState:    {}\nHome:     {}\nModel:    {}\nSkills:   {}\nPlugins:  {}\nHooks:    {}\nSessions: {}\nGateway:  {}\nEnv:      {}\nSOUL:     {}\nMCP:      {} enabled\nAlias:    {}\nDisk:     {} MB",
             summary.name,
             summary.kind_label(),
             summary.state_label(),
@@ -6525,7 +6525,6 @@ impl App {
             } else {
                 "missing"
             },
-            summary.honcho_label(),
             summary.enabled_mcp_servers,
             alias,
             summary.disk_mb

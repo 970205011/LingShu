@@ -396,12 +396,6 @@ pub enum Command {
         command: MemoryCommand,
     },
 
-    /// Manage EdgeCrab's Honcho-compatible user model
-    Honcho {
-        #[command(subcommand)]
-        command: HonchoCommand,
-    },
-
     /// Hermes-compatible OpenClaw migration entrypoint
     Claw {
         #[command(subcommand)]
@@ -737,51 +731,6 @@ pub enum AuthCommand {
         /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
         target: Option<String>,
     },
-}
-
-#[derive(Subcommand, Debug, Clone)]
-pub enum HonchoCommand {
-    /// Show Honcho config and local-store status
-    Status,
-    /// Enable or disable Honcho support
-    Setup {
-        /// Enable cloud sync mode as well as the local store
-        #[arg(long)]
-        cloud_sync: bool,
-        /// Disable Honcho entirely
-        #[arg(long)]
-        disable: bool,
-    },
-    /// Show or set the effective Honcho mode
-    Mode {
-        /// disabled | local | hybrid | honcho
-        mode: Option<String>,
-    },
-    /// Show or update Honcho context/write budgets
-    Tokens {
-        /// Max entries injected into the prompt
-        #[arg(long)]
-        context: Option<usize>,
-        /// Auto-write frequency in messages (0 = manual only)
-        #[arg(long = "write-frequency")]
-        write_frequency: Option<u32>,
-    },
-    /// List all stored Honcho entries
-    List,
-    /// Search stored Honcho entries
-    Search { query: String },
-    /// Add a new Honcho entry
-    Add {
-        category: String,
-        #[arg(trailing_var_arg = true)]
-        content: Vec<String>,
-    },
-    /// Remove an entry by ID or ID prefix
-    Remove { id: String },
-    /// Seed identity context from a local file such as SOUL.md
-    Identity { file: Option<String> },
-    /// Print the Honcho store path
-    Path,
 }
 
 #[derive(Subcommand, Debug, Clone)]
@@ -1574,17 +1523,6 @@ mod tests {
                 "slash bridge failed for {name}"
             );
         }
-    }
-
-    #[test]
-    fn parse_honcho_status_subcommand() {
-        let args = CliArgs::parse_from(["edgecrab", "honcho", "status"]);
-        assert!(matches!(
-            args.command,
-            Some(Command::Honcho {
-                command: HonchoCommand::Status
-            })
-        ));
     }
 
     #[test]

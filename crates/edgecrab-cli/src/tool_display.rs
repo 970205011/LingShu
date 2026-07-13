@@ -425,7 +425,7 @@ fn tool_emoji(tool_name: &str) -> &'static str {
     if n.contains("clarify") {
         return "❓";
     }
-    if n.contains("honcho") {
+    if n.contains("session_search") {
         return "🧩";
     }
     "⚙️"
@@ -571,12 +571,6 @@ pub fn tool_label(tool_name: &str) -> String {
         "ha_get_state" => "ha state".into(),
         "ha_list_services" => "ha services".into(),
         "ha_call_service" => "ha call".into(),
-        "honcho_conclude" => "honcho save".into(),
-        "honcho_search" => "honcho search".into(),
-        "honcho_list" => "honcho list".into(),
-        "honcho_remove" => "honcho remove".into(),
-        "honcho_profile" => "honcho profile".into(),
-        "honcho_context" => "honcho ask".into(),
         "mcp_list_tools" => "mcp tools".into(),
         "mcp_call_tool" => "mcp call".into(),
         "mcp_list_resources" => "mcp resources".into(),
@@ -895,17 +889,6 @@ pub fn extract_tool_preview_width(
             let service = obj.get("service").and_then(|v| v.as_str()).unwrap_or("?");
             Some(format!("{domain}.{service}"))
         }
-        "honcho_conclude" => obj
-            .get("entry")
-            .and_then(|v| v.as_str())
-            .map(|entry| quoted_preview(entry, 40)),
-        "honcho_search" | "honcho_context" => obj
-            .get("query")
-            .or_else(|| obj.get("question"))
-            .and_then(|v| v.as_str())
-            .map(|query| quoted_preview(query, 40)),
-        "honcho_remove" => obj.get("id").and_then(|v| v.as_str()).map(oneline),
-        "honcho_profile" | "honcho_list" => Some("read".into()),
         "mcp_list_tools" | "mcp_list_resources" | "mcp_list_prompts" => obj
             .get("server")
             .or_else(|| obj.get("server_name"))
