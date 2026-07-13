@@ -33,7 +33,7 @@ use std::collections::HashMap;
 /// assistant_color: "#4DD0E1"
 /// agent_name: "Lingshu"
 /// welcome_msg: "Hello! Ask me anything."
-/// goodbye_msg: "Goodbye! 🦀"
+/// goodbye_msg: "Goodbye! 🧠"
 /// thinking_verbs:
 ///   - "pondering"
 ///   - "crunching"
@@ -50,7 +50,7 @@ use std::collections::HashMap;
 ///   - "✧(≗ᴗ≗)✧"
 ///   - "(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧"
 /// spinner_wings:
-///   - ["⟪🦀 ", " 🦀⟫"]
+///   - ["⟪🧠 ", " 🧠⟫"]
 ///   - ["⟨", "⟩"]
 /// ```
 #[derive(Debug, Default, Deserialize)]
@@ -75,7 +75,7 @@ pub struct SkinConfig {
     pub agent_name: Option<String>,
     /// Message shown on startup (default: built-in hint line)
     pub welcome_msg: Option<String>,
-    /// Message shown on exit (default: "Goodbye! 🦀")
+    /// Message shown on exit (default: "Goodbye! 🧠")
     pub goodbye_msg: Option<String>,
 
     // ── Spinner / kaomoji ─────────────────────────────────────────────
@@ -95,7 +95,7 @@ pub struct SkinConfig {
     pub kaomoji_error: Option<Vec<String>>,
     /// Spinner wings — decorations around the spinner frame.
     /// Each entry is a two-element array `["left", "right"]`.
-    /// Example: `[["⟪🦀 ", " 🦀⟫"], ["⟨", "⟩"]]`
+    /// Example: `[["⟪🧠 ", " 🧠⟫"], ["⟨", "⟩"]]`
     pub spinner_wings: Option<Vec<[String; 2]>>,
     /// Per-tool emoji overrides: map tool name → replacement emoji.
     /// Falls back to the built-in pattern-matched emoji when empty.
@@ -607,7 +607,7 @@ impl Theme {
             goodbye_msg: skin
                 .goodbye_msg
                 .clone()
-                .unwrap_or_else(|| "Goodbye! 🦀  See you next time.".to_string()),
+                .unwrap_or_else(|| "Goodbye! 🧠  See you next time.".to_string()),
             waiting_verbs,
             thinking_verbs,
             kaomoji_waiting,
@@ -861,12 +861,12 @@ mod tests {
             "Narrow kaomoji: display_w should equal char_count",
         );
 
-        // "🦀" (the crab emoji) is a wide emoji: 2 display cols, 1 char.
-        let crab = "🦀";
+        // "🧠" (the crab emoji) is a wide emoji: 2 display cols, 1 char.
+        let crab = "🧠";
         assert_eq!(
             crab.width(),
             2,
-            "🦀 is a wide emoji occupying 2 display cols"
+            "🧠 is a wide emoji occupying 2 display cols"
         );
         assert_eq!(crab.chars().count(), 1);
 
@@ -883,7 +883,7 @@ mod tests {
     /// Verify that the banner row-1 gap produces the correct box width.
     ///
     /// BOX_W = 62 (╔ + 60═ + ╗)
-    /// Row1 spans: "║  "(3) + "🦀 "(3) + name_20(20) + tagline_24(24) + gap + "  ║"(3)
+    /// Row1 spans: "║  "(3) + "🧠 "(3) + name_20(20) + tagline_24(24) + gap + "  ║"(3)
     /// Expected gap = 62 − 53 = 9
     #[test]
     fn banner_row1_gap_is_correct() {
@@ -892,7 +892,7 @@ mod tests {
         const BOX_W: usize = 62;
         const BORDER_L: usize = 3; // "║  "
         const BORDER_R: usize = 3; // "  ║"
-        const CRAB_W: usize = 3; // "🦀 " = 2+1
+        const CRAB_W: usize = 3; // "🧠 " = 2+1
         const NAME_COLS: usize = 20;
 
         let agent_name = "Lingshu"; // ASCII, display_w = char_count

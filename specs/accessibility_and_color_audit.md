@@ -117,7 +117,7 @@ without DIM may fall below 3 : 1 with DIM applied.
 
 | Element | RGB | Luminance | CR | Grade |
 |---------|-----|-----------|----|-------|
-| Banner crab 🦀 | Rgb(255,160,40) bold | 0.349 | 8.0 : 1 | ✅ AAA |
+| Banner crab 🧠 | Rgb(255,160,40) bold | 0.349 | 8.0 : 1 | ✅ AAA |
 | Banner name (gold) | Rgb(255,215,0) bold | 0.701 | 15.0 : 1 | ✅ AAA |
 | `dot_style` separator " · " | Rgb(100,100,120) | 0.135 | 3.70 : 1 | ❌ < 4.5 |
 | `tagline_style` + DIM | Rgb(184,134,11) | 0.273 | 3.47 : 1 (DIM) | ❌ WARN |

@@ -58,7 +58,7 @@ The TUI has three areas:
 A persistent status bar sits above the input area, updating in real time:
 
 ```
- 🦀 copilot/gpt-4.1-mini │ 8.4K/128K │ [████░░░░░░] 7% │ 12m
+ 🧠 copilot/gpt-4.1-mini │ 8.4K/128K │ [████░░░░░░] 7% │ 12m
 ```
 
 | Column | Description |
@@ -431,7 +431,7 @@ Lingshu immediately confirms the task:
 When the task finishes, the result appears as a panel:
 
 ```
-╭─ 🦀 Lingshu (background #1) ──────────────────────────────────╮
+╭─ 🧠 Lingshu (background #1) ──────────────────────────────────╮
 │ Found 3 errors in syslog from today:                            │
 │ 1. OOM killer invoked at 03:22 — killed nginx                   │
 │ 2. Disk I/O error on /dev/sda1 at 07:15                         │

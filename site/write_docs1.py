@@ -20,7 +20,7 @@ Lingshu's TUI is built with [ratatui](https://ratatui.rs) — a Rust-native TUI 
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ 🦀 Lingshu  ·  anthropic/claude-sonnet-4  ·  ~/my-project      │
+│ 🧠 Lingshu  ·  anthropic/claude-sonnet-4  ·  ~/my-project      │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
 │  You: explain the ReAct loop                                     │
@@ -33,7 +33,7 @@ Lingshu's TUI is built with [ratatui](https://ratatui.rs) — a Rust-native TUI 
 │  ┊ 💻 terminal  cargo test  (2.4s)                               │
 │                                                                  │
 ├─────────────────────────────────────────────────────────────────┤
-│  🦀 claude-sonnet-4 │ 8.4K/200K │ [████░░░░░░] 4% │ $0.02 │ 5m │
+│  🧠 claude-sonnet-4 │ 8.4K/200K │ [████░░░░░░] 4% │ $0.02 │ 5m │
 ├─────────────────────────────────────────────────────────────────┤
 │  ❯ _                                                             │
 └─────────────────────────────────────────────────────────────────┘
@@ -52,7 +52,7 @@ Three fixed areas:
 The status bar sits above the input area, updating in real time:
 
 ```
-🦀 claude-sonnet-4 │ 8.4K/200K │ [████░░░░░░] 4% │ $0.02 │ 5m
+🧠 claude-sonnet-4 │ 8.4K/200K │ [████░░░░░░] 4% │ $0.02 │ 5m
 ```
 
 | Column | Description |
@@ -259,7 +259,7 @@ Lingshu confirms immediately:
 When finished, the result appears as a panel in your session:
 
 ```
-╭─ 🦀 Lingshu (background #1) ──────────────────────────────────╮
+╭─ 🧠 Lingshu (background #1) ──────────────────────────────────╮
 │ Found 3 potential issues:                                        │
 │ 1. SQL injection risk in db.py line 42                          │
 │ 2. Hardcoded secret in config.py line 8                         │

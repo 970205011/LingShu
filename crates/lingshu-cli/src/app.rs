@@ -9,7 +9,7 @@
 //!  │  Shows assistant responses, tool output, │
 //!  │  system messages, and errors.            │
 //!  ├─────────────────────────────────────────┤
-//!  │ ⠋ Thinking ·  🦀 model │ 1.2k │ $0.02 │  ← status bar + spinner
+//!  │ ⠋ Thinking ·  � model │ 1.2k │ $0.02 │  ← status bar + spinner
 //!  ├─────────────────────────────────────────┤
 //!  │ ┌ /comp│pletion ─────────────────┐     │  ← completion overlay
 //!  │ │  /compress                      │     │
@@ -5711,7 +5711,7 @@ impl App {
     /// layout:
     ///
     /// ```text
-    ///   🦀  Lingshu           ·  AI-native terminal agent
+    ///   🧠  Lingshu           ·  AI-native terminal agent
     ///   ────────────────────────────────────────────────────
     ///      Model: claude-opus-4
     ///      Type a message or /help for commands…
@@ -5747,17 +5747,17 @@ impl App {
         // ── Row 0: blank breathing room ────────────────────────────────────────
         self.push_output_spans(vec![Span::raw("")], OutputRole::System);
 
-        // ── Row 1: wordmark  🦀  Name  ·  tagline ─────────────────────────────
+        // ── Row 1: wordmark  �  Name  ·  tagline ─────────────────────────────
         //
-        // Layout:  "  🦀 " (5) + name_padded (18) + " · " (3) + tagline
+        // Layout:  "  � " (5) + name_padded (18) + " · " (3) + tagline
         // All widths measured with .width(); emoji in own Span.
         let name_cell = unicode_pad_right(&agent_name, 18);
         let tagline = "AI-native terminal agent";
         self.push_output_spans(
             vec![
                 Span::styled("  ", Style::default()),
-                // 🦀 = 2 display cols; isolated so ratatui measures it cleanly.
-                Span::styled("🦀 ", crab_style),
+                // � = 2 display cols; isolated so ratatui measures it cleanly.
+                Span::styled("� ", crab_style),
                 Span::styled(name_cell, name_style),
                 Span::styled(" · ", dot_style),
                 Span::styled(tagline.to_string(), tagline_style),

@@ -58,8 +58,8 @@ mod tests {
 
     #[test]
     fn utf16_roundtrip_handles_unicode() {
-        let text = "fn main() {\n  let crab = \"🦀\";\n}\n";
-        let offset = text.find('🦀').expect("emoji offset");
+        let text = "fn main() {\n  let crab = \"🧠\";\n}\n";
+        let offset = text.find('🧠').expect("emoji offset");
         let pos = PositionEncoder::to_position(text, offset).expect("to position");
         let back = PositionEncoder::to_byte_offset(text, pos).expect("to offset");
         assert_eq!(offset, back);

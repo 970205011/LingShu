@@ -34,7 +34,7 @@ Lingshu 是一个**超级代理** — 一个用 Rust 打造的个人助手和编
 
 ## 目录
 
-- [Lingshu 灵枢�](#lingshu-灵枢)
+- [Lingshu 灵枢🧠](#lingshu-灵枢)
   - [架构](#架构)
   - [目录](#目录)
   - [为什么选择 Lingshu？](#为什么选择-lingshu)

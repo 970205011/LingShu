@@ -73,6 +73,6 @@ mod tests {
     fn crlf_unicode_ok() {
         // Unicode is fine — only raw control bytes are blocked
         assert!(validate_header_value("日本語-value").is_ok());
-        assert!(validate_header_value("emoji-🦀").is_ok());
+        assert!(validate_header_value("emoji-🧠").is_ok());
     }
 }
