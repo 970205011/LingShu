@@ -152,7 +152,7 @@ impl App {
                         DisplayState::Streaming { .. } | DisplayState::Thinking { .. }
                     ) {
                         match &mut self.display_state {
-                            DisplayState::AwaitingFirstToken { started: _, .. } => {
+                            DisplayState::AwaitingFirstToken { .. } => {
                                 // Keep wall-clock anchor — heartbeats must not reset elapsed.
                             }
                             _ => {

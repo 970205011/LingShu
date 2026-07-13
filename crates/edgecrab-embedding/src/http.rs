@@ -116,7 +116,7 @@ impl HttpEmbedding {
         let response = req
             .send()
             .await
-            .map_err(|e| EmbeddingError::Network(e))?;
+            .map_err(EmbeddingError::Network)?;
 
         if !response.status().is_success() {
             let status = response.status();
@@ -184,7 +184,7 @@ impl HttpEmbedding {
                 .json(&request)
                 .send()
                 .await
-                .map_err(|e| EmbeddingError::Network(e))?;
+                .map_err(EmbeddingError::Network)?;
 
             if !response.status().is_success() {
                 let status = response.status();

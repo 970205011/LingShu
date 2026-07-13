@@ -17,7 +17,7 @@
 
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{Parser, Subcommand};
 
 /// EdgeCrab — AI-native terminal agent
 ///
@@ -295,18 +295,6 @@ pub enum Command {
     Checkpoints {
         #[command(subcommand)]
         command: Option<CheckpointsCommand>,
-    },
-
-    /// Migrate from hermes-agent (~/.hermes/) to EdgeCrab (~/.edgecrab/)
-    ///
-    /// Copies config, memories, skills, and .env. Safe to re-run.
-    Migrate {
-        /// Preview what would be migrated without writing any files
-        #[arg(long)]
-        dry_run: bool,
-        /// Override the default Hermes source directory (~/.hermes)
-        #[arg(long)]
-        source: Option<PathBuf>,
     },
 
     /// Start ACP stdio server or generate editor onboarding files

@@ -51,13 +51,7 @@ fn find_surreal_binary() -> Option<PathBuf> {
         Some(PathBuf::from("/usr/bin/surreal")),
     ];
     
-    for path in possible_paths.into_iter().flatten() {
-        if path.exists() {
-            return Some(path);
-        }
-    }
-    
-    None
+    possible_paths.into_iter().flatten().find(|path| path.exists())
 }
 
 fn install_surreal() -> Result<(), AgentError> {
@@ -119,12 +113,11 @@ fn start_surreal_server() -> Result<(), AgentError> {
         .spawn()
         .map_err(|e| AgentError::Database(format!("Failed to start SurrealDB server: {}", e)))?;
     
-    // Quick check: if the process exits immediately, it failed to start
     std::thread::sleep(std::time::Duration::from_millis(500));
-    if let Ok(Some(exit_status)) = child.try_wait() {
-        if !exit_status.success() {
-            return Err(AgentError::Database("SurrealDB server failed to start. Check if another instance is already running.".to_string()));
-        }
+    if let Ok(Some(exit_status)) = child.try_wait()
+        && !exit_status.success()
+    {
+        return Err(AgentError::Database("SurrealDB server failed to start. Check if another instance is already running.".to_string()));
     }
     
     Ok(())
@@ -214,10 +207,10 @@ impl AsyncSafeRuntime {
 
 impl Drop for AsyncSafeRuntime {
     fn drop(&mut self) {
-        if tokio::runtime::Handle::try_current().is_ok() {
-            if let Some(rt) = self.rt.take() {
-                std::thread::spawn(move || drop(rt));
-            }
+        if tokio::runtime::Handle::try_current().is_ok()
+            && let Some(rt) = self.rt.take()
+        {
+            std::thread::spawn(move || drop(rt));
         }
     }
 }
@@ -246,12 +239,12 @@ impl SurrealBackend {
         if tokio::runtime::Handle::try_current().is_ok() {
             let rt = Arc::clone(&self.rt);
             std::thread::scope(|s| {
-                s.spawn(move || rt.rt.as_ref().unwrap().block_on(fut))
+                s.spawn(move || rt.rt.as_ref().expect("runtime should exist").block_on(fut))
                     .join()
                     .expect("db thread panicked")
             })
         } else {
-            self.rt.rt.as_ref().unwrap().block_on(fut)
+            self.rt.rt.as_ref().expect("runtime should exist").block_on(fut)
         }
     }
 
@@ -371,7 +364,7 @@ impl SurrealBackend {
             let username_clone = username.clone();
             let password_clone = password.clone();
             std::thread::scope(|s| {
-                s.spawn(move || rt_clone.rt.as_ref().unwrap().block_on(Self::connect_db(
+                s.spawn(move || rt_clone.rt.as_ref().expect("runtime should exist").block_on(Self::connect_db(
                     &url_clone,
                     &namespace_clone,
                     &db_name,
@@ -382,7 +375,7 @@ impl SurrealBackend {
                     .expect("db connection thread panicked")
             })
         } else {
-            rt.rt.as_ref().unwrap().block_on(Self::connect_db(
+            rt.rt.as_ref().expect("runtime should exist").block_on(Self::connect_db(
                 &url,
                 &namespace,
                 database,

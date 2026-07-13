@@ -844,9 +844,9 @@ impl ToolHandler for VisionAnalyzeTool {
         let source_label = if args.image_source.starts_with("https://")
             || args.image_source.starts_with("http://")
         {
-            format!("url: {}", &args.image_source)
+            format!("url: {}", args.image_source)
         } else {
-            format!("local file: {}", &args.image_source)
+            format!("local file: {}", args.image_source)
         };
         Ok(format!(
             "Image analysis ({} via {}/{} [{}]):\n\n{}",

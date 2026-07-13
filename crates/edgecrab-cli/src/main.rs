@@ -193,14 +193,14 @@ pub(crate) fn apply_provider_config_env(
         }
         
         let api_key_env_name = format!("{}_API_KEY", canonical_upper);
-        if let Some(key_env_name) = api_key_env {
-            if std::env::var(&api_key_env_name).is_err() {
-                if let Ok(api_key_value) = std::env::var(key_env_name) {
-                    unsafe { std::env::set_var(&api_key_env_name, api_key_value); }
-                    tracing::info!(provider = canonical, env_name = api_key_env_name, source_env = key_env_name, "setting API key env from config");
-                } else {
-                    tracing::warn!(provider = canonical, source_env = key_env_name, "source API key env not found");
-                }
+        if let Some(key_env_name) = api_key_env
+            && std::env::var(&api_key_env_name).is_err()
+        {
+            if let Ok(api_key_value) = std::env::var(key_env_name) {
+                unsafe { std::env::set_var(&api_key_env_name, api_key_value); }
+                tracing::info!(provider = canonical, env_name = api_key_env_name, source_env = key_env_name, "setting API key env from config");
+            } else {
+                tracing::warn!(provider = canonical, source_env = key_env_name, "source API key env not found");
             }
         }
     }
@@ -2254,22 +2254,10 @@ fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option
 }
 
 async fn resolve_session_id_async(db: &SessionDb, prefix: &str) -> anyhow::Result<String> {
-    // Try the new resolve_session which handles ID prefix + title + lineage
     if let Some(id) = db.resolve_session(prefix).await? {
         return Ok(id);
     }
     anyhow::bail!("no session matching '{}'", prefix)
-}
-
-fn resolve_session_id(db: &SessionDb, prefix: &str) -> anyhow::Result<String> {
-    // Try the new resolve_session which handles ID prefix + title + lineage
-    let rt = tokio::runtime::Runtime::new()?;
-    rt.block_on(async {
-        if let Some(id) = db.resolve_session(prefix).await? {
-            return Ok(id);
-        }
-        anyhow::bail!("no session matching '{}'", prefix)
-    })
 }
 
 fn format_timestamp(ts: f64) -> String {

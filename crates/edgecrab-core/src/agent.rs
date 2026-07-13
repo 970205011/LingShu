@@ -1164,10 +1164,9 @@ impl Agent {
 
         if let Some(db) = &self.state_db
             && let Some(session_id) = self.session.read().await.session_id.as_deref()
+            && let Err(err) = db.update_session_model(session_id, &target.display).await
         {
-            if let Err(err) = db.update_session_model(session_id, &target.display).await {
-                tracing::warn!(error = %err, "fast model switch session DB update failed");
-            }
+            tracing::warn!(error = %err, "fast model switch session DB update failed");
         }
 
         Ok(ModelSwitchOutcome {
@@ -1482,7 +1481,7 @@ impl Agent {
     pub async fn set_session_title(&self, title: String) {
         let session = self.session.read().await;
         if let (Some(db), Some(sid)) = (&self.state_db, &session.session_id) {
-            let _ = db.update_session_title(sid, &title);
+            let _ = db.update_session_title(sid, &title).await;
         }
     }
 

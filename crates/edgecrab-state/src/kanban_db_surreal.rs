@@ -152,42 +152,20 @@ fn now_secs() -> i64 {
         .unwrap_or(0)
 }
 
+fn strip_id_wrapping(rest: &str) -> &str {
+    rest.strip_prefix('`').and_then(|r| r.strip_suffix('`'))
+        .or_else(|| rest.strip_prefix('⟨').and_then(|r| r.strip_suffix('⟩')))
+        .unwrap_or(rest)
+}
+
 fn clean_record_id(id_str: &str) -> String {
-    if let Some(rest) = id_str.strip_prefix("kanban_task:") {
-        if rest.starts_with("`") && rest.ends_with("`") {
-            rest[1..rest.len()-1].to_string()
-        } else if rest.starts_with("⟨") && rest.ends_with("⟩") {
-            rest[1..rest.len()-1].to_string()
-        } else {
-            rest.to_string()
+    let prefixes = ["kanban_task:", "kanban_task_comment:", "kanban_task_run:", "kanban_task_event:"];
+    for prefix in prefixes {
+        if let Some(rest) = id_str.strip_prefix(prefix) {
+            return strip_id_wrapping(rest).to_string();
         }
-    } else if let Some(rest) = id_str.strip_prefix("kanban_task_comment:") {
-        if rest.starts_with("`") && rest.ends_with("`") {
-            rest[1..rest.len()-1].to_string()
-        } else if rest.starts_with("⟨") && rest.ends_with("⟩") {
-            rest[1..rest.len()-1].to_string()
-        } else {
-            rest.to_string()
-        }
-    } else if let Some(rest) = id_str.strip_prefix("kanban_task_run:") {
-        if rest.starts_with("`") && rest.ends_with("`") {
-            rest[1..rest.len()-1].to_string()
-        } else if rest.starts_with("⟨") && rest.ends_with("⟩") {
-            rest[1..rest.len()-1].to_string()
-        } else {
-            rest.to_string()
-        }
-    } else if let Some(rest) = id_str.strip_prefix("kanban_task_event:") {
-        if rest.starts_with("`") && rest.ends_with("`") {
-            rest[1..rest.len()-1].to_string()
-        } else if rest.starts_with("⟨") && rest.ends_with("⟩") {
-            rest[1..rest.len()-1].to_string()
-        } else {
-            rest.to_string()
-        }
-    } else {
-        id_str.to_string()
     }
+    id_str.to_string()
 }
 
 pub struct KanbanDb {
@@ -246,7 +224,7 @@ impl KanbanDb {
     }
 
     pub fn open_default(_home: Option<&std::path::Path>) -> Result<Arc<Self>, AgentError> {
-        Self::open(&std::path::Path::new("kanban"))
+        Self::open(std::path::Path::new("kanban"))
     }
 
     pub fn default_claim_ttl_secs() -> i64 {
@@ -287,11 +265,11 @@ impl KanbanDb {
 
             let mut out: Vec<KanbanEvent> = Vec::new();
             for mut v in result {
-                if let Some(obj) = v.as_object_mut() {
-                    if let Some(id_val) = obj.get("id") {
-                        let id_str = id_val.as_str().unwrap_or("");
-                        obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                    }
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
                 }
                 if let Ok(ev) = serde_json::from_value(v) {
                     out.push(ev);
@@ -510,11 +488,11 @@ impl KanbanDb {
 
             let mut out = Vec::new();
             for mut v in result {
-                if let Some(obj) = v.as_object_mut() {
-                    if let Some(id_val) = obj.get("id") {
-                        let id_str = id_val.as_str().unwrap_or("");
-                        obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                    }
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
                 }
                 if let Ok(run) = serde_json::from_value(v) {
                     out.push(run);
@@ -570,11 +548,11 @@ impl KanbanDb {
                 .map_err(|e| AgentError::Database(format!("kanban latest run parse: {}", e)))?;
 
             if let Some(mut v) = result.into_iter().next() {
-                if let Some(obj) = v.as_object_mut() {
-                    if let Some(id_val) = obj.get("id") {
-                        let id_str = id_val.as_str().unwrap_or("");
-                        obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                    }
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
                 }
                 return serde_json::from_value(v).map(Some).map_err(|e| AgentError::Database(format!("kanban latest run deserialize: {}", e)));
             }
@@ -726,7 +704,7 @@ impl KanbanDb {
         let now = now_secs();
 
         let updated = self.rt.block_on(async {
-            if let Some(a) = assignee_val.clone() {
+            if let Some(a) = assignee_val {
                 self.db
                     .query("UPDATE kanban_task SET title = $title, body = $body, status = 'todo', assignee = $assignee, updated_at = $now WHERE id = type::record('kanban_task', $task_id) AND status = 'triage'")
                     .bind(("title", title.trim().to_string()))
@@ -897,7 +875,7 @@ impl KanbanDb {
 
         let root_assignee = root_assignee.map(str::trim).filter(|s| !s.is_empty());
         let updated = self.rt.block_on(async {
-            if let Some(a) = root_assignee.clone() {
+            if let Some(a) = root_assignee {
                 self.db
                     .query("UPDATE kanban_task SET status = 'todo', assignee = $assignee, updated_at = $now WHERE id = type::record('kanban_task', $task_id) AND status = 'triage'")
                     .bind(("assignee", a))
@@ -940,11 +918,11 @@ impl KanbanDb {
                 .map_err(|e| AgentError::Database(format!("kanban get parse: {}", e)))?;
 
             if let Some(mut v) = result.into_iter().next() {
-                if let Some(obj) = v.as_object_mut() {
-                    if let Some(id_val) = obj.get("id") {
-                        let id_str = id_val.as_str().unwrap_or("");
-                        obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                    }
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
                 }
                 return serde_json::from_value(v).map(Some).map_err(|e| AgentError::Database(format!("kanban get deserialize: {}", e)));
             }
@@ -977,11 +955,11 @@ impl KanbanDb {
 
             let mut out = Vec::new();
             for mut v in result {
-                if let Some(obj) = v.as_object_mut() {
-                    if let Some(id_val) = obj.get("id") {
-                        let id_str = id_val.as_str().unwrap_or("");
-                        obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                    }
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
                 }
                 if let Ok(task) = serde_json::from_value(v) {
                     out.push(task);
@@ -1018,7 +996,7 @@ impl KanbanDb {
         if task.is_none() {
             return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
         }
-        let task = task.unwrap();
+        let task = task.expect("task should exist");
 
         if task.status != "todo" {
             return Err(AgentError::Validation(format!(
@@ -1026,22 +1004,21 @@ impl KanbanDb {
             )));
         }
 
-        if let Some(scheduled) = task.scheduled_at {
-            if scheduled > now {
-                return Err(AgentError::Validation(format!(
-                    "task '{}' is not claimable (scheduled for later)", task_id
-                )));
-            }
+        if let Some(scheduled) = task.scheduled_at
+            && scheduled > now
+        {
+            return Err(AgentError::Validation(format!(
+                "task '{}' is not claimable (scheduled for later)", task_id
+            )));
         }
 
-        if task.worker_id.is_some() {
-            if let Some(exp) = task.claim_expires {
-                if exp >= now {
-                    return Err(AgentError::Validation(format!(
-                        "task '{}' is not claimable (held by another worker)", task_id
-                    )));
-                }
-            }
+        if task.worker_id.is_some()
+            && let Some(exp) = task.claim_expires
+            && exp >= now
+        {
+            return Err(AgentError::Validation(format!(
+                "task '{}' is not claimable (held by another worker)", task_id
+            )));
         }
 
         self.rt.block_on(async {
@@ -1069,14 +1046,14 @@ impl KanbanDb {
         if result.is_none() {
             return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
         }
-        let task = result.unwrap();
+        let task = result.expect("task should exist");
 
-        if let Some(w) = worker_id {
-            if task.worker_id.as_deref() != Some(w) {
-                return Err(AgentError::Validation(format!(
-                    "task '{}' not released (worker mismatch)", task_id
-                )));
-            }
+        if let Some(w) = worker_id
+            && task.worker_id.as_deref() != Some(w)
+        {
+            return Err(AgentError::Validation(format!(
+                "task '{}' not released (worker mismatch)", task_id
+            )));
         }
 
         self.rt.block_on(async {
@@ -1107,14 +1084,14 @@ impl KanbanDb {
         if result_task.is_none() {
             return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
         }
-        let task = result_task.unwrap();
+        let task = result_task.expect("task should exist");
 
-        if let Some(w) = worker_id {
-            if task.worker_id.as_deref() != Some(w) && task.worker_id.is_some() {
-                return Err(AgentError::Validation(format!(
-                    "task '{}' not completed (worker mismatch)", task_id
-                )));
-            }
+        if let Some(w) = worker_id
+            && task.worker_id.as_deref() != Some(w) && task.worker_id.is_some()
+        {
+            return Err(AgentError::Validation(format!(
+                "task '{}' not completed (worker mismatch)", task_id
+            )));
         }
 
         self.rt.block_on(async {
@@ -1174,7 +1151,7 @@ impl KanbanDb {
         if result.is_none() {
             return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
         }
-        let task = result.unwrap();
+        let task = result.expect("task should exist");
 
         if task.worker_id.as_deref() != Some(worker_id) || task.status != "doing" {
             return Err(AgentError::Validation(format!(
@@ -1225,11 +1202,11 @@ impl KanbanDb {
 
             let mut out = Vec::new();
             for mut v in result {
-                if let Some(obj) = v.as_object_mut() {
-                    if let Some(id_val) = obj.get("id") {
-                        let id_str = id_val.as_str().unwrap_or("");
-                        obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                    }
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
                 }
                 if let Ok(blocker) = serde_json::from_value(v) {
                     out.push(blocker);
@@ -1306,10 +1283,10 @@ impl KanbanDb {
         let mut out = Vec::new();
 
         for task in tasks {
-            if let Some(scheduled) = task.scheduled_at {
-                if scheduled > now {
-                    continue;
-                }
+            if let Some(scheduled) = task.scheduled_at
+                && scheduled > now
+            {
+                continue;
             }
 
             let parents = self.parent_ids(&task.id)?;
@@ -1518,7 +1495,7 @@ impl KanbanDb {
             };
 
             let elapsed = now.saturating_sub(run.started_at);
-            let limit = task.max_runtime_seconds.unwrap().max(1) as i64;
+            let limit = task.max_runtime_seconds.expect("max_runtime_seconds should be set").max(1) as i64;
 
             if elapsed < limit {
                 continue;
@@ -1528,7 +1505,7 @@ impl KanbanDb {
             let error = format!("elapsed {}s > limit {}s", elapsed, limit);
 
             let _ = self.end_run(
-                &task.current_run_id.clone().unwrap(),
+                &task.current_run_id.clone().expect("current_run_id should be set"),
                 "timed_out",
                 Some("timed_out"),
                 None,
@@ -1612,11 +1589,11 @@ impl KanbanDb {
 
             let mut out = Vec::new();
             for mut v in result {
-                if let Some(obj) = v.as_object_mut() {
-                    if let Some(id_val) = obj.get("id") {
-                        let id_str = id_val.as_str().unwrap_or("");
-                        obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                    }
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
                 }
                 if let Ok(comment) = serde_json::from_value(v) {
                     out.push(comment);
@@ -1638,7 +1615,7 @@ impl KanbanDb {
         if result.is_none() {
             return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
         }
-        let task = result.unwrap();
+        let task = result.expect("task should exist");
 
         if !matches!(task.status.as_str(), "todo" | "doing") {
             return Err(AgentError::Validation(format!(
@@ -1646,12 +1623,12 @@ impl KanbanDb {
             )));
         }
 
-        if let Some(w) = worker_id {
-            if task.worker_id.as_deref() != Some(w) && task.worker_id.is_some() {
-                return Err(AgentError::Validation(format!(
-                    "task '{}' not blocked (worker mismatch)", task_id
-                )));
-            }
+        if let Some(w) = worker_id
+            && task.worker_id.as_deref() != Some(w) && task.worker_id.is_some()
+        {
+            return Err(AgentError::Validation(format!(
+                "task '{}' not blocked (worker mismatch)", task_id
+            )));
         }
 
         self.rt.block_on(async {
@@ -1689,7 +1666,7 @@ impl KanbanDb {
         if result.is_none() {
             return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
         }
-        let task = result.unwrap();
+        let task = result.expect("task should exist");
 
         if task.status != "blocked" {
             return Err(AgentError::Validation(format!(
@@ -1949,8 +1926,6 @@ impl KanbanDb {
         if sub.is_none() {
             return Ok((0, 0, Vec::new()));
         }
-
-        let _sub = sub.unwrap();
 
         let (_, all_events) = self.list_events_after(0, 500)?;
         let task_events: Vec<KanbanEvent> = all_events

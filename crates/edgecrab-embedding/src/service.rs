@@ -124,13 +124,8 @@ impl EmbeddingService {
     ///
     /// Returns the dimension of the primary provider, or fallback if primary unavailable
     pub fn dimension(&self) -> Option<usize> {
-        if let Some(primary) = &self.primary {
-            Some(primary.dimension())
-        } else if let Some(fallback) = &self.fallback {
-            Some(fallback.dimension())
-        } else {
-            None
-        }
+        self.primary.as_ref().map(|p| p.dimension())
+            .or_else(|| self.fallback.as_ref().map(|f| f.dimension()))
     }
 
     /// Get primary model name

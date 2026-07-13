@@ -10565,7 +10565,7 @@ impl App {
                 }
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;
             }
-            let _ = db.fail_session_handoff(&session_id, "timed out waiting for gateway");
+            let _ = db.fail_session_handoff(&session_id, "timed out waiting for gateway").await;
             let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(
                 "Timed out waiting for the gateway. Is `edgecrab gateway` running?\nYour CLI session is intact."
                     .into(),

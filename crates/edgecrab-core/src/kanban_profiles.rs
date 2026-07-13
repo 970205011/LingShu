@@ -130,7 +130,7 @@ pub fn write_profile_meta(
         fs::read_to_string(&path)
             .ok()
             .and_then(|raw| serde_yml::from_str::<serde_yml::Value>(&raw).ok())
-            .and_then(|v: serde_yml::Value| if v.is_mapping() { Some(v) } else { None })
+            .filter(|v| v.is_mapping())
             .unwrap_or_else(|| serde_yml::Value::Mapping(serde_yml::Mapping::new()))
     } else {
         serde_yml::Value::Mapping(serde_yml::Mapping::new())

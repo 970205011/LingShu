@@ -773,11 +773,11 @@ fn normalize_model_keys(root: &mut serde_yml::Value) {
             }
         }
         model_map.remove(&legacy_key);
-    } else if let Some((provider, serde_yml::Value::String(model_name))) = provider.zip(model_map.get(&default_key).cloned()) {
-        if !has_explicit_provider_prefix(model_name.trim()) {
-            let normalized = format!("{provider}/{}", model_name.trim());
-            model_map.insert(default_key, serde_yml::Value::String(normalized));
-        }
+    } else if let Some((provider, serde_yml::Value::String(model_name))) = provider.zip(model_map.get(&default_key).cloned())
+        && !has_explicit_provider_prefix(model_name.trim())
+    {
+        let normalized = format!("{provider}/{}", model_name.trim());
+        model_map.insert(default_key, serde_yml::Value::String(normalized));
     }
 }
 

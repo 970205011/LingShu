@@ -103,16 +103,11 @@ impl EmbeddingConfig {
     /// - "${VAR_NAME}" -> reads from environment
     /// - "direct-value" -> returns as-is
     pub fn resolve_api_key(key: &str) -> Option<String> {
-        if key.starts_with("${") && key.ends_with('}') {
-            // Env reference: ${VAR_NAME}
-            let var_name = &key[2..key.len() - 1];
+        if let Some(var_name) = key.strip_prefix("${").and_then(|k| k.strip_suffix('}')) {
             std::env::var(var_name).ok()
-        } else if key.starts_with("$") {
-            // Env reference: $VAR_NAME
-            let var_name = &key[1..];
+        } else if let Some(var_name) = key.strip_prefix("$") {
             std::env::var(var_name).ok()
         } else {
-            // Direct value
             Some(key.to_string())
         }
     }

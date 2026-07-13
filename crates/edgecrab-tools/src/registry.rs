@@ -936,10 +936,9 @@ impl ToolRegistry {
         }
         let handler: &dyn ToolHandler = if let Some(h) = self.tools.get(tool_name) {
             *h
-        } else if let Some(h) = self.dynamic_tools.get(tool_name) {
-            h.as_ref()
         } else {
-            return None;
+            let h = self.dynamic_tools.get(tool_name)?;
+            h.as_ref()
         };
 
         let schema = handler.schema();

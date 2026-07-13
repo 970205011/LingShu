@@ -828,22 +828,6 @@ make build-termux   # 交叉编译：cargo build --release --target aarch64-linu
 
 ---
 
-## 从 hermes-agent 迁移（edgecrab-migrate）
-
-```bash
-edgecrab migrate --dry-run    # 预览将导入的内容
-edgecrab migrate              # 实时迁移
-```
-
-| 资产 | 源 | 目标 |
-|------|------|------|
-| 配置 | `~/.hermes/config.yaml` | `~/.edgecrab/config.yaml` |
-| 记忆 | `~/.hermes/memories/` | `~/.edgecrab/memories/` |
-| 技能 | `~/.hermes/skills/` | `~/.edgecrab/skills/` |
-| 环境变量 | `~/.hermes/.env` | `~/.edgecrab/.env` |
-
----
-
 ## systemd 服务（生产部署）
 
 对于生产环境，可以使用 systemd 服务来管理 SurrealDB：

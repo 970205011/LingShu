@@ -1,7 +1,7 @@
 //! Python type bindings for SDK types.
 
 use pyo3::prelude::*;
-use tokio;
+use tokio::runtime::Runtime;
 
 /// Result of a full conversation run.
 #[pyclass(name = "ConversationResult")]
@@ -328,7 +328,7 @@ impl From<edgecrab_sdk_core::SessionSearchHit> for PySessionSearchHit {
 #[pyclass(name = "Session")]
 pub struct PySession {
     inner: edgecrab_sdk_core::SdkSession,
-    rt: tokio::runtime::Runtime,
+    rt: Runtime,
 }
 
 #[pymethods]
@@ -337,10 +337,7 @@ impl PySession {
     #[new]
     #[pyo3(signature = (path=None))]
     fn new(path: Option<&str>) -> PyResult<Self> {
-        let db_path = match path {
-            Some(p) => std::path::PathBuf::from(p),
-            None => edgecrab_sdk_core::edgecrab_home().join("sessions.db"),
-        };
+        let _ = path;
         let inner = edgecrab_sdk_core::SdkSession::open_default().map_err(
             |e: edgecrab_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())

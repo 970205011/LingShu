@@ -383,15 +383,10 @@ impl SessionDb {
                 // SurrealDB returns RecordId as "session:`xxx`" or "session:xxx"
                 // We need to extract just "xxx"
                 let pure_id = if let Some(rest) = id_str.strip_prefix("session:") {
-                    // Rest might be "`xxx`" or "xxx" or "⟨xxx⟩"
-                    // Strip backticks if present
-                    if rest.starts_with("`") && rest.ends_with("`") {
-                        rest[1..rest.len()-1].to_string()
-                    } else if rest.starts_with("⟨") && rest.ends_with("⟩") {
-                        rest[1..rest.len()-1].to_string()
-                    } else {
-                        rest.to_string()
-                    }
+                    let s = rest.strip_prefix('`').and_then(|r| r.strip_suffix('`'))
+                        .or_else(|| rest.strip_prefix('⟨').and_then(|r| r.strip_suffix('⟩')))
+                        .unwrap_or(rest);
+                    s.to_string()
                 } else {
                     id_str.clone()
                 };
@@ -477,10 +472,8 @@ impl SessionDb {
 
         let mut summaries = Vec::new();
         for record in records {
-            if let Some(source_filter) = source {
-                if record.source != source_filter {
-                    continue;
-                }
+            if source.is_some_and(|s| record.source != s) {
+                continue;
             }
 
             let preview = self.get_session_preview(&record.id).await.unwrap_or_default();
@@ -514,7 +507,7 @@ impl SessionDb {
             if let Some(content) = v.get("content") {
                 let s = content.as_str().unwrap_or("");
                 let s: String = s.chars().take(63).collect();
-                Ok(s.replace('\n', " ").replace('\r', " "))
+                Ok(s.replace(['\n', '\r'], " "))
             } else {
                 Ok(String::new())
             }
@@ -532,14 +525,14 @@ impl SessionDb {
             .take(0)
             .map_err(|e| AgentError::Database(format!("Failed to parse last active: {}", e)))?;
 
-        if let Some(v) = result.into_iter().next() {
-            if let Some(last) = v.get("last") {
-                if let Some(n) = last.as_f64() {
-                    return Ok(n);
-                }
-            }
+        if let Some(v) = result.into_iter().next()
+            && let Some(last) = v.get("last")
+            && let Some(n) = last.as_f64()
+        {
+            Ok(n)
+        } else {
+            Ok(0.0)
         }
-        Ok(0.0)
     }
 
     pub async fn delete_session(&self, id: &str) -> Result<(), AgentError> {
@@ -717,10 +710,10 @@ impl SessionDb {
                 if title == base_title {
                     continue;
                 }
-                if let Some(suffix) = title.strip_prefix(&format!("{}#", base_title)) {
-                    if let Ok(n) = suffix.parse::<u32>() {
-                        max_suffix = max_suffix.max(n);
-                    }
+                if let Some(suffix) = title.strip_prefix(&format!("{}#", base_title))
+                    && let Ok(n) = suffix.parse::<u32>()
+                {
+                    max_suffix = max_suffix.max(n);
                 }
             }
         }
@@ -949,13 +942,10 @@ impl SessionDb {
                 // Parse session, handling RecordId format for id
                 let id_str = session_val.get("id")?.as_str()?.to_string();
                 let pure_id = if let Some(rest) = id_str.strip_prefix("session:") {
-                    if rest.starts_with("`") && rest.ends_with("`") {
-                        rest[1..rest.len()-1].to_string()
-                    } else if rest.starts_with("⟨") && rest.ends_with("⟩") {
-                        rest[1..rest.len()-1].to_string()
-                    } else {
-                        rest.to_string()
-                    }
+                    let s = rest.strip_prefix('`').and_then(|r| r.strip_suffix('`'))
+                        .or_else(|| rest.strip_prefix('⟨').and_then(|r| r.strip_suffix('⟩')))
+                        .unwrap_or(rest);
+                    s.to_string()
                 } else {
                     id_str.clone()
                 };
@@ -965,7 +955,7 @@ impl SessionDb {
                     source: session_val.get("source")?.as_str()?.to_string(),
                     model: session_val.get("model").and_then(|m| m.as_str()).map(|s| s.to_string()),
                     started_at: session_val.get("started_at")?.as_f64()?,
-                    message_count: session_val.get("message_count")?.as_i64()? as i64,
+                    message_count: session_val.get("message_count")?.as_i64()?,
                     title: session_val.get("title").and_then(|t| t.as_str()).map(|s| s.to_string()),
                     preview: String::new(),
                     last_active: session_val.get("last_active")?.as_f64()?,
@@ -994,25 +984,10 @@ impl SessionDb {
     /// Escape special characters for SurrealDB full-text search.
     /// Converts query into a safe format for @sortbm25 search.
     fn escape_search_query(query: &str) -> String {
-        // SurrealDB uses different syntax than FTS5
-        // Just clean up the query - SurrealDB handles tokenization
         query
-            .replace('\\', " ")
-            .replace('"', " ")
-            .replace('*', " ")
-            .replace('?', " ")
-            .replace('!', " ")
-            .replace('(', " ")
-            .replace(')', " ")
-            .replace('[', " ")
-            .replace(']', " ")
-            .replace('{', " ")
-            .replace('}', " ")
-            .replace(':', " ")
-            .replace('|', " ")
-            .replace('&', " ")
+            .replace(['\\', '"', '*', '?', '!', '(', ')', '[', ']', '{', '}', ':', '|', '&'], " ")
             .split_whitespace()
-            .take(10) // Limit to 10 terms
+            .take(10)
             .collect::<Vec<_>>()
             .join(" ")
     }
@@ -1137,13 +1112,11 @@ impl SessionDb {
             return Ok(false);
         }
 
-        if let Some(v) = result.into_iter().next() {
-            if let Some(state) = v.get("handoff_state") {
-                let state_str = state.as_str().unwrap_or("");
-                if state_str == "pending" {
-                    return Ok(false);
-                }
-            }
+        if let Some(v) = result.into_iter().next()
+            && let Some(state) = v.get("handoff_state")
+            && state.as_str().unwrap_or("") == "pending"
+        {
+            return Ok(false);
         }
 
         self.db
