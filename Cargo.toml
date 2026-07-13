@@ -5,6 +5,7 @@ members = [
     "crates/edgecrab-command-catalog",
     "crates/edgecrab-types",
     "crates/edgecrab-security",
+    "crates/edgecrab-embedding",
     "crates/edgecrab-state",
     "crates/edgecrab-plugins",
     "crates/edgecrab-cron",
@@ -35,6 +36,7 @@ authors = ["Raphael Mansuy"]
 edgecrab-command-catalog = { path = "crates/edgecrab-command-catalog", version = "0.10.0" }
 edgecrab-types = { path = "crates/edgecrab-types", version = "0.10.0" }
 edgecrab-security = { path = "crates/edgecrab-security", version = "0.10.0" }
+edgecrab-embedding = { path = "crates/edgecrab-embedding", version = "0.10.0" }
 edgecrab-state = { path = "crates/edgecrab-state", version = "0.10.0" }
 edgecrab-plugins = { path = "crates/edgecrab-plugins", version = "0.10.0" }
 edgecrab-cron = { path = "crates/edgecrab-cron", version = "0.10.0" }
@@ -77,6 +79,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 
 # Database
 rusqlite = { version = "0.32", features = ["bundled", "functions"] }
+surrealdb = { version = "3.2", default-features = false, features = ["protocol-ws"] }
 
 # CLI / TUI
 clap = { version = "4", features = ["derive"] }
@@ -164,7 +167,7 @@ lto = false
 codegen-units = 16
 incremental = true
 
-# ── Dev ───────────────────────────────────────────────────────────────────────
+# ── Dev ────────────────────────────────────────────────────────────────────────
 [profile.dev]
 debug = 1
 split-debuginfo = "unpacked"

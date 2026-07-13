@@ -1,0 +1,2 @@
+#V2
+DEFINE NAMESPACE ec; USE NS ec; DEFINE DATABASE sessions;

@@ -1,14 +1,20 @@
 [package]
 name = "edgecrab-state"
-description = "Persistence layer: SQLite session DB (FTS5), config manager, memory store, skill store"
+description = "Persistence layer: SQLite/SurrealDB session database"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+default = ["surrealdb"]
+sqlite = ["dep:rusqlite"]
+surrealdb = ["dep:surrealdb"]
+
 [dependencies]
 edgecrab-types = { workspace = true }
-rusqlite = { workspace = true }
+rusqlite = { workspace = true, optional = true }
+surrealdb = { workspace = true, optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_yml = { workspace = true }
