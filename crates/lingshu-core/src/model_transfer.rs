@@ -783,7 +783,7 @@ mod tests {
         let target = resolve_model_transfer_target("anthropic/claude-haiku-4.5").expect("catalog");
         let mut messages = vec![Message::user("implement session handoff parity")];
         let mock = MockProvider::new();
-        mock.add_response("").await;
+        mock.add_response("");
         let provider: Arc<dyn LLMProvider> = Arc::new(mock);
         let cfg = CompressionConfig::default();
         let mut ctx = ModelTransferContext {

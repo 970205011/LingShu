@@ -560,6 +560,7 @@ pub fn log_local_llm_transport_failure(
 mod tests {
     use super::*;
     use async_trait::async_trait;
+    use lingshu_llm::types::{StreamChunk, ToolDefinition};
     use std::sync::Arc;
 
     struct NamedProvider {
@@ -735,7 +736,7 @@ mod tests {
         );
         assert_eq!(
             capped.max_tokens,
-            Some(local_tool_turn_max_tokens(synced.as_ref(), TEST_MUTATION_BYTES, TEST_ABS_MAX))
+            Some(local_tool_turn_max_tokens(synced.as_ref(), TEST_MUTATION_BYTES, TEST_ABS_MAX) as u32)
         );
         assert_eq!(
             capped.reasoning_effort.as_deref(),
@@ -861,7 +862,7 @@ mod tests {
         });
         assert!(matches!(
             local_tool_choice(lmstudio.as_ref(), true),
-            Some(ToolChoice::Required(_))
+            Some(ToolChoice::Required)
         ));
         assert!(local_tool_choice(lmstudio.as_ref(), false).is_none());
         assert!(local_tool_choice(openai.as_ref(), true).is_none());

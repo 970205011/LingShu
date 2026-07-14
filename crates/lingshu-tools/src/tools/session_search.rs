@@ -276,7 +276,7 @@ mod tests {
     // ── Integration tests: real in-memory SessionDb ────────────────────
 
     /// Build a ToolContext backed by an on-disk SessionDb in a temp dir, seeded with sessions.
-    async fn ctx_with_db(sessions: &[(&str, &str)]) -> (ToolContext, tempfile::TempDir) {
+    async fn ctx_with_db(sessions: &[(&str, &str)]) -> ToolContext {
         use lingshu_state::{SessionDb, SessionRecord};
         use lingshu_types::Message;
         use std::sync::Arc;
@@ -315,13 +315,13 @@ mod tests {
         let mut ctx = ToolContext::test_context();
         ctx.state_db = Some(Arc::new(db));
         // Return TempDir so it outlives the test (dropped at end of test)
-        (ctx, tmp)
+        ctx
     }
 
     /// Empty query with a real DB → list mode, shows recent sessions.
     #[tokio::test]
     async fn empty_query_with_db_lists_sessions() {
-        let (ctx, _tmp) = ctx_with_db(&[
+        let ctx = ctx_with_db(&[
             ("sess-a", "Rust ownership and borrowing"),
             ("sess-b", "Python asyncio patterns"),
         ]).await;
@@ -342,7 +342,7 @@ mod tests {
     /// FTS search with a keyword finds the matching session.
     #[tokio::test]
     async fn fts5_search_with_db_finds_matches() {
-        let (ctx, _tmp) = ctx_with_db(&[
+        let ctx = ctx_with_db(&[
             ("sess-rust", "Rust ownership and borrowing concepts"),
             ("sess-py", "Python asyncio event loop patterns"),
         ]).await;
@@ -364,7 +364,7 @@ mod tests {
     /// FTS query with no matching content → "No results found" message.
     #[tokio::test]
     async fn fts5_search_no_match_returns_no_results_message() {
-        let (ctx, _tmp) = ctx_with_db(&[("sess-x", "completely unrelated content")]).await;
+        let ctx = ctx_with_db(&[("sess-x", "completely unrelated content")]).await;
         let result = SessionSearchTool
             .execute(json!({"query": "xyzzy_never_matches"}), &ctx)
             .await
@@ -378,7 +378,7 @@ mod tests {
     /// List mode with limit=1 returns at most 1 session.
     #[tokio::test]
     async fn list_mode_respects_limit() {
-        let (ctx, _tmp) = ctx_with_db(&[
+        let ctx = ctx_with_db(&[
             ("s1", "first session"),
             ("s2", "second session"),
             ("s3", "third session"),
@@ -397,7 +397,7 @@ mod tests {
     /// Whitespace-only query with a real DB → falls back to list mode.
     #[tokio::test]
     async fn whitespace_query_with_db_falls_back_to_list() {
-        let (ctx, _tmp) = ctx_with_db(&[("s1", "some content")]).await;
+        let ctx = ctx_with_db(&[("s1", "some content")]).await;
         let result = SessionSearchTool
             .execute(json!({"query": "   "}), &ctx)
             .await
@@ -411,7 +411,7 @@ mod tests {
     /// Empty DB with no sessions → "No sessions found." message.
     #[tokio::test]
     async fn empty_db_list_returns_no_sessions_message() {
-        let (ctx, _tmp) = ctx_with_db(&[]).await;
+        let ctx = ctx_with_db(&[]).await;
         let result = SessionSearchTool
             .execute(json!({}), &ctx)
             .await

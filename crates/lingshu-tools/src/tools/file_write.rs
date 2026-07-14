@@ -287,10 +287,8 @@ inventory::submit!(&WriteFileTool as &dyn ToolHandler);
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::read_tracker;
     use crate::tools::file_read::ReadFileTool;
     use tempfile::TempDir;
-    use uuid::Uuid;
 
     fn ctx_in(dir: &std::path::Path) -> ToolContext {
         let mut ctx = ToolContext::test_context();

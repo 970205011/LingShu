@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use lingshu_tools::{AppConfigRef, ToolContext, ToolRegistry};
 use lingshu_types::Platform;
-use lingshu_llm::traits::{ChatMessage, CompletionOptions};
+use lingshu_llm::types::{ChatMessage, CompletionOptions};
 use serde_json::json;
 use tokio_util::sync::CancellationToken;
 

@@ -90,7 +90,7 @@ the reasoning depth of **NousHermes** and the tool-use power of **OpenClaw**.
 
 ## Documentation
 
-Full docs: **[lingshu.com](https://www.lingshu.com)**
+Full docs: **[lingshu.com](https://docs.rs/lingshu-security)**
 
 - [Quick Start](https://www.lingshu.com/getting-started/quick-start/)
 - [Installation Guide](https://www.lingshu.com/getting-started/installation/)

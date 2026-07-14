@@ -225,14 +225,14 @@ mod tests {
     #[tokio::test]
     async fn resolve_creates_new_session() {
         let mgr = SessionManager::new(Duration::from_secs(3600));
-        let key = SessionKey::new(Platform::Telegram, "user1", Some("ch1"));
+        let key = SessionKey::new(Platform::Feishu, "user1", Some("ch1"));
         let agent = base_agent();
 
         let _session = mgr
             .resolve(
                 &key,
                 &agent,
-                OriginChat::new(Platform::Telegram.to_string(), "ch1".to_string()),
+                OriginChat::new(Platform::Feishu.to_string(), "ch1".to_string()),
             )
             .await
             .expect("resolve session");
@@ -242,14 +242,14 @@ mod tests {
     #[tokio::test]
     async fn resolve_returns_same_session() {
         let mgr = SessionManager::new(Duration::from_secs(3600));
-        let key = SessionKey::new(Platform::Discord, "user1", None);
+        let key = SessionKey::new(Platform::Feishu, "user1", None);
         let agent = base_agent();
 
         let s1 = mgr
             .resolve(
                 &key,
                 &agent,
-                OriginChat::new(Platform::Discord.to_string(), "user1".to_string()),
+                OriginChat::new(Platform::Feishu.to_string(), "user1".to_string()),
             )
             .await
             .expect("resolve 1");
@@ -257,7 +257,7 @@ mod tests {
             .resolve(
                 &key,
                 &agent,
-                OriginChat::new(Platform::Discord.to_string(), "user1".to_string()),
+                OriginChat::new(Platform::Feishu.to_string(), "user1".to_string()),
             )
             .await
             .expect("resolve 2");
@@ -270,29 +270,29 @@ mod tests {
     #[tokio::test]
     async fn different_keys_different_sessions() {
         let mgr = SessionManager::new(Duration::from_secs(3600));
-        let k1 = SessionKey::new(Platform::Telegram, "user1", None);
-        let k2 = SessionKey::new(Platform::Telegram, "user2", None);
-        let k3 = SessionKey::new(Platform::Discord, "user1", None);
+        let k1 = SessionKey::new(Platform::Feishu, "user1", None);
+        let k2 = SessionKey::new(Platform::Feishu, "user2", None);
+        let k3 = SessionKey::new(Platform::Wecom, "user1", None);
         let agent = base_agent();
 
         mgr.resolve(
             &k1,
             &agent,
-            OriginChat::new(Platform::Telegram.to_string(), "user1".to_string()),
+            OriginChat::new(Platform::Feishu.to_string(), "user1".to_string()),
         )
         .await
         .expect("resolve k1");
         mgr.resolve(
             &k2,
             &agent,
-            OriginChat::new(Platform::Telegram.to_string(), "user2".to_string()),
+            OriginChat::new(Platform::Feishu.to_string(), "user2".to_string()),
         )
         .await
         .expect("resolve k2");
         mgr.resolve(
             &k3,
             &agent,
-            OriginChat::new(Platform::Discord.to_string(), "user1".to_string()),
+            OriginChat::new(Platform::Wecom.to_string(), "user1".to_string()),
         )
         .await
         .expect("resolve k3");
@@ -302,7 +302,7 @@ mod tests {
     #[test]
     fn remove_session() {
         let mgr = SessionManager::new(Duration::from_secs(3600));
-        let key = SessionKey::new(Platform::Telegram, "user1", None);
+        let key = SessionKey::new(Platform::Feishu, "user1", None);
         assert!(!mgr.remove(&key));
         assert_eq!(mgr.session_count(), 0);
     }
@@ -311,12 +311,12 @@ mod tests {
     async fn cleanup_expired_removes_old_sessions() {
         // Use a very short timeout
         let mgr = SessionManager::new(Duration::from_millis(10));
-        let key = SessionKey::new(Platform::Telegram, "user1", None);
+        let key = SessionKey::new(Platform::Feishu, "user1", None);
         let agent = base_agent();
         mgr.resolve(
             &key,
             &agent,
-            OriginChat::new(Platform::Telegram.to_string(), "user1".to_string()),
+            OriginChat::new(Platform::Feishu.to_string(), "user1".to_string()),
         )
         .await
         .expect("resolve session");
@@ -332,12 +332,12 @@ mod tests {
     #[tokio::test]
     async fn cleanup_keeps_active_sessions() {
         let mgr = SessionManager::new(Duration::from_secs(3600));
-        let key = SessionKey::new(Platform::Telegram, "user1", None);
+        let key = SessionKey::new(Platform::Feishu, "user1", None);
         let agent = base_agent();
         mgr.resolve(
             &key,
             &agent,
-            OriginChat::new(Platform::Telegram.to_string(), "user1".to_string()),
+            OriginChat::new(Platform::Feishu.to_string(), "user1".to_string()),
         )
         .await
         .expect("resolve session");

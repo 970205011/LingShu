@@ -16206,7 +16206,6 @@ impl App {
             return;
         }
 
-        let config = self.load_runtime_config();
         let current = crate::gateway_setup::read_env_key(&format!(
             "{}_ALLOWED_USERS",
             entry.diagnostic.id.to_ascii_uppercase()
@@ -16247,7 +16246,6 @@ impl App {
         &self,
         entry: &GatewayPlatformEntry,
     ) -> Option<(String, String, String, bool, String, ValueCaptureAction)> {
-        let config = self.load_runtime_config();
         match entry.diagnostic.id {
             "webhook" => None,
             other => {
@@ -20009,7 +20007,7 @@ description = "Demo plugin tool"
         let rt = tokio::runtime::Runtime::new().expect("runtime");
         let _enter = rt.enter();
         let provider = Arc::new(lingshu_llm::MockProvider::new());
-        rt.block_on(provider.add_response("A".repeat(160)));
+        provider.add_response("A".repeat(160));
         let provider_dyn: Arc<dyn lingshu_llm::LLMProvider> = provider.clone();
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
@@ -20047,7 +20045,7 @@ description = "Demo plugin tool"
         assert!(!cfg.display.streaming);
         assert!(!cfg.model.streaming);
 
-        rt.block_on(provider.add_response("B".repeat(160)));
+        provider.add_response("B".repeat(160));
         app.handle_set_streaming("on".into());
         assert!(app.streaming_enabled);
         assert!(
@@ -20122,9 +20120,7 @@ description = "Demo plugin tool"
     #[ignore] // Skip - fragile due to conversation history state pollution
     async fn btw_works_without_existing_conversation_history() {
         let provider = Arc::new(lingshu_llm::MockProvider::new());
-        provider
-            .add_response("Short side-answer from isolated context.")
-            .await;
+        provider.add_response("Short side-answer from isolated context.");
         let provider_dyn: Arc<dyn lingshu_llm::LLMProvider> = provider.clone();
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
@@ -21423,8 +21419,7 @@ kind = "skill"
         }
 
         let mut cfg = lingshu_core::AppConfig::default();
-        cfg.gateway.telegram.enabled = true;
-        cfg.gateway.enable_platform("telegram");
+        cfg.gateway.enable_platform("feishu");
         cfg.save().expect("save config");
 
         let mut app = App::new();
@@ -21432,8 +21427,8 @@ kind = "skill"
 
         let reloaded = lingshu_core::AppConfig::load().expect("load config");
         assert_eq!(
-            reloaded.gateway.telegram.home_channel.as_deref(),
-            Some("123456")
+            reloaded.gateway.home_channels.get("feishu"),
+            Some(&"123456".to_string())
         );
 
         unsafe {

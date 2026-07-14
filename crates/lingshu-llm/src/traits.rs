@@ -67,11 +67,13 @@ pub trait LLMProvider: Send + Sync {
     /// 带工具的对话补全。
     async fn chat_with_tools(
         &self,
-        messages: &[ChatMessage],
-        tools: &[ToolDefinition],
-        tool_choice: Option<ToolChoice>,
-        options: Option<&CompletionOptions>,
-    ) -> crate::Result<LLMResponse>;
+        _messages: &[ChatMessage],
+        _tools: &[ToolDefinition],
+        _tool_choice: Option<ToolChoice>,
+        _options: Option<&CompletionOptions>,
+    ) -> crate::Result<LLMResponse> {
+        Err(crate::error::LlmError::NotSupported("tool calling not supported".to_string()))
+    }
 
     /// 带选项的对话补全。
     async fn chat_with_options(
@@ -90,20 +92,24 @@ pub trait LLMProvider: Send + Sync {
     /// 流式对话补全。
     async fn chat_streaming(
         &self,
-        messages: &[ChatMessage],
-        tools: Option<&[ToolDefinition]>,
-        tool_choice: Option<ToolChoice>,
-        options: Option<&CompletionOptions>,
-        tx: UnboundedSender<StreamChunk>,
-    ) -> crate::Result<()>;
+        _messages: &[ChatMessage],
+        _tools: Option<&[ToolDefinition]>,
+        _tool_choice: Option<ToolChoice>,
+        _options: Option<&CompletionOptions>,
+        _tx: UnboundedSender<StreamChunk>,
+    ) -> crate::Result<()> {
+        Err(crate::error::LlmError::NotSupported("streaming not supported".to_string()))
+    }
 
     /// 流式对话补全（返回 Stream）。
     async fn chat_with_tools_stream(
         &self,
-        messages: &[ChatMessage],
-        tools: &[ToolDefinition],
-        tool_choice: Option<ToolChoice>,
-        options: Option<&CompletionOptions>,
-    ) -> crate::Result<std::pin::Pin<Box<dyn Stream<Item = crate::Result<StreamChunk>> + Send>>>;
+        _messages: &[ChatMessage],
+        _tools: &[ToolDefinition],
+        _tool_choice: Option<ToolChoice>,
+        _options: Option<&CompletionOptions>,
+    ) -> crate::Result<std::pin::Pin<Box<dyn Stream<Item = crate::Result<StreamChunk>> + Send>>> {
+        Err(crate::error::LlmError::NotSupported("streaming not supported".to_string()))
+    }
 }
 

@@ -246,6 +246,6 @@ mod tests {
     #[test]
     fn delivery_router_default_empty() {
         let router = DeliveryRouter::new();
-        assert!(!router.has_adapter(&Platform::Telegram));
+        assert!(!router.has_adapter(&Platform::Feishu));
     }
 }

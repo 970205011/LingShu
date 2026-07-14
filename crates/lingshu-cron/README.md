@@ -5,7 +5,7 @@
 > provides the shared scheduling primitive: cron-expression parsing, job persistence, and  
 > prompt-injection scanning for schedules sourced from user input.
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
 
 ---
 
@@ -73,4 +73,4 @@ Override base path via the `LINGSHU_HOME` environment variable.
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)

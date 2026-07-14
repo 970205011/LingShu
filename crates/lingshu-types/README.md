@@ -5,7 +5,7 @@
 > messages, tool schemas, roles, errors, and config shapes. By living here, these types are  
 > imported by all other crates without creating circular dependencies.
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
 
 ---
 
@@ -50,4 +50,4 @@ let result: Result<String, ToolError> = Ok(r#"{"lines": 42}"#.into());
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)

@@ -6,7 +6,7 @@
 > you get Lingshu's 30+ tools, persistent memory, and multi-provider LLM support directly  
 > inside your editor sidebar — no browser, no separate terminal.
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
 
 ---
 
@@ -72,4 +72,4 @@ AcpServer::new(agent).run_stdio().await?;
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)

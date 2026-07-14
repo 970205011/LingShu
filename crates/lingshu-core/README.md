@@ -6,7 +6,7 @@
 > orchestration brain that turns raw LLM calls and tool results into coherent, goal-directed  
 > behaviour.
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
 
 ---
 
@@ -95,4 +95,4 @@ providers:
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)

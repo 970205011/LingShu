@@ -1,55 +1,52 @@
 # lingshu-security
 
-> **Why this crate?** An agent that can run shell commands, fetch URLs, and write files is only  
-> as safe as the checks that guard those operations. `lingshu-security` centralises every  
-> security primitive so every tool and every layer of Lingshu runs the same vetted checks —  
-> no re-implementation, no forgotten edge cases.
+> **为何选择这个 crate？** 一个能运行 shell 命令、抓取 URL 和写入文件的 agent，其安全性取决于守护这些操作的检查机制。`lingshu-security` 将所有安全原语集中管理，让 Lingshu 的每个工具和每一层都运行经过审查的相同检查——无需重新实现，不会遗漏边界情况。
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+[Lingshu](https://docs.rs/lingshu-security) 的一部分 —— Rust 超级 Agent。
 
 ---
 
-## What's inside
+## 模块内容
 
-| Module | Protection | Key function |
-|--------|-----------|--------------|
-| `path_safety` | Directory traversal | `validate_path(path, allowed_root)` |
-| `ssrf` | Server-Side Request Forgery | `is_safe_url(url)` |
-| `command_scan` | Shell-injection | `scan_command(args)` |
-| `injection` | Prompt injection in context files | `scan_for_injection(text)` |
-| `redaction` | Secret leakage | `redact_secrets(text)` |
+| 模块 | 防护目标 | 关键函数 |
+|------|---------|----------|
+| `path_safety` | 目录遍历 | `validate_path(path, allowed_root)` |
+| `ssrf` | 服务器端请求伪造（SSRF） | `is_safe_url(url)` |
+| `command_scan` | Shell 注入 | `scan_command(args)` |
+| `injection` | 上下文文件中的提示注入 | `scan_for_injection(text)` |
+| `redaction` | 密钥泄露 | `redact_secrets(text)` |
 
-## Add to your crate
+## 添加到你的 crate
 
 ```toml
 [dependencies]
 lingshu-security = { path = "../lingshu-security" }
 ```
 
-## Usage
+## 用法
 
 ```rust
 use lingshu_security::{path_safety, ssrf, command_scan};
 
-// Guard a file write
+// 守护文件写入
 path_safety::validate_path(&user_path, &workspace_root)?;
 
-// Guard a web fetch
+// 守护网络请求
 if !ssrf::is_safe_url(&url) {
     return Err(ToolError::Blocked { reason: "private IP".into() });
 }
 
-// Guard a shell argument
+// 守护 shell 参数
 command_scan::scan_command(&["git", "commit", "-m", user_input])?;
 ```
 
-## Security model
+## 安全模型
 
-- **Path safety** — canonicalises both the target path and the allowed root, then asserts the former is a descendant of the latter. Symlink-safe.
-- **SSRF guard** — rejects loopback, private RFC-1918 / RFC-4193 ranges, and link-local addresses (`169.254.x.x`, `fe80::/10`).
-- **Injection scan** — regex + invisible-unicode + homoglyph detection on context files (AGENTS.md, SOUL.md, etc.) before they are injected into the system prompt.
-- **Redaction** — strips `sk-*`, `ghp_*`, `Bearer …` patterns from LLM output before display or logging.
+- **路径安全** — 对目标路径和允许根目录进行规范化，然后断言前者是后者的后代。对符号链接安全。
+- **SSRF 防护** — 拒绝回环、私有 RFC-1918 / RFC-4193 范围，以及链路本地地址（`169.254.x.x`、`fe80::/10`）。
+- **注入扫描** — 在上下文文件（AGENTS.md、SOUL.md 等）注入系统提示词之前，对其进行正则 + 不可见 Unicode + 同形异义字检测。
+- **脱敏** — 在 LLM 输出显示或记录之前，剥离 `sk-*`、`ghp_*`、`Bearer …` 等模式。
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> 完整文档、指南和发布说明 → [lingshu-security](https://docs.rs/lingshu-security)

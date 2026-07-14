@@ -2737,7 +2737,7 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use lingshu_tools::registry::GatewaySender;
-    use lingshu_llm::traits::{
+    use lingshu_llm::types::{
         ChatMessage, CompletionOptions, StreamChunk, ToolChoice, ToolDefinition,
     };
     use futures::StreamExt;
@@ -2808,14 +2808,6 @@ mod tests {
             Ok(response)
         }
 
-        async fn stream(
-            &self,
-            _prompt: &str,
-        ) -> lingshu_llm::Result<futures::stream::BoxStream<'static, lingshu_llm::Result<String>>>
-        {
-            Ok(futures::stream::iter(vec![Ok("plain stream".to_string())]).boxed())
-        }
-
         async fn chat_with_tools_stream(
             &self,
             _messages: &[ChatMessage],
@@ -2833,6 +2825,7 @@ mod tests {
                 Ok(StreamChunk::Finished {
                     reason: Some("stop".to_string()),
                     usage: None,
+                    ttft_ms: None,
                 }),
             ];
             Ok(Box::pin(futures::stream::iter(chunks)))
@@ -3087,7 +3080,7 @@ def register(ctx):
     #[test]
     fn app_config_ref_projection_keeps_runtime_policy_consistent() {
         let config = AgentConfig {
-            platform: Platform::Telegram,
+            platform: Platform::Feishu,
             enabled_toolsets: vec!["core".into()],
             disabled_toolsets: vec!["browser".into()],
             ..Default::default()
@@ -3519,7 +3512,7 @@ def register(ctx):
 
     #[test]
     fn stream_usage_cache_write_tokens_builder() {
-        use lingshu_llm::traits::StreamUsage;
+        use lingshu_llm::types::StreamUsage;
         let u = StreamUsage::new(10, 5).with_cache_write_tokens(99);
         assert_eq!(u.cache_write_tokens, Some(99));
     }

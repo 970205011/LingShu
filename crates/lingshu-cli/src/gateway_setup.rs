@@ -26,7 +26,7 @@ use crossterm::{
 };
 use dialoguer::{Confirm, Input, Password, Select, theme::ColorfulTheme};
 use lingshu_core::config::ensure_lingshu_home;
-use lingshu_gateway::auth::validate_user_id_format;
+
 
 use crate::cli_args::CliArgs;
 use crate::gateway_catalog::{
@@ -263,7 +263,6 @@ fn configure_single_platform(
     match def.setup_kind {
         SetupKind::GenericEnv => configure_generic_env_platform(def, config),
         SetupKind::Webhook => configure_webhook(config),
-        _ => Ok(()),
     }
 }
 
@@ -577,102 +576,6 @@ fn prompt_yes_no(question: &str, default: bool) -> io::Result<bool> {
         .wait_for_newline(true)
         .interact()
         .map_err(dialoguer_to_io)
-}
-
-fn prompt_line(prompt_str: &str) -> io::Result<String> {
-    let theme = wizard_theme();
-    Input::<String>::with_theme(&theme)
-        .with_prompt(normalize_prompt(prompt_str))
-        .allow_empty(true)
-        .interact_text()
-        .map_err(dialoguer_to_io)
-        .map(sanitize_terminal_input)
-}
-
-/// Interactive allowlist editor: display current entries numbered, then offer
-/// Add / Remove-by-number / Clear-all / Done actions in a loop.
-///
-/// Returns the updated list.  Any entry that fails `validate_user_id_format`
-/// is accepted with a warning so users can still configure non-standard IDs.
-///
-/// `platform_id` must be the canonical lowercase platform name (e.g. "telegram").
-fn edit_allowed_users(platform_id: &str, current: &[String]) -> io::Result<Vec<String>> {
-    const MENU_ADD: usize = 0;
-    const MENU_REMOVE: usize = 1;
-    const MENU_CLEAR: usize = 2;
-    const MENU_DONE: usize = 3;
-
-    let mut users: Vec<String> = current.to_vec();
-
-    loop {
-        println!();
-        if users.is_empty() {
-            println!("    (no allowed users configured — new DMs will be denied by default)");
-        } else {
-            println!("    Allowed users:");
-            for (idx, u) in users.iter().enumerate() {
-                println!("      {}. {}", idx + 1, u);
-            }
-        }
-        println!();
-
-        let items = [
-            "Add a user ID",
-            "Remove a user by number",
-            "Clear the entire list",
-            "Done — keep current list",
-        ];
-        match prompt_select("Allowlist action", &items, MENU_DONE)? {
-            MENU_ADD => {
-                let raw = prompt_line("    User ID to add: ")?;
-                let id = raw.trim().to_string();
-                if id.is_empty() {
-                    println!("    ↺ No change (empty input)");
-                    continue;
-                }
-                if let Some(warn) = validate_user_id_format(platform_id, &id) {
-                    println!("    ⚠ {warn}");
-                    if !prompt_yes_no("    Add anyway?", false)? {
-                        continue;
-                    }
-                }
-                if users.contains(&id) {
-                    println!("    ↺ Already in the list: {id}");
-                } else {
-                    users.push(id.clone());
-                    println!("    ✓ Added: {id}");
-                }
-            }
-            MENU_REMOVE => {
-                if users.is_empty() {
-                    println!("    ↺ Nothing to remove");
-                    continue;
-                }
-                let raw = prompt_line("    Enter number to remove (e.g. 1): ")?;
-                match raw.trim().parse::<usize>() {
-                    Ok(n) if n >= 1 && n <= users.len() => {
-                        let removed = users.remove(n - 1);
-                        println!("    ✓ Removed: {removed}");
-                    }
-                    _ => println!(
-                        "    ✗ Invalid number; enter a value between 1 and {}",
-                        users.len()
-                    ),
-                }
-            }
-            MENU_CLEAR => {
-                if users.is_empty() {
-                    println!("    ↺ List is already empty");
-                } else if prompt_yes_no("    Clear all allowed users?", false)? {
-                    users.clear();
-                    println!("    ✓ List cleared");
-                }
-            }
-            _ => break, // MENU_DONE or any unrecognised index
-        }
-    }
-
-    Ok(users)
 }
 
 fn prompt_secret(prompt_str: &str) -> io::Result<String> {

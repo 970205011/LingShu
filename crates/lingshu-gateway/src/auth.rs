@@ -101,18 +101,9 @@ pub fn check_authorization(
 
 
 
-    // 1c. Generic per-platform self-chat bypass.
-    //
+    // Generic per-platform self-chat bypass.
     // Any chat platform can be put into "self-chat" (personal-bot) mode by
-    // setting `{PREFIX}_SELF_CHAT=true` in the environment.  In that mode the
-    // operator guarantees that only their own messages will reach the bot
-    // (e.g. they are the sole user of a personal Telegram bot, Signal "Note
-    // to Self" linked-device messages, or a private Discord bot).
-    //
-    // Signal: set SIGNAL_SELF_CHAT=true — the signal.rs adapter already
-    //   filters to source_device=1 (primary/linked-device self-messages).
-    // Telegram/Discord/Slack/etc.: set {PREFIX}_SELF_CHAT=true when running
-    //   as a single-owner personal bot.
+    // setting `{PREFIX}_SELF_CHAT=true` in the environment.
     if let Some(prefix) = platform_env_prefix(platform)
         && is_env_truthy(&format!("{prefix}_SELF_CHAT"))
     {
@@ -332,16 +323,6 @@ pub fn analyze_platform_security(
             "⚠ {platform_id} has OPEN access — anyone can use the bot!"
         ));
         AccessMode::Open
-    } else if platform_id == "whatsapp" {
-        // Check if self-chat mode
-        let mode = std::env::var("WHATSAPP_MODE").unwrap_or_default();
-        if mode == "self-chat" {
-            AccessMode::SelfOnly
-        } else if allowlisted_count > 0 || paired_count > 0 {
-            AccessMode::Allowlisted
-        } else {
-            AccessMode::Unconfigured
-        }
     } else if !prefix.is_empty() && is_env_truthy(&format!("{prefix}_SELF_CHAT")) {
         // Generic per-platform self-chat / personal-bot mode
         AccessMode::SelfOnly
@@ -364,18 +345,11 @@ pub fn analyze_platform_security(
 
     PlatformSecurityPosture {
         platform: match platform_id {
-            "telegram" => "Telegram".into(),
-            "discord" => "Discord".into(),
-            "slack" => "Slack".into(),
-            "whatsapp" => "WhatsApp".into(),
-            "signal" => "Signal".into(),
             "email" => "Email".into(),
-            "sms" => "SMS".into(),
-            "matrix" => "Matrix".into(),
-            "mattermost" => "Mattermost".into(),
             "dingtalk" => "DingTalk".into(),
             "feishu" => "Feishu".into(),
             "wecom" => "WeCom".into(),
+            "weixin" => "Weixin".into(),
             "homeassistant" => "Home Asst".into(),
             _ => platform_id.to_string(),
         },
@@ -465,45 +439,6 @@ pub fn validate_user_id_format(platform_id: &str, user_id: &str) -> Option<Strin
     }
 
     match platform_id {
-        "telegram" => {
-            if !trimmed.chars().all(|c| c.is_ascii_digit()) {
-                Some(format!(
-                    "Telegram user IDs are numeric (e.g., 123456789), got: {trimmed}"
-                ))
-            } else {
-                None
-            }
-        }
-        "discord" => {
-            // Discord snowflakes: 17-20 digit numbers
-            if !trimmed.chars().all(|c| c.is_ascii_digit()) || trimmed.len() < 17 {
-                Some(format!(
-                    "Discord user IDs are 17-20 digit snowflakes (e.g., 123456789012345678), got: {trimmed}"
-                ))
-            } else {
-                None
-            }
-        }
-        "slack" => {
-            // Slack member IDs: U or W followed by alphanumeric
-            if !trimmed.starts_with('U') && !trimmed.starts_with('W') {
-                Some(format!(
-                    "Slack member IDs start with U or W (e.g., U0123456789), got: {trimmed}"
-                ))
-            } else {
-                None
-            }
-        }
-        "signal" | "sms" | "whatsapp" => {
-            // E.164 phone numbers: + followed by 7-15 digits
-            if !trimmed.starts_with('+') || !trimmed[1..].chars().all(|c| c.is_ascii_digit()) {
-                Some(format!(
-                    "Use E.164 phone format (e.g., +15551234567), got: {trimmed}"
-                ))
-            } else {
-                None
-            }
-        }
         "email" => {
             if !trimmed.contains('@') {
                 Some(format!(
@@ -523,18 +458,7 @@ mod tests {
 
     #[test]
     fn platform_env_prefix_covers_all_chat_platforms() {
-        assert_eq!(platform_env_prefix(Platform::Telegram), Some("TELEGRAM"));
-        assert_eq!(platform_env_prefix(Platform::Discord), Some("DISCORD"));
-        assert_eq!(platform_env_prefix(Platform::Slack), Some("SLACK"));
-        assert_eq!(platform_env_prefix(Platform::Whatsapp), Some("WHATSAPP"));
-        assert_eq!(platform_env_prefix(Platform::Signal), Some("SIGNAL"));
         assert_eq!(platform_env_prefix(Platform::Email), Some("EMAIL"));
-        assert_eq!(platform_env_prefix(Platform::Sms), Some("SMS"));
-        assert_eq!(platform_env_prefix(Platform::Matrix), Some("MATRIX"));
-        assert_eq!(
-            platform_env_prefix(Platform::Mattermost),
-            Some("MATTERMOST")
-        );
         assert_eq!(platform_env_prefix(Platform::DingTalk), Some("DINGTALK"));
         assert_eq!(platform_env_prefix(Platform::Feishu), Some("FEISHU"));
         assert_eq!(platform_env_prefix(Platform::Wecom), Some("WECOM"));
@@ -553,16 +477,15 @@ mod tests {
     #[test]
     #[serial_test::serial(lingshu_gateway_env)]
     fn default_deny_when_no_allowlists() {
-        // Ensure no interfering env vars are set for this test
         let _cleanup = TestEnvGuard::new(&[
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
 
         let result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -577,13 +500,13 @@ mod tests {
         let _cleanup = TestEnvGuard::new(&[
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
         unsafe { std::env::set_var("GATEWAY_ALLOW_ALL_USERS", "true") };
 
         let result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -598,13 +521,13 @@ mod tests {
         let _cleanup = TestEnvGuard::new(&[
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
-        unsafe { std::env::set_var("TELEGRAM_ALLOWED_USERS", "123456,789012") };
+        unsafe { std::env::set_var("FEISHU_ALLOWED_USERS", "123456,789012") };
 
         let allowed = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -613,7 +536,7 @@ mod tests {
         assert_eq!(allowed, AuthResult::Allowed(AuthReason::Allowlisted));
 
         let denied = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "999999",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -628,13 +551,13 @@ mod tests {
         let _cleanup = TestEnvGuard::new(&[
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
-        unsafe { std::env::set_var("TELEGRAM_ALLOWED_USERS", "123456") };
+        unsafe { std::env::set_var("FEISHU_ALLOWED_USERS", "123456") };
 
         let result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456",
             ChatType::Group,
             GroupPolicy::Disabled,
@@ -642,9 +565,8 @@ mod tests {
         );
         assert_eq!(result, AuthResult::Denied(AuthReason::GroupPolicyDeny));
 
-        // Same user in DM should be allowed
         let dm_result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -659,13 +581,13 @@ mod tests {
         let _cleanup = TestEnvGuard::new(&[
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
-        unsafe { std::env::set_var("TELEGRAM_ALLOWED_USERS", "123456") };
+        unsafe { std::env::set_var("FEISHU_ALLOWED_USERS", "123456") };
 
         let result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456",
             ChatType::Group,
             GroupPolicy::Open,
@@ -688,88 +610,18 @@ mod tests {
 
     #[test]
     #[serial_test::serial(lingshu_gateway_env)]
-    fn whatsapp_self_chat_bypasses_auth_without_allowlist() {
-        // WHATSAPP_MODE=self-chat should allow messages through even when no
-        // WHATSAPP_ALLOWED_USERS is configured — the bridge itself restricts
-        // delivery to the account owner.
+    fn self_chat_bypasses_auth_without_allowlist() {
         let _cleanup = TestEnvGuard::new(&[
-            "WHATSAPP_MODE",
+            "FEISHU_SELF_CHAT",
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "WHATSAPP_ALLOW_ALL_USERS",
-            "WHATSAPP_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
-        unsafe { std::env::set_var("WHATSAPP_MODE", "self-chat") };
+        unsafe { std::env::set_var("FEISHU_SELF_CHAT", "true") };
 
         let result = check_authorization(
-            Platform::Whatsapp,
-            "1234567890",
-            ChatType::Dm,
-            GroupPolicy::Disabled,
-            None,
-        );
-        assert_eq!(result, AuthResult::Allowed(AuthReason::PlatformBypass));
-    }
-
-    #[test]
-    #[serial_test::serial(lingshu_gateway_env)]
-    fn whatsapp_bot_mode_still_requires_allowlist() {
-        // When WHATSAPP_MODE is NOT self-chat (e.g. "bot"), normal auth rules apply.
-        let _cleanup = TestEnvGuard::new(&[
-            "WHATSAPP_MODE",
-            "GATEWAY_ALLOW_ALL_USERS",
-            "GATEWAY_ALLOWED_USERS",
-            "WHATSAPP_ALLOW_ALL_USERS",
-            "WHATSAPP_ALLOWED_USERS",
-        ]);
-        unsafe { std::env::set_var("WHATSAPP_MODE", "bot") };
-
-        let result = check_authorization(
-            Platform::Whatsapp,
-            "1234567890",
-            ChatType::Dm,
-            GroupPolicy::Disabled,
-            None,
-        );
-        assert_eq!(result, AuthResult::Denied(AuthReason::NoAllowlistDeny));
-    }
-
-    #[test]
-    #[serial_test::serial(lingshu_gateway_env)]
-    fn signal_self_chat_bypasses_auth_without_allowlist() {
-        let _cleanup = TestEnvGuard::new(&[
-            "SIGNAL_SELF_CHAT",
-            "GATEWAY_ALLOW_ALL_USERS",
-            "GATEWAY_ALLOWED_USERS",
-            "SIGNAL_ALLOW_ALL_USERS",
-            "SIGNAL_ALLOWED_USERS",
-        ]);
-        unsafe { std::env::set_var("SIGNAL_SELF_CHAT", "true") };
-
-        let result = check_authorization(
-            Platform::Signal,
-            "+15551234567",
-            ChatType::Dm,
-            GroupPolicy::Disabled,
-            None,
-        );
-        assert_eq!(result, AuthResult::Allowed(AuthReason::PlatformBypass));
-    }
-
-    #[test]
-    #[serial_test::serial(lingshu_gateway_env)]
-    fn telegram_self_chat_bypasses_auth_without_allowlist() {
-        let _cleanup = TestEnvGuard::new(&[
-            "TELEGRAM_SELF_CHAT",
-            "GATEWAY_ALLOW_ALL_USERS",
-            "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
-        ]);
-        unsafe { std::env::set_var("TELEGRAM_SELF_CHAT", "true") };
-
-        let result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456789",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -780,50 +632,25 @@ mod tests {
 
     #[test]
     #[serial_test::serial(lingshu_gateway_env)]
-    fn signal_normal_mode_still_requires_allowlist() {
-        // Without SIGNAL_SELF_CHAT=true, normal auth rules apply.
-        let _cleanup = TestEnvGuard::new(&[
-            "SIGNAL_SELF_CHAT",
-            "GATEWAY_ALLOW_ALL_USERS",
-            "GATEWAY_ALLOWED_USERS",
-            "SIGNAL_ALLOW_ALL_USERS",
-            "SIGNAL_ALLOWED_USERS",
-        ]);
-        // Ensure var is not set
-        unsafe { std::env::remove_var("SIGNAL_SELF_CHAT") };
-
-        let result = check_authorization(
-            Platform::Signal,
-            "+15551234567",
-            ChatType::Dm,
-            GroupPolicy::Disabled,
-            None,
-        );
-        assert_eq!(result, AuthResult::Denied(AuthReason::NoAllowlistDeny));
-    }
-
-    #[test]
-    #[serial_test::serial(lingshu_gateway_env)]
     fn pairing_store_grants_access() {
         let temp = tempfile::tempdir().expect("temp dir");
         unsafe { std::env::set_var("LINGSHU_HOME", temp.path()) };
 
         let store = PairingStore::new();
-        // Generate and approve a code
         let code = store
-            .generate_code("telegram", "123456", "alice")
+            .generate_code("feishu", "123456", "alice")
             .expect("should generate code");
-        store.approve_code("telegram", &code);
+        store.approve_code("feishu", &code);
 
         let _cleanup = TestEnvGuard::new(&[
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
 
         let result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "123456",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -840,13 +667,13 @@ mod tests {
         let _cleanup = TestEnvGuard::new(&[
             "GATEWAY_ALLOW_ALL_USERS",
             "GATEWAY_ALLOWED_USERS",
-            "TELEGRAM_ALLOW_ALL_USERS",
-            "TELEGRAM_ALLOWED_USERS",
+            "FEISHU_ALLOW_ALL_USERS",
+            "FEISHU_ALLOWED_USERS",
         ]);
-        unsafe { std::env::set_var("TELEGRAM_ALLOWED_USERS", "*") };
+        unsafe { std::env::set_var("FEISHU_ALLOWED_USERS", "*") };
 
         let result = check_authorization(
-            Platform::Telegram,
+            Platform::Feishu,
             "anyone",
             ChatType::Dm,
             GroupPolicy::Disabled,
@@ -856,23 +683,9 @@ mod tests {
     }
 
     #[test]
-    fn validate_telegram_user_id() {
-        assert!(validate_user_id_format("telegram", "123456789").is_none());
-        assert!(validate_user_id_format("telegram", "abc").is_some());
-    }
-
-    #[test]
-    fn validate_signal_phone_number() {
-        assert!(validate_user_id_format("signal", "+15551234567").is_none());
-        assert!(validate_user_id_format("signal", "5551234567").is_some());
-    }
-
-
-
-    #[test]
-    fn validate_discord_snowflake() {
-        assert!(validate_user_id_format("discord", "123456789012345678").is_none());
-        assert!(validate_user_id_format("discord", "12345").is_some());
+    fn validate_email_user_id() {
+        assert!(validate_user_id_format("email", "user@example.com").is_none());
+        assert!(validate_user_id_format("email", "userexample.com").is_some());
     }
 
     /// RAII guard that removes env vars on drop.

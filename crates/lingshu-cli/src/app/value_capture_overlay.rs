@@ -143,16 +143,13 @@ impl App {
                         .map(ToString::to_string)
                         .collect::<Vec<_>>()
                 };
-                let mut config = self.load_runtime_config();
                 let env_key = format!("{}_ALLOWED_USERS", platform.to_ascii_uppercase());
-                let save_result: Result<(), String> = match platform.as_str() {
-                    _ => if values.is_empty() {
-                        crate::gateway_setup::remove_env_key(&env_key)
-                    } else {
-                        crate::gateway_setup::save_env_key(&env_key, &values.join(","))
-                    }
-                    .map_err(|error| error.to_string()),
-                };
+                let save_result: Result<(), String> = if values.is_empty() {
+                    crate::gateway_setup::remove_env_key(&env_key)
+                } else {
+                    crate::gateway_setup::save_env_key(&env_key, &values.join(","))
+                }
+                .map_err(|error| error.to_string());
                 match save_result {
                     Ok(()) => self.push_output(
                         if values.is_empty() {

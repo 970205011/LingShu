@@ -6,7 +6,7 @@
 > (< 50 ms). It packages the `Agent` from `lingshu-core` into a self-contained release binary  
 > with zero runtime dependencies.
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
 
 ---
 
@@ -91,4 +91,4 @@ Override any option via env var: `LINGSHU_MODEL`, `LINGSHU_SAVE_TRAJECTORIES`, e
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)

@@ -366,6 +366,7 @@ pub enum StreamChunk {
     Finished {
         reason: Option<String>,
         usage: Option<StreamUsage>,
+        ttft_ms: Option<u64>,
     },
 }
 
@@ -399,6 +400,16 @@ impl StreamUsage {
 
     pub fn with_cache_write_tokens(mut self, tokens: u32) -> Self {
         self.cache_write_tokens = Some(tokens);
+        self
+    }
+
+    pub fn with_cache_hit_tokens(mut self, tokens: u32) -> Self {
+        self.cache_hit_tokens = Some(tokens);
+        self
+    }
+
+    pub fn with_thinking_tokens(mut self, tokens: u32) -> Self {
+        self.thinking_tokens = Some(tokens);
         self
     }
 }

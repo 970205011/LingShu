@@ -6,7 +6,7 @@
 > Lingshu query language servers at runtime, giving the agent IDE-grade code intelligence  
 > without opening an editor.
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
 
 ---
 
@@ -65,4 +65,4 @@ The server binary must be on `$PATH` (or pass an absolute path to `LspClient::st
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)

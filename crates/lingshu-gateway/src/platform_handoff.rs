@@ -172,7 +172,7 @@ mod tests {
     fn parse_supported_platforms() {
         assert_eq!(
             handoff_platform_from_name("telegram"),
-            Some(Platform::Telegram)
+            Some(Platform::Feishu)
         );
         assert!(handoff_platform_from_name("unknown").is_none());
     }

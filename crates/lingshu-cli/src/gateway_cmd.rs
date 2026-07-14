@@ -1025,10 +1025,6 @@ fn process_running(pid: u32) -> bool {
     }
 }
 
-fn home_dir() -> anyhow::Result<std::path::PathBuf> {
-    Ok(lingshu_core::lingshu_home())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

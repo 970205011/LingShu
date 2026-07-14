@@ -4398,7 +4398,7 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use lingshu_core::{AgentBuilder, AppConfig};
-    use lingshu_llm::traits::{
+    use lingshu_llm::types::{
         ChatMessage, MessageRole, CompletionOptions, ToolChoice, ToolDefinition,
     };
     use std::sync::Mutex;
@@ -4707,7 +4707,7 @@ def register(ctx):
     #[test]
     fn image_attachment_sources_rejects_opaque_transport_urls() {
         let msg = IncomingMessage {
-            platform: lingshu_types::Platform::Signal,
+            platform: lingshu_types::Platform::Feishu,
             user_id: "u1".into(),
             channel_id: None,
             chat_type: crate::platform::ChatType::Dm,
@@ -4717,7 +4717,7 @@ def register(ctx):
                 attachments: vec![
                     crate::platform::MessageAttachment {
                         kind: crate::platform::MessageAttachmentKind::Image,
-                        url: Some("signal://attachment/abc123".into()),
+                        url: Some("feishu://attachment/abc123".into()),
                         ..Default::default()
                     },
                     crate::platform::MessageAttachment {
@@ -4737,7 +4737,7 @@ def register(ctx):
     #[test]
     fn audio_attachment_sources_only_return_local_audio_and_voice_paths() {
         let msg = IncomingMessage {
-            platform: lingshu_types::Platform::Signal,
+            platform: lingshu_types::Platform::Feishu,
             user_id: "u1".into(),
             channel_id: None,
             chat_type: crate::platform::ChatType::Dm,
@@ -4772,7 +4772,7 @@ def register(ctx):
     #[test]
     fn incoming_message_is_voice_origin_for_voice_note() {
         let msg = IncomingMessage {
-            platform: lingshu_types::Platform::Telegram,
+            platform: lingshu_types::Platform::Feishu,
             user_id: "u1".into(),
             channel_id: Some("chat".into()),
             chat_type: crate::platform::ChatType::Dm,
@@ -4794,7 +4794,7 @@ def register(ctx):
     #[test]
     fn incoming_message_is_voice_origin_for_empty_text_audio() {
         let msg = IncomingMessage {
-            platform: lingshu_types::Platform::Whatsapp,
+            platform: lingshu_types::Platform::Wecom,
             user_id: "u1".into(),
             channel_id: Some("chat".into()),
             chat_type: crate::platform::ChatType::Dm,
@@ -5314,7 +5314,7 @@ def register(ctx):
         }
 
         let gw = make_gateway();
-        let msg = make_msg("alice", lingshu_types::Platform::Telegram);
+        let msg = make_msg("alice", lingshu_types::Platform::Feishu);
         assert!(
             !gw.is_user_authorized(&msg).is_allowed(),
             "secure-by-default: should deny when no allowlist configured"
@@ -5329,7 +5329,7 @@ def register(ctx):
             std::env::set_var("GATEWAY_ALLOW_ALL_USERS", "true");
         }
         let gw = make_gateway();
-        let msg = make_msg("anyone", lingshu_types::Platform::Telegram);
+        let msg = make_msg("anyone", lingshu_types::Platform::Feishu);
         assert!(gw.is_user_authorized(&msg).is_allowed());
         unsafe {
             clear_auth_env();
@@ -5344,8 +5344,8 @@ def register(ctx):
             std::env::set_var("GATEWAY_ALLOWED_USERS", "alice,bob");
         }
         let gw = make_gateway();
-        let allow = make_msg("alice", lingshu_types::Platform::Telegram);
-        let deny = make_msg("charlie", lingshu_types::Platform::Telegram);
+        let allow = make_msg("alice", lingshu_types::Platform::Feishu);
+        let deny = make_msg("charlie", lingshu_types::Platform::Feishu);
         assert!(gw.is_user_authorized(&allow).is_allowed());
         assert!(!gw.is_user_authorized(&deny).is_allowed());
         unsafe {
@@ -5361,8 +5361,8 @@ def register(ctx):
             std::env::set_var("TELEGRAM_ALLOWED_USERS", "12345");
         }
         let gw = make_gateway();
-        let allow = make_msg("12345", lingshu_types::Platform::Telegram);
-        let deny = make_msg("99999", lingshu_types::Platform::Telegram);
+        let allow = make_msg("12345", lingshu_types::Platform::Feishu);
+        let deny = make_msg("99999", lingshu_types::Platform::Feishu);
         assert!(gw.is_user_authorized(&allow).is_allowed());
         assert!(!gw.is_user_authorized(&deny).is_allowed());
         unsafe {
@@ -5380,10 +5380,10 @@ def register(ctx):
             std::env::set_var("TELEGRAM_ALLOWED_USERS", "only-me");
         }
         let gw = make_gateway();
-        let discord_msg = make_msg("anyone", lingshu_types::Platform::Discord);
-        let telegram_other = make_msg("stranger", lingshu_types::Platform::Telegram);
-        assert!(gw.is_user_authorized(&discord_msg).is_allowed());
-        assert!(!gw.is_user_authorized(&telegram_other).is_allowed());
+        let feishu_msg = make_msg("anyone", lingshu_types::Platform::Feishu);
+        let wecom_other = make_msg("stranger", lingshu_types::Platform::Wecom);
+        assert!(gw.is_user_authorized(&feishu_msg).is_allowed());
+        assert!(!gw.is_user_authorized(&wecom_other).is_allowed());
         unsafe {
             clear_auth_env();
         }

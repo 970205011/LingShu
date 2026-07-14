@@ -425,39 +425,6 @@ const CLI_HINT: &str = "\
 You are a CLI AI Agent. Use markdown formatting with code blocks where helpful. \
 ANSI colors are supported.";
 
-const TELEGRAM_HINT: &str = "\
-You are on a text messaging communication platform, Telegram. \
-Please do not use markdown as it does not render. \
-You can send media files natively: to deliver a file to the user, \
-include MEDIA:/absolute/path/to/file in your response. Images \
-(.png, .jpg, .webp) appear as photos, audio (.ogg) sends as voice \
-bubbles, and videos (.mp4) play inline. You can also include image \
-URLs in markdown format ![alt](url) and they will be sent as native photos.";
-
-const DISCORD_HINT: &str = "\
-You are in a Discord server or group chat communicating with your user. \
-You can send media files natively: include MEDIA:/absolute/path/to/file \
-in your response. Images (.png, .jpg, .webp) are sent as photo \
-attachments, audio as file attachments. You can also include image URLs \
-in markdown format ![alt](url) and they will be sent as attachments.";
-
-const WHATSAPP_HINT: &str = "\
-You are on a text messaging communication platform, WhatsApp. \
-Please do not use markdown as it does not render. \
-You can send media files natively: to deliver a file to the user, \
-include MEDIA:/absolute/path/to/file in your response. The file \
-will be sent as a native WhatsApp attachment — images (.jpg, .png, \
-.webp) appear as photos, videos (.mp4, .mov) play inline, and other \
-files arrive as downloadable documents. You can also include image \
-URLs in markdown format ![alt](url) and they will be sent as photos.";
-
-const SLACK_HINT: &str = "\
-You are in a Slack workspace communicating with your user. \
-You can send media files natively: include MEDIA:/absolute/path/to/file \
-in your response. Images (.png, .jpg, .webp) are uploaded as photo \
-attachments, audio as file attachments. You can also include image URLs \
-in markdown format ![alt](url) and they will be uploaded as attachments.";
-
 const FEISHU_HINT: &str = "\
 You are in a Feishu or Lark workspace communicating with your user. \
 Prefer plain text over heavy markdown. Keep formatting simple and clear, \
@@ -468,15 +435,6 @@ You are in a WeCom workspace communicating with your user. \
 Keep responses concise and readable in chat. Prefer plain text with light \
 structure over complex markdown or deeply nested formatting.";
 
-const SIGNAL_HINT: &str = "\
-You are on a text messaging communication platform, Signal. \
-Please do not use markdown as it does not render. \
-You can send media files natively: to deliver a file to the user, \
-include MEDIA:/absolute/path/to/file in your response. Images \
-(.png, .jpg, .webp) appear as photos, audio as attachments, and other \
-files arrive as downloadable documents. You can also include image \
-URLs in markdown format ![alt](url) and they will be sent as photos.";
-
 const EMAIL_HINT: &str = "\
 You are communicating via email. Write clear, well-structured responses \
 suitable for email. Use plain text formatting (no markdown). \
@@ -484,11 +442,6 @@ Keep responses concise but complete. You can send file attachments — \
 include MEDIA:/absolute/path/to/file in your response. The subject line \
 is preserved for threading. Do not include greetings or sign-offs unless \
 contextually appropriate.";
-
-const SMS_HINT: &str = "\
-You are communicating via SMS. Keep responses concise and use plain text \
-only — no markdown, no formatting. SMS messages are limited to ~1600 \
-characters, so be brief and direct.";
 
 const WEBHOOK_HINT: &str = "\
 You are running via Webhook integration. Return structured JSON-friendly \
@@ -2454,16 +2407,11 @@ mod tests {
 
     #[test]
     fn platform_hint_injected() {
-        let builder = PromptBuilder::new(Platform::Telegram);
+        let builder = PromptBuilder::new(Platform::Feishu);
         let prompt = builder.build(None, None, &[], None);
-        // Telegram hint tells agent not to use markdown and to use MEDIA:// protocol
         assert!(
-            prompt.contains("MEDIA:"),
-            "Telegram hint should mention MEDIA:// protocol"
-        );
-        assert!(
-            prompt.contains("Telegram"),
-            "Telegram hint should mention platform name"
+            prompt.contains("Feishu"),
+            "Feishu hint should mention platform name"
         );
     }
 
@@ -3147,7 +3095,7 @@ Run `${CLAUDE_SKILL_DIR}/scripts/helper.py --session ${CLAUDE_SESSION_ID}`.\n",
 
     #[test]
     fn message_delivery_guidance_present_when_send_message_available() {
-        let builder = PromptBuilder::new(Platform::Whatsapp)
+        let builder = PromptBuilder::new(Platform::Feishu)
             .skip_context_files(true)
             .available_tools(vec!["send_message".to_string()]);
         let prompt = builder.build(None, None, &[], None);

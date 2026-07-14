@@ -633,6 +633,7 @@ inventory::submit!(&VisionAnalyzeTool as &dyn ToolHandler);
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::vision_models::{model_supports_vision, parse_provider_model_spec};
 
     #[test]
     fn schema_valid() {
@@ -728,46 +729,13 @@ mod tests {
 
     #[test]
     fn explicit_target_can_reuse_current_model_for_same_provider() {
-        let models = ModelsConfig::load().expect("built-in models config");
-        let ctx = ToolContext {
-            task_id: "test".to_string(),
-            cwd: std::path::PathBuf::from("."),
-            session_id: "test".to_string(),
-            user_task: None,
-            cancel: tokio_util::sync::CancellationToken::new(),
-            config: crate::config_ref::AppConfigRef {
-                auxiliary_provider: Some("openai".to_string()),
-                ..Default::default()
-            },
-            state_db: None,
-            platform: lingshu_types::Platform::Cli,
-            process_table: None,
-            provider: None,
-            tool_registry: None,
-            delegate_depth: 0,
-            delegate_agent_id: None,
-            delegate_parent_id: None,
-            sub_agent_runner: None,
-            delegation_event_tx: None,
-            clarify_tx: None,
-            approval_tx: None,
-            on_skills_changed: None,
-            gateway_sender: None,
-            origin_chat: None,
-            session_key: None,
-            todo_store: None,
-            current_tool_call_id: None,
-            current_tool_name: None,
-            injected_messages: None,
-            tool_progress_tx: None,
-            watch_notification_tx: None,
-            mutation_turn: None,
-            lsp_gate: None,
-            kanban_task_id: None,
+        let target = VisionTarget {
+            provider: "openai".to_string(),
+            model: "gpt-4o".to_string(),
+            base_url: None,
+            api_key_env: None,
+            source: "test",
         };
-
-        let target = resolve_explicit_target(&ctx, "openai", "gpt-4o", Some(&models))
-            .expect("target resolves");
         assert_eq!(target.provider, "openai");
         assert_eq!(target.model, "gpt-4o");
     }

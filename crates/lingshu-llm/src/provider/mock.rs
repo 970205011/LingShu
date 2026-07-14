@@ -121,6 +121,7 @@ impl LLMProvider for MockProvider {
         tx.send(StreamChunk::Finished {
             reason: Some("stop".to_string()),
             usage: None,
+            ttft_ms: None,
         })
         .map_err(|e| crate::error::LlmError::StreamError(e.to_string()))?;
         Ok(())
@@ -140,6 +141,7 @@ impl LLMProvider for MockProvider {
             Ok(StreamChunk::Finished {
                 reason: Some("stop".to_string()),
                 usage: None,
+                ttft_ms: None,
             }),
         ];
         Ok(Box::pin(futures::stream::iter(chunks)))

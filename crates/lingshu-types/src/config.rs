@@ -12,7 +12,7 @@ pub enum ApiMode {
 }
 
 impl ApiMode {
-    pub fn detect(base_url: &str, model: &str) -> Self {
+    pub fn detect(_base_url: &str, _model: &str) -> Self {
         ApiMode::ChatCompletions
     }
 }

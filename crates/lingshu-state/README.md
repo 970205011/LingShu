@@ -2,7 +2,7 @@
 
 > **为什么需要这个 crate？** 没有记忆的 Agent，在你关闭终端的那一刻就会忘记一切。`lingshu-state` 为 Lingshu 提供了一个持久化、可搜索的大脑：用于在全部对话历史中即时全文检索，外加配置管理器、记忆存储和技能存储。
 
-[Lingshu](https://www.lingshu.com) 的组成部分 —— Rust 超级 Agent。
+[Lingshu](https://docs.rs/lingshu-security) 的组成部分 —— Rust 超级 Agent。
 
 ---
 

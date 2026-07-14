@@ -296,7 +296,7 @@ Last updated: 2026-06-13
 
 #### Site
 
-- **Astro + Starlight** documentation site published at [lingshu.com](https://www.lingshu.com). Landing page, feature guides, provider docs, reference, and gateway setup pages.
+- **Astro + Starlight** documentation site published at [lingshu.com](https://docs.rs/lingshu-security). Landing page, feature guides, provider docs, reference, and gateway setup pages.
 
 #### `lingshu-core`
 

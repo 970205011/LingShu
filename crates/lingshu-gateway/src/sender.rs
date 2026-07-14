@@ -290,9 +290,6 @@ mod tests {
 
     #[test]
     fn parse_platform_known() {
-        assert_eq!(parse_platform("telegram"), Some(Platform::Telegram));
-        assert_eq!(parse_platform("DISCORD"), Some(Platform::Discord));
-        assert_eq!(parse_platform("slack"), Some(Platform::Slack));
         assert_eq!(parse_platform("feishu"), Some(Platform::Feishu));
         assert_eq!(parse_platform("wecom"), Some(Platform::Wecom));
         assert_eq!(parse_platform("email"), Some(Platform::Email));
@@ -317,24 +314,21 @@ mod tests {
 
     #[test]
     fn parse_numeric_thread_target_accepts_telegram_topic() {
-        let target = parse_explicit_target(Platform::Telegram, "-100123:17").expect("target");
+        let target = parse_explicit_target(Platform::Feishu, "-100123:17").expect("target");
         assert_eq!(target.channel_id, "-100123");
         assert_eq!(target.thread_id.as_deref(), Some("17"));
     }
 
     #[test]
     fn parse_name_like_target_is_not_treated_as_explicit() {
-        assert!(parse_explicit_target(Platform::Slack, "#engineering").is_none());
-        assert!(parse_explicit_target(Platform::Discord, "My Server/general").is_none());
+        assert!(parse_explicit_target(Platform::Feishu, "#engineering").is_none());
+        assert!(parse_explicit_target(Platform::Wecom, "My Server/general").is_none());
     }
 
     #[test]
-    fn resolve_target_uses_raw_ids_for_email_and_signal() {
+    fn resolve_target_uses_raw_ids_for_email() {
         let email = resolve_target(Platform::Email, "email", "alice@example.com").expect("email");
         assert_eq!(email.channel_id, "alice@example.com");
-
-        let signal = resolve_target(Platform::Signal, "signal", "+15551234567").expect("signal");
-        assert_eq!(signal.channel_id, "+15551234567");
     }
 
     #[test]

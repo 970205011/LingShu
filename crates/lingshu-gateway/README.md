@@ -1,65 +1,51 @@
-# lingshu-gateway
+# lingshu-gateway（灵枢网关）
 
-> **Why this crate?** Your agent shouldn't live only in a terminal tab. `lingshu-gateway`  
-> connects Lingshu to 15 messaging platforms — Telegram, Discord, Slack, WhatsApp, Signal,  
-> Matrix, SMS, email, Home Assistant, and more — so you can reach it (and it can reach you)  
-> from anywhere, on any device, without opening a laptop.
+> **为什么需要这个 crate？** 你的代理不应该只活在终端标签页里。`lingshu-gateway` 将 Lingshu 连接到消息平台——让你随时随地、在任何设备上都能触达它（它也能触达你），无需打开笔记本电脑。
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+[Lingshu](https://docs.rs/lingshu-security) 的组成部分——Rust 超级代理。
 
 ---
 
-## Supported platforms
+## 支持的平台
 
-| Platform | Crate feature | Required env vars |
+| 平台 | Crate 特性 | 必需的环境变量 |
 |----------|--------------|-------------------|
-| Telegram | `telegram` | `TELEGRAM_BOT_TOKEN` |
-| Discord | `discord` | `DISCORD_BOT_TOKEN` |
-| Slack | `slack` | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` |
-| WhatsApp | `whatsapp` | `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` |
-| Signal | `signal` | `SIGNAL_CLI_PATH` |
-| Matrix | `matrix` | `MATRIX_HOMESERVER`, `MATRIX_ACCESS_TOKEN` |
-| Mattermost | `mattermost` | `MATTERMOST_URL`, `MATTERMOST_TOKEN` |
-| DingTalk | `dingtalk` | `DINGTALK_APP_KEY`, `DINGTALK_APP_SECRET` |
-| SMS (Twilio) | `sms` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER` |
-| Email | `email` | `EMAIL_PROVIDER`, `EMAIL_FROM`, provider SMTP / API creds |
+| 钉钉 | `dingtalk` | `DINGTALK_APP_KEY`, `DINGTALK_APP_SECRET` |
+| 邮件 | `email` | `EMAIL_PROVIDER`, `EMAIL_FROM`, 服务商 SMTP / API 凭证 |
 | Home Assistant | `homeassistant` | `HASS_URL`, `HASS_TOKEN` |
-| Webhook | `webhook` | *(any HTTP caller)* |
-| API server | `api_server` | `API_SERVER_PORT` *(optional, default 8080)* |
+| Webhook | `webhook` | *(任意 HTTP 调用方)* |
+| API 服务器 | `api_server` | `API_SERVER_PORT` *(可选，默认 8080)* |
 
-## Quick start
+## 快速开始
 
 ```bash
-# Start the gateway (Telegram example)
+# 启动网关（以 Telegram 为例）
 export TELEGRAM_BOT_TOKEN=...
 lingshu gateway --platforms telegram
 ```
 
 ```toml
-# Or in ~/.lingshu/config.yaml
+# 或在 ~/.lingshu/config.yaml 中
 gateway:
   platforms: [telegram, discord]
   allowed_users: ["@alice", "123456789"]
 ```
 
-## How it works
+## 工作原理
 
 ```
-Platform adapter → DeliveryRouter → Agent.chat() → tool loop → reply
-                                                              ↓
-                                              StreamConsumer (live token edit)
+平台适配器 → 投递路由器 → Agent.chat() → 工具循环 → 回复
+                                                   ↓
+                                              StreamConsumer（实时 token 编辑）
 ```
 
-Each platform implements the `PlatformAdapter` trait. `SessionManager` keeps one conversation  
-per `(platform, user_id)` pair with configurable idle timeout. `DeliveryRouter` handles the  
-`MEDIA://path` protocol for native photo / audio / document delivery.
+每个平台都实现了 `PlatformAdapter` trait。`SessionManager` 为每个 `(平台, 用户ID)` 对维护一个会话，支持可配置的空闲超时。`DeliveryRouter` 处理 `MEDIA://path` 协议，用于原生图片/音频/文档投递。
 
-## Per-user approval (DM pairing)
+## 逐用户审批（DM 配对）
 
-New users generate a pairing code your bot sends you in a DM. You approve with  
-`/approve <code>` in the gateway session — no server restart needed.
+新用户会生成一个配对码，由你的机器人通过私信发给你。你在网关会话中用 `/approve <code>` 批准即可——无需重启服务器。
 
-## Add to your binary
+## 添加到你的二进制文件
 
 ```toml
 [dependencies]
@@ -77,4 +63,4 @@ GatewayRunner::new(agent, config)
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> 完整文档、指南和发行说明 → [lingshu.com](https://docs.rs/lingshu-security)

@@ -556,18 +556,6 @@ fn parse_bool_env(val: &str) -> bool {
     )
 }
 
-/// Parse a comma-separated env var into a `Vec<String>`.
-///
-/// WHY extracted: the split→trim→filter→collect chain was duplicated
-/// 4 times across allowed_users configuration.
-fn parse_csv_env(val: &str) -> Vec<String> {
-    val.split(',')
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(ToString::to_string)
-        .collect()
-}
-
 fn email_env_ready() -> bool {
     let provider = std::env::var("EMAIL_PROVIDER").unwrap_or_default();
     let has_from = std::env::var("EMAIL_FROM")
@@ -2965,29 +2953,6 @@ tools:
     }
 
     #[test]
-    fn env_override_gateway_whatsapp() {
-        unsafe {
-            std::env::set_var("WHATSAPP_ENABLED", "true");
-            std::env::set_var("WHATSAPP_MODE", "bot");
-            std::env::set_var("WHATSAPP_ALLOWED_USERS", "111,222");
-            std::env::set_var("WHATSAPP_BRIDGE_PORT", "4555");
-        }
-        let mut cfg = AppConfig::default();
-        cfg.apply_env_overrides();
-        assert!(cfg.gateway.whatsapp.enabled);
-        assert!(cfg.gateway.platform_enabled("whatsapp"));
-        assert_eq!(cfg.gateway.whatsapp.mode, "bot");
-        assert_eq!(cfg.gateway.whatsapp.allowed_users, vec!["111", "222"]);
-        assert_eq!(cfg.gateway.whatsapp.bridge_port, 4555);
-        unsafe {
-            std::env::remove_var("WHATSAPP_ENABLED");
-            std::env::remove_var("WHATSAPP_MODE");
-            std::env::remove_var("WHATSAPP_ALLOWED_USERS");
-            std::env::remove_var("WHATSAPP_BRIDGE_PORT");
-        }
-    }
-
-    #[test]
     fn email_env_ready_accepts_generic_smtp_without_api_key() {
         unsafe {
             std::env::set_var("EMAIL_PROVIDER", "generic_smtp");
@@ -3011,21 +2976,20 @@ tools:
     #[test]
     fn gateway_platform_enable_is_idempotent() {
         let mut gateway = GatewayConfig::default();
-        gateway.enable_platform("whatsapp");
-        gateway.enable_platform("WhatsApp");
-        assert_eq!(gateway.enabled_platforms, vec!["whatsapp"]);
+        gateway.enable_platform("feishu");
+        gateway.enable_platform("Feishu");
+        assert_eq!(gateway.enabled_platforms, vec!["feishu"]);
     }
 
     #[test]
     fn gateway_platform_requested_respects_explicit_disable_over_legacy_flag() {
         let mut gateway = GatewayConfig::default();
-        gateway.telegram.enabled = true;
-        gateway.enable_platform("telegram");
-        assert!(gateway.platform_requested("telegram", gateway.telegram.enabled));
+        gateway.enable_platform("feishu");
+        assert!(gateway.platform_requested("feishu", true));
 
-        gateway.disable_platform("telegram");
-        assert!(gateway.platform_disabled("telegram"));
-        assert!(!gateway.platform_requested("telegram", gateway.telegram.enabled));
+        gateway.disable_platform("feishu");
+        assert!(gateway.platform_disabled("feishu"));
+        assert!(!gateway.platform_requested("feishu", true));
     }
 
     #[test]

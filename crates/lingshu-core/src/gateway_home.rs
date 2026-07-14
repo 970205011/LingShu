@@ -96,8 +96,8 @@ mod tests {
             .set_home_channel("dingtalk", Some("room-id".into()))
             .expect("set");
         assert_eq!(
-            gateway.home_channels.get("dingtalk").as_deref(),
-            Some("room-id")
+            gateway.home_channels.get("dingtalk"),
+            Some(&"room-id".to_string())
         );
     }
 

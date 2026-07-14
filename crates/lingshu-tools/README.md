@@ -6,7 +6,7 @@
 > browse the web, execute code, talk to MCP servers, and more — all with security checks  
 > baked in at every boundary.
 
-Part of [Lingshu](https://www.lingshu.com) — the Rust SuperAgent.
+Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
 
 ---
 
@@ -92,4 +92,4 @@ Add the module to `tools/mod.rs` and (optionally) to `CORE_TOOLS` in `toolsets.r
 
 ---
 
-> Full docs, guides, and release notes → [lingshu.com](https://www.lingshu.com)
+> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)

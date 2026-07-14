@@ -6224,7 +6224,7 @@ mod tests {
     use crate::goals::GoalStore;
     use async_trait::async_trait;
     use lingshu_tools::{ProcessTable, ToolRegistry};
-    use lingshu_llm::traits::StreamUsage;
+    use lingshu_llm::types::StreamUsage;
     use lingshu_llm::{ChatMessage, CompletionOptions, FunctionCall, ToolChoice, ToolDefinition};
     use serde_json::json;
     use tempfile::TempDir;
@@ -6374,9 +6374,9 @@ mod tests {
             let mut valid_tool_ids = std::collections::HashSet::new();
             for message in messages {
                 if matches!(message.role, lingshu_llm::MessageRole::Assistant)
-                    && let Some(tool_calls) = &message.tool_calls
+                    && !message.tool_calls.is_empty()
                 {
-                    for tool_call in tool_calls {
+                    for tool_call in &message.tool_calls {
                         valid_tool_ids.insert(tool_call.id.clone());
                     }
                 }
@@ -6505,6 +6505,7 @@ mod tests {
                     StreamChunk::Finished {
                         reason: Some("stop".into()),
                         usage: None,
+                        ttft_ms: None,
                     },
                 ]
             } else {
@@ -6513,6 +6514,7 @@ mod tests {
                     StreamChunk::Finished {
                         reason: Some("stop".into()),
                         usage: None,
+                        ttft_ms: None,
                     },
                 ]
             };
@@ -6822,7 +6824,7 @@ def register(ctx):
             chunks: vec![
                 StreamChunk::Content("streamed answer".to_string()),
                 StreamChunk::Finished {
-                    reason: "stop".to_string(),
+                    reason: Some("stop".to_string()),
                     ttft_ms: None,
                     usage: Some(
                         StreamUsage::new(11, 7)
@@ -6865,11 +6867,11 @@ def register(ctx):
                 StreamChunk::ThinkingContent {
                     text: "reasoning trace".to_string(),
                     tokens_used: Some(3),
-                    budget_total: None,
+                    model: None,
                 },
                 StreamChunk::Content("streamed answer".to_string()),
                 StreamChunk::Finished {
-                    reason: "stop".to_string(),
+                    reason: Some("stop".to_string()),
                     ttft_ms: None,
                     usage: None,
                 },
@@ -6931,7 +6933,7 @@ def register(ctx):
                     thought_signature: None,
                 },
                 StreamChunk::Finished {
-                    reason: "stop".to_string(),
+                    reason: Some("stop".to_string()),
                     ttft_ms: None,
                     usage: None,
                 },
@@ -6977,7 +6979,7 @@ def register(ctx):
                     thought_signature: None,
                 },
                 StreamChunk::Finished {
-                    reason: "tool_use".to_string(),
+                    reason: Some("tool_use".to_string()),
                     ttft_ms: None,
                     usage: None,
                 },
@@ -7403,19 +7405,19 @@ def register(ctx):
     fn cap_delegate_task_calls_truncates_excess_and_preserves_other_calls() {
         let delegate = |id: &str| lingshu_llm::ToolCall {
             id: id.into(),
-            call_type: "function".into(),
+            call_type: Some("function".into()),
             function: FunctionCall {
                 name: "delegate_task".into(),
-                arguments: "{}".into(),
+                arguments: Some("{}".to_string()),
             },
             thought_signature: None,
         };
         let terminal = lingshu_llm::ToolCall {
             id: "tool-terminal".into(),
-            call_type: "function".into(),
+            call_type: Some("function".into()),
             function: FunctionCall {
                 name: "terminal".into(),
-                arguments: r#"{"command":"pwd"}"#.into(),
+                arguments: Some(r#"{"command":"pwd"}"#.to_string()),
             },
             thought_signature: None,
         };
@@ -7852,7 +7854,7 @@ def register(ctx):
             ..Default::default()
         };
         let cc = stable_cache_control(Some(&cfg)).expect("cache marker");
-        assert_eq!(cc.ttl.as_deref(), Some("1h"));
+        assert!(matches!(cc, lingshu_llm::CacheControl::EphemeralTtl { ttl } if ttl == "1h"));
     }
 
     #[test]

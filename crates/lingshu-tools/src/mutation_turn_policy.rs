@@ -314,7 +314,7 @@ pub fn default_code_editing_guidance() -> String {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use lingshu_llm::{ChatMessage, CompletionOptions};
+    use lingshu_llm::{ChatMessage, CompletionOptions, StreamChunk, ToolChoice, ToolDefinition};
     use std::sync::Arc;
 
     struct StubProvider {

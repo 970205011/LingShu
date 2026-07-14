@@ -107,11 +107,9 @@ async fn lsp_navigation_and_analysis_tools_work_end_to_end() {
     let mut ctx = make_ctx(&workspace, &home);
 
     let provider = Arc::new(MockProvider::new());
-    provider
-        .add_response(
+    provider.add_response(
             r#"[{"explanation":"The mocked diagnostic indicates a type mismatch.","suggested_fix":"Replace the placeholder with a concrete i32 value."}]"#,
-        )
-        .await;
+        );
     ctx.provider = Some(provider as Arc<dyn LLMProvider>);
 
     let def = dispatch_json(

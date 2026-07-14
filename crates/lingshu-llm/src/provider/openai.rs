@@ -289,6 +289,7 @@ impl LLMProvider for OpenAiProvider {
         tx.send(StreamChunk::Finished {
             reason: finish_reason,
             usage: final_usage,
+            ttft_ms: None,
         })
         .map_err(|e| LlmError::StreamError(e.to_string()))?;
 
@@ -345,11 +346,13 @@ impl LLMProvider for OpenAiProvider {
                         return Ok(StreamChunk::Finished {
                             reason: Some(reason_str),
                             usage: stream_usage,
+                            ttft_ms: None,
                         });
                     }
                     return Ok(StreamChunk::Finished {
                         reason: Some(reason_str),
                         usage: None,
+                        ttft_ms: None,
                     });
                 }
             }

@@ -1829,8 +1829,9 @@ mod tests {
     async fn compress_with_llm_returns_false_on_llm_failure() {
         use async_trait::async_trait;
         use lingshu_llm::error::LlmError;
-        use lingshu_llm::traits::{
-            ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
+        use lingshu_llm::traits::LLMProvider;
+        use lingshu_llm::types::{
+            ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition,
         };
         // futures::stream::BoxStream not needed
 
@@ -1934,8 +1935,9 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_returns_true_on_llm_success() {
         use async_trait::async_trait;
-        use lingshu_llm::traits::{
-            ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
+        use lingshu_llm::traits::LLMProvider;
+        use lingshu_llm::types::{
+            ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition,
         };
 
         struct SuccessProvider;
@@ -2032,8 +2034,9 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_fp30_avoids_adjacent_system_messages() {
         use async_trait::async_trait;
-        use lingshu_llm::traits::{
-            ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
+        use lingshu_llm::traits::LLMProvider;
+        use lingshu_llm::types::{
+            ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition,
         };
 
         struct SuccessProvider;
