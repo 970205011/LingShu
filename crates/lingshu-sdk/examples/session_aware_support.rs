@@ -15,7 +15,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let user_message = "My K8s pods keep OOMKilling under load.";
 
     // ── 1. Open the shared session DB and search prior tickets ──────
-    let prior_context = if let Ok(db) = SdkSession::open_default() {
+    let prior_context = if let Ok(db) = SdkSession::open_default().await {
         let hits = db.search_sessions(user_message, 3).await?;
 
         if hits.is_empty() {

@@ -355,14 +355,14 @@ mod tests {
 
         let store = PairingStore::new();
         let code = store
-            .generate_code("telegram", "123456", "alice")
+            .generate_code("feishu", "123456", "alice")
             .expect("pairing code");
 
         assert_eq!(code.len(), CODE_LENGTH);
         assert!(
             dir.path()
                 .join("pairing")
-                .join("telegram-pending.json")
+                .join("feishu-pending.json")
                 .exists()
         );
 

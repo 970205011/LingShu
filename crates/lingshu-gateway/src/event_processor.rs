@@ -224,7 +224,7 @@ impl GatewayEventProcessor {
     ///
     /// A background keepalive task sends `send_typing()` to the platform every
     /// 4 seconds while the agent is generating. This is essential for platforms
-    /// like Telegram where the "typing…" indicator expires after ~5 seconds.
+    /// where the "typing…" indicator expires after ~5 seconds.
     /// The keepalive is cancelled immediately when the first token arrives (the
     /// stream consumer's live edit takes over as the visual progress indicator).
     pub async fn run(mut self) {

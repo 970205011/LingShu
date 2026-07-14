@@ -1,4 +1,4 @@
-//! Shared clarify callback wiring — Telegram inline buttons resolve via the gateway broker.
+//! Shared clarify callback wiring — platform inline buttons resolve via the gateway broker.
 
 use std::sync::{Arc, OnceLock};
 

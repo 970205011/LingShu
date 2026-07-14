@@ -49,7 +49,7 @@ mod tests {
 
     #[test]
     fn tokens_from_accented_name() {
-        let t = query_tokens("Raphaël MANSUY");
+        let t = query_tokens("User MANSUY");
         assert!(t.contains(&"raphael".to_string()));
         assert!(t.contains(&"mansuy".to_string()));
     }

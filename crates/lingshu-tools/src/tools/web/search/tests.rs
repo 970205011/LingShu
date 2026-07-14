@@ -274,7 +274,7 @@ async fn ddgs_empty_falls_through_to_next_backend() {
     let resolved = ResolvedChain::resolve(&cfg, None).expect("resolve");
     let chain = BackendChain::from_resolved(&resolved).expect("chain");
     let (results, used) = chain
-        .search("Raphaël MANSUY", SearchOptions::default())
+        .search("User MANSUY", SearchOptions::default())
         .await
         .expect("ok-mock after empty ddgs");
     assert_eq!(used, "ok-mock");

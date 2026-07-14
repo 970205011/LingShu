@@ -9,7 +9,7 @@
 //!  │  Shows assistant responses, tool output, │
 //!  │  system messages, and errors.            │
 //!  ├─────────────────────────────────────────┤
-//!  │ ⠋ Thinking ·  � model │ 1.2k │ $0.02 │  ← status bar + spinner
+//!  │ ⠋ Thinking ·  🧠 model │ 1.2k │ $0.02 │  ← status bar + spinner
 //!  ├─────────────────────────────────────────┤
 //!  │ ┌ /comp│pletion ─────────────────┐     │  ← completion overlay
 //!  │ │  /compress                      │     │
@@ -5740,17 +5740,17 @@ impl App {
         // ── Row 0: blank breathing room ────────────────────────────────────────
         self.push_output_spans(vec![Span::raw("")], OutputRole::System);
 
-        // ── Row 1: wordmark  �  Name  ·  tagline ─────────────────────────────
+        // ── Row 1: wordmark  🧠  Name  ·  tagline ─────────────────────────────
         //
-        // Layout:  "  � " (5) + name_padded (18) + " · " (3) + tagline
+        // Layout:  "  🧠 " (5) + name_padded (18) + " · " (3) + tagline
         // All widths measured with .width(); emoji in own Span.
         let name_cell = unicode_pad_right(&agent_name, 18);
         let tagline = "AI-native terminal agent";
         self.push_output_spans(
             vec![
                 Span::styled("  ", Style::default()),
-                // � = 2 display cols; isolated so ratatui measures it cleanly.
-                Span::styled("� ", crab_style),
+                // 🧠 = 2 display cols; isolated so ratatui measures it cleanly.
+                Span::styled("🧠 ", crab_style),
                 Span::styled(name_cell, name_style),
                 Span::styled(" · ", dot_style),
                 Span::styled(tagline.to_string(), tagline_style),
@@ -6552,22 +6552,30 @@ impl App {
 
     fn refresh_profiles_list(&mut self) {
         let manager = ProfileManager::new();
-        let entries = manager
-            .summaries()
-            .map(|summaries| {
-                let mut entries: Vec<ProfileEntry> = summaries
-                    .into_iter()
-                    .map(Self::build_profile_entry)
-                    .collect();
-                entries.sort_by(|left, right| {
-                    right
-                        .is_active
-                        .cmp(&left.is_active)
-                        .then_with(|| left.name.cmp(&right.name))
-                });
-                entries
-            })
-            .unwrap_or_default();
+        let entries = match tokio::runtime::Handle::try_current() {
+            Ok(handle) => {
+                tokio::task::block_in_place(|| {
+                    handle.block_on(manager.summaries())
+                })
+            }
+            Err(_) => {
+                self.rt_handle.block_on(manager.summaries())
+            }
+        }
+        .map(|summaries| {
+            let mut entries: Vec<ProfileEntry> = summaries
+                .into_iter()
+                .map(Self::build_profile_entry)
+                .collect();
+            entries.sort_by(|left, right| {
+                right
+                    .is_active
+                    .cmp(&left.is_active)
+                    .then_with(|| left.name.cmp(&right.name))
+            });
+            entries
+        })
+        .unwrap_or_default();
         self.profile_selector
             .replace_items_preserving_state(entries);
     }
@@ -14673,7 +14681,7 @@ impl App {
                 return;
             }
         };
-        let state_db = match open_state_db(&runtime.state_db_path) {
+        let state_db = match self.rt_handle.block_on(open_state_db(&runtime.state_db_path)) {
             Ok(db) => db,
             Err(err) => {
                 self.push_output(format!("profile switch: {err}"), OutputRole::Error);
@@ -21342,7 +21350,7 @@ kind = "skill"
 
         persist_smart_routing_to_config(&lingshu_core::config::SmartRoutingYaml {
             enabled: true,
-            cheap_model: "copilot/gpt-4.1-mini".into(),
+            cheap_model: "openai/gpt-4o-mini".into(),
             cheap_base_url: None,
             cheap_api_key_env: None,
         })
@@ -21350,7 +21358,7 @@ kind = "skill"
 
         let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.model.smart_routing.enabled);
-        assert_eq!(cfg.model.smart_routing.cheap_model, "copilot/gpt-4.1-mini");
+        assert_eq!(cfg.model.smart_routing.cheap_model, "openai/gpt-4o-mini");
 
         unsafe {
             std::env::remove_var("LINGSHU_HOME");
@@ -21703,17 +21711,17 @@ kind = "skill"
         drop(_enter);
         app.set_agent(agent.clone());
 
-        app.handle_set_cheap_model("copilot/gpt-4.1-mini".into());
+        app.handle_set_cheap_model("openai/gpt-4o-mini".into());
 
         let smart_routing = rt.block_on(agent.smart_routing_config());
         assert!(smart_routing.enabled);
-        assert_eq!(smart_routing.cheap_model, "vscode-copilot/gpt-4.1-mini");
+        assert_eq!(smart_routing.cheap_model, "openai/gpt-4o-mini");
 
         let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.model.smart_routing.enabled);
         assert_eq!(
             cfg.model.smart_routing.cheap_model,
-            "vscode-copilot/gpt-4.1-mini"
+            "openai/gpt-4o-mini"
         );
 
         unsafe {
@@ -21843,15 +21851,15 @@ kind = "skill"
         app.set_agent(agent.clone());
 
         app.handle_set_moa_enabled(false);
-        app.handle_set_moa_aggregator("copilot/gpt-4.1-mini".into());
+        app.handle_set_moa_aggregator("openai/gpt-4o-mini".into());
 
         let moa = rt.block_on(agent.moa_config());
         assert!(moa.enabled);
-        assert_eq!(moa.aggregator_model, "vscode-copilot/gpt-4.1-mini");
+        assert_eq!(moa.aggregator_model, "openai/gpt-4o-mini");
 
         let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.moa.enabled);
-        assert_eq!(cfg.moa.aggregator_model, "vscode-copilot/gpt-4.1-mini");
+        assert_eq!(cfg.moa.aggregator_model, "openai/gpt-4o-mini");
 
         unsafe {
             std::env::remove_var("LINGSHU_HOME");
@@ -22139,7 +22147,7 @@ kind = "skill"
         let provider: Arc<dyn lingshu_llm::LLMProvider> =
             Arc::new(lingshu_llm::MockProvider::new());
         let agent = Arc::new(
-            lingshu_core::AgentBuilder::new("copilot/gpt-5-mini")
+            lingshu_core::AgentBuilder::new("openai/gpt-4o-mini")
                 .provider(provider)
                 .build()
                 .expect("build agent"),
@@ -22151,13 +22159,13 @@ kind = "skill"
 
         let moa = rt.block_on(agent.moa_config());
         assert!(moa.enabled);
-        assert_eq!(moa.aggregator_model, "vscode-copilot/gpt-5-mini");
-        assert_eq!(moa.reference_models, vec!["vscode-copilot/gpt-5-mini"]);
+        assert_eq!(moa.aggregator_model, "openai/gpt-4o-mini");
+        assert_eq!(moa.reference_models, vec!["openai/gpt-4o-mini"]);
 
         let cfg = lingshu_core::AppConfig::load().expect("load config");
         assert!(cfg.moa.enabled);
-        assert_eq!(cfg.moa.aggregator_model, "vscode-copilot/gpt-5-mini");
-        assert_eq!(cfg.moa.reference_models, vec!["vscode-copilot/gpt-5-mini"]);
+        assert_eq!(cfg.moa.aggregator_model, "openai/gpt-4o-mini");
+        assert_eq!(cfg.moa.reference_models, vec!["openai/gpt-4o-mini"]);
 
         unsafe {
             std::env::remove_var("LINGSHU_HOME");
@@ -23820,38 +23828,38 @@ kind = "skill"
             app.model_selector
                 .items
                 .iter()
-                .any(|entry| entry.provider == "bedrock"),
-            "bedrock must be visible in the selector immediately from the static catalog"
+                .any(|entry| entry.provider == "openai"),
+            "openai must be visible in the selector immediately from the static catalog"
         );
     }
 
     #[test]
-    fn models_inventory_report_lists_bedrock() {
+    fn models_inventory_report_lists_openai() {
         let report = build_models_inventory_report(
             &ModelCatalog::grouped_catalog(),
-            "bedrock/amazon.nova-lite-v1:0",
+            "openai/gpt-4o-mini",
             "",
         );
 
-        assert!(report.contains("bedrock"));
-        assert!(report.contains("AWS Bedrock"));
+        assert!(report.contains("openai"));
+        assert!(report.contains("OpenAI"));
         assert!(report.contains("live discovery"));
     }
 
     #[test]
-    fn provider_models_report_explains_feature_gated_bedrock() {
+    fn provider_models_report_explains_feature_gated_openai() {
         let report = build_provider_models_report(
             &ProviderModels {
-                provider: "bedrock".into(),
-                models: vec!["amazon.nova-lite-v1:0".into()],
+                provider: "openai".into(),
+                models: vec!["gpt-4o-mini".into()],
                 source: DiscoverySource::Static,
             },
-            DiscoveryAvailability::FeatureGated("bedrock-model-discovery"),
-            "bedrock/amazon.nova-lite-v1:0",
+            DiscoveryAvailability::FeatureGated("openai-model-discovery"),
+            "openai/gpt-4o-mini",
         );
 
-        assert!(report.contains("bedrock-model-discovery"));
-        assert!(report.contains("AWS Bedrock"));
-        assert!(report.contains("amazon.nova-lite-v1:0 *"));
+        assert!(report.contains("openai-model-discovery"));
+        assert!(report.contains("OpenAI"));
+        assert!(report.contains("gpt-4o-mini *"));
     }
 }

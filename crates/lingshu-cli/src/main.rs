@@ -392,11 +392,11 @@ async fn main() -> anyhow::Result<()> {
         runtime.config.model.base_url.as_deref(),
         Some(&runtime.config.model.api_key_env),
     ).await?;
-    let state_db = open_state_db(&runtime.state_db_path)?;
+    let state_db = open_state_db(&runtime.state_db_path).await?;
     let tool_registry = build_tool_registry_with_mcp_discovery(&runtime.config).await;
 
     // ── Resolve session from --session, --continue, or --resume ────
-    let resolved_session = resolve_session_flag(&args, &state_db)?;
+    let resolved_session = resolve_session_flag(&args, &state_db).await?;
 
     let agent = build_agent(
         &runtime,
@@ -743,7 +743,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
 
     match cmd {
         Command::Insights { days } => {
-            run_insights(args, days)?;
+            run_insights(args, days).await?;
         }
 
         Command::Setup { section, force } => {
@@ -791,7 +791,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         }
 
         Command::Status => {
-            status_cmd::run(args)?;
+            status_cmd::run(args).await?;
         }
 
         Command::Dump { all } => {
@@ -831,7 +831,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         }
 
         Command::Sessions { command } => {
-            run_sessions(command, args)?;
+            run_sessions(command, args).await?;
         }
 
         Command::Config { command } => {
@@ -884,7 +884,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         }
 
         Command::Profile { command } => {
-            run_profile(command)?;
+            run_profile(command).await?;
         }
 
         Command::Completion { shell } => {
@@ -929,15 +929,14 @@ fn require_interactive_terminal(command_name: &str) -> anyhow::Result<()> {
     );
 }
 
-fn run_insights(args: &CliArgs, days: u32) -> anyhow::Result<()> {
+async fn run_insights(args: &CliArgs, days: u32) -> anyhow::Result<()> {
     let runtime = load_runtime(
         args.config.as_deref(),
         args.model.as_deref(),
         args.toolset.as_deref(),
     )?;
-    let db = open_state_db(&runtime.state_db_path)?;
-    let rt = tokio::runtime::Runtime::new()?;
-    let report = rt.block_on(db.query_insights(days))?;
+    let db = open_state_db(&runtime.state_db_path).await?;
+    let report = db.query_insights(days).await?;
     println!("{}", format_insights_report(&report));
     Ok(())
 }
@@ -1025,7 +1024,7 @@ async fn run_acp(args: &CliArgs) -> anyhow::Result<()> {
     )?;
     let model_str = runtime.config.model.default_model.clone();
     let provider = create_provider_async(&model_str).await?;
-    let state_db = open_state_db(&runtime.state_db_path)?;
+    let state_db = open_state_db(&runtime.state_db_path).await?;
     let tool_registry = build_tool_registry_with_mcp_discovery(&runtime.config).await;
     let agent = build_agent(
         &runtime,
@@ -1050,14 +1049,13 @@ fn run_version() {
     print!("{}", render_version_report());
 }
 
-fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
+async fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
     let runtime = load_runtime(args.config.as_deref(), args.model.as_deref(), None)?;
-    let db = open_state_db(&runtime.state_db_path)?;
-    let rt = tokio::runtime::Runtime::new()?;
+    let db = open_state_db(&runtime.state_db_path).await?;
 
     match command {
         SessionCommand::List { limit, source } => {
-            let sessions = rt.block_on(db.list_sessions_rich(source.as_deref(), limit))?;
+            let sessions = db.list_sessions_rich(source.as_deref(), limit).await?;
             if sessions.is_empty() {
                 println!("No persisted sessions.");
                 return Ok(());
@@ -1066,7 +1064,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
         }
         SessionCommand::Browse { query, limit } => {
             if let Some(query) = query {
-                let results = rt.block_on(db.search_sessions_rich(&query, limit))?;
+                let results = db.search_sessions_rich(&query, limit).await?;
                 if results.is_empty() {
                     println!("No sessions matched '{}'.", query);
                     return Ok(());
@@ -1091,7 +1089,7 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                     }
                 }
             } else {
-                let sessions = rt.block_on(db.list_sessions_rich(None, limit))?;
+                let sessions = db.list_sessions_rich(None, limit).await?;
                 if sessions.is_empty() {
                     println!("No persisted sessions.");
                     return Ok(());
@@ -1103,10 +1101,10 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
             }
         }
         SessionCommand::Export { id, output, format } => {
-            let session_id = rt.block_on(resolve_session_id_async(&db, &id))?;
+            let session_id = resolve_session_id_async(&db, &id).await?;
             match format.as_str() {
                 "jsonl" => {
-                    let export = rt.block_on(db.export_session_jsonl(&session_id))?
+                    let export = db.export_session_jsonl(&session_id).await?
                         .ok_or_else(|| anyhow::anyhow!("session not found: {session_id}"))?;
                     let jsonl = serde_json::to_string(&export)
                         .map_err(|e| anyhow::anyhow!("JSON serialization failed: {e}"))?;
@@ -1125,9 +1123,9 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                     );
                 }
                 "markdown" | "md" => {
-                    let record = rt.block_on(db.get_session(&session_id))?
+                    let record = db.get_session(&session_id).await?
                         .ok_or_else(|| anyhow::anyhow!("session not found: {session_id}"))?;
-                    let messages = rt.block_on(db.get_messages(&session_id))?;
+                    let messages = db.get_messages(&session_id).await?;
                     let out_path = output.map(PathBuf::from).unwrap_or_else(|| {
                         default_export_path(
                             "lingshu-session",
@@ -1153,20 +1151,20 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
             }
         }
         SessionCommand::Delete { id } => {
-            let session_id = rt.block_on(resolve_session_id_async(&db, &id))?;
-            rt.block_on(db.delete_session(&session_id))?;
+            let session_id = resolve_session_id_async(&db, &id).await?;
+            db.delete_session(&session_id).await?;
             println!(
                 "Deleted session {}",
                 &session_id[..session_id.len().min(12)]
             );
         }
         SessionCommand::Rename { id, title } => {
-            let session_id = rt.block_on(resolve_session_id_async(&db, &id))?;
+            let session_id = resolve_session_id_async(&db, &id).await?;
             let new_title = title.join(" ");
             if new_title.is_empty() {
                 anyhow::bail!("Usage: lingshu sessions rename <id> <new title>");
             }
-            rt.block_on(db.update_session_title(&session_id, &new_title))?;
+            db.update_session_title(&session_id, &new_title).await?;
             println!(
                 "Renamed {} → \"{}\"",
                 &session_id[..session_id.len().min(12)],
@@ -1197,11 +1195,11 @@ fn run_sessions(command: SessionCommand, args: &CliArgs) -> anyhow::Result<()> {
                     return Ok(());
                 }
             }
-            let count = rt.block_on(db.prune_sessions(older_than, source.as_deref()))?;
+            let count = db.prune_sessions(older_than, source.as_deref()).await?;
             println!("Pruned {count} session(s).");
         }
         SessionCommand::Stats => {
-            let stats = rt.block_on(db.session_statistics())?;
+            let stats = db.session_statistics().await?;
             println!("Total sessions: {}", stats.total_sessions);
             println!("Total messages: {}", stats.total_messages);
             for (source, count) in &stats.by_source {
@@ -1939,11 +1937,11 @@ async fn run_cron(command: CronCommand, args: &CliArgs) -> anyhow::Result<()> {
 /// Dispatch all `lingshu profile <sub>` commands.
 ///
 /// WHY separate fn: keeps run_subcommand() slim; ProfileManager owns all I/O.
-fn run_profile(command: ProfileCommand) -> anyhow::Result<()> {
+async fn run_profile(command: ProfileCommand) -> anyhow::Result<()> {
     profile::ensure_bundled_profiles_seeded()?;
     let mgr = profile::ProfileManager::new();
     match command {
-        ProfileCommand::List => mgr.list()?,
+        ProfileCommand::List => mgr.list().await?,
         ProfileCommand::Use { name } => mgr.use_profile(&name)?,
         ProfileCommand::Create {
             name,
@@ -1954,7 +1952,7 @@ fn run_profile(command: ProfileCommand) -> anyhow::Result<()> {
             mgr.create(&name, clone, clone_all, clone_from.as_deref())?;
         }
         ProfileCommand::Delete { name, yes } => mgr.delete(&name, yes)?,
-        ProfileCommand::Show { name } => mgr.show(name.as_deref())?,
+        ProfileCommand::Show { name } => mgr.show(name.as_deref()).await?,
         ProfileCommand::Alias {
             name,
             remove,
@@ -2013,9 +2011,8 @@ async fn resolve_session_flag_async(args: &CliArgs, db: &SessionDb) -> anyhow::R
     Ok(None)
 }
 
-fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option<String>> {
-    let rt = tokio::runtime::Runtime::new()?;
-    rt.block_on(resolve_session_flag_async(args, db))
+async fn resolve_session_flag(args: &CliArgs, db: &SessionDb) -> anyhow::Result<Option<String>> {
+    resolve_session_flag_async(args, db).await
 }
 
 async fn resolve_session_id_async(db: &SessionDb, prefix: &str) -> anyhow::Result<String> {

@@ -69,7 +69,7 @@ async fn e2e_ddgs_person_query_never_returns_spam_hits() {
     let _lock = registry_guard();
     let result = WebSearchTool
         .execute(
-            json!({"query": "Raphaël MANSUY", "backend": "ddgs", "max_results": 5}),
+            json!({"query": "User MANSUY", "backend": "ddgs", "max_results": 5}),
             &test_ctx(),
         )
         .await;

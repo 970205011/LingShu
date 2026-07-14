@@ -128,7 +128,7 @@ async fn type_unicode_dispatches_on_noop_backend() {
     let tool = ComputerUseTool;
     let out = tool
         .execute(
-            json!({ "action": "type", "text": "Raphaël MANSUY" }),
+            json!({ "action": "type", "text": "User MANSUY" }),
             &noop_ctx(),
         )
         .await

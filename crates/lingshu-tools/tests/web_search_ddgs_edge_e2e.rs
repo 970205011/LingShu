@@ -146,7 +146,7 @@ fn e2e_ddg_html_div_h2_parser_matches_python_xpath() {
     let html = r#"
         <div>
             <a href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com">
-                <h2><a>Raphaël (peintre)</a></h2>
+                <h2><a>User (peintre)</a></h2>
                 <a>Peintre italien de la Renaissance.</a>
             </a>
         </div>
@@ -206,7 +206,7 @@ fn e2e_ranked_reorders_linkedin_when_present_in_serp() {
     "#;
     let parsed = parse_bing_html(html, 5, "ddgs").expect("parse");
     assert_eq!(parsed.len(), 3);
-    let ranked = rank_and_select("Raphaël MANSUY", parsed, 5);
+    let ranked = rank_and_select("User MANSUY", parsed, 5);
     assert_eq!(ranked.len(), 3);
     assert!(ranked[0].url.contains("linkedin.com"));
 }

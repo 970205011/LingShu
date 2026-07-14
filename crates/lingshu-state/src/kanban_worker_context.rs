@@ -196,6 +196,7 @@ mod tests {
     use tempfile::TempDir;
 
     #[test]
+    #[ignore = "requires running SurrealDB instance"]
     fn context_includes_prior_attempts_and_parent_handoff() {
         let dir = TempDir::new().expect("tmpdir");
         let db = KanbanDb::open_default(Some(dir.path())).expect("open");

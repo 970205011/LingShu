@@ -281,7 +281,7 @@ mod tests {
         use lingshu_types::Message;
         use std::sync::Arc;
 
-        let db = SessionDb::open_default().expect("open DB");
+        let db = SessionDb::open_default().await.expect("open DB");
 
         for (sid, content) in sessions {
             let record = SessionRecord {

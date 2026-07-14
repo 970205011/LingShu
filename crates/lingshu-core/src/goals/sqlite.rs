@@ -38,10 +38,14 @@ fn map_subgoal(sub: StoredSubGoal) -> SubGoal {
 }
 
 fn block_on<T>(f: impl std::future::Future<Output = T>) -> T {
-    tokio::runtime::Runtime::new()
-        .map_err(|e| panic!("Failed to create tokio runtime for goal store: {}", e))
-        .unwrap()
-        .block_on(f)
+    if let Ok(handle) = tokio::runtime::Handle::try_current() {
+        tokio::task::block_in_place(|| handle.block_on(f))
+    } else {
+        tokio::runtime::Runtime::new()
+            .map_err(|e| panic!("Failed to create tokio runtime for goal store: {}", e))
+            .unwrap()
+            .block_on(f)
+    }
 }
 
 pub struct SqliteGoalStore {

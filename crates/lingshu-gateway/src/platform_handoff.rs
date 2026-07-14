@@ -171,8 +171,16 @@ mod tests {
     #[test]
     fn parse_supported_platforms() {
         assert_eq!(
-            handoff_platform_from_name("telegram"),
+            handoff_platform_from_name("feishu"),
             Some(Platform::Feishu)
+        );
+        assert_eq!(
+            handoff_platform_from_name("wecom"),
+            Some(Platform::Wecom)
+        );
+        assert_eq!(
+            handoff_platform_from_name("dingtalk"),
+            Some(Platform::DingTalk)
         );
         assert!(handoff_platform_from_name("unknown").is_none());
     }

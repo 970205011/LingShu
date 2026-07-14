@@ -93,7 +93,7 @@ fn schedule_startup_skills_sync() {
     });
 }
 
-pub fn open_state_db(_path: &Path) -> anyhow::Result<Arc<SessionDb>> {
+pub async fn open_state_db(_path: &Path) -> anyhow::Result<Arc<SessionDb>> {
     match lingshu_state::ensure_surreal_running() {
         Ok(_) => {
             tracing::debug!("SurrealDB is running and ready");
@@ -107,6 +107,7 @@ pub fn open_state_db(_path: &Path) -> anyhow::Result<Arc<SessionDb>> {
     }
 
     let db = SessionDb::open_default()
+        .await
         .with_context(|| "failed to open SurrealDB state database")?;
     Ok(Arc::new(db))
 }

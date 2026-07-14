@@ -160,7 +160,7 @@ async fn e2e_homelab_chain_parallel_tool_arg_degrades() {
 
     let result = WebSearchTool
         .execute(
-            json!({"query": "Raphaël MANSUY", "backend": "parallel"}),
+            json!({"query": "User MANSUY", "backend": "parallel"}),
             &ctx_with_config(cfg),
         )
         .await

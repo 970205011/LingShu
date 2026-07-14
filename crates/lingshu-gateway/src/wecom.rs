@@ -503,6 +503,37 @@ impl PlatformAdapter for WeComAdapter {
         }
         self.send_media_path(path, "file", caption, metadata).await
     }
+
+    fn parse_target(&self, target: &str) -> Option<crate::platform::ResolvedTarget> {
+        let normalized = normalize_wecom_target(target);
+        if normalized.is_empty() || crate::platform::looks_like_named_target(&normalized) {
+            return None;
+        }
+        Some(crate::platform::ResolvedTarget {
+            channel_id: normalized,
+            thread_id: None,
+        })
+    }
+}
+
+fn normalize_wecom_target(target: &str) -> String {
+    let mut value = target.trim();
+    if let Some(stripped) = strip_ascii_prefix(value, "wecom:") {
+        value = stripped;
+    }
+    if let Some(stripped) = strip_ascii_prefix(value, "user:") {
+        value = stripped;
+    } else if let Some(stripped) = strip_ascii_prefix(value, "group:") {
+        value = stripped;
+    }
+    value.trim().to_string()
+}
+
+fn strip_ascii_prefix<'a>(value: &'a str, prefix: &str) -> Option<&'a str> {
+    value
+        .get(..prefix.len())
+        .filter(|head| head.eq_ignore_ascii_case(prefix))
+        .map(|_| &value[prefix.len()..])
 }
 
 async fn clear_connection(
@@ -873,13 +904,6 @@ fn normalize_wecom_identity(raw: &str) -> String {
         value = stripped;
     }
     value.trim().to_ascii_lowercase()
-}
-
-fn strip_ascii_prefix<'a>(value: &'a str, prefix: &str) -> Option<&'a str> {
-    value
-        .get(..prefix.len())
-        .filter(|head| head.eq_ignore_ascii_case(prefix))
-        .map(|_| &value[prefix.len()..])
 }
 
 #[cfg(test)]

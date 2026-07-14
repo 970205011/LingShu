@@ -20,6 +20,23 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 use tokio::sync::mpsc;
 
+/// Map a platform to its env-var prefix for allowlist/auth variables.
+///
+/// This is the **single source of truth** for all `{PLATFORM}_ALLOWED_USERS`,
+/// `{PLATFORM}_ALLOW_ALL_USERS` env var lookups. Adding a new platform
+/// requires only one new arm here.
+pub fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
+    match platform {
+        Platform::Email => Some("EMAIL"),
+        Platform::DingTalk => Some("DINGTALK"),
+        Platform::Feishu => Some("FEISHU"),
+        Platform::Wecom => Some("WECOM"),
+        Platform::HomeAssistant => Some("HA"),
+        Platform::Weixin => Some("WEIXIN"),
+        Platform::Webhook | Platform::Api | Platform::Cli | Platform::Acp | Platform::Cron => None,
+    }
+}
+
 /// Chat type: direct message vs. group/channel.
 ///
 /// Used by the authorization layer to enforce group policies and by the
@@ -103,7 +120,7 @@ impl MessageAttachment {
 }
 
 /// An incoming message from any platform.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct IncomingMessage {
     /// Which platform this came from
     pub platform: Platform,
@@ -201,15 +218,110 @@ pub struct WebhookDelivery {
     pub deliver_extra: BTreeMap<String, String>,
 }
 
+/// Parsed target for message delivery.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedTarget {
+    pub channel_id: String,
+    pub thread_id: Option<String>,
+}
+
+/// Check if a string looks like a numeric ID.
+pub fn is_numeric_id(value: &str) -> bool {
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let mut chars = trimmed.chars();
+    if let Some(first) = chars.next() {
+        if first == '-' || first == '+' {
+            return chars.all(|c| c.is_ascii_digit());
+        }
+    }
+    trimmed.chars().all(|c| c.is_ascii_digit())
+}
+
+/// Check if a value looks like a named target (channel directory entry).
+pub fn looks_like_named_target(value: &str) -> bool {
+    value.starts_with('#') || value.contains('/') || value.contains(" (") || value.contains(' ')
+}
+
+/// Parse a numeric target with optional thread suffix (e.g., "-100123:17").
+pub fn parse_numeric_thread_target(target: &str) -> Option<ResolvedTarget> {
+    if let Some((chat_id, thread_id)) = target.split_once(':')
+        && is_numeric_id(chat_id)
+        && thread_id.chars().all(|c| c.is_ascii_digit())
+    {
+        return Some(ResolvedTarget {
+            channel_id: chat_id.to_string(),
+            thread_id: Some(thread_id.to_string()),
+        });
+    }
+    if is_numeric_id(target) {
+        return Some(ResolvedTarget {
+            channel_id: target.to_string(),
+            thread_id: None,
+        });
+    }
+    None
+}
+
+/// Parse a prefixed target with thread support (e.g., "oc_12345:thread1").
+pub fn parse_prefixed_thread_target(target: &str, prefixes: &[&str]) -> Option<ResolvedTarget> {
+    let trimmed = target.trim();
+    if trimmed.is_empty() || looks_like_named_target(trimmed) {
+        return None;
+    }
+    if let Some((channel_id, thread_id)) = trimmed.split_once(':') {
+        if prefixes.iter().any(|p| channel_id.starts_with(*p)) {
+            return Some(ResolvedTarget {
+                channel_id: channel_id.to_string(),
+                thread_id: Some(thread_id.to_string()),
+            });
+        }
+    }
+    if prefixes.iter().any(|p| trimmed.starts_with(*p)) {
+        return Some(ResolvedTarget {
+            channel_id: trimmed.to_string(),
+            thread_id: None,
+        });
+    }
+    None
+}
+
 /// Unified interface for all messaging platform adapters.
 ///
 /// Each platform implements this trait. The gateway starts all enabled
 /// adapters, collects IncomingMessages via the mpsc channel, and routes
 /// responses back through `send()`.
+///
+/// Design principle: **Platform-specific configuration belongs to the adapter**.
+/// The gateway core (auth, sender, delivery) only interacts with this trait,
+/// never hardcoding platform names or behaviors.
 #[async_trait]
 pub trait PlatformAdapter: Send + Sync + 'static {
     /// Platform identifier (matches the Platform enum)
     fn platform(&self) -> Platform;
+
+    /// Environment variable prefix for authorization settings.
+    ///
+    /// Used by the auth module to look up `{PREFIX}_ALLOWED_USERS` and
+    /// `{PREFIX}_ALLOW_ALL_USERS`. Returns `None` for platforms that bypass
+    /// authorization (Webhook, Api, Cli, Acp, Cron).
+    ///
+    /// Default implementation uses `platform_env_prefix()` from auth module.
+    fn env_prefix(&self) -> Option<&'static str> {
+        platform_env_prefix(self.platform())
+    }
+
+    /// Parse a target string into channel/thread components.
+    ///
+    /// Used by the sender module to resolve `send_message` targets.
+    /// Returns `None` if the target looks like a named reference (channel directory).
+    ///
+    /// Default implementation handles numeric IDs with optional thread suffix.
+    fn parse_target(&self, target: &str) -> Option<ResolvedTarget> {
+        parse_numeric_thread_target(target)
+    }
 
     /// Start listening for incoming messages.
     ///
@@ -769,6 +881,7 @@ fn inline_code_spans(text: &str) -> Vec<(usize, usize)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
 
     #[test]
     fn incoming_message_default_metadata() {
@@ -1071,7 +1184,7 @@ mod tests {
 
     #[test]
     fn extract_media_handles_unicode_without_panicking() {
-        let input = "Raphaël! (◕‿◕)★ I'm here and ready — how can I help?";
+        let input = "User! (◕‿◕)★ I'm here and ready — how can I help?";
         let (cleaned, refs) = extract_media_from_response(input);
         assert_eq!(cleaned, input);
         assert!(refs.is_empty());
@@ -1079,9 +1192,9 @@ mod tests {
 
     #[test]
     fn extract_media_handles_unicode_before_raw_tag() {
-        let input = "Raphaël — here you go ★ MEDIA:/tmp/report.pdf";
+        let input = "User — here you go ★ MEDIA:/tmp/report.pdf";
         let (cleaned, refs) = extract_media_from_response(input);
-        assert_eq!(cleaned, "Raphaël — here you go ★");
+        assert_eq!(cleaned, "User — here you go ★");
         assert_eq!(refs.len(), 1);
         assert_eq!(refs[0].path, "/tmp/report.pdf");
     }
@@ -1113,5 +1226,320 @@ mod tests {
         assert!(MediaRef::detect_audio("/tmp/reply.ogg"));
         assert!(MediaRef::detect_audio("/tmp/reply.mp3"));
         assert!(!MediaRef::detect_audio("/tmp/reply.png"));
+    }
+
+    // ─── Platform::from_str parsing ──────────────────────────────────────
+
+    #[test]
+    fn platform_from_str_valid() {
+        assert_eq!(Platform::from_str("cli").unwrap(), Platform::Cli);
+        assert_eq!(Platform::from_str("feishu").unwrap(), Platform::Feishu);
+        assert_eq!(Platform::from_str("wecom").unwrap(), Platform::Wecom);
+        assert_eq!(Platform::from_str("email").unwrap(), Platform::Email);
+        assert_eq!(Platform::from_str("dingtalk").unwrap(), Platform::DingTalk);
+        assert_eq!(Platform::from_str("webhook").unwrap(), Platform::Webhook);
+        assert_eq!(Platform::from_str("api").unwrap(), Platform::Api);
+        assert_eq!(Platform::from_str("api_server").unwrap(), Platform::Api);
+        assert_eq!(Platform::from_str("homeassistant").unwrap(), Platform::HomeAssistant);
+        assert_eq!(Platform::from_str("home_assistant").unwrap(), Platform::HomeAssistant);
+        assert_eq!(Platform::from_str("acp").unwrap(), Platform::Acp);
+        assert_eq!(Platform::from_str("weixin").unwrap(), Platform::Weixin);
+        assert_eq!(Platform::from_str("cron").unwrap(), Platform::Cron);
+    }
+
+    #[test]
+    fn platform_from_str_case_insensitive() {
+        assert_eq!(Platform::from_str("FEISHU").unwrap(), Platform::Feishu);
+        assert_eq!(Platform::from_str("FeiShu").unwrap(), Platform::Feishu);
+        assert_eq!(Platform::from_str(" CLI ").unwrap(), Platform::Cli);
+    }
+
+    #[test]
+    fn platform_from_str_invalid() {
+        assert!(Platform::from_str("telegram").is_err());
+        assert!(Platform::from_str("discord").is_err());
+        assert!(Platform::from_str("slack").is_err());
+        assert!(Platform::from_str("unknown").is_err());
+    }
+
+    // ─── platform_env_prefix ─────────────────────────────────────────────
+
+    #[test]
+    fn platform_env_prefix_returns_correct_prefixes() {
+        assert_eq!(platform_env_prefix(Platform::Email), Some("EMAIL"));
+        assert_eq!(platform_env_prefix(Platform::DingTalk), Some("DINGTALK"));
+        assert_eq!(platform_env_prefix(Platform::Feishu), Some("FEISHU"));
+        assert_eq!(platform_env_prefix(Platform::Wecom), Some("WECOM"));
+        assert_eq!(platform_env_prefix(Platform::HomeAssistant), Some("HA"));
+        assert_eq!(platform_env_prefix(Platform::Weixin), Some("WEIXIN"));
+    }
+
+    #[test]
+    fn platform_env_prefix_returns_none_for_internal_platforms() {
+        assert_eq!(platform_env_prefix(Platform::Webhook), None);
+        assert_eq!(platform_env_prefix(Platform::Api), None);
+        assert_eq!(platform_env_prefix(Platform::Cli), None);
+        assert_eq!(platform_env_prefix(Platform::Acp), None);
+        assert_eq!(platform_env_prefix(Platform::Cron), None);
+    }
+
+    // ─── parse_numeric_thread_target ─────────────────────────────────────
+
+    #[test]
+    fn parse_numeric_thread_target_simple_id() {
+        let result = parse_numeric_thread_target("-1001234567890");
+        assert_eq!(result, Some(ResolvedTarget {
+            channel_id: "-1001234567890".to_string(),
+            thread_id: None,
+        }));
+    }
+
+    #[test]
+    fn parse_numeric_thread_target_with_thread() {
+        let result = parse_numeric_thread_target("-1001234567890:17");
+        assert_eq!(result, Some(ResolvedTarget {
+            channel_id: "-1001234567890".to_string(),
+            thread_id: Some("17".to_string()),
+        }));
+    }
+
+    #[test]
+    fn parse_numeric_thread_target_positive_id() {
+        let result = parse_numeric_thread_target("123456");
+        assert_eq!(result, Some(ResolvedTarget {
+            channel_id: "123456".to_string(),
+            thread_id: None,
+        }));
+    }
+
+    #[test]
+    fn parse_numeric_thread_target_empty() {
+        assert_eq!(parse_numeric_thread_target(""), None);
+        assert_eq!(parse_numeric_thread_target("   "), None);
+    }
+
+    #[test]
+    fn parse_numeric_thread_target_non_numeric() {
+        assert_eq!(parse_numeric_thread_target("my-channel"), None);
+        assert_eq!(parse_numeric_thread_target("#general"), None);
+        assert_eq!(parse_numeric_thread_target("group name"), None);
+    }
+
+    // ─── parse_prefixed_thread_target ────────────────────────────────────
+
+    #[test]
+    fn parse_prefixed_thread_target_simple() {
+        let result = parse_prefixed_thread_target("oc_12345", &["oc_"]);
+        assert_eq!(result, Some(ResolvedTarget {
+            channel_id: "oc_12345".to_string(),
+            thread_id: None,
+        }));
+    }
+
+    #[test]
+    fn parse_prefixed_thread_target_with_thread() {
+        let result = parse_prefixed_thread_target("oc_12345:thread1", &["oc_"]);
+        assert_eq!(result, Some(ResolvedTarget {
+            channel_id: "oc_12345".to_string(),
+            thread_id: Some("thread1".to_string()),
+        }));
+    }
+
+    #[test]
+    fn parse_prefixed_thread_target_no_prefix_match() {
+        let result = parse_prefixed_thread_target("abc_123", &["oc_"]);
+        assert_eq!(result, None);
+    }
+
+    #[test]
+    fn parse_prefixed_thread_target_named_target() {
+        let result = parse_prefixed_thread_target("#general", &["oc_"]);
+        assert_eq!(result, None);
+    }
+
+    // ─── is_numeric_id ──────────────────────────────────────────────────
+
+    #[test]
+    fn is_numeric_id_positive() {
+        assert!(is_numeric_id("123"));
+        assert!(is_numeric_id("0"));
+        assert!(is_numeric_id("987654321"));
+    }
+
+    #[test]
+    fn is_numeric_id_negative() {
+        assert!(is_numeric_id("-123"));
+        assert!(is_numeric_id("-1001234567890"));
+    }
+
+    #[test]
+    fn is_numeric_id_empty() {
+        assert!(!is_numeric_id(""));
+        assert!(!is_numeric_id("   "));
+    }
+
+    #[test]
+    fn is_numeric_id_non_numeric() {
+        assert!(!is_numeric_id("abc"));
+        assert!(!is_numeric_id("123abc"));
+        assert!(!is_numeric_id("12.3"));
+        assert!(!is_numeric_id("-"));
+    }
+
+    // ─── looks_like_named_target ─────────────────────────────────────────
+
+    #[test]
+    fn looks_like_named_target_hash() {
+        assert!(looks_like_named_target("#general"));
+        assert!(looks_like_named_target("#random"));
+    }
+
+    #[test]
+    fn looks_like_named_target_slash() {
+        assert!(looks_like_named_target("workspace/channel"));
+        assert!(looks_like_named_target("team/project"));
+    }
+
+    #[test]
+    fn looks_like_named_target_parentheses() {
+        assert!(looks_like_named_target("channel (id: 123)"));
+    }
+
+    #[test]
+    fn looks_like_named_target_spaces() {
+        assert!(looks_like_named_target("my channel"));
+        assert!(looks_like_named_target("General Discussion"));
+    }
+
+    #[test]
+    fn looks_like_named_target_numeric() {
+        assert!(!looks_like_named_target("123"));
+        assert!(!looks_like_named_target("-100123"));
+        assert!(!looks_like_named_target("oc_123"));
+    }
+
+    // ─── IncomingMessage command parsing ────────────────────────────────
+
+    #[test]
+    fn incoming_message_is_command() {
+        let msg = IncomingMessage {
+            text: "/new".into(),
+            ..Default::default()
+        };
+        assert!(msg.is_command());
+    }
+
+    #[test]
+    fn incoming_message_is_not_command() {
+        let msg = IncomingMessage {
+            text: "hello".into(),
+            ..Default::default()
+        };
+        assert!(!msg.is_command());
+    }
+
+    #[test]
+    fn incoming_message_get_command() {
+        let msg = IncomingMessage {
+            text: "/New".into(),
+            ..Default::default()
+        };
+        assert_eq!(msg.get_command(), Some("new"));
+    }
+
+    #[test]
+    fn incoming_message_get_command_with_args() {
+        let msg = IncomingMessage {
+            text: "/help me".into(),
+            ..Default::default()
+        };
+        assert_eq!(msg.get_command(), Some("help"));
+        assert_eq!(msg.get_command_args(), "me");
+    }
+
+    #[test]
+    fn incoming_message_get_command_with_botname() {
+        let msg = IncomingMessage {
+            text: "/new@MyBot".into(),
+            ..Default::default()
+        };
+        assert_eq!(msg.get_command(), Some("new"));
+        assert_eq!(msg.get_command_args(), "");
+    }
+
+    // ─── PlatformAdapter default implementations ─────────────────────────
+
+    struct MockAdapter {
+        platform: Platform,
+    }
+
+    #[async_trait]
+    impl PlatformAdapter for MockAdapter {
+        fn platform(&self) -> Platform {
+            self.platform
+        }
+
+        async fn start(&self, _tx: mpsc::Sender<IncomingMessage>) -> anyhow::Result<()> {
+            Ok(())
+        }
+
+        async fn send(&self, _msg: OutgoingMessage) -> anyhow::Result<()> {
+            Ok(())
+        }
+
+        fn format_response(&self, text: &str, _metadata: &MessageMetadata) -> String {
+            text.to_string()
+        }
+
+        fn max_message_length(&self) -> usize {
+            4096
+        }
+
+        fn supports_markdown(&self) -> bool {
+            true
+        }
+
+        fn supports_images(&self) -> bool {
+            true
+        }
+
+        fn supports_files(&self) -> bool {
+            true
+        }
+    }
+
+    #[test]
+    fn platform_adapter_env_prefix_default_implementation() {
+        let adapter = MockAdapter { platform: Platform::Feishu };
+        assert_eq!(adapter.env_prefix(), Some("FEISHU"));
+
+        let adapter = MockAdapter { platform: Platform::Cli };
+        assert_eq!(adapter.env_prefix(), None);
+    }
+
+    #[test]
+    fn platform_adapter_parse_target_default_implementation() {
+        let adapter = MockAdapter { platform: Platform::Feishu };
+        let result = adapter.parse_target("-1001234567890");
+        assert_eq!(result, Some(ResolvedTarget {
+            channel_id: "-1001234567890".to_string(),
+            thread_id: None,
+        }));
+    }
+
+    #[test]
+    fn platform_adapter_supports_editing_default() {
+        let adapter = MockAdapter { platform: Platform::Feishu };
+        assert!(!adapter.supports_editing());
+    }
+
+    #[test]
+    fn platform_adapter_edit_message_default_returns_error() {
+        let adapter = MockAdapter { platform: Platform::Feishu };
+        let result = tokio::runtime::Runtime::new().unwrap().block_on(
+            adapter.edit_message("msg1", &MessageMetadata::default(), "new text")
+        );
+        assert!(result.is_err());
+        assert!(result.unwrap_err().to_string().contains("edit_message not supported"));
     }
 }

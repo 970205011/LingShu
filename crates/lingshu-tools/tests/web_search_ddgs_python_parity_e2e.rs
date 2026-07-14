@@ -73,7 +73,7 @@ fn e2e_python_parity_raw_keeps_poison_serp_rows() {
 fn e2e_python_parity_ranked_reorders_not_drops_poison() {
     let _lock = registry_guard();
     let parsed = parse_bing_html(BING_PERSON_FIXTURE, 5, "ddgs").expect("parse");
-    let ranked = select_ranked("Raphaël MANSUY", parsed, 5);
+    let ranked = select_ranked("User MANSUY", parsed, 5);
     assert_eq!(ranked.len(), 3);
     assert!(ranked[0].url.contains("linkedin.com"));
 }

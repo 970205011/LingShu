@@ -212,7 +212,8 @@ impl JsSession {
             Some(p) => std::path::PathBuf::from(p),
             None => lingshu_sdk_core::lingshu_home().join("sessions.db"),
         };
-        let inner = lingshu_sdk_core::SdkSession::open_default()
+        let rt = tokio::runtime::Runtime::new().map_err(|e| napi::Error::from_reason(e.to_string()))?;
+        let inner = rt.block_on(lingshu_sdk_core::SdkSession::open_default())
             .map_err(|e| napi::Error::from_reason(e.to_string()))?;
         Ok(Self { inner })
     }

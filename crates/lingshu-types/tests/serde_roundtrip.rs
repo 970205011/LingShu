@@ -96,10 +96,73 @@ fn model_normalization() {
 }
 
 #[test]
+fn model_normalization_empty() {
+    assert_eq!(normalize_model_name("openai", ""), "");
+    assert_eq!(normalize_model_name("openai", "   "), "");
+}
+
+#[test]
+fn model_normalization_preserves_case() {
+    assert_eq!(normalize_model_name("openai", "GPT-4"), "GPT-4");
+    assert_eq!(normalize_model_name("openai", "Claude-3-5-Sonnet"), "Claude-3-5-Sonnet");
+}
+
+#[test]
+fn model_normalization_provider_ignored() {
+    assert_eq!(normalize_model_name("anthropic", "claude-3"), "claude-3");
+    assert_eq!(normalize_model_name("deepseek", "deepseek-chat"), "deepseek-chat");
+}
+
+#[test]
 fn provider_normalization() {
     assert_eq!(normalize_provider_name("openai"), "openai");
     assert_eq!(normalize_provider_name("NVIDIA-NIM"), "nvidia");
     assert_eq!(normalize_provider_name("open-router"), "openrouter");
+}
+
+#[test]
+fn provider_normalization_case_insensitive() {
+    assert_eq!(normalize_provider_name("OpenAI"), "openai");
+    assert_eq!(normalize_provider_name("OPENAI"), "openai");
+    assert_eq!(normalize_provider_name("Open-Router"), "openrouter");
+}
+
+#[test]
+fn provider_normalization_nim_variants() {
+    assert_eq!(normalize_provider_name("nvidia-nim"), "nvidia");
+    assert_eq!(normalize_provider_name("nim"), "nvidia");
+    assert_eq!(normalize_provider_name("NVIDIA-NIM"), "nvidia");
+}
+
+#[test]
+fn provider_normalization_lm_studio() {
+    assert_eq!(normalize_provider_name("lm-studio"), "lmstudio");
+    assert_eq!(normalize_provider_name("lm_studio"), "lmstudio");
+    assert_eq!(normalize_provider_name("LM-Studio"), "lmstudio");
+}
+
+#[test]
+fn provider_normalization_openai_compatible() {
+    assert_eq!(normalize_provider_name("openai-compatible"), "openai-compatible");
+    assert_eq!(normalize_provider_name("openai_compatible"), "openai-compatible");
+}
+
+#[test]
+fn provider_normalization_unknown_provider() {
+    assert_eq!(normalize_provider_name("unknown-provider"), "unknown-provider");
+    assert_eq!(normalize_provider_name("custom"), "custom");
+}
+
+#[test]
+fn provider_normalization_empty() {
+    assert_eq!(normalize_provider_name(""), "");
+    assert_eq!(normalize_provider_name("   "), "");
+}
+
+#[test]
+fn provider_normalization_strip_whitespace() {
+    assert_eq!(normalize_provider_name("  openai  "), "openai");
+    assert_eq!(normalize_provider_name("  nvidia-nim  "), "nvidia");
 }
 
 #[test]

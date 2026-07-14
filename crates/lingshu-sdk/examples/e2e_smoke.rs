@@ -382,7 +382,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     section("6. Session store and memory");
     {
-        let db = SdkSession::open_default()?;
+        let db = SdkSession::open_default().await?;
 
         let sessions = db.list_sessions(5).await?;
         covered.insert("SdkSession.list_sessions");

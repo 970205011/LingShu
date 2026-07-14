@@ -13,6 +13,7 @@ Thumbs.db
 .vscode/settings.json
 .vscode/*.log
 .vscode/
+.trae/
 
 # ── Local secrets — NEVER commit ─────────────────────────────────────────────
 .env

@@ -254,7 +254,7 @@ impl SessionDb {
             .await
             .map_err(|e| AgentError::Database(format!("Failed to create analyzer: {}", e)))?;
 
-        db.query("DEFINE INDEX IF NOT EXISTS idx_message_content ON message FIELDS content SEARCH ANALYZER lingshu_fts BM25;")
+        db.query("DEFINE INDEX IF NOT EXISTS idx_message_content ON message FIELDS content FULLTEXT ANALYZER lingshu_fts;")
             .await
             .map_err(|e| AgentError::Database(format!("Failed to create fulltext index: {}", e)))?;
 
@@ -269,10 +269,8 @@ impl SessionDb {
     }
 
     /// Open with default database name ("sessions").
-    pub fn open_default() -> Result<Self, AgentError> {
-        let rt = tokio::runtime::Runtime::new()
-            .map_err(|e| AgentError::Database(format!("Failed to create tokio runtime: {}", e)))?;
-        rt.block_on(Self::connect_local())
+    pub async fn open_default() -> Result<Self, AgentError> {
+        Self::connect_local().await
     }
 
     // ── Session CRUD ──────────────────────────────────────────────────
@@ -827,10 +825,10 @@ impl SessionDb {
 
     // ── Search (Full-text search with BM25) ─────────────────────────────
 
-    /// Full-text search across all messages using SurrealDB's BM25.
-    /// 
-    /// SurrealDB 3.x supports full-text search via `SEARCH` clause with BM25 ranking.
-    /// This method searches message content and returns ranked results.
+    /// Full-text search across all messages using SurrealDB's FULLTEXT index.
+    ///
+    /// SurrealDB 3.x supports full-text search via the `@@` operator with
+    /// `search::score(index)` for relevance ranking.
     pub async fn search(&self, query: &str, limit: usize) -> Result<Vec<SearchResult>, AgentError> {
         if query.trim().is_empty() {
             return Ok(Vec::new());
@@ -839,17 +837,16 @@ impl SessionDb {
         // Escape special characters for search query
         let safe_query = Self::escape_search_query(query);
 
-        // Use SurrealDB's SEARCH with BM25 ranking
-        // Note: Requires FULLTEXT index on message.content
+        // SurrealDB 3.x: use @@ operator and search::score(0) for the first index.
         let result: Vec<serde_json::Value> = self.db
             .query(
-                "SELECT session_id, role, content, search::score() AS score \
+                "SELECT session_id, role, content, search::score(0) AS score \
                  FROM message \
-                 WHERE content @sortbm25 @1 \
+                 WHERE content @@ $query \
                  ORDER BY score DESC \
                  LIMIT $limit"
             )
-            .bind((1, safe_query.clone()))
+            .bind(("query", safe_query.clone()))
             .bind(("limit", limit as i64))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to search: {}", e)))?
@@ -982,7 +979,7 @@ impl SessionDb {
     }
 
     /// Escape special characters for SurrealDB full-text search.
-    /// Converts query into a safe format for @sortbm25 search.
+    /// Converts query into a safe format for the @@ operator.
     fn escape_search_query(query: &str) -> String {
         query
             .replace(['\\', '"', '*', '?', '!', '(', ')', '[', ']', '{', '}', ':', '|', '&'], " ")

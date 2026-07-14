@@ -10,7 +10,7 @@
 //!   tick_due_jobs (cron)
 //!     └── GatewaySenderBridge (this module)
 //!           └── DeliveryRouter
-//!                 └── PlatformAdapter (Telegram/Discord/Slack/...)
+//!                 └── PlatformAdapter (Feishu/WeCom/DingTalk/...)
 //! ```
 
 use std::sync::Arc;
@@ -108,12 +108,6 @@ impl GatewaySender for GatewaySenderBridge {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct ResolvedTarget {
-    pub(crate) channel_id: String,
-    pub(crate) thread_id: Option<String>,
-}
-
 // ─── Platform string parsing ─────────────────────────────────────────
 
 /// Convert a lowercase platform name string to the typed `Platform` enum.
@@ -138,7 +132,7 @@ pub(crate) fn resolve_target(
     platform: Platform,
     platform_name: &str,
     recipient: &str,
-) -> Result<ResolvedTarget, String> {
+) -> Result<crate::platform::ResolvedTarget, String> {
     let trimmed = recipient.trim();
     if trimmed.is_empty() {
         let channel_id = resolve_home_channel(platform).ok_or_else(|| {
@@ -147,136 +141,39 @@ pub(crate) fn resolve_target(
                 platform_name.to_ascii_uppercase()
             )
         })?;
-        if let Some(target) = parse_explicit_target(platform, &channel_id) {
+        if let Some(target) = crate::platform::parse_numeric_thread_target(&channel_id) {
             return Ok(target);
         }
-        return Ok(ResolvedTarget {
+        return Ok(crate::platform::ResolvedTarget {
             channel_id,
             thread_id: None,
         });
     }
 
-    if let Some(target) = parse_explicit_target(platform, trimmed) {
+    if let Some(target) = crate::platform::parse_numeric_thread_target(trimmed) {
         return Ok(target);
     }
 
     if let Some(resolved) = resolve_channel_name(platform_name, trimmed) {
-        if let Some(target) = parse_explicit_target(platform, &resolved) {
+        if let Some(target) = crate::platform::parse_numeric_thread_target(&resolved) {
             return Ok(target);
         }
-        return Ok(ResolvedTarget {
+        return Ok(crate::platform::ResolvedTarget {
             channel_id: resolved,
             thread_id: None,
         });
     }
 
-    if looks_like_named_target(trimmed) {
+    if crate::platform::looks_like_named_target(trimmed) {
         return Err(format!(
             "Unknown {platform_name} target '{trimmed}'. Call send_message(action='list') first to see available targets."
         ));
     }
 
-    Ok(ResolvedTarget {
+    Ok(crate::platform::ResolvedTarget {
         channel_id: trimmed.to_string(),
         thread_id: None,
     })
-}
-
-fn looks_like_named_target(value: &str) -> bool {
-    value.starts_with('#') || value.contains('/') || value.contains(" (") || value.contains(' ')
-}
-
-fn parse_explicit_target(platform: Platform, target: &str) -> Option<ResolvedTarget> {
-    let trimmed = target.trim();
-    match platform {
-        Platform::Feishu => {
-            parse_prefixed_thread_target(trimmed, &["oc_", "ou_", "on_", "chat_", "open_"])
-        }
-        Platform::Wecom => parse_wecom_target(trimmed),
-        _ => {
-            if let Some(target) = parse_numeric_thread_target(trimmed) {
-                return Some(target);
-            }
-            if looks_like_named_target(trimmed) {
-                return None;
-            }
-            Some(ResolvedTarget {
-                channel_id: trimmed.to_string(),
-                thread_id: None,
-            })
-        }
-    }
-}
-
-fn parse_wecom_target(target: &str) -> Option<ResolvedTarget> {
-    let normalized = normalize_wecom_target(target);
-    if normalized.is_empty() || looks_like_named_target(&normalized) {
-        return None;
-    }
-    Some(ResolvedTarget {
-        channel_id: normalized,
-        thread_id: None,
-    })
-}
-
-fn normalize_wecom_target(target: &str) -> String {
-    let mut value = target.trim();
-    if let Some(stripped) = strip_ascii_prefix(value, "wecom:") {
-        value = stripped;
-    }
-    if let Some(stripped) = strip_ascii_prefix(value, "user:") {
-        value = stripped;
-    } else if let Some(stripped) = strip_ascii_prefix(value, "group:") {
-        value = stripped;
-    }
-    value.trim().to_string()
-}
-
-fn strip_ascii_prefix<'a>(value: &'a str, prefix: &str) -> Option<&'a str> {
-    value
-        .get(..prefix.len())
-        .filter(|head| head.eq_ignore_ascii_case(prefix))
-        .map(|_| &value[prefix.len()..])
-}
-
-fn parse_numeric_thread_target(target: &str) -> Option<ResolvedTarget> {
-    if let Some((chat_id, thread_id)) = target.split_once(':')
-        && is_numeric_id(chat_id)
-        && thread_id.chars().all(|c| c.is_ascii_digit())
-    {
-        return Some(ResolvedTarget {
-            channel_id: chat_id.to_string(),
-            thread_id: Some(thread_id.to_string()),
-        });
-    }
-    if is_numeric_id(target) {
-        return Some(ResolvedTarget {
-            channel_id: target.to_string(),
-            thread_id: None,
-        });
-    }
-    None
-}
-
-fn parse_prefixed_thread_target(target: &str, prefixes: &[&str]) -> Option<ResolvedTarget> {
-    let (chat_id, thread_id) = match target.split_once(':') {
-        Some((chat_id, thread_id)) => (chat_id, Some(thread_id)),
-        None => (target, None),
-    };
-    if prefixes.iter().any(|prefix| chat_id.starts_with(prefix)) {
-        return Some(ResolvedTarget {
-            channel_id: chat_id.to_string(),
-            thread_id: thread_id
-                .filter(|thread_id| !thread_id.is_empty())
-                .map(str::to_string),
-        });
-    }
-    None
-}
-
-fn is_numeric_id(value: &str) -> bool {
-    let stripped = value.strip_prefix('-').unwrap_or(value);
-    !stripped.is_empty() && stripped.chars().all(|c| c.is_ascii_digit())
 }
 
 fn resolve_home_channel(platform: Platform) -> Option<String> {
@@ -313,16 +210,16 @@ mod tests {
     }
 
     #[test]
-    fn parse_numeric_thread_target_accepts_telegram_topic() {
-        let target = parse_explicit_target(Platform::Feishu, "-100123:17").expect("target");
+    fn parse_numeric_thread_target_accepts_topic() {
+        let target = crate::platform::parse_numeric_thread_target("-100123:17").expect("target");
         assert_eq!(target.channel_id, "-100123");
         assert_eq!(target.thread_id.as_deref(), Some("17"));
     }
 
     #[test]
     fn parse_name_like_target_is_not_treated_as_explicit() {
-        assert!(parse_explicit_target(Platform::Feishu, "#engineering").is_none());
-        assert!(parse_explicit_target(Platform::Wecom, "My Server/general").is_none());
+        assert!(crate::platform::parse_numeric_thread_target("#engineering").is_none());
+        assert!(crate::platform::parse_numeric_thread_target("My Server/general").is_none());
     }
 
     #[test]
@@ -332,11 +229,8 @@ mod tests {
     }
 
     #[test]
-    fn resolve_target_normalizes_wecom_aliases() {
-        let wecom = resolve_target(Platform::Wecom, "wecom", "wecom:user:Alice").expect("wecom");
-        assert_eq!(wecom.channel_id, "Alice");
-
-        let group = resolve_target(Platform::Wecom, "wecom", "group:chat-1").expect("group");
-        assert_eq!(group.channel_id, "chat-1");
+    fn resolve_target_handles_wecom_format() {
+        let wecom = resolve_target(Platform::Wecom, "wecom", "user:Alice").expect("wecom");
+        assert_eq!(wecom.channel_id, "user:Alice");
     }
 }

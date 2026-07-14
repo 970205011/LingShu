@@ -83,7 +83,7 @@ mod tests {
     fn detects_non_ascii_text() {
         assert!(!needs_clipboard_paste("Raphael MANSUY"));
         assert!(!needs_clipboard_paste("hello world 123"));
-        assert!(needs_clipboard_paste("Raphaël MANSUY"));
+        assert!(needs_clipboard_paste("User MANSUY"));
         assert!(needs_clipboard_paste("café"));
         assert!(needs_clipboard_paste("日本語"));
     }

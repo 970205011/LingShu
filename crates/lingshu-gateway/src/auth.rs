@@ -14,24 +14,7 @@ use lingshu_types::Platform;
 use tracing;
 
 use crate::pairing::PairingStore;
-use crate::platform::ChatType;
-
-/// Map a platform to its env-var prefix for allowlist/auth variables.
-///
-/// This is the **single source of truth** for all `{PLATFORM}_ALLOWED_USERS`,
-/// `{PLATFORM}_ALLOW_ALL_USERS` env var lookups. Adding a new platform
-/// requires only one new arm here.
-pub fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
-    match platform {
-        Platform::Email => Some("EMAIL"),
-        Platform::DingTalk => Some("DINGTALK"),
-        Platform::Feishu => Some("FEISHU"),
-        Platform::Wecom => Some("WECOM"),
-        Platform::HomeAssistant => Some("HA"),
-        Platform::Weixin => Some("WEIXIN"),
-        Platform::Webhook | Platform::Api | Platform::Cli | Platform::Acp | Platform::Cron => None,
-    }
-}
+use crate::platform::{platform_env_prefix, ChatType};
 
 /// Result of an authorization check with the reason.
 #[derive(Debug, Clone, PartialEq, Eq)]

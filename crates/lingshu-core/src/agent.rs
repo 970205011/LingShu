@@ -969,6 +969,7 @@ impl Agent {
                 crate::kanban::profiles::profile_effective_home(&root, &profile_name);
             let db = Arc::new(
                 lingshu_state::SessionDb::open_default()
+                    .await
                     .map_err(|e| AgentError::Database(format!("profile state db: {e}")))?,
             );
             let agent_cfg = AgentBuilder::from_config(&profile_cfg).into_agent_config();
@@ -3446,7 +3447,7 @@ def register(ctx):
     #[tokio::test]
     async fn restore_session_reuses_persisted_system_prompt() {
         let tmp = tempfile::tempdir().expect("tempdir");
-        let db = Arc::new(SessionDb::open_default().expect("db"));
+        let db = Arc::new(SessionDb::open_default().await.expect("db"));
         let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let session = lingshu_state::SessionRecord {
             id: "restore-me".into(),
@@ -3567,7 +3568,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn goal_set_before_first_chat_avoids_foreign_key_error() {
-        let db = Arc::new(lingshu_state::SessionDb::open_default().expect("open db"));
+        let db = Arc::new(lingshu_state::SessionDb::open_default().await.expect("open db"));
         let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let agent = AgentBuilder::new("mock")
             .provider(provider)
@@ -3616,7 +3617,7 @@ def register(ctx):
 
         let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let goal_store = Arc::new(InMemoryGoalStore::new());
-        let db = Arc::new(lingshu_state::SessionDb::open_default().expect("open db"));
+        let db = Arc::new(lingshu_state::SessionDb::open_default().await.expect("open db"));
         let agent = AgentBuilder::new("anthropic/claude-opus-4.6")
             .provider(provider.clone())
             .goal_store(goal_store.clone())
@@ -3691,7 +3692,7 @@ def register(ctx):
         };
 
         let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
-        let db = Arc::new(lingshu_state::SessionDb::open_default().expect("open db"));
+        let db = Arc::new(lingshu_state::SessionDb::open_default().await.expect("open db"));
         let agent = AgentBuilder::new("anthropic/claude-opus-4.6")
             .provider(provider.clone())
             .state_db(db.clone())

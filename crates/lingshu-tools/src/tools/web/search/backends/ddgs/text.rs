@@ -113,13 +113,13 @@ mod tests {
 
     #[test]
     fn fold_strips_accents() {
-        assert_eq!(fold_for_search("Raphaël"), "raphael");
+        assert_eq!(fold_for_search("User"), "raphael");
         assert_eq!(fold_for_search("café"), "cafe");
     }
 
     #[test]
     fn decodes_numeric_entity_in_title() {
-        assert_eq!(normalize_field("Rapha&#235;l MANSUY"), "Raphaël MANSUY");
+        assert_eq!(normalize_field("Rapha&#235;l MANSUY"), "User MANSUY");
     }
 
     #[test]

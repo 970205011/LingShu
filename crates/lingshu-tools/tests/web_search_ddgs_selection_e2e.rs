@@ -52,7 +52,7 @@ fn e2e_query_person_name_prefers_linkedin_in_ranked_mode() {
             "DESU price"
         ),
     );
-    let out = select_ranked_query("Raphaël MANSUY", &html, 3);
+    let out = select_ranked_query("User MANSUY", &html, 3);
     assert!(out[0].url.contains("linkedin.com"));
 }
 

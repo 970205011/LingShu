@@ -157,7 +157,7 @@ export default defineConfig({
 						},
 						author: {
 							'@type': 'Person',
-							name: 'Raphaël Mansuy',
+							name: 'User Mansuy',
 							url: 'https://github.com/970205011/lingshu',
 						},
 						codeRepository: 'https://github.com/970205011/lingshu',

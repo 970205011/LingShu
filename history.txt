@@ -1,2 +1,14 @@
 #V2
 DEFINE NAMESPACE ec; USE NS ec; DEFINE DATABASE sessions;
+USE NS ec DB sessions;
+DEFINE ANALYZER IF NOT EXISTS lingshu_fts TOKENIZERS blank,class FILTERS lowercase,snowball(english);
+DEFINE INDEX IF NOT EXISTS test_idx2 ON message FIELDS content FULLTEXT ANALYZER lingshu_fts;
+SELECT session_id, role, content, search::score() AS score FROM message WHERE content CONTAINS 'test' ORDER BY score DESC LIMIT 5;
+SELECT session_id, role, content, search::score(0) AS score FROM message WHERE content CONTAINS 'test' ORDER BY score DESC LIMIT 5;
+SELECT session_id, role, content, search::score(0) AS score FROM message WHERE content @@ 'test' ORDER BY score DESC LIMIT 5;
+SELECT session_id, role, content, search::score(0) AS score FROM message WHERE content @0@ 'test' ORDER BY score DESC LIMIT 5;
+DEFINE INDEX IF NOT EXISTS test_idx4 ON TABLE message COLUMNS content FULLTEXT ANALYZER lingshu_fts;
+CREATE message CONTENT { session_id: 's1', role: 'user', content: 'hello world test message', created_at: time::now() };
+CREATE message CONTENT { session_id: 's2', role: 'user', content: 'another test hello', created_at: time::now() };
+CREATE message CONTENT { session_id: 's3', role: 'user', content: 'goodbye world', created_at: time::now() };
+SELECT session_id, role, content, search::score(0) AS score FROM message WHERE content @@ 'test' ORDER BY score DESC;

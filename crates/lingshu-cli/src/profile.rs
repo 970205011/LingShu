@@ -358,7 +358,7 @@ impl ProfileManager {
     // ── list ──────────────────────────────────────────────────────────
 
     /// Collect profile summaries for the default profile and all named profiles.
-    pub fn summaries(&self) -> Result<Vec<ProfileSummary>> {
+    pub async fn summaries(&self) -> Result<Vec<ProfileSummary>> {
         let active = self.active();
         let mut names = vec!["default".to_string()];
         let root = profiles_root();
@@ -373,19 +373,20 @@ impl ProfileManager {
             names.extend(entries);
         }
 
-        names
-            .into_iter()
-            .map(|name| self.summary_with_active(&name, &active))
-            .collect()
+        let mut summaries = Vec::new();
+        for name in names {
+            summaries.push(self.summary_with_active(&name, &active).await?);
+        }
+        Ok(summaries)
     }
 
     /// Gather a single profile summary.
-    pub fn summary(&self, name: &str) -> Result<ProfileSummary> {
-        self.summary_with_active(name, &self.active())
+    pub async fn summary(&self, name: &str) -> Result<ProfileSummary> {
+        self.summary_with_active(name, &self.active()).await
     }
 
-    pub fn render_list_table(&self) -> Result<String> {
-        let summaries = self.summaries()?;
+    pub async fn render_list_table(&self) -> Result<String> {
+        let summaries = self.summaries().await?;
         let mut lines = vec![format!("Profiles ({})", summaries.len()), String::new()];
         for summary in summaries {
             let marker = if summary.is_active { "*" } else { " " };
@@ -413,8 +414,8 @@ impl ProfileManager {
         )
     }
 
-    pub fn render_show(&self, name: &str) -> Result<String> {
-        let summary = self.summary(name)?;
+    pub async fn render_show(&self, name: &str) -> Result<String> {
+        let summary = self.summary(name).await?;
         let alias = summary
             .alias_path
             .as_ref()
@@ -548,7 +549,7 @@ impl ProfileManager {
         ))
     }
 
-    fn summary_with_active(&self, name: &str, active: &str) -> Result<ProfileSummary> {
+    async fn summary_with_active(&self, name: &str, active: &str) -> Result<ProfileSummary> {
         let home = effective_home_for_existing(name)?;
         let config = read_profile_config(&home);
 
@@ -564,7 +565,7 @@ impl ProfileManager {
             skill_count: count_skills(&home.join("skills")),
             plugin_count: count_entries(&home.join("plugins")),
             hook_count: count_entries(&home.join("hooks")),
-            session_count: count_sessions(&home.join("state.db")),
+            session_count: count_sessions(&home.join("state.db")).await,
             enabled_mcp_servers: config
                 .mcp_servers
                 .values()
@@ -588,9 +589,9 @@ impl ProfileManager {
     }
 
     /// Print all known profiles. The active one is marked with `*`.
-    pub fn list(&self) -> Result<()> {
+    pub async fn list(&self) -> Result<()> {
         if std::io::stdout().is_terminal() {
-            println!("{}", self.render_list_table()?);
+            println!("{}", self.render_list_table().await?);
             return Ok(());
         }
 
@@ -806,9 +807,9 @@ impl ProfileManager {
     // ── show ──────────────────────────────────────────────────────────
 
     /// Display profile details.
-    pub fn show(&self, name: Option<&str>) -> Result<()> {
+    pub async fn show(&self, name: Option<&str>) -> Result<()> {
         if let Some(name) = name {
-            println!("{}", self.render_show(name)?);
+            println!("{}", self.render_show(name).await?);
         } else {
             println!("{}", self.render_active_status());
         }
@@ -1236,17 +1237,11 @@ fn count_skills(path: &Path) -> usize {
     total
 }
 
-fn count_sessions(_state_db_path: &Path) -> usize {
-    match SessionDb::open_default().ok() {
-        Some(db) => {
-            if let Ok(rt) = tokio::runtime::Runtime::new() {
-                rt.block_on(db.list_sessions(100_000)).ok().map(|sessions| sessions.len())
-            } else {
-                None
-            }
-        }
-        None => None,
-    }.unwrap_or(0)
+async fn count_sessions(_state_db_path: &Path) -> usize {
+    match SessionDb::open_default().await.ok() {
+        Some(db) => db.list_sessions(100_000).await.ok().map(|sessions| sessions.len()).unwrap_or(0),
+        None => 0,
+    }
 }
 
 fn effective_home_for_existing(name: &str) -> Result<PathBuf> {

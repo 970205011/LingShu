@@ -1,9 +1,8 @@
 //! # Delivery router — format and deliver responses to platforms
 //!
-//! WHY message splitting: Platforms have strict message length limits
-//! (Telegram: 4096 chars, Discord: 2000 chars). The delivery router
-//! splits long responses at natural boundaries (paragraph, sentence)
-//! to avoid mid-word breaks.
+//! WHY message splitting: Platforms have strict message length limits.
+//! The delivery router splits long responses at natural boundaries
+//! (paragraph, sentence) to avoid mid-word breaks.
 //!
 //! ```text
 //!   DeliveryRouter

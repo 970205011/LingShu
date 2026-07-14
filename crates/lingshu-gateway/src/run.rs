@@ -5299,10 +5299,10 @@ def register(ctx):
         unsafe {
             std::env::remove_var("GATEWAY_ALLOW_ALL_USERS");
             std::env::remove_var("GATEWAY_ALLOWED_USERS");
-            std::env::remove_var("TELEGRAM_ALLOWED_USERS");
-            std::env::remove_var("DISCORD_ALLOWED_USERS");
-            std::env::remove_var("TELEGRAM_ALLOW_ALL_USERS");
-            std::env::remove_var("DISCORD_ALLOW_ALL_USERS");
+            std::env::remove_var("FEISHU_ALLOWED_USERS");
+            std::env::remove_var("WECOM_ALLOWED_USERS");
+            std::env::remove_var("FEISHU_ALLOW_ALL_USERS");
+            std::env::remove_var("WECOM_ALLOW_ALL_USERS");
         }
     }
 
@@ -5355,10 +5355,10 @@ def register(ctx):
 
     #[test]
     #[serial_test::serial(lingshu_gateway_env)]
-    fn auth_platform_allowlist_telegram() {
+    fn auth_platform_allowlist_feishu() {
         unsafe {
             clear_auth_env();
-            std::env::set_var("TELEGRAM_ALLOWED_USERS", "12345");
+            std::env::set_var("FEISHU_ALLOWED_USERS", "12345");
         }
         let gw = make_gateway();
         let allow = make_msg("12345", lingshu_types::Platform::Feishu);
@@ -5372,18 +5372,16 @@ def register(ctx):
 
     #[test]
     #[serial_test::serial(lingshu_gateway_env)]
-    fn auth_platform_allow_all_discord() {
+    fn auth_platform_allow_all_wecom() {
         unsafe {
             clear_auth_env();
-            std::env::set_var("DISCORD_ALLOW_ALL_USERS", "1");
-            // Telegram still needs explicit listing when a TELEGRAM list exists
-            std::env::set_var("TELEGRAM_ALLOWED_USERS", "only-me");
+            std::env::set_var("WECOM_ALLOW_ALL_USERS", "1");
         }
         let gw = make_gateway();
-        let feishu_msg = make_msg("anyone", lingshu_types::Platform::Feishu);
-        let wecom_other = make_msg("stranger", lingshu_types::Platform::Wecom);
-        assert!(gw.is_user_authorized(&feishu_msg).is_allowed());
-        assert!(!gw.is_user_authorized(&wecom_other).is_allowed());
+        let wecom_msg = make_msg("anyone", lingshu_types::Platform::Wecom);
+        let feishu_other = make_msg("stranger", lingshu_types::Platform::Feishu);
+        assert!(gw.is_user_authorized(&wecom_msg).is_allowed());
+        assert!(!gw.is_user_authorized(&feishu_other).is_allowed());
         unsafe {
             clear_auth_env();
         }

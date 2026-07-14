@@ -971,7 +971,7 @@ async fn execute_job(job: &CronJob, args: &CliArgs) -> anyhow::Result<String> {
         runtime.config.model.base_url.as_deref(),
         Some(&runtime.config.model.api_key_env),
     ).await?;
-    let state_db = open_state_db(&runtime.state_db_path)?;
+    let state_db = open_state_db(&runtime.state_db_path).await?;
     let tool_registry = build_tool_registry_with_mcp_discovery(&runtime.config).await;
 
     // Build cron job prompt: inject SILENT hint + optional skill preamble + user prompt

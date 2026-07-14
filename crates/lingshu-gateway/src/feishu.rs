@@ -948,6 +948,10 @@ impl PlatformAdapter for FeishuAdapter {
         self.send_file(receive_id, &file_key, &file_name, caption, metadata)
             .await
     }
+
+    fn parse_target(&self, target: &str) -> Option<crate::platform::ResolvedTarget> {
+        crate::platform::parse_prefixed_thread_target(target, &["oc_", "ou_", "on_", "chat_", "open_"])
+    }
 }
 
 async fn handle_webhook(

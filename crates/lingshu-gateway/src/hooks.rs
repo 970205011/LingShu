@@ -48,7 +48,7 @@
 //! {
 //!   "event": "agent:start",
 //!   "session_id": "sess-abc",
-//!   "platform": "telegram",
+//!   "platform": "feishu",
 //!   "user_id": "u-123",
 //!   ...extra fields...
 //! }
@@ -770,14 +770,14 @@ mod tests {
         let ctx = HookContext::new("agent:start")
             .with_session("s-123")
             .with_user("u-456")
-            .with_platform("telegram")
-            .with_str("model", "claude-opus");
+            .with_platform("feishu")
+            .with_str("model", "openai/gpt-4o-mini");
         assert_eq!(ctx.session_id.as_deref(), Some("s-123"));
         assert_eq!(ctx.user_id.as_deref(), Some("u-456"));
-        assert_eq!(ctx.platform.as_deref(), Some("telegram"));
+        assert_eq!(ctx.platform.as_deref(), Some("feishu"));
         assert_eq!(
             ctx.extra.get("model"),
-            Some(&Value::String("claude-opus".into()))
+            Some(&Value::String("openai/gpt-4o-mini".into()))
         );
     }
 

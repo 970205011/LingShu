@@ -17,7 +17,7 @@ use serde::Deserialize;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default)]
 pub struct GatewayStreamingConfig {
-    /// Enable progressive delivery for edit-capable platforms (Telegram, Discord, Slack).
+    /// Enable progressive delivery for edit-capable platforms.
     ///
     /// When `true` (default), the gateway uses `Agent::chat_streaming()` and
     /// progressively edits the first reply message as tokens arrive.
@@ -25,8 +25,7 @@ pub struct GatewayStreamingConfig {
     pub enabled: bool,
     /// Minimum pause between consecutive edits, in milliseconds (default: 300 ms).
     ///
-    /// Prevents flooding the Telegram/Discord edit endpoint and triggering
-    /// 429 Too Many Requests responses. Mirrors hermes-agent's `edit_interval`.
+    /// Prevents flooding the edit endpoint and triggering 429 Too Many Requests.
     pub edit_interval_ms: u64,
     /// Minimum characters buffered before triggering an intermediate edit (default: 40).
     ///

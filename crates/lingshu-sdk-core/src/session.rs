@@ -19,8 +19,9 @@ pub struct SdkSession {
 
 impl SdkSession {
     /// Open (or create) a session database using default settings.
-    pub fn open_default() -> Result<Self, SdkError> {
+    pub async fn open_default() -> Result<Self, SdkError> {
         let db = SessionDb::open_default()
+            .await
             .map_err(|e| SdkError::Config(format!("Failed to open session DB: {e}")))?;
         Ok(Self { db: Arc::new(db) })
     }

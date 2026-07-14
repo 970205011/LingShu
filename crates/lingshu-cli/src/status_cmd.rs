@@ -5,15 +5,14 @@ use crate::plugins::PluginManager;
 use crate::profile::ProfileManager;
 use crate::runtime::{build_tool_registry, load_runtime, open_state_db};
 
-pub fn run(args: &CliArgs) -> anyhow::Result<()> {
+pub async fn run(args: &CliArgs) -> anyhow::Result<()> {
     let runtime = load_runtime(
         args.config.as_deref(),
         args.model.as_deref(),
         args.toolset.as_deref(),
     )?;
-    let db = open_state_db(&runtime.state_db_path)?;
-    let rt = tokio::runtime::Runtime::new()?;
-    let sessions = rt.block_on(db.list_sessions(500))?;
+    let db = open_state_db(&runtime.state_db_path).await?;
+    let sessions = db.list_sessions(500).await?;
     let gateway = gateway_cmd::snapshot()?;
     let cron = cron_cmd::status_snapshot()?;
 

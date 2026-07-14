@@ -165,12 +165,12 @@ mod tests {
         let pool = vec![
             hit("Dexsport", "a", "https://dexsport.io/"),
             hit(
-                "Raphaël MANSUY",
+                "User MANSUY",
                 "profile",
                 "https://linkedin.com/in/raphaelmansuy",
             ),
         ];
-        let out = select_ranked("Raphaël MANSUY", pool, 2);
+        let out = select_ranked("User MANSUY", pool, 2);
         assert_eq!(out.len(), 2);
         assert!(out[0].url.contains("linkedin.com"));
     }

@@ -296,7 +296,7 @@ mod tests {
 
         broker
             .enqueue_approval(
-                "telegram:chat",
+                "feishu:chat",
                 "rm -rf /tmp/a".into(),
                 "rm -rf /tmp/a".into(),
                 vec!["destructive-file-ops".into()],
@@ -305,7 +305,7 @@ mod tests {
             .await;
         broker
             .enqueue_approval(
-                "telegram:chat",
+                "feishu:chat",
                 "rm -rf /tmp/b".into(),
                 "rm -rf /tmp/b".into(),
                 vec!["destructive-file-ops".into()],
@@ -315,13 +315,13 @@ mod tests {
 
         assert_eq!(
             broker
-                .resolve_oldest_approval("telegram:chat", ApprovalChoice::Once)
+                .resolve_oldest_approval("feishu:chat", ApprovalChoice::Once)
                 .await,
             1
         );
         assert_eq!(rx1.await.expect("first resolution"), ApprovalChoice::Once);
 
-        let pending = broker.peek("telegram:chat").await.expect("second pending");
+        let pending = broker.peek("feishu:chat").await.expect("second pending");
         match pending.kind {
             PendingInteractionKind::Approval { full_command, .. } => {
                 assert!(full_command.ends_with("/tmp/b"));
@@ -330,7 +330,7 @@ mod tests {
         }
         assert_eq!(
             broker
-                .resolve_oldest_approval("telegram:chat", ApprovalChoice::Deny)
+                .resolve_oldest_approval("feishu:chat", ApprovalChoice::Deny)
                 .await,
             1
         );
@@ -343,7 +343,7 @@ mod tests {
         let (tx, rx) = tokio::sync::oneshot::channel();
         let view = broker
             .enqueue_clarify(
-                "telegram:99",
+                "feishu:99",
                 "Pick color".into(),
                 Some(vec!["red".into(), "blue".into()]),
                 tx,
@@ -361,7 +361,7 @@ mod tests {
 
         broker
             .enqueue_approval(
-                "discord:chat",
+                "wecom:chat",
                 "rm -rf /tmp/demo".into(),
                 "rm -rf /tmp/demo".into(),
                 vec![],
@@ -370,19 +370,19 @@ mod tests {
             .await;
         broker
             .enqueue_clarify(
-                "discord:chat",
+                "wecom:chat",
                 "Which folder?".into(),
                 Some(vec!["Work".into(), "Personal".into()]),
                 clarify_tx,
             )
             .await;
 
-        assert_eq!(broker.cancel_session("discord:chat").await, 2);
+        assert_eq!(broker.cancel_session("wecom:chat").await, 2);
         assert_eq!(
             approval_rx.await.expect("approval cancellation"),
             ApprovalChoice::Deny
         );
         assert_eq!(clarify_rx.await.expect("clarify cancellation"), "");
-        assert!(broker.peek("discord:chat").await.is_none());
+        assert!(broker.peek("wecom:chat").await.is_none());
     }
 }

@@ -338,14 +338,14 @@ impl PySession {
     #[pyo3(signature = (path=None))]
     fn new(path: Option<&str>) -> PyResult<Self> {
         let _ = path;
-        let inner = lingshu_sdk_core::SdkSession::open_default().map_err(
+        let rt = tokio::runtime::Runtime::new().map_err(|e| {
+            pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to create tokio runtime: {}", e))
+        })?;
+        let inner = rt.block_on(lingshu_sdk_core::SdkSession::open_default()).map_err(
             |e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             },
         )?;
-        let rt = tokio::runtime::Runtime::new().map_err(|e| {
-            pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to create tokio runtime: {}", e))
-        })?;
         Ok(Self { inner, rt })
     }
 

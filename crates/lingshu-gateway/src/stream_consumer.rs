@@ -10,7 +10,7 @@
 //!
 //! ```text
 //!   ┌─────────────────────────────────────────────────────┐
-//!   │  Edit mode  (Telegram, Discord, Slack)              │
+//!   │  Edit mode  (platforms supporting message editing)  │
 //!   │                                                     │
 //!   │  send_and_get_id() → message_id                     │
 //!   │  edit_message(message_id, ...)  (every 300 ms)  ──► │  user sees live tokens
@@ -18,7 +18,7 @@
 //!   └─────────────────────────────────────────────────────┘
 //!
 //!   ┌─────────────────────────────────────────────────────┐
-//!   │  Batch mode  (WhatsApp, Signal, SMS, Email, …)      │
+//!   │  Batch mode  (platforms without editing support)    │
 //!   │                                                     │
 //!   │  [accumulate all tokens silently]                   │
 //!   │  send(final text)                               ──► │  single response

@@ -93,7 +93,7 @@ async fn e2e_write_read_relative_tmp_files_alias() {
         &registry,
         &ctx,
         "tmp/files/raphael_osint_report.md",
-        "# Raphaël OSINT\n",
+        "# User OSINT\n",
     )
     .await;
 

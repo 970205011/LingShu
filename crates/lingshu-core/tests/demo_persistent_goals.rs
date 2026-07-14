@@ -19,7 +19,8 @@ fn demo_db() -> Arc<lingshu_state::SessionDb> {
         root.to_string_lossy().into_owned()
     });
     std::fs::create_dir_all(&home).expect("demo home dir");
-    Arc::new(lingshu_state::SessionDb::open_default().expect("open demo state.db"))
+    let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
+    Arc::new(rt.block_on(lingshu_state::SessionDb::open_default()).expect("open demo state.db"))
 }
 
 fn copilot_available() -> bool {
