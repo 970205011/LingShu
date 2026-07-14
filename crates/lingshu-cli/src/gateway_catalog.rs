@@ -129,68 +129,6 @@ const SMS_FIELDS: &[EnvField] = &[
     },
 ];
 
-const MATRIX_FIELDS: &[EnvField] = &[
-    EnvField {
-        key: "MATRIX_HOMESERVER",
-        prompt: "Matrix homeserver URL",
-        help: "Example: https://matrix.org",
-        required: true,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-    EnvField {
-        key: "MATRIX_ACCESS_TOKEN",
-        prompt: "Matrix access token",
-        help: "Use a long-lived access token for the bot account.",
-        required: true,
-        kind: FieldKind::Secret,
-        default_value: None,
-    },
-    EnvField {
-        key: "MATRIX_USER_ID",
-        prompt: "Matrix bot user ID",
-        help: "Optional full MXID such as @bot:matrix.org.",
-        required: false,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-    EnvField {
-        key: "MATRIX_ALLOWED_USERS",
-        prompt: "Allowed Matrix user IDs",
-        help: "Comma-separated MXIDs. Leave blank for open access.",
-        required: false,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-];
-
-const MATTERMOST_FIELDS: &[EnvField] = &[
-    EnvField {
-        key: "MATTERMOST_URL",
-        prompt: "Mattermost server URL",
-        help: "Example: https://mattermost.example.com",
-        required: true,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-    EnvField {
-        key: "MATTERMOST_TOKEN",
-        prompt: "Mattermost bot token",
-        help: "Create a bot or personal access token in Mattermost.",
-        required: true,
-        kind: FieldKind::Secret,
-        default_value: None,
-    },
-    EnvField {
-        key: "MATTERMOST_ALLOWED_USERS",
-        prompt: "Allowed Mattermost user IDs",
-        help: "Comma-separated user IDs. Leave blank for open access.",
-        required: false,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-];
-
 const FEISHU_FIELDS: &[EnvField] = &[
     EnvField {
         key: "FEISHU_APP_ID",
@@ -569,42 +507,6 @@ const WEIXIN_FIELDS: &[EnvField] = &[
 
 const PLATFORMS: &[GatewayPlatformDef] = &[
     GatewayPlatformDef {
-        id: "telegram",
-        name: "Telegram",
-        description: "Telegram Bot API",
-        setup_kind: SetupKind::Telegram,
-        instructions: &[
-            "Create a bot with @BotFather.",
-            "Copy the bot token and your Telegram user ID.",
-            "Set a home channel if you want cron deliveries in Telegram.",
-        ],
-        env_fields: NO_FIELDS,
-    },
-    GatewayPlatformDef {
-        id: "discord",
-        name: "Discord",
-        description: "Discord bot application",
-        setup_kind: SetupKind::Discord,
-        instructions: &[
-            "Create a bot in the Discord developer portal.",
-            "Enable the MESSAGE CONTENT intent.",
-            "Invite the bot and copy the bot token.",
-        ],
-        env_fields: NO_FIELDS,
-    },
-    GatewayPlatformDef {
-        id: "slack",
-        name: "Slack",
-        description: "Slack Socket Mode bot",
-        setup_kind: SetupKind::Slack,
-        instructions: &[
-            "Create a Slack app and enable Socket Mode.",
-            "Collect both the bot token and app token.",
-            "Invite the bot to any channels you expect it to use.",
-        ],
-        env_fields: NO_FIELDS,
-    },
-    GatewayPlatformDef {
         id: "feishu",
         name: "Feishu",
         description: "Feishu or Lark bot webhook + REST adapter",
@@ -629,30 +531,6 @@ const PLATFORMS: &[GatewayPlatformDef] = &[
         env_fields: WECOM_FIELDS,
     },
     GatewayPlatformDef {
-        id: "signal",
-        name: "Signal",
-        description: "signal-cli HTTP daemon",
-        setup_kind: SetupKind::Signal,
-        instructions: &[
-            "Run signal-cli in HTTP mode or docker-native mode.",
-            "Configure the daemon URL and registered account number.",
-            "Link the secondary device if the account is not registered yet.",
-        ],
-        env_fields: NO_FIELDS,
-    },
-    GatewayPlatformDef {
-        id: "whatsapp",
-        name: "WhatsApp",
-        description: "Baileys bridge with QR pairing",
-        setup_kind: SetupKind::WhatsApp,
-        instructions: &[
-            "Install Node.js 18+ and npm.",
-            "Select bot mode or self-chat mode.",
-            "Pair the bridge by scanning the QR code.",
-        ],
-        env_fields: NO_FIELDS,
-    },
-    GatewayPlatformDef {
         id: "webhook",
         name: "Webhook",
         description: "Always-on HTTP webhook adapter",
@@ -673,40 +551,6 @@ const PLATFORMS: &[GatewayPlatformDef] = &[
             "Expose the webhook port if you need inbound email delivery.",
         ],
         env_fields: EMAIL_FIELDS,
-    },
-    GatewayPlatformDef {
-        id: "sms",
-        name: "SMS",
-        description: "Twilio REST + webhook",
-        setup_kind: SetupKind::GenericEnv,
-        instructions: &[
-            "Create a Twilio project with SMS enabled.",
-            "Use a Twilio phone number in E.164 format.",
-            "Point Twilio inbound webhooks at your Lingshu gateway.",
-        ],
-        env_fields: SMS_FIELDS,
-    },
-    GatewayPlatformDef {
-        id: "matrix",
-        name: "Matrix",
-        description: "Matrix homeserver adapter",
-        setup_kind: SetupKind::GenericEnv,
-        instructions: &[
-            "Use a Matrix bot account with an access token.",
-            "Set the homeserver URL and optional bot MXID.",
-        ],
-        env_fields: MATRIX_FIELDS,
-    },
-    GatewayPlatformDef {
-        id: "mattermost",
-        name: "Mattermost",
-        description: "Mattermost REST + WebSocket",
-        setup_kind: SetupKind::GenericEnv,
-        instructions: &[
-            "Create a Mattermost bot or personal access token.",
-            "Use the base server URL and token from the target workspace.",
-        ],
-        env_fields: MATTERMOST_FIELDS,
     },
     GatewayPlatformDef {
         id: "dingtalk",
@@ -742,17 +586,6 @@ const PLATFORMS: &[GatewayPlatformDef] = &[
         env_fields: API_SERVER_FIELDS,
     },
     GatewayPlatformDef {
-        id: "bluebubbles",
-        name: "BlueBubbles (iMessage)",
-        description: "iMessage bridge via BlueBubbles server",
-        setup_kind: SetupKind::GenericEnv,
-        instructions: &[
-            "Install BlueBubbles on a Mac with an active iMessage account.",
-            "Set the server URL and password from BlueBubbles preferences.",
-        ],
-        env_fields: BLUEBUBBLES_FIELDS,
-    },
-    GatewayPlatformDef {
         id: "weixin",
         name: "WeChat (Weixin)",
         description: "WeChat messaging via iLink Bot API",
@@ -784,224 +617,10 @@ pub fn collect_platform_diagnostics(config: &AppConfig) -> Vec<PlatformDiagnosti
 
 pub fn diagnose_platform(def: &GatewayPlatformDef, config: &AppConfig) -> PlatformDiagnostic {
     match def.id {
-        "telegram" => single_token_platform(
-            def,
-            config
-                .gateway
-                .platform_requested(def.id, config.gateway.telegram.enabled),
-            env_is_set("TELEGRAM_BOT_TOKEN"),
-            "bot token present",
-            "missing TELEGRAM_BOT_TOKEN",
-        ),
-        "discord" => single_token_platform(
-            def,
-            config
-                .gateway
-                .platform_requested(def.id, config.gateway.discord.enabled),
-            env_is_set("DISCORD_BOT_TOKEN"),
-            "bot token present",
-            "missing DISCORD_BOT_TOKEN",
-        ),
-        "slack" => slack_platform(def, config),
-        "signal" => signal_platform(def, config),
-        "whatsapp" => whatsapp_platform(def, config),
         "webhook" => webhook_platform(def, config),
         "email" => email_platform(def, config),
         "api_server" => api_server_platform(def, config),
         _ => generic_env_platform(def, config),
-    }
-}
-
-fn single_token_platform(
-    def: &GatewayPlatformDef,
-    enabled: bool,
-    has_token: bool,
-    ready_detail: &str,
-    missing_detail: &str,
-) -> PlatformDiagnostic {
-    let (state, detail, missing_required, active) = if enabled && has_token {
-        (
-            PlatformState::Ready,
-            ready_detail.to_string(),
-            Vec::new(),
-            true,
-        )
-    } else if !enabled && has_token {
-        (
-            PlatformState::Available,
-            ready_detail.to_string(),
-            Vec::new(),
-            false,
-        )
-    } else if enabled {
-        (
-            PlatformState::Incomplete,
-            missing_detail.to_string(),
-            vec![if def.id == "telegram" {
-                "TELEGRAM_BOT_TOKEN"
-            } else {
-                "DISCORD_BOT_TOKEN"
-            }],
-            false,
-        )
-    } else {
-        (
-            PlatformState::NotConfigured,
-            "not configured yet".to_string(),
-            Vec::new(),
-            false,
-        )
-    };
-
-    PlatformDiagnostic {
-        id: def.id,
-        name: def.name,
-        description: def.description,
-        setup_kind: def.setup_kind,
-        state,
-        detail,
-        missing_required,
-        active,
-    }
-}
-
-fn slack_platform(def: &GatewayPlatformDef, config: &AppConfig) -> PlatformDiagnostic {
-    let has_bot = env_is_set("SLACK_BOT_TOKEN");
-    let has_app = env_is_set("SLACK_APP_TOKEN");
-    let enabled = config
-        .gateway
-        .platform_requested(def.id, config.gateway.slack.enabled);
-
-    let missing_required =
-        required_missing(&[("SLACK_BOT_TOKEN", has_bot), ("SLACK_APP_TOKEN", has_app)]);
-    let has_all = missing_required.is_empty();
-    let detail = if has_all {
-        "bot and app tokens present".to_string()
-    } else if has_bot || has_app || enabled {
-        format!("missing {}", missing_required.join(", "))
-    } else {
-        "not configured yet".to_string()
-    };
-    let state = if enabled && has_all {
-        PlatformState::Ready
-    } else if !enabled && has_all {
-        PlatformState::Available
-    } else if enabled || has_bot || has_app {
-        PlatformState::Incomplete
-    } else {
-        PlatformState::NotConfigured
-    };
-
-    PlatformDiagnostic {
-        id: def.id,
-        name: def.name,
-        description: def.description,
-        setup_kind: def.setup_kind,
-        state,
-        detail,
-        missing_required,
-        active: enabled && has_all,
-    }
-}
-
-fn signal_platform(def: &GatewayPlatformDef, config: &AppConfig) -> PlatformDiagnostic {
-    let has_url = config
-        .gateway
-        .signal
-        .http_url
-        .as_deref()
-        .is_some_and(not_blank)
-        || env_is_set("SIGNAL_HTTP_URL");
-    let has_account = config
-        .gateway
-        .signal
-        .account
-        .as_deref()
-        .is_some_and(not_blank)
-        || env_is_set("SIGNAL_ACCOUNT");
-    let enabled = config
-        .gateway
-        .platform_requested(def.id, config.gateway.signal.enabled);
-    let missing_required = required_missing(&[
-        ("SIGNAL_HTTP_URL", has_url),
-        ("SIGNAL_ACCOUNT", has_account),
-    ]);
-    let has_all = missing_required.is_empty();
-    let detail = if has_all {
-        "daemon URL and account configured".to_string()
-    } else if enabled || has_url || has_account {
-        format!("missing {}", missing_required.join(", "))
-    } else {
-        "not configured yet".to_string()
-    };
-    let state = if enabled && has_all {
-        PlatformState::Ready
-    } else if !enabled && has_all {
-        PlatformState::Available
-    } else if enabled || has_url || has_account {
-        PlatformState::Incomplete
-    } else {
-        PlatformState::NotConfigured
-    };
-
-    PlatformDiagnostic {
-        id: def.id,
-        name: def.name,
-        description: def.description,
-        setup_kind: def.setup_kind,
-        state,
-        detail,
-        missing_required,
-        active: enabled && has_all,
-    }
-}
-
-fn whatsapp_platform(def: &GatewayPlatformDef, config: &AppConfig) -> PlatformDiagnostic {
-    let session_path = config
-        .gateway
-        .whatsapp
-        .session_path
-        .clone()
-        .unwrap_or_else(lingshu_gateway::whatsapp::WhatsAppAdapter::default_session_path);
-    let paired = session_path.join("creds.json").exists();
-    let enabled = config
-        .gateway
-        .platform_requested(def.id, config.gateway.whatsapp.enabled);
-    let (state, detail, active) = if enabled && paired {
-        (
-            PlatformState::Ready,
-            "paired session available".to_string(),
-            true,
-        )
-    } else if !enabled && paired {
-        (
-            PlatformState::Available,
-            "paired session available".to_string(),
-            false,
-        )
-    } else if enabled {
-        (
-            PlatformState::Incomplete,
-            "enabled but still needs QR pairing".to_string(),
-            false,
-        )
-    } else {
-        (
-            PlatformState::NotConfigured,
-            "not configured yet".to_string(),
-            false,
-        )
-    };
-
-    PlatformDiagnostic {
-        id: def.id,
-        name: def.name,
-        description: def.description,
-        setup_kind: def.setup_kind,
-        state,
-        detail,
-        missing_required: Vec::new(),
-        active,
     }
 }
 
@@ -1245,75 +864,16 @@ mod tests {
         assert_eq!(
             ids,
             vec![
-                "telegram",
-                "discord",
-                "slack",
                 "feishu",
                 "wecom",
-                "signal",
-                "whatsapp",
                 "webhook",
                 "email",
-                "sms",
-                "matrix",
-                "mattermost",
                 "dingtalk",
                 "homeassistant",
                 "api_server",
-                "bluebubbles",
                 "weixin",
             ]
         );
-    }
-
-    #[test]
-    fn generic_env_platform_detects_partial_configuration() {
-        let _guard = lock_test_env();
-        let config = AppConfig::default();
-        unsafe {
-            std::env::set_var("TWILIO_ACCOUNT_SID", "sid");
-            std::env::remove_var("TWILIO_AUTH_TOKEN");
-            std::env::remove_var("TWILIO_PHONE_NUMBER");
-        }
-
-        let diag = diagnose_platform(find_platform("sms").unwrap(), &config);
-        assert_eq!(diag.state, PlatformState::Incomplete);
-        assert_eq!(
-            diag.missing_required,
-            vec!["TWILIO_AUTH_TOKEN", "TWILIO_PHONE_NUMBER"]
-        );
-
-        unsafe {
-            std::env::remove_var("TWILIO_ACCOUNT_SID");
-            std::env::remove_var("TWILIO_AUTH_TOKEN");
-            std::env::remove_var("TWILIO_PHONE_NUMBER");
-        }
-    }
-
-    #[test]
-    fn whatsapp_platform_detects_unpaired_session() {
-        let _guard = lock_test_env();
-        let temp = tempdir().expect("temp dir");
-        let mut config = AppConfig::default();
-        config.gateway.whatsapp.enabled = true;
-        config.gateway.whatsapp.session_path = Some(temp.path().join("whatsapp"));
-
-        let diag = diagnose_platform(find_platform("whatsapp").unwrap(), &config);
-        assert_eq!(diag.state, PlatformState::Incomplete);
-        assert!(!diag.active);
-    }
-
-    #[test]
-    fn generic_platform_not_configured_does_not_emit_missing_detail() {
-        let _guard = lock_test_env();
-        unsafe {
-            std::env::remove_var("MATTERMOST_URL");
-            std::env::remove_var("MATTERMOST_TOKEN");
-        }
-        let config = AppConfig::default();
-        let diag = diagnose_platform(find_platform("mattermost").unwrap(), &config);
-        assert_eq!(diag.state, PlatformState::NotConfigured);
-        assert_eq!(diag.detail, "not configured yet");
     }
 
     #[test]
@@ -1373,23 +933,4 @@ mod tests {
         }
     }
 
-    #[test]
-    fn explicit_disable_overrides_legacy_typed_enable_in_diagnostics() {
-        let _guard = lock_test_env();
-        unsafe {
-            std::env::set_var("TELEGRAM_BOT_TOKEN", "token");
-        }
-        let mut config = AppConfig::default();
-        config.gateway.telegram.enabled = true;
-        config.gateway.disable_platform("telegram");
-
-        let diag = diagnose_platform(find_platform("telegram").unwrap(), &config);
-        assert_eq!(diag.state, PlatformState::Available);
-        assert_eq!(diag.detail, "bot token present");
-        assert!(!diag.active);
-
-        unsafe {
-            std::env::remove_var("TELEGRAM_BOT_TOKEN");
-        }
-    }
 }

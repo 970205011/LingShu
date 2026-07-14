@@ -26,13 +26,11 @@
 pub mod api_server;
 pub mod attachment_cache;
 pub mod auth;
-pub mod bluebubbles;
 pub mod channel_directory;
 pub mod clarify_wiring;
 pub mod config;
 pub mod delivery;
 pub mod dingtalk;
-pub mod discord;
 pub mod email;
 pub mod event_processor;
 pub mod feishu;
@@ -40,8 +38,6 @@ pub mod homeassistant;
 pub mod hooks;
 pub mod interactions;
 pub mod kanban_routes;
-pub mod matrix;
-pub mod mattermost;
 pub mod mirror;
 pub mod pairing;
 pub mod platform;
@@ -50,18 +46,13 @@ pub mod proxy;
 pub mod run;
 pub mod sender;
 pub mod session;
-pub mod signal;
-pub mod slack;
-pub mod sms;
 pub mod stream_consumer;
-pub mod telegram;
 pub mod voice_delivery;
 pub mod webhook;
 pub mod webhook_subscriptions;
 pub mod wecom;
 pub mod weixin;
 pub mod weixin_crypto;
-pub mod whatsapp;
 
 // ─── Shared adapter constants ─────────────────────────────────────────
 

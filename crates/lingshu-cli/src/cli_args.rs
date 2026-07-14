@@ -321,11 +321,6 @@ pub enum Command {
         no_snapshot: bool,
     },
 
-    /// Pair and configure the WhatsApp bridge
-    ///
-    /// Equivalent to `hermes whatsapp`.
-    Whatsapp,
-
     /// Manage Lingshu-managed authentication state
     ///
     /// Honest Hermes-compatibility surface over the auth systems Lingshu
@@ -1102,7 +1097,7 @@ pub enum GatewayCommand {
     ///   lingshu gateway configure
     ///   lingshu gateway configure signal
     Configure {
-        /// Configure a specific platform only (telegram, discord, slack, signal, whatsapp, webhook, email, sms, matrix, mattermost, dingtalk, homeassistant)
+        /// Configure a specific platform only (webhook, email, dingtalk, homeassistant, feishu, wecom, weixin)
         platform: Option<String>,
     },
     /// Deep-inspect gateway config and runtime state — identify issues and show fixes
@@ -1672,12 +1667,6 @@ mod tests {
                 command: GatewayCommand::Run
             })
         ));
-    }
-
-    #[test]
-    fn parse_whatsapp_subcommand() {
-        let args = CliArgs::parse_from(["lingshu", "whatsapp"]);
-        assert!(matches!(args.command, Some(Command::Whatsapp)));
     }
 
     #[test]

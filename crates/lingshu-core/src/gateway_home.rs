@@ -3,6 +3,8 @@
 //! Config YAML values take precedence; env vars are the fallback (useful for
 //! containers and platforms without dedicated config structs yet).
 
+use std::str::FromStr;
+
 use lingshu_types::Platform;
 
 use crate::config::GatewayConfig;
@@ -24,55 +26,22 @@ pub fn resolve_gateway_home_channel(gateway: &GatewayConfig, platform: Platform)
 }
 
 fn home_channel_from_config(gateway: &GatewayConfig, platform: Platform) -> Option<String> {
-    non_empty(match platform {
-        Platform::Telegram => gateway.telegram.home_channel.clone(),
-        Platform::Discord => gateway.discord.home_channel.clone(),
-        Platform::Slack => gateway.slack.home_channel.clone(),
-        Platform::Whatsapp => gateway.whatsapp.home_channel.clone(),
-        Platform::Signal => gateway.signal.home_channel.clone(),
-        _ => None,
-    })
+    non_empty(gateway.home_channels.get(&platform.to_string()).cloned())
 }
 
 fn home_channel_from_env(platform: Platform) -> Option<String> {
-    let key = match platform {
-        Platform::Telegram => "TELEGRAM_HOME_CHANNEL",
-        Platform::Discord => "DISCORD_HOME_CHANNEL",
-        Platform::Slack => "SLACK_HOME_CHANNEL",
-        Platform::Whatsapp => "WHATSAPP_HOME_CHANNEL",
-        Platform::Signal => "SIGNAL_HOME_CHANNEL",
-        Platform::Matrix => "MATRIX_HOME_CHANNEL",
-        Platform::Feishu => "FEISHU_HOME_CHANNEL",
-        Platform::Wecom => "WECOM_HOME_CHANNEL",
-        Platform::Email => "EMAIL_HOME_CHANNEL",
-        Platform::Mattermost => "MATTERMOST_HOME_CHANNEL",
-        Platform::DingTalk => "DINGTALK_HOME_CHANNEL",
-        Platform::Sms => "SMS_HOME_CHANNEL",
-        Platform::Webhook => "WEBHOOK_HOME_CHANNEL",
-        Platform::HomeAssistant => "HOMEASSISTANT_HOME_CHANNEL",
-        Platform::BlueBubbles => "BLUEBUBBLES_HOME_CHANNEL",
-        Platform::Weixin => "WEIXIN_HOME_CHANNEL",
-        Platform::Api => "API_HOME_CHANNEL",
-        Platform::Cli | Platform::Cron | Platform::Acp => return None,
-    };
+    let key = format!("{}_HOME_CHANNEL", platform.to_string().to_ascii_uppercase());
     non_empty(std::env::var(key).ok())
 }
 
 /// Platforms that support `/handoff` from CLI.
+/// Uses Platform::from_str to support all platforms without hardcoding.
 pub fn handoff_platform_from_name(name: &str) -> Option<Platform> {
-    match name.trim().to_ascii_lowercase().as_str() {
-        "telegram" => Some(Platform::Telegram),
-        "discord" => Some(Platform::Discord),
-        "slack" => Some(Platform::Slack),
-        "whatsapp" => Some(Platform::Whatsapp),
-        "signal" => Some(Platform::Signal),
-        "matrix" => Some(Platform::Matrix),
-        _ => None,
-    }
+    Platform::from_str(name).ok()
 }
 
 /// Human-readable list for CLI errors.
-pub const HANDOFF_PLATFORM_HINT: &str = "telegram, discord, slack, whatsapp, signal, matrix";
+pub const HANDOFF_PLATFORM_HINT: &str = "dingtalk, feishu, wecom, weixin, email, webhook, homeassistant, api_server";
 
 impl GatewayConfig {
     /// Persist a home channel for a named gateway platform (`/sethome`).
@@ -81,53 +50,13 @@ impl GatewayConfig {
         platform: &str,
         channel: Option<String>,
     ) -> Result<(), String> {
+        let platform_lower = platform.trim().to_ascii_lowercase();
+
         let channel = non_empty(channel);
-        match platform.trim().to_ascii_lowercase().as_str() {
-            "telegram" => {
-                self.telegram.enabled = true;
-                self.enable_platform("telegram");
-                self.telegram.home_channel = channel;
-            }
-            "discord" => {
-                self.discord.enabled = true;
-                self.enable_platform("discord");
-                self.discord.home_channel = channel;
-            }
-            "slack" => {
-                self.slack.enabled = true;
-                self.enable_platform("slack");
-                self.slack.home_channel = channel;
-            }
-            "whatsapp" => {
-                self.whatsapp.enabled = true;
-                self.enable_platform("whatsapp");
-                self.whatsapp.home_channel = channel;
-            }
-            "signal" => {
-                self.signal.enabled = true;
-                self.enable_platform("signal");
-                self.signal.home_channel = channel;
-            }
-            "matrix" => {
-                self.enable_platform("matrix");
-                if let Some(ref id) = channel {
-                    // SAFETY: `/sethome` persists matrix home for this process; mirrors env override path.
-                    #[allow(unsafe_code)]
-                    unsafe {
-                        std::env::set_var("MATRIX_HOME_CHANNEL", id);
-                    }
-                } else {
-                    #[allow(unsafe_code)]
-                    unsafe {
-                        std::env::remove_var("MATRIX_HOME_CHANNEL");
-                    }
-                }
-            }
-            other => {
-                return Err(format!(
-                    "Unsupported platform '{other}'. Supported: {HANDOFF_PLATFORM_HINT}"
-                ));
-            }
+        if let Some(channel) = channel {
+            self.home_channels.insert(platform_lower, channel);
+        } else {
+            self.home_channels.remove(platform_lower.as_str());
         }
         Ok(())
     }
@@ -135,31 +64,10 @@ impl GatewayConfig {
     /// List platform names that are enabled and accept `/sethome`.
     pub fn home_channel_platforms(&self) -> Vec<&'static str> {
         let mut platforms = Vec::new();
-        let candidates = [
-            (
-                "telegram",
-                self.platform_enabled("telegram") || self.telegram.enabled,
-            ),
-            (
-                "discord",
-                self.platform_enabled("discord") || self.discord.enabled,
-            ),
-            (
-                "slack",
-                self.platform_enabled("slack") || self.slack.enabled,
-            ),
-            (
-                "whatsapp",
-                self.platform_enabled("whatsapp") || self.whatsapp.enabled,
-            ),
-            (
-                "signal",
-                self.platform_enabled("signal") || self.signal.enabled,
-            ),
-            ("matrix", self.platform_enabled("matrix")),
-        ];
-        for (name, enabled) in candidates {
-            if enabled {
+        for name in [
+            "dingtalk", "feishu", "wecom", "weixin", "email", "webhook", "homeassistant", "api_server"
+        ] {
+            if self.platform_enabled(name) {
                 platforms.push(name);
             }
         }
@@ -172,35 +80,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn config_home_channel_beats_empty_string() {
+    fn config_home_channel_via_hashmap() {
         let mut gateway = GatewayConfig::default();
-        gateway.telegram.home_channel = Some("  ".into());
-        assert!(resolve_gateway_home_channel(&gateway, Platform::Telegram).is_none());
-        gateway.telegram.home_channel = Some("chat-1".into());
+        gateway.home_channels.insert("dingtalk".into(), "chat-1".into());
         assert_eq!(
-            resolve_gateway_home_channel(&gateway, Platform::Telegram).as_deref(),
+            resolve_gateway_home_channel(&gateway, Platform::DingTalk).as_deref(),
             Some("chat-1")
         );
     }
 
     #[test]
-    fn env_fallback_for_matrix() {
-        let gateway = GatewayConfig::default();
-        unsafe { std::env::set_var("MATRIX_HOME_CHANNEL", " !room:abc ") };
-        let resolved = resolve_gateway_home_channel(&gateway, Platform::Matrix);
-        unsafe { std::env::remove_var("MATRIX_HOME_CHANNEL") };
-        assert_eq!(resolved.as_deref(), Some("!room:abc"));
+    fn set_home_channel_generic() {
+        let mut gateway = GatewayConfig::default();
+        gateway
+            .set_home_channel("dingtalk", Some("room-id".into()))
+            .expect("set");
+        assert_eq!(
+            gateway.home_channels.get("dingtalk").as_deref(),
+            Some("room-id")
+        );
     }
 
     #[test]
-    fn set_home_channel_whatsapp_roundtrip() {
-        let mut gateway = GatewayConfig::default();
-        gateway
-            .set_home_channel("whatsapp", Some("+15551234567".into()))
-            .expect("set");
-        assert_eq!(
-            gateway.whatsapp.home_channel.as_deref(),
-            Some("+15551234567")
-        );
+    fn handoff_platform_from_name_generic() {
+        assert_eq!(handoff_platform_from_name("dingtalk"), Some(Platform::DingTalk));
+        assert_eq!(handoff_platform_from_name("feishu"), Some(Platform::Feishu));
+        assert_eq!(handoff_platform_from_name("wecom"), Some(Platform::Wecom));
+        assert_eq!(handoff_platform_from_name("weixin"), Some(Platform::Weixin));
+        assert_eq!(handoff_platform_from_name("email"), Some(Platform::Email));
+        assert_eq!(handoff_platform_from_name("webhook"), Some(Platform::Webhook));
+        assert_eq!(handoff_platform_from_name("api_server"), Some(Platform::Api));
+        assert_eq!(handoff_platform_from_name("homeassistant"), Some(Platform::HomeAssistant));
     }
 }

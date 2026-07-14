@@ -191,19 +191,10 @@ fn skills_scan_context(platform: Option<&str>) -> lingshu_tools::skills::SkillsS
 
 fn kanban_notify_platform(name: &str) -> Option<lingshu_types::Platform> {
     match name.trim().to_ascii_lowercase().as_str() {
-        "telegram" => Some(lingshu_types::Platform::Telegram),
-        "discord" => Some(lingshu_types::Platform::Discord),
-        "slack" => Some(lingshu_types::Platform::Slack),
-        "whatsapp" => Some(lingshu_types::Platform::Whatsapp),
-        "signal" => Some(lingshu_types::Platform::Signal),
-        "matrix" => Some(lingshu_types::Platform::Matrix),
-        "mattermost" => Some(lingshu_types::Platform::Mattermost),
         "dingtalk" => Some(lingshu_types::Platform::DingTalk),
-        "sms" => Some(lingshu_types::Platform::Sms),
         "email" => Some(lingshu_types::Platform::Email),
         "feishu" => Some(lingshu_types::Platform::Feishu),
         "wecom" => Some(lingshu_types::Platform::Wecom),
-        "bluebubbles" => Some(lingshu_types::Platform::BlueBubbles),
         "weixin" => Some(lingshu_types::Platform::Weixin),
         _ => None,
     }
@@ -1612,63 +1603,10 @@ impl Gateway {
         format!("Session title set to '{title}'.")
     }
 
-    async fn handle_sethome_command(&self, msg: &IncomingMessage) -> String {
-        let trimmed = msg.get_command_args().trim();
-        if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("status") {
-            let config = lingshu_core::AppConfig::load().unwrap_or_default();
-            let mut lines = Vec::new();
-            if let Some(value) = config.gateway.telegram.home_channel.as_deref() {
-                lines.push(format!("telegram: {value}"));
-            }
-            if let Some(value) = config.gateway.discord.home_channel.as_deref() {
-                lines.push(format!("discord: {value}"));
-            }
-            if let Some(value) = config.gateway.slack.home_channel.as_deref() {
-                lines.push(format!("slack: {value}"));
-            }
-            if lines.is_empty() {
-                return "No home channels configured.\nUsage: /sethome <telegram|discord|slack> <channel|clear>".into();
-            }
-            return format!("Configured home channels:\n{}", lines.join("\n"));
-        }
-
-        let mut parts = trimmed.split_whitespace();
-        let platform = parts.next().unwrap_or_default().to_ascii_lowercase();
-        let value = parts.collect::<Vec<_>>().join(" ");
-        if value.is_empty() {
-            return "Usage: /sethome <telegram|discord|slack> <channel|clear>".into();
-        }
-        let channel = (!value.eq_ignore_ascii_case("clear")).then_some(value);
-
-        let mut config = lingshu_core::AppConfig::load().unwrap_or_default();
-        match platform.as_str() {
-            "telegram" => {
-                config.gateway.telegram.enabled = true;
-                config.gateway.enable_platform("telegram");
-                config.gateway.telegram.home_channel = channel.clone();
-            }
-            "discord" => {
-                config.gateway.discord.enabled = true;
-                config.gateway.enable_platform("discord");
-                config.gateway.discord.home_channel = channel.clone();
-            }
-            "slack" => {
-                config.gateway.slack.enabled = true;
-                config.gateway.enable_platform("slack");
-                config.gateway.slack.home_channel = channel.clone();
-            }
-            _ => {
-                return "Unsupported platform. Use one of: telegram, discord, slack".into();
-            }
-        }
-
-        match config.save() {
-            Ok(()) => match channel {
-                Some(value) => format!("Home channel for {platform} set to {value}."),
-                None => format!("Home channel for {platform} cleared."),
-            },
-            Err(error) => format!("Failed to save home channel for {platform}: {error}"),
-        }
+    async fn handle_sethome_command(&self, _msg: &IncomingMessage) -> String {
+        "Home channel configuration is not supported for the current platform set.\n\
+        Available platforms: dingtalk, feishu, wecom, weixin, email."
+            .into()
     }
 
     async fn handle_insights_command(&self, msg: &IncomingMessage, origin_chat_id: &str) -> String {

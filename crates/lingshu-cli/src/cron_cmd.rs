@@ -931,8 +931,6 @@ pub fn cron_help_md() -> String {
      | `signal` | Signal home channel | `SIGNAL_HOME_CHANNEL` env |\n\
      | `email` | Email address | `EMAIL_HOME_CHANNEL` env |\n\
      | `sms` | SMS number | `SMS_HOME_CHANNEL` env |\n\
-     | `matrix` | Matrix home channel | `MATRIX_HOME_CHANNEL` env |\n\
-     | `mattermost` | Mattermost home channel | `MATTERMOST_HOME_CHANNEL` env |\n\
      | `telegram:-100123456` | Specific Telegram chat | — |\n\
      | `discord:987654321` | Specific Discord channel | — |\n\
      \n\
@@ -1251,8 +1249,6 @@ fn deliver_icon(deliver: &str) -> &'static str {
         "signal" => "🔒",
         "email" => "📧",
         "sms" => "📟",
-        "matrix" => "🔵",
-        "mattermost" => "🔵",
         "dingtalk" => "🔔",
         "homeassistant" => "🏠",
         _ => "✉",

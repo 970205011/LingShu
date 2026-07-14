@@ -307,15 +307,7 @@ pub fn analyze_platform_security(
     pairing_store: Option<&PairingStore>,
 ) -> PlatformSecurityPosture {
     let prefix = match platform_id {
-        "telegram" => "TELEGRAM",
-        "discord" => "DISCORD",
-        "slack" => "SLACK",
-        "whatsapp" => "WHATSAPP",
-        "signal" => "SIGNAL",
         "email" => "EMAIL",
-        "sms" => "SMS",
-        "matrix" => "MATRIX",
-        "mattermost" => "MATTERMOST",
         "dingtalk" => "DINGTALK",
         "feishu" => "FEISHU",
         "wecom" => "WECOM",
@@ -524,16 +516,6 @@ pub fn validate_user_id_format(platform_id: &str, user_id: &str) -> Option<Strin
             if !trimmed.starts_with('+') || !trimmed[1..].chars().all(|c| c.is_ascii_digit()) {
                 Some(format!(
                     "Use E.164 phone format (e.g., +15551234567), got: {trimmed}"
-                ))
-            } else {
-                None
-            }
-        }
-        "matrix" => {
-            // Matrix user IDs: @user:server
-            if !trimmed.starts_with('@') || !trimmed.contains(':') {
-                Some(format!(
-                    "Matrix user IDs use @user:server format (e.g., @bot:matrix.org), got: {trimmed}"
                 ))
             } else {
                 None
@@ -902,11 +884,7 @@ mod tests {
         assert!(validate_user_id_format("signal", "5551234567").is_some());
     }
 
-    #[test]
-    fn validate_matrix_mxid() {
-        assert!(validate_user_id_format("matrix", "@bot:matrix.org").is_none());
-        assert!(validate_user_id_format("matrix", "bot").is_some());
-    }
+
 
     #[test]
     fn validate_discord_snowflake() {

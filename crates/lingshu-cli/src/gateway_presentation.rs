@@ -16,64 +16,10 @@ struct DeliveryProfile {
 }
 
 pub fn render_gateway_home_channel_summary(config: &AppConfig) -> String {
-    let entries = [
-        (
-            "telegram",
-            config.gateway.platform_enabled("telegram") || config.gateway.telegram.enabled,
-            lingshu_core::resolve_gateway_home_channel(
-                &config.gateway,
-                lingshu_types::Platform::Telegram,
-            ),
-        ),
-        (
-            "discord",
-            config.gateway.platform_enabled("discord") || config.gateway.discord.enabled,
-            lingshu_core::resolve_gateway_home_channel(
-                &config.gateway,
-                lingshu_types::Platform::Discord,
-            ),
-        ),
-        (
-            "slack",
-            config.gateway.platform_enabled("slack") || config.gateway.slack.enabled,
-            lingshu_core::resolve_gateway_home_channel(
-                &config.gateway,
-                lingshu_types::Platform::Slack,
-            ),
-        ),
-        (
-            "whatsapp",
-            config.gateway.platform_enabled("whatsapp") || config.gateway.whatsapp.enabled,
-            lingshu_core::resolve_gateway_home_channel(
-                &config.gateway,
-                lingshu_types::Platform::Whatsapp,
-            ),
-        ),
-        (
-            "signal",
-            config.gateway.platform_enabled("signal") || config.gateway.signal.enabled,
-            lingshu_core::resolve_gateway_home_channel(
-                &config.gateway,
-                lingshu_types::Platform::Signal,
-            ),
-        ),
-        (
-            "matrix",
-            config.gateway.platform_enabled("matrix"),
-            lingshu_core::resolve_gateway_home_channel(
-                &config.gateway,
-                lingshu_types::Platform::Matrix,
-            ),
-        ),
-    ];
-
     let mut lines = Vec::new();
-    for (platform, enabled, home_channel) in entries {
-        if enabled || home_channel.is_some() {
-            lines.push(format!(
-                "  {platform:<9} {}",
-                home_channel.as_deref().unwrap_or("(not set)")
-            ));
+    for (platform, channel) in &config.gateway.home_channels {
+        if config.gateway.platform_enabled(platform) {
+            lines.push(format!("  {platform:<9} {}", channel));
         }
     }
 
@@ -344,18 +290,6 @@ fn delivery_profile(platform_id: &str) -> DeliveryProfile {
             attachments: "text only",
             routing: "phone numbers",
             max_chars: 1600,
-        },
-        "matrix" => DeliveryProfile {
-            experience: "final-message delivery",
-            attachments: "images and files",
-            routing: "rooms and threads",
-            max_chars: 4000,
-        },
-        "mattermost" => DeliveryProfile {
-            experience: "final-message delivery",
-            attachments: "images and files",
-            routing: "channels and DMs",
-            max_chars: 4000,
         },
         "dingtalk" => DeliveryProfile {
             experience: "final-message delivery",

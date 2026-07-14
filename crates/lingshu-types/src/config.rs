@@ -89,6 +89,36 @@ impl std::fmt::Display for Platform {
     }
 }
 
+impl std::str::FromStr for Platform {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "cli" => Ok(Platform::Cli),
+            "telegram" => Ok(Platform::Telegram),
+            "discord" => Ok(Platform::Discord),
+            "slack" => Ok(Platform::Slack),
+            "whatsapp" => Ok(Platform::Whatsapp),
+            "feishu" => Ok(Platform::Feishu),
+            "wecom" => Ok(Platform::Wecom),
+            "signal" => Ok(Platform::Signal),
+            "email" => Ok(Platform::Email),
+            "matrix" => Ok(Platform::Matrix),
+            "mattermost" => Ok(Platform::Mattermost),
+            "dingtalk" => Ok(Platform::DingTalk),
+            "sms" => Ok(Platform::Sms),
+            "webhook" => Ok(Platform::Webhook),
+            "api" | "api_server" => Ok(Platform::Api),
+            "homeassistant" | "home_assistant" => Ok(Platform::HomeAssistant),
+            "acp" => Ok(Platform::Acp),
+            "bluebubbles" => Ok(Platform::BlueBubbles),
+            "weixin" => Ok(Platform::Weixin),
+            "cron" => Ok(Platform::Cron),
+            other => Err(format!("Unknown platform: {}", other)),
+        }
+    }
+}
+
 /// Origin chat metadata for gateway-backed sessions.
 ///
 /// WHY a named struct: `(String, String)` obscures which value is the platform

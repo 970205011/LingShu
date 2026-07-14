@@ -114,8 +114,6 @@ pub(crate) fn supports_allowlist(platform_id: &str) -> bool {
             | "signal"
             | "whatsapp"
             | "sms"
-            | "matrix"
-            | "mattermost"
             | "dingtalk"
             | "homeassistant"
             | "feishu"

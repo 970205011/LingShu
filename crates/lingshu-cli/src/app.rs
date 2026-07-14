@@ -10090,56 +10090,12 @@ impl App {
 
     fn save_gateway_primary_field(&mut self, field: &str, value: &str) -> bool {
         let clear = value.is_empty() || value.eq_ignore_ascii_case("clear");
-        let result: Result<(), String> = match field {
-            "SIGNAL_HTTP_URL" => {
-                let mut config = self.load_runtime_config();
-                config.gateway.signal.http_url = (!clear).then_some(value.to_string());
-                config.save().map_err(|error| error.to_string())
-            }
-            "SIGNAL_ACCOUNT" => {
-                let mut config = self.load_runtime_config();
-                config.gateway.signal.account = (!clear).then_some(value.to_string());
-                config.save().map_err(|error| error.to_string())
-            }
-            "WHATSAPP_MODE" => {
-                let normalized = if clear {
-                    "self-chat".to_string()
-                } else {
-                    value.trim().to_ascii_lowercase()
-                };
-                if normalized != "bot" && normalized != "self-chat" {
-                    self.push_output(
-                        "WhatsApp mode must be `bot` or `self-chat`.",
-                        OutputRole::Error,
-                    );
-                    return false;
-                }
-                let mut config = self.load_runtime_config();
-                config.gateway.whatsapp.mode = normalized.clone();
-                match config.save() {
-                    Ok(()) => {
-                        self.push_output(
-                            format!("WhatsApp mode set to: {}", config.gateway.whatsapp.mode),
-                            OutputRole::System,
-                        );
-                        return true;
-                    }
-                    Err(error) => {
-                        self.push_output(
-                            format!("Failed to save WhatsApp mode: {error}"),
-                            OutputRole::Error,
-                        );
-                        return false;
-                    }
-                }
-            }
-            key => if clear {
-                crate::gateway_setup::remove_env_key(key)
-            } else {
-                crate::gateway_setup::save_env_key(key, value)
-            }
-            .map_err(|error| error.to_string()),
-        };
+        let result: Result<(), String> = if clear {
+            crate::gateway_setup::remove_env_key(field)
+        } else {
+            crate::gateway_setup::save_env_key(field, value)
+        }
+        .map_err(|error| error.to_string());
 
         match result {
             Ok(()) => {
@@ -11076,18 +11032,14 @@ impl App {
     fn plugin_toggle_platforms(&self) -> Vec<String> {
         vec![
             "cli".into(),
-            "telegram".into(),
-            "discord".into(),
-            "slack".into(),
-            "matrix".into(),
-            "whatsapp".into(),
-            "signal".into(),
-            "mattermost".into(),
             "dingtalk".into(),
             "homeassistant".into(),
             "email".into(),
             "webhook".into(),
             "api_server".into(),
+            "feishu".into(),
+            "wecom".into(),
+            "weixin".into(),
         ]
     }
 
@@ -16174,24 +16126,10 @@ impl App {
         };
 
         let mut config = self.load_runtime_config();
-        let enabled_now = match platform_id {
-            "telegram" => config
-                .gateway
-                .platform_requested(platform_id, config.gateway.telegram.enabled),
-            "discord" => config
-                .gateway
-                .platform_requested(platform_id, config.gateway.discord.enabled),
-            "slack" => config
-                .gateway
-                .platform_requested(platform_id, config.gateway.slack.enabled),
-            "signal" => config
-                .gateway
-                .platform_requested(platform_id, config.gateway.signal.enabled),
-            "whatsapp" => config
-                .gateway
-                .platform_requested(platform_id, config.gateway.whatsapp.enabled),
-            "webhook" => config.gateway.webhook_enabled,
-            _ => config.gateway.platform_enabled(platform_id),
+        let enabled_now = if platform_id == "webhook" {
+            config.gateway.webhook_enabled
+        } else {
+            config.gateway.platform_enabled(platform_id)
         };
 
         if platform_id == "webhook" {
@@ -16201,14 +16139,6 @@ impl App {
                 config.gateway.enable_platform(platform_id);
             } else {
                 config.gateway.disable_platform(platform_id);
-            }
-            match platform_id {
-                "telegram" => config.gateway.telegram.enabled = !enabled_now,
-                "discord" => config.gateway.discord.enabled = !enabled_now,
-                "slack" => config.gateway.slack.enabled = !enabled_now,
-                "signal" => config.gateway.signal.enabled = !enabled_now,
-                "whatsapp" => config.gateway.whatsapp.enabled = !enabled_now,
-                _ => {}
             }
         }
 
@@ -16257,12 +16187,12 @@ impl App {
         }
 
         let config = self.load_runtime_config();
-        let current = match entry.diagnostic.id {
-            "telegram" => config.gateway.telegram.home_channel.unwrap_or_default(),
-            "discord" => config.gateway.discord.home_channel.unwrap_or_default(),
-            "slack" => config.gateway.slack.home_channel.unwrap_or_default(),
-            _ => String::new(),
-        };
+        let current = config
+            .gateway
+            .home_channels
+            .get(entry.diagnostic.id)
+            .cloned()
+            .unwrap_or_default();
         self.open_value_capture(
             format!("{} Home Channel", entry.diagnostic.name),
             "Set the proactive delivery target. Use `clear` to remove it.",
@@ -16289,18 +16219,11 @@ impl App {
         }
 
         let config = self.load_runtime_config();
-        let current = match entry.diagnostic.id {
-            "telegram" => config.gateway.telegram.allowed_users.join(","),
-            "discord" => config.gateway.discord.allowed_users.join(","),
-            "slack" => config.gateway.slack.allowed_users.join(","),
-            "signal" => config.gateway.signal.allowed_users.join(","),
-            "whatsapp" => config.gateway.whatsapp.allowed_users.join(","),
-            _ => crate::gateway_setup::read_env_key(&format!(
-                "{}_ALLOWED_USERS",
-                entry.diagnostic.id.to_ascii_uppercase()
-            ))
-            .unwrap_or_default(),
-        };
+        let current = crate::gateway_setup::read_env_key(&format!(
+            "{}_ALLOWED_USERS",
+            entry.diagnostic.id.to_ascii_uppercase()
+        ))
+        .unwrap_or_default();
 
         self.open_value_capture(
             format!("{} Allowlist", entry.diagnostic.name),
@@ -16338,79 +16261,6 @@ impl App {
     ) -> Option<(String, String, String, bool, String, ValueCaptureAction)> {
         let config = self.load_runtime_config();
         match entry.diagnostic.id {
-            "telegram" => Some((
-                "Telegram Bot Token".into(),
-                "Paste the bot token. Use `clear` to remove it.".into(),
-                "123456:ABCDEF...".into(),
-                true,
-                String::new(),
-                ValueCaptureAction::PrimaryField("TELEGRAM_BOT_TOKEN".into()),
-            )),
-            "discord" => Some((
-                "Discord Bot Token".into(),
-                "Paste the bot token. Use `clear` to remove it.".into(),
-                "discord bot token".into(),
-                true,
-                String::new(),
-                ValueCaptureAction::PrimaryField("DISCORD_BOT_TOKEN".into()),
-            )),
-            "slack" => {
-                let key = if entry
-                    .diagnostic
-                    .missing_required
-                    .contains(&"SLACK_APP_TOKEN")
-                    && !entry
-                        .diagnostic
-                        .missing_required
-                        .contains(&"SLACK_BOT_TOKEN")
-                {
-                    "SLACK_APP_TOKEN"
-                } else {
-                    "SLACK_BOT_TOKEN"
-                };
-                Some((
-                    format!("Slack {}", key.strip_prefix("SLACK_").unwrap_or(key)),
-                    "Paste the token. Use `clear` to remove it.".into(),
-                    key.to_ascii_lowercase(),
-                    true,
-                    String::new(),
-                    ValueCaptureAction::PrimaryField(key.into()),
-                ))
-            }
-            "signal" => {
-                let missing_url = entry
-                    .diagnostic
-                    .missing_required
-                    .contains(&"SIGNAL_HTTP_URL");
-                if missing_url || config.gateway.signal.http_url.is_none() {
-                    Some((
-                        "Signal Daemon URL".into(),
-                        "Set the signal-cli HTTP endpoint. Use `clear` to remove it.".into(),
-                        "http://127.0.0.1:8081".into(),
-                        false,
-                        config.gateway.signal.http_url.unwrap_or_default(),
-                        ValueCaptureAction::PrimaryField("SIGNAL_HTTP_URL".into()),
-                    ))
-                } else {
-                    Some((
-                        "Signal Account".into(),
-                        "Set the registered Signal account number. Use `clear` to remove it."
-                            .into(),
-                        "+15551234567".into(),
-                        false,
-                        config.gateway.signal.account.unwrap_or_default(),
-                        ValueCaptureAction::PrimaryField("SIGNAL_ACCOUNT".into()),
-                    ))
-                }
-            }
-            "whatsapp" => Some((
-                "WhatsApp Mode".into(),
-                "Set `bot` or `self-chat`. Use `clear` to reset to self-chat.".into(),
-                "bot or self-chat".into(),
-                false,
-                config.gateway.whatsapp.mode,
-                ValueCaptureAction::PrimaryField("WHATSAPP_MODE".into()),
-            )),
             "webhook" => None,
             other => {
                 let def = crate::gateway_catalog::find_platform(other)?;
@@ -19664,15 +19514,13 @@ description = "Demo plugin tool"
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
             std::env::set_var("LINGSHU_HOME", dir.path());
-            std::env::set_var("TELEGRAM_BOT_TOKEN", "telegram-token");
-            std::env::set_var("DISCORD_BOT_TOKEN", "discord-token");
+            std::env::set_var("FEISHU_APP_ID", "feishu-app-id");
+            std::env::set_var("FEISHU_APP_SECRET", "feishu-app-secret");
         }
 
         let mut config = lingshu_core::AppConfig::default();
-        config.gateway.enable_platform("telegram");
-        config.gateway.telegram.home_channel = Some("ops-room".into());
-        config.gateway.whatsapp.enabled = true;
-        config.gateway.whatsapp.session_path = Some(dir.path().join("whatsapp-session"));
+        config.gateway.enable_platform("feishu");
+        config.gateway.home_channels.insert("feishu".into(), "ops-room".into());
 
         let diagnostics = collect_platform_diagnostics(&config);
         let panel = crate::gateway_presentation::render_gateway_platforms_panel(
@@ -19685,36 +19533,29 @@ description = "Demo plugin tool"
                 log_path: dir.path().join("logs").join("gateway.log"),
             }),
             &[(
-                "telegram".into(),
+                "feishu".into(),
                 "XKGH5N7P".into(),
                 "123456".into(),
                 "alice".into(),
                 12,
             )],
-            &[("telegram".into(), "123456".into(), "alice".into())],
+            &[("feishu".into(), "123456".into(), "alice".into())],
         );
 
         assert!(panel.contains("Runtime"));
         assert!(panel.contains("Process: running (pid 42)"));
         assert!(panel.contains("Gateway homes:"));
-        assert!(panel.contains("telegram  ops-room"));
+        assert!(panel.contains("feishu  ops-room"));
         assert!(panel.contains("Pairing"));
         assert!(panel.contains("Pending DM approvals: 1"));
         assert!(panel.contains("Ready now"));
-        assert!(panel.contains("Telegram"));
+        assert!(panel.contains("Feishu"));
         assert!(panel.contains("live edits + typing keepalive"));
-        assert!(panel.contains("Needs attention"));
-        assert!(panel.contains("WhatsApp"));
-        assert!(panel.contains("QR pairing"));
-        assert!(panel.contains("Ready to enable"));
-        assert!(panel.contains("Discord"));
-        assert!(panel.contains("Not configured yet"));
-        assert!(panel.contains("lingshu gateway configure"));
 
         unsafe {
             std::env::remove_var("LINGSHU_HOME");
-            std::env::remove_var("TELEGRAM_BOT_TOKEN");
-            std::env::remove_var("DISCORD_BOT_TOKEN");
+            std::env::remove_var("FEISHU_APP_ID");
+            std::env::remove_var("FEISHU_APP_SECRET");
         }
     }
 
@@ -19725,7 +19566,6 @@ description = "Demo plugin tool"
         let dir = tempfile::tempdir().expect("tempdir");
         unsafe {
             std::env::set_var("LINGSHU_HOME", dir.path());
-            std::env::set_var("TELEGRAM_BOT_TOKEN", "telegram-token");
         }
 
         let mut app = App::new();
@@ -19736,16 +19576,10 @@ description = "Demo plugin tool"
             .gateway_browser
             .current()
             .expect("selected gateway entry");
-        assert!(current.detail_view.contains("Enter  primary setup field"));
-        assert!(
-            current
-                .detail_view
-                .contains("Space  enable or disable this platform")
-        );
+        assert!(current.detail_view.contains("Space  enable or disable this platform"));
 
         unsafe {
             std::env::remove_var("LINGSHU_HOME");
-            std::env::remove_var("TELEGRAM_BOT_TOKEN");
         }
     }
 

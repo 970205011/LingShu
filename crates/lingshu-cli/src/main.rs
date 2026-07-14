@@ -96,7 +96,6 @@ mod web_command;
 mod web_setup;
 mod web_setup_tui;
 mod webhook_cmd;
-mod whatsapp_cmd;
 mod worktree;
 
 use std::path::PathBuf;
@@ -777,10 +776,6 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         Command::Update { check, no_snapshot } => {
             let config = lingshu_core::AppConfig::load()?;
             update::run_update_command(&config, check, no_snapshot, &mut std::io::stdout()).await?;
-        }
-
-        Command::Whatsapp => {
-            whatsapp_cmd::run(args)?;
         }
 
         Command::Auth { command } => {
@@ -2200,12 +2195,6 @@ fn set_config_value(
         "gateway.port" => config.gateway.port = value.parse()?,
         "gateway.webhook_enabled" => config.gateway.webhook_enabled = parse_bool(value)?,
         "gateway.enabled_platforms" => config.gateway.enabled_platforms = parse_csv(value),
-        "gateway.whatsapp.enabled" => config.gateway.whatsapp.enabled = parse_bool(value)?,
-        "gateway.whatsapp.mode" => config.gateway.whatsapp.mode = value.to_string(),
-        "gateway.whatsapp.allowed_users" => {
-            config.gateway.whatsapp.allowed_users = parse_csv(value)
-        }
-        "gateway.whatsapp.bridge_port" => config.gateway.whatsapp.bridge_port = value.parse()?,
         "tools.enabled_toolsets" => config.tools.enabled_toolsets = Some(parse_csv(value)),
         "tools.disabled_toolsets" => config.tools.disabled_toolsets = Some(parse_csv(value)),
         _ => anyhow::bail!("unsupported config key '{}'", key),

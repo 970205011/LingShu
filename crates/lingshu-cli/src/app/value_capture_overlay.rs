@@ -146,26 +146,6 @@ impl App {
                 let mut config = self.load_runtime_config();
                 let env_key = format!("{}_ALLOWED_USERS", platform.to_ascii_uppercase());
                 let save_result: Result<(), String> = match platform.as_str() {
-                    "telegram" => {
-                        config.gateway.telegram.allowed_users = values.clone();
-                        config.save().map_err(|error| error.to_string())
-                    }
-                    "discord" => {
-                        config.gateway.discord.allowed_users = values.clone();
-                        config.save().map_err(|error| error.to_string())
-                    }
-                    "slack" => {
-                        config.gateway.slack.allowed_users = values.clone();
-                        config.save().map_err(|error| error.to_string())
-                    }
-                    "signal" => {
-                        config.gateway.signal.allowed_users = values.clone();
-                        config.save().map_err(|error| error.to_string())
-                    }
-                    "whatsapp" => {
-                        config.gateway.whatsapp.allowed_users = values.clone();
-                        config.save().map_err(|error| error.to_string())
-                    }
                     _ => if values.is_empty() {
                         crate::gateway_setup::remove_env_key(&env_key)
                     } else {

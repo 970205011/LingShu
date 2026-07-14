@@ -489,33 +489,6 @@ impl AppConfig {
                 gateway.enable_platform(platform);
             }
         };
-        if std::env::var("TELEGRAM_BOT_TOKEN").is_ok()
-            && !self.gateway.platform_disabled("telegram")
-        {
-            self.gateway.telegram.enabled = true;
-            self.gateway.enable_platform("telegram");
-        }
-        if let Ok(val) = std::env::var("TELEGRAM_ALLOWED_USERS") {
-            self.gateway.telegram.allowed_users = parse_csv_env(&val);
-        }
-        if let Ok(val) = std::env::var("TELEGRAM_HOME_CHANNEL") {
-            self.gateway.telegram.home_channel = Some(val);
-        }
-        if std::env::var("DISCORD_BOT_TOKEN").is_ok() && !self.gateway.platform_disabled("discord")
-        {
-            self.gateway.discord.enabled = true;
-            self.gateway.enable_platform("discord");
-        }
-        if let Ok(val) = std::env::var("DISCORD_ALLOWED_USERS") {
-            self.gateway.discord.allowed_users = parse_csv_env(&val);
-        }
-        if let Ok(val) = std::env::var("DISCORD_HOME_CHANNEL") {
-            self.gateway.discord.home_channel = Some(val);
-        }
-        if std::env::var("SLACK_BOT_TOKEN").is_ok() && !self.gateway.platform_disabled("slack") {
-            self.gateway.slack.enabled = true;
-            self.gateway.enable_platform("slack");
-        }
         gateway_enabled_by_env(
             &mut self.gateway,
             "feishu",
@@ -525,73 +498,6 @@ impl AppConfig {
             &mut self.gateway,
             "wecom",
             std::env::var("WECOM_BOT_ID").is_ok() && std::env::var("WECOM_SECRET").is_ok(),
-        );
-        if let Ok(val) = std::env::var("SLACK_ALLOWED_USERS") {
-            self.gateway.slack.allowed_users = parse_csv_env(&val);
-        }
-        if std::env::var("SIGNAL_HTTP_URL").is_ok()
-            && std::env::var("SIGNAL_ACCOUNT").is_ok()
-            && !self.gateway.platform_disabled("signal")
-        {
-            self.gateway.signal.enabled = true;
-            self.gateway.enable_platform("signal");
-        }
-        if let Ok(val) = std::env::var("SIGNAL_HTTP_URL") {
-            self.gateway.signal.http_url = Some(val);
-        }
-        if let Ok(val) = std::env::var("SIGNAL_ACCOUNT") {
-            self.gateway.signal.account = Some(val);
-        }
-        if let Ok(val) = std::env::var("SIGNAL_HOME_CHANNEL") {
-            self.gateway.signal.home_channel = Some(val);
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_ENABLED")
-            && parse_bool_env(&val)
-            && !self.gateway.platform_disabled("whatsapp")
-        {
-            self.gateway.whatsapp.enabled = true;
-            self.gateway.enable_platform("whatsapp");
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_MODE") {
-            self.gateway.whatsapp.mode = val;
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_ALLOWED_USERS") {
-            self.gateway.whatsapp.allowed_users = parse_csv_env(&val);
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_HOME_CHANNEL") {
-            self.gateway.whatsapp.home_channel = Some(val);
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_BRIDGE_PORT")
-            && let Ok(port) = val.parse()
-        {
-            self.gateway.whatsapp.bridge_port = port;
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_BRIDGE_URL") {
-            self.gateway.whatsapp.bridge_url = Some(val);
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_SESSION_PATH") {
-            self.gateway.whatsapp.session_path = Some(PathBuf::from(val));
-        }
-        if let Ok(val) = std::env::var("WHATSAPP_REPLY_PREFIX") {
-            self.gateway.whatsapp.reply_prefix = Some(val);
-        }
-        gateway_enabled_by_env(
-            &mut self.gateway,
-            "sms",
-            std::env::var("TWILIO_ACCOUNT_SID").is_ok()
-                && std::env::var("TWILIO_AUTH_TOKEN").is_ok()
-                && std::env::var("TWILIO_PHONE_NUMBER").is_ok(),
-        );
-        gateway_enabled_by_env(
-            &mut self.gateway,
-            "matrix",
-            std::env::var("MATRIX_HOMESERVER").is_ok()
-                && std::env::var("MATRIX_ACCESS_TOKEN").is_ok(),
-        );
-        gateway_enabled_by_env(
-            &mut self.gateway,
-            "mattermost",
-            std::env::var("MATTERMOST_URL").is_ok() && std::env::var("MATTERMOST_TOKEN").is_ok(),
         );
         gateway_enabled_by_env(
             &mut self.gateway,
@@ -1268,11 +1174,8 @@ pub struct GatewayConfig {
     pub group_policy: GroupPolicy,
     /// Behavior when an unauthorized user sends a direct message.
     pub unauthorized_dm_behavior: UnauthorizedDmBehavior,
-    pub telegram: TelegramGatewayConfig,
-    pub discord: DiscordGatewayConfig,
-    pub slack: SlackGatewayConfig,
-    pub signal: SignalGatewayConfig,
-    pub whatsapp: WhatsAppGatewayConfig,
+    /// Generic home channel configuration for all platforms.
+    pub home_channels: std::collections::HashMap<String, String>,
 }
 
 impl Default for GatewayConfig {
@@ -1286,11 +1189,7 @@ impl Default for GatewayConfig {
             session_timeout_minutes: 30,
             group_policy: GroupPolicy::default(),
             unauthorized_dm_behavior: UnauthorizedDmBehavior::default(),
-            telegram: TelegramGatewayConfig::default(),
-            discord: DiscordGatewayConfig::default(),
-            slack: SlackGatewayConfig::default(),
-            signal: SignalGatewayConfig::default(),
-            whatsapp: WhatsAppGatewayConfig::default(),
+            home_channels: std::collections::HashMap::new(),
         }
     }
 }
@@ -1338,102 +1237,6 @@ impl GatewayConfig {
             self.disabled_platforms.push(platform.to_ascii_lowercase());
         }
     }
-}
-
-// ─── Per-platform gateway configs ─────────────────────────────────────
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(default)]
-pub struct TelegramGatewayConfig {
-    pub enabled: bool,
-    /// Token from @BotFather (resolved at runtime from env if empty).
-    pub token_env: String,
-    pub allowed_users: Vec<String>,
-    pub home_channel: Option<String>,
-}
-
-impl Default for TelegramGatewayConfig {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            token_env: "TELEGRAM_BOT_TOKEN".into(),
-            allowed_users: Vec::new(),
-            home_channel: None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(default)]
-pub struct DiscordGatewayConfig {
-    pub enabled: bool,
-    /// Token from Discord Developer Portal (resolved at runtime from env if empty).
-    pub token_env: String,
-    pub allowed_users: Vec<String>,
-    pub home_channel: Option<String>,
-}
-
-impl Default for DiscordGatewayConfig {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            token_env: "DISCORD_BOT_TOKEN".into(),
-            allowed_users: Vec::new(),
-            home_channel: None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(default)]
-pub struct SlackGatewayConfig {
-    pub enabled: bool,
-    /// Bot token (xoxb-...) — env var name.
-    pub bot_token_env: String,
-    /// App-level token (xapp-...) for Socket Mode — env var name.
-    pub app_token_env: String,
-    pub allowed_users: Vec<String>,
-    pub home_channel: Option<String>,
-}
-
-impl Default for SlackGatewayConfig {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            bot_token_env: "SLACK_BOT_TOKEN".into(),
-            app_token_env: "SLACK_APP_TOKEN".into(),
-            allowed_users: Vec::new(),
-            home_channel: None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize, Default)]
-#[serde(default)]
-pub struct SignalGatewayConfig {
-    pub enabled: bool,
-    /// URL of the signal-cli HTTP daemon.
-    pub http_url: Option<String>,
-    /// Phone number registered with signal-cli.
-    pub account: Option<String>,
-    pub allowed_users: Vec<String>,
-    pub home_channel: Option<String>,
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(default)]
-pub struct WhatsAppGatewayConfig {
-    pub enabled: bool,
-    pub bridge_port: u16,
-    pub bridge_url: Option<String>,
-    pub bridge_dir: Option<PathBuf>,
-    pub bridge_script: Option<PathBuf>,
-    pub session_path: Option<PathBuf>,
-    pub mode: String,
-    pub allowed_users: Vec<String>,
-    pub reply_prefix: Option<String>,
-    pub install_dependencies: bool,
-    pub home_channel: Option<String>,
 }
 
 /// Configuration for `lingshu proxy` — local OpenAI-compatible inference bridge.
@@ -1535,24 +1338,6 @@ impl ProxyConfig {
         self.token_path
             .clone()
             .unwrap_or_else(|| lingshu_home().join("proxy-token"))
-    }
-}
-
-impl Default for WhatsAppGatewayConfig {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            bridge_port: 3000,
-            bridge_url: None,
-            bridge_dir: None,
-            bridge_script: None,
-            session_path: None,
-            mode: "self-chat".into(),
-            allowed_users: Vec::new(),
-            reply_prefix: Some("\u{2695} *Lingshu Agent*\n------------\n".into()),
-            install_dependencies: true,
-            home_channel: None,
-        }
     }
 }
 
@@ -3229,23 +3014,6 @@ tools:
         gateway.enable_platform("whatsapp");
         gateway.enable_platform("WhatsApp");
         assert_eq!(gateway.enabled_platforms, vec!["whatsapp"]);
-    }
-
-    #[test]
-    fn gateway_platform_disable_overrides_env_activation() {
-        unsafe {
-            std::env::set_var("MATRIX_HOMESERVER", "https://matrix.example");
-            std::env::set_var("MATRIX_ACCESS_TOKEN", "token");
-        }
-        let mut cfg = AppConfig::default();
-        cfg.gateway.disable_platform("matrix");
-        cfg.apply_env_overrides();
-        assert!(cfg.gateway.platform_disabled("matrix"));
-        assert!(!cfg.gateway.platform_enabled("matrix"));
-        unsafe {
-            std::env::remove_var("MATRIX_HOMESERVER");
-            std::env::remove_var("MATRIX_ACCESS_TOKEN");
-        }
     }
 
     #[test]

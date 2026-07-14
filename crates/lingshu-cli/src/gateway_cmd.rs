@@ -110,84 +110,6 @@ fn build_outbound_platform_adapters(
 ) -> anyhow::Result<Vec<Arc<dyn PlatformAdapter>>> {
     let mut adapters: Vec<Arc<dyn PlatformAdapter>> = Vec::new();
 
-    let discord_requested = config
-        .gateway
-        .platform_requested("discord", config.gateway.discord.enabled);
-    {
-        let disc = &config.gateway.discord;
-        let maybe_token = std::env::var(&disc.token_env).ok();
-        match maybe_token {
-            Some(token) if disc.enabled || discord_requested => {
-                adapters.push(Arc::new(
-                    lingshu_gateway::discord::DiscordAdapter::from_token(
-                        token,
-                        disc.allowed_users.clone(),
-                    )?,
-                ));
-            }
-            _ if discord_requested => {
-                tracing::warn!(
-                    token_env = %disc.token_env,
-                    "Discord enabled but token not found — run `lingshu gateway configure`"
-                );
-            }
-            _ => {}
-        }
-    }
-
-    let telegram_requested = config
-        .gateway
-        .platform_requested("telegram", config.gateway.telegram.enabled);
-    {
-        let tg = &config.gateway.telegram;
-        let maybe_token = std::env::var(&tg.token_env).ok();
-        match maybe_token {
-            Some(token) if tg.enabled || telegram_requested => {
-                adapters.push(Arc::new(
-                    lingshu_gateway::telegram::TelegramAdapter::from_token(
-                        token,
-                        tg.allowed_users.clone(),
-                    )?,
-                ));
-            }
-            _ if telegram_requested => {
-                tracing::warn!(
-                    token_env = %tg.token_env,
-                    "Telegram enabled but token not found — run `lingshu gateway configure`"
-                );
-            }
-            _ => {}
-        }
-    }
-
-    let slack_requested = config
-        .gateway
-        .platform_requested("slack", config.gateway.slack.enabled);
-    {
-        let sl = &config.gateway.slack;
-        let maybe_bot = std::env::var(&sl.bot_token_env).ok();
-        let maybe_app = std::env::var(&sl.app_token_env).ok();
-        match (maybe_bot, maybe_app) {
-            (Some(bot), Some(app)) if sl.enabled || slack_requested => {
-                adapters.push(Arc::new(
-                    lingshu_gateway::slack::SlackAdapter::from_tokens(
-                        bot,
-                        app,
-                        sl.allowed_users.clone(),
-                    )?,
-                ));
-            }
-            _ if slack_requested => {
-                tracing::warn!(
-                    bot_env = %sl.bot_token_env,
-                    app_env = %sl.app_token_env,
-                    "Slack enabled but tokens not found — run `lingshu gateway configure`"
-                );
-            }
-            _ => {}
-        }
-    }
-
     if config.gateway.platform_enabled("feishu") {
         match lingshu_gateway::feishu::FeishuAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
@@ -199,76 +121,6 @@ fn build_outbound_platform_adapters(
         match lingshu_gateway::wecom::WeComAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("WeCom requested but configuration is incomplete"),
-        }
-    }
-
-    let signal_requested = config
-        .gateway
-        .platform_requested("signal", config.gateway.signal.enabled);
-    {
-        let sig = &config.gateway.signal;
-        match (&sig.http_url, &sig.account) {
-            (Some(url), Some(account)) if sig.enabled || signal_requested => {
-                if let Err(e) = ensure_signal_cli_daemon(url, account) {
-                    tracing::warn!(error = %e, "Could not auto-start signal-cli daemon — continuing anyway");
-                }
-                adapters.push(Arc::new(
-                    lingshu_gateway::signal::SignalAdapter::from_config(
-                        url.clone(),
-                        account.clone(),
-                        sig.allowed_users.clone(),
-                    )?,
-                ));
-            }
-            _ if lingshu_gateway::signal::SignalAdapter::is_available() => {
-                adapters.push(Arc::new(lingshu_gateway::signal::SignalAdapter::new()?));
-            }
-            _ if signal_requested => {
-                tracing::warn!(
-                    "Signal enabled but http_url / account not configured — \
-                     run `lingshu gateway configure` to set them up"
-                );
-            }
-            _ => {}
-        }
-    }
-
-    if config
-        .gateway
-        .platform_requested("whatsapp", config.gateway.whatsapp.enabled)
-    {
-        let wa_cfg =
-            lingshu_gateway::whatsapp::WhatsappAdapterConfig::from(&config.gateway.whatsapp);
-        if lingshu_gateway::whatsapp::WhatsAppAdapter::is_available(&wa_cfg) {
-            adapters.push(Arc::new(lingshu_gateway::whatsapp::WhatsAppAdapter::new(
-                wa_cfg,
-            )?));
-        } else {
-            tracing::warn!("WhatsApp enabled but bridge assets or Node.js are unavailable");
-        }
-    }
-
-    let sms_requested = config.gateway.platform_enabled("sms");
-    if sms_requested {
-        match lingshu_gateway::sms::SmsAdapter::from_env() {
-            Some(adapter) => adapters.push(Arc::new(adapter)),
-            None => tracing::warn!("SMS requested but configuration is incomplete"),
-        }
-    }
-
-    let matrix_requested = config.gateway.platform_enabled("matrix");
-    if matrix_requested {
-        match lingshu_gateway::matrix::MatrixAdapter::from_env() {
-            Some(adapter) => adapters.push(Arc::new(adapter)),
-            None => tracing::warn!("Matrix requested but configuration is incomplete"),
-        }
-    }
-
-    let mattermost_requested = config.gateway.platform_enabled("mattermost");
-    if mattermost_requested {
-        match lingshu_gateway::mattermost::MattermostAdapter::from_env() {
-            Some(adapter) => adapters.push(Arc::new(adapter)),
-            None => tracing::warn!("Mattermost requested but configuration is incomplete"),
         }
     }
 
@@ -293,13 +145,6 @@ fn build_outbound_platform_adapters(
         match lingshu_gateway::email::EmailAdapter::from_env() {
             Some(adapter) => adapters.push(Arc::new(adapter)),
             None => tracing::warn!("Email requested but configuration is incomplete or invalid"),
-        }
-    }
-
-    if config.gateway.platform_enabled("bluebubbles") {
-        match lingshu_gateway::bluebubbles::BlueBubblesAdapter::from_env() {
-            Some(adapter) => adapters.push(Arc::new(adapter)),
-            None => tracing::warn!("BlueBubbles requested but configuration is incomplete"),
         }
     }
 
@@ -624,11 +469,6 @@ fn status_report(args: &CliArgs) -> anyhow::Result<String> {
             &status.log_path.display().to_string(),
         );
 
-        if let Some(signal_url) = &rt.signal_http_url {
-            let signal_ok = check_http_health(&format!("{}/api/v1/check", signal_url));
-            append_check_line(&mut report, "signal_daemon", signal_ok, signal_url);
-        }
-
         let alerts = recent_log_alerts(&status.log_path, 3);
         if !alerts.is_empty() {
             writeln!(&mut report).ok();
@@ -680,7 +520,6 @@ struct GatewayRuntimeSnapshot {
     base_url: String,
     enabled_platforms: Vec<String>,
     attention_items: Vec<String>,
-    signal_http_url: Option<String>,
 }
 
 fn load_gateway_runtime_snapshot(args: &CliArgs) -> Option<GatewayRuntimeSnapshot> {
@@ -931,68 +770,11 @@ fn diagnose_report(args: &CliArgs) -> anyhow::Result<String> {
 /// WHY separate function: keeps `diagnose_report` stable (Open/Closed) while
 /// allowing platform-specific probe logic to grow independently.
 fn platform_runtime_probe(
-    diag: &crate::gateway_catalog::PlatformDiagnostic,
-    config: &lingshu_core::AppConfig,
-    detail: &mut String,
-    issues: &mut Vec<(String, String)>,
+    _diag: &crate::gateway_catalog::PlatformDiagnostic,
+    _config: &lingshu_core::AppConfig,
+    _detail: &mut String,
+    _issues: &mut Vec<(String, String)>,
 ) {
-    match diag.id {
-        "whatsapp" if diag.active => {
-            let wa = &config.gateway.whatsapp;
-            let wa_cfg = lingshu_gateway::whatsapp::WhatsappAdapterConfig::from(wa);
-            let bridge_ok = check_http_health(&wa_cfg.health_url());
-            match bridge_ok {
-                Some(true) => detail.push_str(" · bridge connected"),
-                Some(false) => {
-                    detail.push_str(" · bridge not responding");
-                    issues.push((
-                        format!("WhatsApp bridge not responding at {}", wa_cfg.health_url()),
-                        "lingshu gateway restart".to_string(),
-                    ));
-                }
-                None => detail.push_str(" · bridge unreachable"),
-            }
-            // Warn if self-chat is missing a phone number — common config mistake.
-            if wa.mode == "self-chat" && wa.allowed_users.is_empty() {
-                detail.push_str(" · mode: self-chat (any own message accepted)");
-            } else if wa.mode == "self-chat" {
-                detail.push_str(&format!(" · mode: self-chat (+{})", wa.allowed_users[0]));
-            } else {
-                detail.push_str(&format!(
-                    " · mode: bot ({} allowed)",
-                    wa.allowed_users.len()
-                ));
-            }
-        }
-        "whatsapp" if !diag.active && diag.state == PlatformState::NotConfigured => {
-            detail.push_str(" · run: lingshu gateway configure whatsapp");
-        }
-        "whatsapp" if diag.state == PlatformState::Available => {
-            // Available but not enabled — help user enable it.
-            issues.push((
-                "WhatsApp is paired but not enabled in config".to_string(),
-                "lingshu config set gateway.whatsapp.enabled true && lingshu gateway restart"
-                    .to_string(),
-            ));
-        }
-        "slack" if diag.active => {
-            // Slack emits "invalid_auth" in the gateway log — surface it here.
-            let log_ok = gateway_log_path()
-                .map(|p| recent_log_alerts(&p, 20))
-                .unwrap_or_default();
-            let slack_auth_err = log_ok
-                .iter()
-                .any(|a| a.contains("Slack") && a.contains("invalid_auth"));
-            if slack_auth_err {
-                detail.push_str(" · token rejected by Slack API");
-                issues.push((
-                    "Slack bot token is invalid (invalid_auth)".to_string(),
-                    "lingshu gateway configure slack".to_string(),
-                ));
-            }
-        }
-        _ => {}
-    }
 }
 
 /// Strip the RFC 3339 timestamp prefix and verbose crate path from a tracing log line.
@@ -1058,7 +840,6 @@ fn build_gateway_runtime_snapshot(config: &lingshu_core::AppConfig) -> GatewayRu
             .filter(|diagnostic| diagnostic.state == PlatformState::Incomplete)
             .map(|diagnostic| format!("{}: {}", diagnostic.name, diagnostic.detail))
             .collect(),
-        signal_http_url: gw.signal.http_url.clone(),
     }
 }
 
@@ -1134,12 +915,6 @@ fn print_gateway_failure_guidance(action: GatewayAction, args: &CliArgs, err: &a
 
     if let Some(rt) = load_gateway_runtime_snapshot(args) {
         eprintln!("  4. curl -s {}/health", rt.base_url);
-        if let Some(signal_url) = rt.signal_http_url {
-            eprintln!(
-                "  5. curl -s {}/api/v1/check",
-                signal_url.trim_end_matches('/')
-            );
-        }
     }
 
     match action {
@@ -1250,221 +1025,6 @@ fn process_running(pid: u32) -> bool {
     }
 }
 
-// ── signal-cli daemon auto-start ─────────────────────────────────────────────
-
-/// Check whether signal-cli HTTP daemon is already reachable at `http_url`.
-fn signal_daemon_reachable(http_url: &str) -> bool {
-    let check_url = format!("{}/api/v1/check", http_url.trim_end_matches('/'));
-    std::process::Command::new("curl")
-        .args(["-sf", "--max-time", "2", &check_url])
-        .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
-}
-
-/// Launch `signal-cli daemon --http <bind>` as a detached background process,
-/// writing output to `~/.lingshu/logs/signal-cli.log`.
-///
-/// Does nothing if the daemon is already reachable.
-fn ensure_signal_cli_daemon(http_url: &str, account: &str) -> anyhow::Result<()> {
-    if signal_daemon_reachable(http_url) {
-        tracing::info!("signal-cli daemon already running at {http_url}");
-        return Ok(());
-    }
-
-    // Derive bind address from http_url (strip scheme).
-    let bind = http_url
-        .trim_start_matches("http://")
-        .trim_start_matches("https://");
-
-    // Locate signal-cli binary.
-    let signal_cli = which_signal_cli().ok_or_else(|| {
-        anyhow::anyhow!(
-            "signal-cli not found on PATH. Install it from https://github.com/AsamK/signal-cli"
-        )
-    })?;
-
-    // Build log path.
-    let log_dir = home_dir()?.join("logs");
-    std::fs::create_dir_all(&log_dir).context("failed to create ~/.lingshu/logs directory")?;
-    let log_path = log_dir.join("signal-cli.log");
-    let log_file = OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(&log_path)
-        .with_context(|| format!("failed to open {}", log_path.display()))?;
-
-    let mut cmd = std::process::Command::new(&signal_cli);
-    // Inject a Java 21+ home if available (needed when host JAVA_HOME points to older JDK).
-    if let Some(java_home) = detect_java_home_for_signal() {
-        cmd.env("JAVA_HOME", java_home);
-    }
-    cmd.args(["-a", account, "daemon", "--http", bind]);
-    cmd.stdin(Stdio::null());
-    cmd.stdout(log_file.try_clone()?);
-    cmd.stderr(log_file);
-
-    let child = cmd.spawn().context("failed to spawn signal-cli daemon")?;
-
-    // Write PID so we can stop it later.
-    let pid_path = home_dir()?.join("signal-cli.pid");
-    std::fs::write(&pid_path, child.id().to_string()).context("failed to write signal-cli.pid")?;
-
-    tracing::info!(
-        pid = child.id(),
-        bind = %bind,
-        log = %log_path.display(),
-        "signal-cli daemon started"
-    );
-
-    // Give it a moment to start accepting connections.
-    std::thread::sleep(std::time::Duration::from_millis(1500));
-
-    if !signal_daemon_reachable(http_url) {
-        tracing::warn!(
-            "signal-cli daemon started (pid {}) but not yet reachable at {http_url} — \
-             it may take a few more seconds to be ready",
-            child.id()
-        );
-    }
-
-    Ok(())
-}
-
-fn which_signal_cli() -> Option<std::path::PathBuf> {
-    // Check common explicit paths first before relying on PATH.
-    for candidate in [
-        "/opt/homebrew/bin/signal-cli",
-        "/usr/local/bin/signal-cli",
-        "/usr/bin/signal-cli",
-    ] {
-        if std::path::Path::new(candidate).exists() {
-            return Some(std::path::PathBuf::from(candidate));
-        }
-    }
-    // Fall back to whatever is on PATH.
-    std::process::Command::new("which")
-        .arg("signal-cli")
-        .output()
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| std::path::PathBuf::from(String::from_utf8_lossy(&o.stdout).trim().to_string()))
-}
-
-/// Detect a Java 21+ home directory for use with signal-cli.
-/// Priority: Homebrew versioned formulae > macOS JVM framework > existing JAVA_HOME (if ≥21).
-fn detect_java_home_for_signal() -> Option<String> {
-    #[cfg(target_os = "macos")]
-    {
-        let check = |home: &str| -> Option<String> {
-            let java_bin = format!("{home}/bin/java");
-            if !std::path::Path::new(&java_bin).exists() {
-                return None;
-            }
-            let out = std::process::Command::new(&java_bin)
-                .arg("-version")
-                .output()
-                .ok()?;
-            let text = String::from_utf8_lossy(&out.stderr).to_string()
-                + String::from_utf8_lossy(&out.stdout).as_ref();
-            let maj = parse_java_major(text.as_str())?;
-            if maj >= 21 {
-                Some(home.to_string())
-            } else {
-                None
-            }
-        };
-
-        // 1. Homebrew versioned formulae (highest first).
-        for ver in ["25", "24", "23", "22", "21"] {
-            for base in ["/opt/homebrew/opt", "/usr/local/opt"] {
-                let p = format!("{base}/openjdk@{ver}/libexec/openjdk.jdk/Contents/Home");
-                if let Some(h) = check(&p) {
-                    return Some(h);
-                }
-            }
-        }
-
-        // 2. Registered JVMs from macOS JVM framework (/usr/libexec/java_home --xml).
-        if let Ok(out) = std::process::Command::new("/usr/libexec/java_home")
-            .arg("--xml")
-            .output()
-        {
-            let xml = String::from_utf8_lossy(&out.stdout).to_string();
-            let mut best: Option<(u32, String)> = None;
-            for line in xml.lines() {
-                let t = line.trim();
-                if t.starts_with("<string>") && t.contains("/Contents/Home") {
-                    let path = t
-                        .trim_start_matches("<string>")
-                        .trim_end_matches("</string>")
-                        .trim()
-                        .to_string();
-                    if let Some(h) = check(&path) {
-                        let java_bin = format!("{h}/bin/java");
-                        if let Ok(vo) = std::process::Command::new(&java_bin)
-                            .arg("-version")
-                            .output()
-                        {
-                            let vt = String::from_utf8_lossy(&vo.stderr).to_string()
-                                + String::from_utf8_lossy(&vo.stdout).as_ref();
-                            if let Some(maj) = parse_java_major(&vt)
-                                && best.as_ref().is_none_or(|(bv, _)| maj > *bv)
-                            {
-                                best = Some((maj, h));
-                            }
-                        }
-                    }
-                }
-            }
-            if let Some((_, h)) = best {
-                return Some(h);
-            }
-        }
-
-        // 3. Existing JAVA_HOME if it's ≥ 21.
-        if let Ok(existing) = std::env::var("JAVA_HOME") {
-            let existing = existing.trim().to_string();
-            if !existing.is_empty()
-                && let Some(h) = check(&existing)
-            {
-                return Some(h);
-            }
-        }
-
-        None
-    }
-
-    #[cfg(not(target_os = "macos"))]
-    {
-        std::env::var("JAVA_HOME").ok()
-    }
-}
-
-#[cfg(target_os = "macos")]
-fn parse_java_major(version_output: &str) -> Option<u32> {
-    for line in version_output.lines() {
-        if line.contains("version")
-            && let Some(start) = line.find('"')
-            && let Some(end) = line[start + 1..].find('"')
-        {
-            let ver = &line[start + 1..start + 1 + end];
-            let parts: Vec<&str> = ver.split('.').collect();
-            if let Some(first) = parts.first()
-                && let Ok(n) = first.parse::<u32>()
-            {
-                if n == 1
-                    && let Some(second) = parts.get(1)
-                {
-                    return second.parse().ok();
-                }
-                return Some(n);
-            }
-        }
-    }
-    None
-}
-
 fn home_dir() -> anyhow::Result<std::path::PathBuf> {
     Ok(lingshu_core::lingshu_home())
 }
@@ -1479,67 +1039,7 @@ mod tests {
         assert!(!process_running(999_999));
     }
 
-    #[test]
-    fn runtime_snapshot_reports_env_backed_platforms_and_attention() {
-        let _guard = crate::gateway_catalog::lock_test_env();
-        let config = AppConfig::default();
-        unsafe {
-            std::env::set_var("MATRIX_HOMESERVER", "https://matrix.example");
-            std::env::set_var("MATRIX_ACCESS_TOKEN", "token");
-            std::env::set_var("TWILIO_ACCOUNT_SID", "sid");
-            std::env::remove_var("TWILIO_AUTH_TOKEN");
-            std::env::remove_var("TWILIO_PHONE_NUMBER");
-        }
 
-        let snapshot = build_gateway_runtime_snapshot(&config);
-        assert!(
-            snapshot
-                .enabled_platforms
-                .iter()
-                .any(|platform| platform == "matrix")
-        );
-        assert!(
-            snapshot
-                .enabled_platforms
-                .iter()
-                .any(|platform| platform == "webhook")
-        );
-        assert!(
-            snapshot
-                .attention_items
-                .iter()
-                .any(|item| item.contains("TWILIO_AUTH_TOKEN"))
-        );
-
-        unsafe {
-            std::env::remove_var("MATRIX_HOMESERVER");
-            std::env::remove_var("MATRIX_ACCESS_TOKEN");
-            std::env::remove_var("TWILIO_ACCOUNT_SID");
-        }
-    }
-
-    #[test]
-    fn runtime_snapshot_excludes_explicitly_disabled_typed_platforms() {
-        let _guard = crate::gateway_catalog::lock_test_env();
-        let mut config = AppConfig::default();
-        config.gateway.telegram.enabled = true;
-        config.gateway.disable_platform("telegram");
-        unsafe {
-            std::env::set_var("TELEGRAM_BOT_TOKEN", "token");
-        }
-
-        let snapshot = build_gateway_runtime_snapshot(&config);
-        assert!(
-            !snapshot
-                .enabled_platforms
-                .iter()
-                .any(|platform| platform == "telegram")
-        );
-
-        unsafe {
-            std::env::remove_var("TELEGRAM_BOT_TOKEN");
-        }
-    }
 
     #[test]
     #[serial_test::serial(lingshu_home_env)]

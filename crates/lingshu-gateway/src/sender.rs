@@ -123,18 +123,10 @@ pub(crate) struct ResolvedTarget {
 /// where it is used.
 pub(crate) fn parse_platform(s: &str) -> Option<Platform> {
     match s.to_lowercase().as_str() {
-        "telegram" => Some(Platform::Telegram),
-        "discord" => Some(Platform::Discord),
-        "slack" => Some(Platform::Slack),
-        "whatsapp" => Some(Platform::Whatsapp),
         "feishu" => Some(Platform::Feishu),
         "wecom" => Some(Platform::Wecom),
-        "signal" => Some(Platform::Signal),
         "email" => Some(Platform::Email),
-        "matrix" => Some(Platform::Matrix),
-        "mattermost" => Some(Platform::Mattermost),
         "dingtalk" => Some(Platform::DingTalk),
-        "sms" => Some(Platform::Sms),
         "webhook" => Some(Platform::Webhook),
         "homeassistant" | "home_assistant" => Some(Platform::HomeAssistant),
         "api" | "api_server" => Some(Platform::Api),
