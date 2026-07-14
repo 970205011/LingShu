@@ -1459,19 +1459,16 @@ for a matching workflow. If a skill applies, follow it precisely.\n\n\
 fn platform_hint(platform: &Platform) -> Option<&'static str> {
     match platform {
         Platform::Cli => Some(CLI_HINT),
-        Platform::Telegram => Some(TELEGRAM_HINT),
-        Platform::Discord => Some(DISCORD_HINT),
-        Platform::Whatsapp => Some(WHATSAPP_HINT),
-        Platform::Slack => Some(SLACK_HINT),
         Platform::Feishu => Some(FEISHU_HINT),
         Platform::Wecom => Some(WECOM_HINT),
-        Platform::Signal => Some(SIGNAL_HINT),
         Platform::Email => Some(EMAIL_HINT),
-        Platform::Sms => Some(SMS_HINT),
+        Platform::DingTalk => Some(WECOM_HINT),
         Platform::Webhook => Some(WEBHOOK_HINT),
         Platform::Api => Some(API_HINT),
+        Platform::HomeAssistant => None,
+        Platform::Acp => None,
+        Platform::Weixin => None,
         Platform::Cron => Some(CRON_HINT),
-        _ => None,
     }
 }
 

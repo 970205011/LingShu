@@ -189,7 +189,6 @@ fn looks_like_named_target(value: &str) -> bool {
 fn parse_explicit_target(platform: Platform, target: &str) -> Option<ResolvedTarget> {
     let trimmed = target.trim();
     match platform {
-        Platform::Telegram => parse_numeric_thread_target(trimmed),
         Platform::Feishu => {
             parse_prefixed_thread_target(trimmed, &["oc_", "ou_", "on_", "chat_", "open_"])
         }

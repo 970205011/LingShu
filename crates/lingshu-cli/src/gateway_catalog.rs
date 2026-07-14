@@ -25,11 +25,6 @@ impl PlatformState {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SetupKind {
-    Telegram,
-    Discord,
-    Slack,
-    Signal,
-    WhatsApp,
     GenericEnv,
     Webhook,
 }
@@ -85,49 +80,6 @@ pub(crate) fn lock_test_env() -> std::sync::MutexGuard<'static, ()> {
 }
 
 const NO_FIELDS: &[EnvField] = &[];
-
-const SMS_FIELDS: &[EnvField] = &[
-    EnvField {
-        key: "TWILIO_ACCOUNT_SID",
-        prompt: "Twilio Account SID",
-        help: "Find this in the Twilio Console dashboard.",
-        required: true,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-    EnvField {
-        key: "TWILIO_AUTH_TOKEN",
-        prompt: "Twilio Auth Token",
-        help: "Use the Auth Token from your Twilio project.",
-        required: true,
-        kind: FieldKind::Secret,
-        default_value: None,
-    },
-    EnvField {
-        key: "TWILIO_PHONE_NUMBER",
-        prompt: "Twilio phone number",
-        help: "Use E.164 format such as +15551234567.",
-        required: true,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-    EnvField {
-        key: "SMS_WEBHOOK_PORT",
-        prompt: "SMS webhook port",
-        help: "Inbound Twilio webhook port.",
-        required: false,
-        kind: FieldKind::Port,
-        default_value: Some("8082"),
-    },
-    EnvField {
-        key: "SMS_ALLOWED_USERS",
-        prompt: "Allowed phone numbers",
-        help: "Comma-separated E.164 numbers. Leave blank for open access.",
-        required: false,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-];
 
 const FEISHU_FIELDS: &[EnvField] = &[
     EnvField {
@@ -432,41 +384,6 @@ const API_SERVER_FIELDS: &[EnvField] = &[
         required: false,
         kind: FieldKind::Text,
         default_value: None,
-    },
-];
-
-const BLUEBUBBLES_FIELDS: &[EnvField] = &[
-    EnvField {
-        key: "BLUEBUBBLES_SERVER_URL",
-        prompt: "BlueBubbles server URL",
-        help: "HTTP URL of your BlueBubbles server (e.g. http://192.168.1.10:1234).",
-        required: true,
-        kind: FieldKind::Text,
-        default_value: None,
-    },
-    EnvField {
-        key: "BLUEBUBBLES_PASSWORD",
-        prompt: "BlueBubbles password",
-        help: "The server password from your BlueBubbles preferences.",
-        required: true,
-        kind: FieldKind::Secret,
-        default_value: None,
-    },
-    EnvField {
-        key: "BLUEBUBBLES_WEBHOOK_HOST",
-        prompt: "Webhook listen host",
-        help: "IP the inbound webhook server binds to.",
-        required: false,
-        kind: FieldKind::Text,
-        default_value: Some("127.0.0.1"),
-    },
-    EnvField {
-        key: "BLUEBUBBLES_WEBHOOK_PORT",
-        prompt: "Webhook listen port",
-        help: "Port for the inbound webhook endpoint.",
-        required: false,
-        kind: FieldKind::Port,
-        default_value: Some("8645"),
     },
 ];
 
@@ -856,7 +773,6 @@ fn not_blank(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::tempdir;
 
     #[test]
     fn platform_catalog_lists_all_gateway_paths() {
@@ -932,5 +848,4 @@ mod tests {
             std::env::remove_var("API_SERVER_ENABLED");
         }
     }
-
 }

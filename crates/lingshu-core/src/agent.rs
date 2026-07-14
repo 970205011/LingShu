@@ -2471,10 +2471,6 @@ impl std::fmt::Debug for StreamEvent {
 fn platform_from_str(s: &str) -> Option<Platform> {
     match s {
         "cli" => Some(Platform::Cli),
-        "telegram" => Some(Platform::Telegram),
-        "discord" => Some(Platform::Discord),
-        "slack" => Some(Platform::Slack),
-        "whatsapp" => Some(Platform::Whatsapp),
         "feishu" => Some(Platform::Feishu),
         "wecom" => Some(Platform::Wecom),
         "email" => Some(Platform::Email),
@@ -2482,6 +2478,8 @@ fn platform_from_str(s: &str) -> Option<Platform> {
         "webhook" => Some(Platform::Webhook),
         "api" | "api_server" => Some(Platform::Api),
         "homeassistant" => Some(Platform::HomeAssistant),
+        "acp" => Some(Platform::Acp),
+        "weixin" => Some(Platform::Weixin),
         "cron" => Some(Platform::Cron),
         _ => None,
     }

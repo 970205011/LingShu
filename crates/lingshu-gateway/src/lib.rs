@@ -1,6 +1,6 @@
 //! # lingshu-gateway
 //!
-//! Multi-platform messaging gateway (Discord, Slack, Telegram, etc.).
+//! Multi-platform messaging gateway (Feishu, WeCom, Weixin, DingTalk, etc.).
 //!
 //! ```text
 //!   lingshu-gateway
@@ -54,15 +54,5 @@ pub mod wecom;
 pub mod weixin;
 pub mod weixin_crypto;
 
-// ─── Shared adapter constants ─────────────────────────────────────────
-
-/// Base retry delay shared by all platform adapters after a network error.
-///
-/// WHY a shared constant: every adapter (Telegram, Discord, Slack, Signal,
-/// Matrix, Mattermost, HomeAssistant) previously defined `RETRY_DELAY =
-/// Duration::from_secs(5)` independently. One source of truth avoids
-/// divergence if the value needs tuning.
 pub(crate) const ADAPTER_RETRY_DELAY: std::time::Duration = std::time::Duration::from_secs(5);
-
-/// Maximum retry delay for exponential-backoff loops in platform adapters.
 pub(crate) const ADAPTER_MAX_RETRY_DELAY: std::time::Duration = std::time::Duration::from_secs(60);

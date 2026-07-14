@@ -23,22 +23,12 @@ use crate::platform::ChatType;
 /// requires only one new arm here.
 pub fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
     match platform {
-        Platform::Telegram => Some("TELEGRAM"),
-        Platform::Discord => Some("DISCORD"),
-        Platform::Slack => Some("SLACK"),
-        Platform::Whatsapp => Some("WHATSAPP"),
-        Platform::Signal => Some("SIGNAL"),
         Platform::Email => Some("EMAIL"),
-        Platform::Sms => Some("SMS"),
-        Platform::Matrix => Some("MATRIX"),
-        Platform::Mattermost => Some("MATTERMOST"),
         Platform::DingTalk => Some("DINGTALK"),
         Platform::Feishu => Some("FEISHU"),
         Platform::Wecom => Some("WECOM"),
         Platform::HomeAssistant => Some("HA"),
-        Platform::BlueBubbles => Some("BLUEBUBBLES"),
         Platform::Weixin => Some("WEIXIN"),
-        // These platforms have no user allowlist concept:
         Platform::Webhook | Platform::Api | Platform::Cli | Platform::Acp | Platform::Cron => None,
     }
 }
@@ -109,14 +99,7 @@ pub fn check_authorization(
         return AuthResult::Allowed(AuthReason::PlatformBypass);
     }
 
-    // 1b. WhatsApp self-chat bypass: in self-chat mode the bridge only
-    // delivers messages from the account owner to themselves, so every
-    // message that reaches us is already implicitly authorised.
-    if platform == Platform::Whatsapp
-        && std::env::var("WHATSAPP_MODE").as_deref() == Ok("self-chat")
-    {
-        return AuthResult::Allowed(AuthReason::PlatformBypass);
-    }
+
 
     // 1c. Generic per-platform self-chat bypass.
     //

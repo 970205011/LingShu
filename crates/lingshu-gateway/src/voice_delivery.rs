@@ -51,7 +51,7 @@ fn audio_mime_for_extension(path: &Path) -> &'static str {
 }
 
 fn prefers_native_voice_note(platform: Platform) -> bool {
-    matches!(platform, Platform::Telegram | Platform::Discord)
+    false
 }
 
 fn resolve_voice_attachment_path(
@@ -208,17 +208,9 @@ pub(crate) fn voice_delivery_doctor(platform: Platform) -> String {
     } else {
         "missing"
     };
-    match platform {
-        Platform::Telegram => format!(
-            "Voice delivery doctor\nPlatform: Telegram\nNative voice bubble: supported\nffmpeg: {ffmpeg}\nIf ffmpeg is available, Lingshu converts TTS audio to OGG/Opus so replies render as Telegram voice notes."
-        ),
-        Platform::Discord => format!(
-            "Voice delivery doctor\nPlatform: Discord\nNative voice attachment: supported\nLive Discord voice channels: not implemented in Lingshu yet\nffmpeg: {ffmpeg}\nIf ffmpeg is available, Lingshu converts TTS audio to OGG/Opus and tries Discord's native voice-message API before falling back to a regular file upload."
-        ),
-        other => format!(
-            "Voice delivery doctor\nPlatform: {other}\nNative voice-note optimization: not implemented for this platform\nffmpeg: {ffmpeg}\nLingshu will still send audio replies when the adapter supports audio attachments."
-        ),
-    }
+    format!(
+        "Voice delivery doctor\nPlatform: {platform}\nNative voice-note optimization: not implemented for this platform\nffmpeg: {ffmpeg}\nLingshu will still send audio replies when the adapter supports audio attachments."
+    )
 }
 
 #[cfg(test)]

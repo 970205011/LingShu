@@ -4,8 +4,6 @@
 # Compiled into the binary as the default; user can override with
 # ~/.lingshu/models.yaml (same format, merged on top).
 #
-# Kept at parity with edgecode's hermes_cli/models.py
-#
 # Format:
 #   providers:
 #     <provider_id>:
@@ -22,171 +20,6 @@
 #             cache_write: 3.75
 
 providers:
-
-  # ─── Anthropic ────────────────────────────────────────────────────
-  anthropic:
-    label: "Anthropic"
-    default_model: "claude-opus-4.6"
-    models:
-      - model: "claude-opus-4.6"
-        context: 200000
-        tier: reasoning
-        pricing: { input: 15.0, output: 75.0, cache_read: 1.5, cache_write: 18.75 }
-      - model: "claude-sonnet-4.6"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.3, cache_write: 3.75 }
-      - model: "claude-3-5-haiku-latest"
-        context: 200000
-        tier: fast
-        pricing: { input: 0.8, output: 4.0, cache_read: 0.08, cache_write: 1.0 }
-      - model: "claude-3-5-sonnet-latest"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.3, cache_write: 3.75 }
-      - model: "claude-3-opus-latest"
-        context: 200000
-        tier: reasoning
-        pricing: { input: 15.0, output: 75.0, cache_read: 1.5, cache_write: 18.75 }
-      - model: "claude-haiku-4.5"
-        context: 200000
-        tier: fast
-        pricing: { input: 0.8, output: 4.0, cache_read: 0.08, cache_write: 1.0 }
-      - model: "claude-haiku-4.5-20251001"
-        context: 200000
-        tier: fast
-        pricing: { input: 0.8, output: 4.0, cache_read: 0.08, cache_write: 1.0 }
-      - model: "claude-opus-4.5"
-        context: 200000
-        tier: reasoning
-        pricing: { input: 15.0, output: 75.0, cache_read: 1.5, cache_write: 18.75 }
-      - model: "claude-opus-4.5-20251101"
-        context: 200000
-        tier: reasoning
-        pricing: { input: 15.0, output: 75.0, cache_read: 1.5, cache_write: 18.75 }
-      - model: "claude-sonnet-4.5"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.3, cache_write: 3.75 }
-      - model: "claude-sonnet-4.5-20250929"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.3, cache_write: 3.75 }
-
-  # ─── Claude Pro (subscription OAuth) ─────────────────────────────
-  # Use `lingshu auth add claude-pro` — routes to anthropic with OAuth token.
-  claude-pro:
-    label: "Claude Pro (OAuth)"
-    default_model: "claude-sonnet-4.6"
-    models:
-      - model: "claude-opus-4.6"
-        context: 200000
-        tier: reasoning
-      - model: "claude-sonnet-4.6"
-        context: 200000
-        tier: standard
-      - model: "claude-sonnet-4.5"
-        context: 200000
-        tier: standard
-      - model: "claude-haiku-4.5"
-        context: 200000
-        tier: fast
-
-  # ─── GitHub Copilot ──────────────────────────────────────────────
-  copilot:
-    label: "GitHub Copilot"
-    default_model: "auto"
-    models:
-      - model: "auto"
-        context: 400000
-        tier: standard
-      - model: "claude-haiku-4.5"
-        context: 200000
-        tier: fast
-      - model: "claude-opus-4.5"
-        context: 200000
-        tier: standard
-      - model: "claude-opus-4.6"
-        context: 200000
-        tier: standard
-      - model: "claude-opus-4.6-fast"
-        context: 200000
-        tier: standard
-      - model: "claude-sonnet-4"
-        context: 216000
-        tier: standard
-      - model: "claude-sonnet-4.5"
-        context: 200000
-        tier: standard
-      - model: "claude-sonnet-4.6"
-        context: 200000
-        tier: standard
-      - model: "gemini-2.5-pro"
-        context: 128000
-        tier: reasoning
-      - model: "gemini-3-flash-preview"
-        context: 128000
-        tier: fast
-      - model: "gemini-3.1-pro-preview"
-        context: 128000
-        tier: reasoning
-      - model: "gpt-4.1"
-        context: 128000
-        tier: standard
-      - model: "gpt-4o"
-        context: 128000
-        tier: standard
-      - model: "gpt-5-mini"
-        context: 264000
-        tier: fast
-      - model: "gpt-5.2"
-        context: 264000
-        tier: standard
-      - model: "gpt-5.2-codex"
-        context: 400000
-        tier: standard
-      - model: "gpt-5.3-codex"
-        context: 400000
-        tier: standard
-      - model: "gpt-5.4"
-        context: 400000
-        tier: standard
-      - model: "gpt-5.4-mini"
-        context: 400000
-        tier: fast
-      - model: "raptor-mini"
-        context: 264000
-        tier: fast
-      - model: "goldeneye"
-        context: 264000
-        tier: standard
-      - model: "grok-code-fast-1"
-        context: 128000
-        tier: standard
-      - model: "oswe-vscode-prime"
-        context: 264000
-        tier: standard
-
-  # ─── ChatGPT Pro / Codex (subscription OAuth) ────────────────────
-  chatgpt-pro:
-    label: "ChatGPT Pro / Codex (OAuth)"
-    default_model: "gpt-5.4"
-    models:
-      - model: "gpt-5.5"
-        context: 400000
-        tier: standard
-      - model: "gpt-5.4"
-        context: 400000
-        tier: standard
-      - model: "gpt-5.4-mini"
-        context: 400000
-        tier: fast
-      - model: "gpt-5.3-codex"
-        context: 400000
-        tier: standard
-      - model: "gpt-5.3-codex-spark"
-        context: 400000
-        tier: reasoning
 
   # ─── OpenAI ──────────────────────────────────────────────────────
   openai:
@@ -306,33 +139,6 @@ providers:
         tier: reasoning
         pricing: { input: 1.10, output: 4.40, cache_read: 0.55 }
 
-  # ─── Google ──────────────────────────────────────────────────────
-  # Uses Google AI Studio (GEMINI_API_KEY / GOOGLE_API_KEY).
-  google:
-    label: "Google"
-    default_model: "gemini-2.5-flash"
-    models:
-      - model: "gemini-2.5-pro"
-        context: 1000000
-        tier: reasoning
-        pricing: { input: 1.25, output: 10.0 }
-      - model: "gemini-2.5-flash"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.30, output: 2.50 }
-      - model: "gemini-2.5-flash-lite"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.10, output: 0.40 }
-      - model: "gemini-2.0-flash"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.15, output: 0.60 }
-      - model: "gemini-2.0-flash-lite"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.075, output: 0.30 }
-
   # ─── Hugging Face ────────────────────────────────────────────────
   huggingface:
     label: "Hugging Face"
@@ -363,155 +169,9 @@ providers:
         context: 262000
         tier: reasoning
 
-  # ─── Vertex AI ───────────────────────────────────────────────────
-  # GA models are available on any region (e.g. us-central1).
-  # Preview models marked (*global*) require GOOGLE_CLOUD_REGION=global;
-  # Lingshu sets this automatically when the model name starts with "gemini-3".
-  vertexai:
-    label: "Vertex AI"
-    default_model: "gemini-2.5-flash"
-    models:
-      # ── Gemini 2.x  (GA, regional + global) ──────────────────────
-      - model: "gemini-2.5-pro"
-        context: 1000000
-        tier: reasoning
-        pricing: { input: 1.25, output: 10.0 }
-      - model: "gemini-2.5-flash"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.30, output: 2.50 }
-      - model: "gemini-2.5-flash-lite"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.10, output: 0.40 }
-      - model: "gemini-2.0-flash"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.15, output: 0.60 }
-      - model: "gemini-2.0-flash-lite"
-        context: 1000000
-        tier: fast
-        pricing: { input: 0.075, output: 0.30 }
-      # ── Gemini 3.x  (Preview, *global endpoint only*) ────────────
-      # Requires GOOGLE_CLOUD_REGION=global (set automatically by Lingshu).
-      - model: "gemini-3-flash-preview"
-        context: 1048576
-        tier: fast
-        pricing: { input: 0.50, output: 3.0 }
-      - model: "gemini-3.1-pro-preview"
-        context: 1048576
-        tier: reasoning
-        pricing: { input: 2.0, output: 12.0 }
-      - model: "gemini-3.1-flash-lite-preview"
-        context: 1048576
-        tier: fast
-        pricing: { input: 0.25, output: 1.50 }
-
-  # ─── AWS Bedrock ─────────────────────────────────────────────────
-  # Uses the Bedrock runtime provider. Bare model IDs are resolved to the
-  # correct cross-region inference profile when the backend requires it.
-  bedrock:
-    label: "AWS Bedrock"
-    default_model: "amazon.nova-lite-v1:0"
-    models:
-      - model: "amazon.nova-lite-v1:0"
-        context: 300000
-        tier: fast
-      - model: "amazon.nova-pro-v1:0"
-        context: 300000
-        tier: standard
-      - model: "anthropic.claude-3-5-haiku-20241022-v1:0"
-        context: 200000
-        tier: fast
-      - model: "anthropic.claude-3-5-sonnet-20241022-v2:0"
-        context: 200000
-        tier: standard
-      - model: "anthropic.claude-3-7-sonnet-20250219-v1:0"
-        context: 200000
-        tier: reasoning
-      - model: "anthropic.claude-4-sonnet-20250514-v1:0"
-        context: 200000
-        tier: standard
-      - model: "anthropic.claude-4-opus-20250514-v1:0"
-        context: 200000
-        tier: reasoning
-      - model: "meta.llama3-70b-instruct-v1:0"
-        context: 128000
-        tier: standard
-      - model: "mistral.mistral-large-2407-v1:0"
-        context: 32000
-        tier: standard
-      - model: "cohere.command-r-plus-v1:0"
-        context: 128000
-        tier: standard
-      - model: "deepseek.r1-v1:0"
-        context: 128000
-        tier: reasoning
-      - model: "qwen.qwen2-5-72b-instruct-v1:0"
-        context: 131072
-        tier: standard
-
-  # ─── xAI ─────────────────────────────────────────────────────────
-  xai:
-    label: "xAI"
-    default_model: "grok-4.20-beta"
-    models:
-      - model: "grok-2-vision-1212"
-        context: 32000
-        tier: standard
-        pricing: { input: 2.0, output: 10.0 }
-      - model: "grok-3"
-        context: 131000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0 }
-      - model: "grok-3-mini"
-        context: 131000
-        tier: fast
-        pricing: { input: 0.30, output: 0.50 }
-      - model: "grok-4"
-        context: 131000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0 }
-      - model: "grok-4-latest"
-        context: 131000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0 }
-      - model: "grok-4-1-fast"
-        context: 2000000
-        tier: fast
-        pricing: { input: 0.60, output: 2.40 }
-      - model: "grok-code-fast-1"
-        context: 131000
-        tier: fast
-        pricing: { input: 0.15, output: 0.60 }
-      - model: "grok-4.20-beta"
-        context: 2000000
-        tier: reasoning
-
-  # ─── SuperGrok (xAI OAuth subscription) ──────────────────────────
-  # Uses `lingshu auth add grok` credentials from ~/.lingshu/auth.json.
-  # This provider is intentionally separate from `xai` (API-key flow) so users
-  # can explicitly choose subscription-backed routing in the model picker.
-  super-grok:
-    label: "SuperGrok (OAuth)"
-    default_model: "grok-4.20-beta"
-    models:
-      - model: "grok-4.20-beta"
-        context: 2000000
-        tier: reasoning
-      - model: "grok-4"
-        context: 131000
-        tier: standard
-      - model: "grok-4-1-fast"
-        context: 2000000
-        tier: fast
-      - model: "grok-code-fast-1"
-        context: 131000
-        tier: fast
-
-  # ─── Z.AI / GLM ─────────────────────────────────────────────────
+  # ─── Z.AI / GLM (智谱AI) ─────────────────────────────────────────
   zai:
-    label: "Z.AI Platform"
+    label: "Z.AI Platform (智谱AI)"
     default_model: "glm-5"
     models:
       - model: "glm-5"
@@ -533,9 +193,9 @@ providers:
         tier: fast
         pricing: { input: 0.10, output: 0.40 }
 
-  # ─── DeepSeek ────────────────────────────────────────────────────
+  # ─── DeepSeek (深度求索) ──────────────────────────────────────────
   deepseek:
-    label: "DeepSeek"
+    label: "DeepSeek (深度求索)"
     default_model: "deepseek-chat"
     models:
       - model: "deepseek-v3.2"
@@ -608,15 +268,6 @@ providers:
     label: "OpenRouter"
     default_model: "openai/gpt-5.4"
     models:
-      - model: "anthropic/claude-opus-4.6"
-        context: 1000000
-        tier: reasoning
-      - model: "anthropic/claude-sonnet-4.5"
-        context: 1000000
-        tier: standard
-      - model: "anthropic/claude-haiku-4.5"
-        context: 200000
-        tier: fast
       - model: "openai/gpt-5.4"
         context: 1000000
         tier: standard
@@ -631,15 +282,6 @@ providers:
         tier: fast
       - model: "openai/gpt-5.3-codex"
         context: 400000
-        tier: standard
-      - model: "google/gemini-2.5-pro"
-        context: 1000000
-        tier: standard
-      - model: "google/gemini-2.5-flash"
-        context: 1000000
-        tier: fast
-      - model: "x-ai/grok-4.20-beta"
-        context: 2000000
         tier: standard
       - model: "moonshotai/kimi-k2.5"
         context: 262000
