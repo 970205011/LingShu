@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use crate::auxiliary_model::resolve_side_task_provider_and_model;
 use crate::config::{AppConfig, KanbanDecomposerConfig};
-use crate::kanban_profiles::{
+use crate::kanban::profiles::{
     format_roster_for_prompt, install_root, list_profile_roster, normalize_assignee_choice,
     resolve_default_assignee, resolve_orchestrator_profile, valid_assignee_names,
 };

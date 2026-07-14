@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use lingshu_state::{KanbanDb, kanban_db_path_for_board, list_board_slugs};
 
-use crate::kanban_dispatcher::{KanbanDispatchConfig, KanbanSpawnRequest, dispatch_once};
+use crate::kanban::dispatcher::{KanbanDispatchConfig, KanbanDispatchResult, KanbanSpawnRequest, dispatch_once};
 
 pub type KanbanSpawnFn = Arc<dyn Fn(KanbanSpawnRequest) -> bool + Send + Sync>;
 
@@ -14,8 +14,8 @@ fn tick_boards(
     home: &Path,
     dispatch_cfg: &KanbanDispatchConfig,
     spawn_fn: Option<&KanbanSpawnFn>,
-) -> Option<crate::kanban_dispatcher::KanbanDispatchResult> {
-    let mut aggregate = crate::kanban_dispatcher::KanbanDispatchResult::default();
+) -> Option<KanbanDispatchResult> {
+    let mut aggregate = KanbanDispatchResult::default();
     let mut any = false;
     for slug in list_board_slugs(home) {
         let path = kanban_db_path_for_board(home, Some(&slug));
@@ -30,12 +30,12 @@ fn tick_boards(
                 .ok();
             let timed_out = db
                 .enforce_max_runtime_with(dispatch_cfg.failure_limit, |task_id| {
-                    crate::kanban_workers::cancel_worker(task_id);
+                    crate::kanban::workers::cancel_worker(task_id);
                 })
                 .ok();
             let promoted = db.recompute_ready(dispatch_cfg.failure_limit).ok();
             reclaimed.map(|reclaimed| {
-                crate::kanban_dispatcher::KanbanDispatchResult {
+                KanbanDispatchResult {
                     reclaimed,
                     timed_out: timed_out.unwrap_or(0),
                     promoted: promoted.unwrap_or(0),

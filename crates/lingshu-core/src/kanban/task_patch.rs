@@ -7,8 +7,8 @@ use lingshu_types::AgentError;
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::kanban_api::task_to_json;
-use crate::kanban_profiles::{normalize_profile_name, profile_exists};
+use crate::kanban::api::task_to_json;
+use crate::kanban::profiles::{normalize_profile_name, profile_exists};
 
 /// Prefix for structured 409 responses (`validation_err` maps these to HTTP 409).
 pub const CONFLICT_PREFIX: &str = "KANBAN_CONFLICT:";

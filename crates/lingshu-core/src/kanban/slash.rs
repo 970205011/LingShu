@@ -236,7 +236,7 @@ pub fn handle_kanban_slash(
             }
         }
         "dispatch" | "tick" => {
-            let cfg = crate::kanban_dispatcher::KanbanDispatchConfig::from_kanban_config(
+            let cfg = crate::kanban::dispatcher::KanbanDispatchConfig::from_kanban_config(
                 &crate::config::KanbanConfig {
                     claim_ttl_secs: KanbanDb::default_claim_ttl_secs() as u32,
                     max_workers: 3,
@@ -244,7 +244,7 @@ pub fn handle_kanban_slash(
                     ..Default::default()
                 },
             );
-            match crate::kanban_dispatcher::dispatch_once(&db, &cfg, |_| true) {
+            match crate::kanban::dispatcher::dispatch_once(&db, &cfg, |_| true) {
                 Ok(r) => format!(
                     "Dispatch tick: reclaimed={}, timed_out={}, promoted={}, spawned={}, \
                      unassigned={}, nonspawnable={}, at_capacity={}",
@@ -417,7 +417,7 @@ pub async fn handle_kanban_slash_gateway(
         }
         let provider = agent.provider_handle().await;
         let model = agent.model().await;
-        let outcome = crate::kanban_decompose::decompose_task_by_id(
+        let outcome = crate::kanban::decompose::decompose_task_by_id(
             home,
             task_id,
             provider,
@@ -425,7 +425,7 @@ pub async fn handle_kanban_slash_gateway(
             &cfg,
         )
         .await;
-        return crate::kanban_decompose::format_decompose_outcome(&outcome);
+        return crate::kanban::decompose::format_decompose_outcome(&outcome);
     }
     handle_kanban_slash(args, home, notify)
 }

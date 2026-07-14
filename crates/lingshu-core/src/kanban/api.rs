@@ -10,7 +10,7 @@ use lingshu_state::{
 use lingshu_types::AgentError;
 use serde_json::{json, Value};
 
-use crate::kanban_task_patch::{patch_kanban_task, TaskPatch};
+use crate::kanban::task_patch::{patch_kanban_task, TaskPatch};
 
 pub fn task_to_json(t: &KanbanTask) -> Value {
     json!({
@@ -230,7 +230,7 @@ pub fn delete_task(
     board: Option<&str>,
     task_id: &str,
 ) -> Result<Value, AgentError> {
-    crate::kanban_workers::cancel_worker(task_id);
+    crate::kanban::workers::cancel_worker(task_id);
     let home = kanban_home(home);
     let (slug, db) = open_board_db(&home, board)?;
     if !db.delete_task(task_id)? {

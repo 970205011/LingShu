@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::auxiliary_model::resolve_side_task_provider_and_model;
 use crate::config::AppConfig;
-use crate::kanban_profiles::{
+use crate::kanban::profiles::{
     install_root, load_config_for_profile, normalize_profile_name, profile_effective_home,
     profile_exists, write_profile_meta,
 };

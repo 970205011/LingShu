@@ -3,7 +3,7 @@
 use lingshu_state::KanbanDb;
 use lingshu_types::AgentError;
 
-use crate::kanban_profiles::{install_root_from, profile_exists};
+use crate::kanban::profiles::{install_root_from, profile_exists};
 
 /// Worker spawn request emitted by the dispatcher when a task is claimed.
 #[derive(Debug, Clone)]
@@ -40,7 +40,7 @@ pub struct KanbanDispatchConfig {
     pub failure_limit: u32,
     pub default_assignee: String,
     pub install_root: std::path::PathBuf,
-    pub respawn_guard: crate::kanban_respawn_guard::KanbanRespawnGuardConfig,
+    pub respawn_guard: crate::kanban::respawn_guard::KanbanRespawnGuardConfig,
 }
 
 impl KanbanDispatchConfig {
@@ -52,9 +52,9 @@ impl KanbanDispatchConfig {
             max_workers: cfg.max_workers.max(1),
             max_in_progress_per_profile: per_profile,
             failure_limit: cfg.failure_limit.max(1),
-            default_assignee: crate::kanban_profiles::resolve_default_assignee(cfg, &root),
+            default_assignee: crate::kanban::profiles::resolve_default_assignee(cfg, &root),
             install_root: root,
-            respawn_guard: crate::kanban_respawn_guard::KanbanRespawnGuardConfig::from_kanban_config(cfg),
+            respawn_guard: crate::kanban::respawn_guard::KanbanRespawnGuardConfig::from_kanban_config(cfg),
         }
     }
 }
@@ -83,7 +83,7 @@ pub fn dispatch_once(
 ) -> Result<KanbanDispatchResult, AgentError> {
     let reclaimed = db.reclaim_stale_claims_with_limit(cfg.failure_limit)?;
     let timed_out = db.enforce_max_runtime_with(cfg.failure_limit, |task_id| {
-        crate::kanban_workers::cancel_worker(task_id);
+        crate::kanban::workers::cancel_worker(task_id);
     })?;
     let promoted = db.recompute_ready(cfg.failure_limit)?;
     let mut result = KanbanDispatchResult {
@@ -140,7 +140,7 @@ pub fn dispatch_once(
             continue;
         }
 
-        if crate::kanban_respawn_guard::check_respawn_guard(db, &task.id, &cfg.respawn_guard).is_some() {
+        if crate::kanban::respawn_guard::check_respawn_guard(db, &task.id, &cfg.respawn_guard).is_some() {
             result.respawn_guarded += 1;
             continue;
         }
@@ -200,7 +200,7 @@ mod tests {
             failure_limit: 2,
             default_assignee: "default".into(),
             install_root: root.to_path_buf(),
-            respawn_guard: crate::kanban_respawn_guard::KanbanRespawnGuardConfig {
+            respawn_guard: crate::kanban::respawn_guard::KanbanRespawnGuardConfig {
                 rate_limit_cooldown_secs: 300,
                 success_window_secs: 3600,
                 pr_window_secs: 86_400,

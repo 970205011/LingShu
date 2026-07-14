@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use lingshu_types::AgentError;
 
 use crate::config::AppConfig;
-use crate::kanban_profiles::{
+use crate::kanban::profiles::{
     active_profile_name, install_root, profile_exists, resolve_default_assignee,
     resolve_orchestrator_profile,
 };

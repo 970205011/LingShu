@@ -945,16 +945,16 @@ impl Agent {
         let profile = options
             .profile
             .as_deref()
-            .map(crate::kanban_profiles::normalize_profile_name)
+            .map(crate::kanban::profiles::normalize_profile_name)
             .filter(|s| !s.is_empty());
 
         let (mut config, provider, state_db) = if let Some(profile_name) = profile {
             let root = options
                 .install_root
                 .clone()
-                .unwrap_or_else(crate::kanban_profiles::install_root);
+                .unwrap_or_else(crate::kanban::profiles::install_root);
             let profile_cfg =
-                crate::kanban_profiles::load_config_for_profile(&root, &profile_name)?;
+                crate::kanban::profiles::load_config_for_profile(&root, &profile_name)?;
             let model = profile_cfg.model.default_model.clone();
             let provider = if let Some((provider_name, model_name)) = model.split_once('/') {
                 let canonical = lingshu_tools::vision_models::normalize_provider_name(provider_name);
@@ -966,7 +966,7 @@ impl Agent {
                 )));
             };
             let _profile_home =
-                crate::kanban_profiles::profile_effective_home(&root, &profile_name);
+                crate::kanban::profiles::profile_effective_home(&root, &profile_name);
             let db = Arc::new(
                 lingshu_state::SessionDb::open_default()
                     .map_err(|e| AgentError::Database(format!("profile state db: {e}")))?,
