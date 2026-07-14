@@ -197,7 +197,7 @@ impl CoreSubAgentRunner {
 
         // If provider/model is explicitly requested, create that provider.
         if let Some((provider_name, model_name)) = raw_model.split_once('/') {
-            let canonical = lingshu_tools::vision_models::normalize_provider_name(provider_name);
+            let canonical = lingshu_types::normalize_provider_name(provider_name);
             let provider = lingshu_tools::create_provider_for_model(&canonical, model_name)
                 .map_err(|e| {
                     format!(

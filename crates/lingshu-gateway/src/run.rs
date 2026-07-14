@@ -53,7 +53,8 @@ use crate::webhook_subscriptions::{
     default_max_body_bytes, default_rate_limit_per_minute, load_subscriptions, verify_signature,
 };
 use lingshu_core::{Agent, IsolatedAgentOptions};
-use lingshu_core::{config::resolve_personality, model_catalog::ModelCatalog};
+use lingshu_core::config::resolve_personality;
+use lingshu_llm::model_catalog::ModelCatalog;
 use lingshu_types::Role;
 
 /// Deterministic gateway-side image pre-analysis prompt.
@@ -343,8 +344,8 @@ fn format_gateway_insights(
     historical: Option<&lingshu_state::InsightsReport>,
     handoffs: Option<&[lingshu_state::HandoffRecord]>,
 ) -> String {
-    let cost = lingshu_core::pricing::estimate_cost(
-        &lingshu_core::pricing::CanonicalUsage {
+    let cost = lingshu_llm::pricing::estimate_cost(
+        &lingshu_llm::pricing::CanonicalUsage {
             input_tokens: snapshot.input_tokens,
             output_tokens: snapshot.output_tokens,
             cache_read_tokens: snapshot.cache_read_tokens,

@@ -15,7 +15,7 @@ use crate::compression::{
     CompressionParams, check_compression_status_for_estimate, compress_with_llm, estimate_tokens,
 };
 use crate::config::CompressionConfig;
-use crate::model_catalog::ModelCatalog;
+use lingshu_llm::model_catalog::ModelCatalog;
 
 /// Usage text for `/transfer-model` (CLI + gateway DRY).
 pub const MODEL_TRANSFER_USAGE: &str = "Usage: /transfer-model <provider/model>\n\

@@ -28,7 +28,7 @@ use lingshu_llm::{ChatMessage, CompletionOptions, LLMProvider, LlmConfig, Models
 
 use crate::path_utils::jail_read_path_multi;
 use crate::registry::{ToolContext, ToolHandler};
-use crate::vision_models::{normalize_model_name, normalize_provider_name};
+use lingshu_types::{normalize_model_name, normalize_provider_name};
 
 /// Maximum image file size for local files (10 MB).
 const MAX_IMAGE_SIZE: usize = 10 * 1024 * 1024;

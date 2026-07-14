@@ -4,6 +4,7 @@
 //! `anyhow` only in binary crate entry points.
 
 use serde_json;
+use crate::recovery_feedback::RecoveryFeedback;
 
 /// Top-level agent error — covers every failure mode documented in the spec.
 ///
@@ -149,7 +150,7 @@ pub enum ToolError {
     #[error("{inner}")]
     WithRecovery {
         inner: Box<ToolError>,
-        recovery: crate::RecoveryFeedback,
+        recovery: RecoveryFeedback,
     },
 }
 
@@ -193,7 +194,7 @@ pub struct ToolErrorResponse {
     pub usage_hint: Option<String>,
     /// Machine-readable repair steps (diagnosis stays in `error` only).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub recovery_feedback: Option<crate::RecoveryFeedback>,
+    pub recovery_feedback: Option<RecoveryFeedback>,
 }
 
 impl ToolError {
@@ -205,7 +206,7 @@ impl ToolError {
         }
     }
 
-    pub fn recovery_feedback(&self) -> Option<&crate::RecoveryFeedback> {
+    pub fn recovery_feedback(&self) -> Option<&RecoveryFeedback> {
         match self {
             Self::WithRecovery { recovery, .. } => Some(recovery),
             _ => None,
@@ -213,7 +214,7 @@ impl ToolError {
     }
 
     /// Attach structured recovery guidance without duplicating diagnosis prose.
-    pub fn with_recovery(self, recovery: crate::RecoveryFeedback) -> Self {
+    pub fn with_recovery(self, recovery: RecoveryFeedback) -> Self {
         Self::WithRecovery {
             inner: Box::new(self),
             recovery,

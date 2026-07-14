@@ -6,7 +6,6 @@
 //!
 //! - **Primary service**: Cloud API or local service (user configured)
 //! - **Fallback service**: Backup provider (inherits model/dimension from primary)
-//! - **BM25 fallback**: When embedding disabled or all providers failed
 //!
 //! ## Configuration
 //!

@@ -3,7 +3,7 @@
 //! All core message, tool, and usage types are re-exported from the crate root.
 //! This module provides additional SDK-specific type helpers and the model catalog.
 
-use lingshu_core::model_catalog::{ModelCatalog, PricingPair};
+use lingshu_llm::model_catalog::{ModelCatalog, PricingPair};
 
 /// Query the model catalog for available providers and models.
 ///
@@ -71,4 +71,4 @@ impl SdkModelCatalog {
 }
 
 // Re-export the pricing type for convenience
-pub use lingshu_core::model_catalog::PricingPair as ModelPricing;
+pub use lingshu_llm::model_catalog::PricingPair as ModelPricing;

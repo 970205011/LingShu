@@ -22,13 +22,10 @@ pub mod goal_judge;
 pub mod goals;
 pub mod kanban;
 pub mod local_provider_policy;
-pub mod model_catalog;
-pub mod model_cost_guard;
 pub mod model_discovery;
 pub mod model_router;
 pub mod model_transfer;
 pub mod multimodal_tool_content;
-pub mod pricing;
 pub mod prompt_builder;
 pub mod session_handoff;
 pub mod shadow_judge;
@@ -64,10 +61,10 @@ pub use goals::{
     is_goal_continuation_text, looks_like_slash_command, next_continuation_prompt,
     prompt_queue_has_real_user_message, render_goal_block, render_subgoals_list, status_line,
 };
-pub use model_catalog::{
+pub use lingshu_llm::model_catalog::{
     CatalogData, ModelCatalog, ModelEntry, ModelTier, PricingPair, ProviderEntry, ResolvedModelSpec,
 };
-pub use model_cost_guard::{
+pub use lingshu_llm::model_cost_guard::{
     ExpensiveModelWarning, INPUT_COST_WARNING_THRESHOLD, OUTPUT_COST_WARNING_THRESHOLD,
     expensive_model_warning, is_expensive_pricing,
 };
@@ -90,7 +87,7 @@ pub use model_transfer::{
     generate_model_transfer_brief, maybe_compress_for_model_transfer,
     resolve_model_transfer_target, session_requires_model_transfer,
 };
-pub use pricing::{
+pub use lingshu_llm::pricing::{
     CanonicalUsage, CostResult, CostSource, CostStatus, PricingEntry, estimate_cost, get_pricing,
 };
 pub use session_handoff::{

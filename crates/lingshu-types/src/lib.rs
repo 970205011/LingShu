@@ -20,6 +20,7 @@ pub mod error;
 pub mod harness;
 pub mod message;
 pub mod multimodal;
+pub mod model;
 pub mod recovery_feedback;
 pub mod tool;
 pub mod trajectory;
@@ -27,14 +28,15 @@ pub mod usage;
 
 pub use config::{ApiMode, DEFAULT_MODEL, OPENROUTER_BASE_URL, OriginChat, Platform};
 pub use error::{AgentError, ToolError, ToolErrorRecord, ToolErrorResponse};
-pub use recovery_feedback::{
-    RecoveryAction, RecoveryFeedback, RecoveryFeedbackBuilder, RecoverySuggestion,
-};
 pub use harness::{
     CompletionDecision, ExitReason, ReportedTaskStatus, RunOutcome, TaskStatusKind,
     VerificationSummary,
 };
 pub use message::{Content, ContentPart, ImageUrl, Message, Role};
+pub use model::{normalize_model_name, normalize_provider_name};
+pub use recovery_feedback::{
+    RecoveryAction, RecoveryFeedback, RecoveryFeedbackBuilder, RecoverySuggestion,
+};
 pub use multimodal::{
     MULTIMODAL_IMAGE_TOKEN_ESTIMATE, capture_has_image_reference, is_multimodal_tool_json,
     multimodal_disk_image_from_content, multimodal_has_image, multimodal_text_summary,

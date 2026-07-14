@@ -29,7 +29,7 @@ pub fn resolve_side_task_provider_and_model(
     };
 
     if let Some((provider_name, model_name)) = raw_model.split_once('/') {
-        let canonical = lingshu_tools::vision_models::normalize_provider_name(provider_name);
+        let canonical = lingshu_types::normalize_provider_name(provider_name);
         match lingshu_tools::create_provider_for_model(&canonical, model_name) {
             Ok(p) => return (p, raw_model.to_string()),
             Err(e) => {

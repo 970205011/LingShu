@@ -65,7 +65,7 @@ use lingshu_types::{Content, ContentPart, Message, Role};
 use lingshu_llm::LLMProvider;
 
 use crate::config::CompressionConfig;
-use crate::model_catalog::ModelCatalog;
+use lingshu_llm::model_catalog::ModelCatalog;
 use crate::tool_result_spill::{SpillConfig, SpillOutcome, SpillSequence};
 
 // ─── Constants ────────────────────────────────────────────────────────

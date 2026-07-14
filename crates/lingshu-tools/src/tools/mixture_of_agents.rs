@@ -33,9 +33,8 @@ use lingshu_types::{ToolError, ToolSchema};
 use lingshu_llm::types::{ChatMessage, CompletionOptions};
 
 use crate::registry::{ToolContext, ToolHandler};
-use crate::vision_models::{
-    normalize_model_name, normalize_provider_name, parse_provider_model_spec,
-};
+use crate::vision_models::parse_provider_model_spec;
+use lingshu_types::{normalize_model_name, normalize_provider_name};
 
 // ─── Default configuration ─────────────────────────────────────────────────
 

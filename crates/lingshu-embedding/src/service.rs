@@ -71,7 +71,7 @@ impl EmbeddingService {
 
     /// Embed texts with automatic fallback
     ///
-    /// Priority: Primary → Fallback → Error (caller should fallback to BM25)
+    /// Priority: Primary → Fallback → Error
     pub async fn embed(&self, texts: &[String]) -> EmbeddingResult<Vec<Vec<f32>>> {
         if !self.enabled {
             return Err(EmbeddingError::Disabled);
@@ -111,7 +111,7 @@ impl EmbeddingService {
             }
         }
 
-        // All providers failed, caller should fallback to BM25
+        // All providers failed
         Err(EmbeddingError::NoProviders)
     }
 

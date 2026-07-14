@@ -31,7 +31,7 @@ pub fn display_provider(provider: &str) -> String {
 }
 
 pub fn canonical_provider(provider: &str) -> String {
-    lingshu_tools::vision_models::normalize_provider_name(provider)
+    lingshu_types::normalize_provider_name(provider)
 }
 
 pub fn parse_selection_spec(spec: &str) -> Option<(String, String)> {

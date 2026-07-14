@@ -118,7 +118,7 @@ use cli_args::{
 };
 use lingshu_core::config::McpServerConfig;
 use lingshu_state::SessionDb;
-use lingshu_tools::vision_models::normalize_provider_name;
+use lingshu_types::normalize_provider_name;
 use lingshu_tools::{ToolRegistry, create_provider_for_model, resolve_alias};
 use runtime::{
     build_agent, build_tool_registry, build_tool_registry_with_mcp_discovery, default_export_path,

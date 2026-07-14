@@ -957,7 +957,7 @@ impl Agent {
                 crate::kanban::profiles::load_config_for_profile(&root, &profile_name)?;
             let model = profile_cfg.model.default_model.clone();
             let provider = if let Some((provider_name, model_name)) = model.split_once('/') {
-                let canonical = lingshu_tools::vision_models::normalize_provider_name(provider_name);
+                let canonical = lingshu_types::normalize_provider_name(provider_name);
                 lingshu_tools::create_provider_for_model(&canonical, model_name)
                     .map_err(|e| AgentError::Config(format!("kanban worker provider: {e}")))?
             } else {
@@ -1149,7 +1149,7 @@ impl Agent {
         target_spec: &str,
     ) -> Result<crate::model_transfer::ModelSwitchOutcome, crate::model_transfer::ModelTransferError>
     {
-        use crate::model_catalog::ModelCatalog;
+        use lingshu_llm::model_catalog::ModelCatalog;
         use crate::model_transfer::{
             ModelSwitchOutcome, create_model_transfer_provider, resolve_model_transfer_target,
         };

@@ -1252,7 +1252,7 @@ pub struct ProxyConfig {
     pub port: u16,
     /// Path to the local bearer token clients must present.
     pub token_path: Option<PathBuf>,
-    /// Model alias → `provider/model` spec for [`ModelCatalog`](crate::model_catalog::ModelCatalog).
+    /// Model alias → `provider/model` spec for [`ModelCatalog`](lingshu_llm::model_catalog::ModelCatalog).
     pub model_aliases: HashMap<String, String>,
     /// Mode A upstreams keyed by name; use model spec `forward:<key>` or alias → `forward:<key>`.
     pub forward_upstreams: HashMap<String, ForwardUpstreamConfig>,

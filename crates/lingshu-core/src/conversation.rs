@@ -72,7 +72,7 @@ use crate::compression::{
 use crate::config::lingshu_home;
 use crate::context_references::expand_context_refs_with_policy;
 use crate::model_router::{RoutingThresholds, SmartRoutingConfig, resolve_turn_route};
-use crate::pricing::{CanonicalUsage, estimate_cost};
+use lingshu_llm::pricing::{CanonicalUsage, estimate_cost};
 use crate::prompt_builder::{
     PromptBlocks, PromptBuilder, load_global_soul, load_memory_sections, load_preloaded_skills,
     load_skill_summary,
@@ -1116,7 +1116,7 @@ impl Agent {
         // This overrides the primary provider for this turn only.
         let (effective_provider, smart_routed_provider_active) = if !route.is_primary {
             if let Some((prov_name, model_name)) = route.model.split_once('/') {
-                let canonical = lingshu_tools::vision_models::normalize_provider_name(prov_name);
+                let canonical = lingshu_types::normalize_provider_name(prov_name);
                 // Special-case copilot: build directly to use direct API mode
                 let cheap_opt: Option<Arc<dyn LLMProvider>> = if canonical == "vscode-copilot" {
                     match lingshu_tools::create_provider_for_model(&canonical, model_name) {
@@ -2105,9 +2105,7 @@ impl Agent {
                         if let Some((fb_prov_name, fb_model_name)) = fb_route.model.split_once('/')
                         {
                             let fb_canonical =
-                                lingshu_tools::vision_models::normalize_provider_name(
-                                    fb_prov_name,
-                                );
+                                lingshu_types::normalize_provider_name(fb_prov_name);
                             // Special-case copilot: build directly to use direct API mode
                             let fb_prov_opt: Option<Arc<dyn LLMProvider>> =
                                 lingshu_tools::create_provider_for_model(

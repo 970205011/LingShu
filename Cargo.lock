@@ -4472,15 +4472,18 @@ dependencies = [
  "async-openai",
  "async-trait",
  "chrono",
+ "dirs 5.0.1",
  "futures",
  "lingshu-types",
  "reqwest",
  "serde",
  "serde_json",
+ "serde_norway",
  "thiserror 2.0.18",
  "tokio",
  "tokio-util",
  "tracing",
+ "uuid",
 ]
 
 [[package]]

@@ -7,7 +7,7 @@
 //!
 //! Model strings **must** use the `"provider/model"` format. Bare model names
 //! are rejected with a clear error. The canonical source of truth for
-//! provider ↔ model mappings is [`ModelCatalog`](lingshu_core::model_catalog::ModelCatalog),
+//! provider ↔ model mappings is [`ModelCatalog`](lingshu_llm::model_catalog::ModelCatalog),
 //! not prefix-matching heuristics.
 
 use crate::error::SdkError;

@@ -1,13 +1,8 @@
-//! Expensive-model confirmation — Hermes `model_cost_guard.py` parity.
-
 use crate::pricing::get_pricing;
 
-/// Input cost above this ($/M tokens) triggers confirmation when pricing is known.
 pub const INPUT_COST_WARNING_THRESHOLD: f64 = 20.0;
-/// Output cost above this ($/M tokens) triggers confirmation when pricing is known.
 pub const OUTPUT_COST_WARNING_THRESHOLD: f64 = 100.0;
 
-/// Confirmation payload for models above the safety threshold.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExpensiveModelWarning {
     pub model: String,
@@ -18,15 +13,11 @@ fn format_money(value: f64) -> String {
     format!("${value:.2}/M")
 }
 
-/// True when known pricing exceeds Hermes safety thresholds.
 pub fn is_expensive_pricing(input_cost_per_million: f64, output_cost_per_million: f64) -> bool {
     input_cost_per_million > INPUT_COST_WARNING_THRESHOLD
         || output_cost_per_million > OUTPUT_COST_WARNING_THRESHOLD
 }
 
-/// Return a warning when catalog pricing exceeds safety thresholds.
-///
-/// Unknown or zero-cost (subscription/local) models never trigger.
 pub fn expensive_model_warning(model_spec: &str) -> Option<ExpensiveModelWarning> {
     let model = model_spec.trim();
     if model.is_empty() {

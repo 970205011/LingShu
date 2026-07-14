@@ -1,9 +1,8 @@
 //! Vision-routing policy for `computer_use` captures (mirrors Hermes `vision_routing.py`).
 
 use crate::config_ref::AppConfigRef;
-use crate::vision_models::{
-    model_supports_vision, normalize_provider_name, parse_provider_model_spec,
-};
+use crate::vision_models::{model_supports_vision, parse_provider_model_spec};
+use lingshu_types::normalize_provider_name;
 
 /// True when the user explicitly configured an auxiliary vision backend.
 pub fn explicit_aux_vision_override(config: &AppConfigRef) -> bool {

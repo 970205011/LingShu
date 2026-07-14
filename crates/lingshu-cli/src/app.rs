@@ -10081,7 +10081,7 @@ impl App {
                 cache_write_tokens: snap.cache_write_tokens,
                 reasoning_tokens: snap.reasoning_tokens,
             };
-            let cost_result = lingshu_core::estimate_cost(&usage, &self.model_name);
+            let cost_result = lingshu_llm::estimate_cost(&usage, &self.model_name);
             if let Some(usd) = cost_result.amount_usd {
                 self.session_cost = usd;
             }
@@ -10369,7 +10369,7 @@ impl App {
             self.push_output(format!("⚠ Invalid model\n{reason}"), OutputRole::Error);
             return;
         }
-        if let Some(warning) = lingshu_core::expensive_model_warning(&model) {
+        if let Some(warning) = lingshu_llm::expensive_model_warning(&model) {
             self.model_selector_stage = ModelPickerStage::ExpensiveConfirm {
                 model,
                 message: warning.message,
@@ -12110,7 +12110,7 @@ impl App {
             cache_write_tokens: snap.cache_write_tokens,
             reasoning_tokens: snap.reasoning_tokens,
         };
-        let cost_result = lingshu_core::estimate_cost(&usage, &snap.model);
+        let cost_result = lingshu_llm::estimate_cost(&usage, &snap.model);
         let cost_line = match cost_result.amount_usd {
             Some(usd) => format!("${:.6} ({})", usd, cost_result.label),
             None => cost_result.label.clone(),
@@ -16978,8 +16978,8 @@ impl App {
 
         let result = self.rt_handle.block_on(async {
             let snap = agent.session_snapshot().await;
-            let cost = lingshu_core::pricing::estimate_cost(
-                &lingshu_core::pricing::CanonicalUsage {
+            let cost = lingshu_llm::pricing::estimate_cost(
+                &lingshu_llm::pricing::CanonicalUsage {
                     input_tokens: snap.input_tokens,
                     output_tokens: snap.output_tokens,
                     cache_read_tokens: snap.cache_read_tokens,
