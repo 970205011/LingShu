@@ -4716,6 +4716,7 @@ name = "lingshu-types"
 version = "0.10.0"
 dependencies = [
  "chrono",
+ "dirs 5.0.1",
  "insta",
  "proptest",
  "regex",

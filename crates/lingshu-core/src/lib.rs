@@ -16,7 +16,7 @@ pub mod config;
 pub mod context_engine;
 pub mod context_references;
 pub mod conversation;
-pub mod copilot_model_policy;
+
 pub mod gateway_home;
 pub mod goal_judge;
 pub mod goals;
@@ -44,8 +44,9 @@ pub use compression::{PRUNED_TOOL_PLACEHOLDER, SUMMARY_PREFIX};
 pub use config::{
     AppConfig, CliOverrides, ForwardAdapterKind, ForwardUpstreamConfig, GoalJudgeConfig,
     GoalsConfig, ProxyConfig, ShelfDetailsConfig, SmartRoutingYaml, ToolProgressMode,
-    lingshu_home, ensure_lingshu_home, gateway_image_cache_dir, gateway_media_dir,
+    ensure_lingshu_home, gateway_image_cache_dir, gateway_media_dir,
 };
+pub use lingshu_types::lingshu_home;
 pub use context_engine::{
     BuiltinCompressorEngine, ContextEngine, ContextEngineSessionCtx, MAX_ENGINE_TOOLS,
     load_context_engine,

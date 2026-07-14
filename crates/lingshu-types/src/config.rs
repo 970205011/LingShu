@@ -1,6 +1,7 @@
 //! API modes, platform identifiers, and constants.
 
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 
 /// Default model when none is specified.
 pub const DEFAULT_MODEL: &str = "anthropic/claude-sonnet-4-20250514";
@@ -141,6 +142,16 @@ impl OriginChat {
     pub fn session_key(&self) -> String {
         format!("{}:{}", self.platform, self.chat_id)
     }
+}
+
+pub fn lingshu_home() -> PathBuf {
+    std::env::var("LINGSHU_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| {
+            dirs::home_dir()
+                .expect("no home directory found")
+                .join(".lingshu")
+        })
 }
 
 #[cfg(test)]

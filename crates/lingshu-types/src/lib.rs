@@ -26,7 +26,7 @@ pub mod tool;
 pub mod trajectory;
 pub mod usage;
 
-pub use config::{ApiMode, DEFAULT_MODEL, OPENROUTER_BASE_URL, OriginChat, Platform};
+pub use config::{ApiMode, DEFAULT_MODEL, OPENROUTER_BASE_URL, OriginChat, Platform, lingshu_home};
 pub use error::{AgentError, ToolError, ToolErrorRecord, ToolErrorResponse};
 pub use harness::{
     CompletionDecision, ExitReason, ReportedTaskStatus, RunOutcome, TaskStatusKind,

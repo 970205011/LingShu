@@ -9134,12 +9134,6 @@ impl App {
             self.push_output("Still processing previous request...", OutputRole::System);
             return;
         }
-        if let Some(reason) =
-            lingshu_core::copilot_model_policy::copilot_model_id_reject_reason(&self.model_name)
-        {
-            self.push_output(format!("⚠ Invalid model\n{reason}"), OutputRole::Error);
-            return;
-        }
         self.goal_flash_status = None;
         self.turn_baseline_cost = self.session_cost;
         self.is_processing = true;
@@ -10363,12 +10357,6 @@ impl App {
     }
 
     fn try_model_switch(&mut self, model: String, intent: ModelSwitchIntent) {
-        if let Some(reason) =
-            lingshu_core::copilot_model_policy::copilot_model_id_reject_reason(&model)
-        {
-            self.push_output(format!("⚠ Invalid model\n{reason}"), OutputRole::Error);
-            return;
-        }
         if let Some(warning) = lingshu_llm::expensive_model_warning(&model) {
             self.model_selector_stage = ModelPickerStage::ExpensiveConfirm {
                 model,

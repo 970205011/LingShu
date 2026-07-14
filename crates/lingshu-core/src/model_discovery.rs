@@ -12,12 +12,11 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use anyhow::Context;
 use async_trait::async_trait;
 use lingshu_llm::ModelDiscovery;
-#[cfg(test)]
-use lingshu_llm::CopilotModelsResponse;
 use futures::future::join_all;
 use serde::{Deserialize, Serialize};
 
-use crate::{ModelCatalog, lingshu_home};
+use crate::ModelCatalog;
+use lingshu_types::lingshu_home;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiscoverySource {
@@ -63,11 +62,6 @@ trait ModelDiscoveryAdapter: Sync {
     async fn fetch_models(&self) -> anyhow::Result<Vec<String>>;
 }
 
-struct OpenRouterDiscovery;
-struct OllamaDiscovery;
-struct LMStudioDiscovery;
-struct GeminiDiscovery;
-struct CopilotDiscovery;
 struct OpenAICompatibleDiscovery {
     canonical: &'static str,
     aliases: &'static [&'static str],
@@ -76,14 +70,6 @@ struct OpenAICompatibleDiscovery {
     default_base_url: &'static str,
 }
 
-#[cfg(feature = "bedrock-model-discovery")]
-struct BedrockDiscovery;
-
-static OPENROUTER_DISCOVERY: OpenRouterDiscovery = OpenRouterDiscovery;
-static OLLAMA_DISCOVERY: OllamaDiscovery = OllamaDiscovery;
-static LMSTUDIO_DISCOVERY: LMStudioDiscovery = LMStudioDiscovery;
-static GEMINI_DISCOVERY: GeminiDiscovery = GeminiDiscovery;
-static COPILOT_DISCOVERY: CopilotDiscovery = CopilotDiscovery;
 static OPENAI_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
     canonical: "openai",
     aliases: &[],
@@ -127,44 +113,36 @@ static NVIDIA_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
     default_base_url: "https://integrate.api.nvidia.com/v1",
 };
 
-#[cfg(feature = "bedrock-model-discovery")]
-static BEDROCK_DISCOVERY: BedrockDiscovery = BedrockDiscovery;
+struct OpenRouterDiscovery;
+struct OllamaDiscovery;
+struct LMStudioDiscovery;
+
+static OPENROUTER_DISCOVERY: OpenRouterDiscovery = OpenRouterDiscovery;
+static OLLAMA_DISCOVERY: OllamaDiscovery = OllamaDiscovery;
+static LMSTUDIO_DISCOVERY: LMStudioDiscovery = LMStudioDiscovery;
 
 const LOCAL_CACHE_TTL_SECS: u64 = 60;
 const REMOTE_CACHE_TTL_SECS: u64 = 1800;
-#[cfg(feature = "bedrock-model-discovery")]
-const BEDROCK_CACHE_TTL_SECS: u64 = 900;
-const FEATURE_GATED_DISCOVERY_PROVIDERS: &[(&str, &str)] =
-    &[("bedrock", "bedrock-model-discovery")];
 
 fn adapters() -> Vec<&'static dyn ModelDiscoveryAdapter> {
-    #[allow(unused_mut)]
-    let mut adapters: Vec<&'static dyn ModelDiscoveryAdapter> = vec![
+    vec![
         &OPENROUTER_DISCOVERY,
         &OPENAI_DISCOVERY,
         &OLLAMA_DISCOVERY,
         &LMSTUDIO_DISCOVERY,
-        &GEMINI_DISCOVERY,
-        &COPILOT_DISCOVERY,
         &XAI_DISCOVERY,
         &MISTRAL_DISCOVERY,
         &GROQ_DISCOVERY,
         &DEEPSEEK_DISCOVERY,
         &NVIDIA_DISCOVERY,
-    ];
-    #[cfg(feature = "bedrock-model-discovery")]
-    {
-        adapters.push(&BEDROCK_DISCOVERY);
-    }
-    adapters
+    ]
 }
 
 pub fn normalize_discovery_provider(provider: &str) -> String {
     let canonical = ModelCatalog::catalog_provider_id(provider);
 
     for adapter in adapters() {
-        if adapter.canonical_name() == canonical || adapter.aliases().contains(&canonical.as_str())
-        {
+        if adapter.canonical_name() == canonical || adapter.aliases().contains(&canonical.as_str()) {
             return adapter.canonical_name().to_string();
         }
     }
@@ -180,7 +158,7 @@ pub fn live_discovery_providers() -> Vec<String> {
 }
 
 pub fn discovery_provider_statuses() -> Vec<(String, DiscoveryAvailability)> {
-    let mut statuses: BTreeMap<String, DiscoveryAvailability> = adapters()
+    adapters()
         .into_iter()
         .map(|adapter| {
             (
@@ -188,15 +166,7 @@ pub fn discovery_provider_statuses() -> Vec<(String, DiscoveryAvailability)> {
                 DiscoveryAvailability::Supported,
             )
         })
-        .collect();
-
-    for (provider, feature) in FEATURE_GATED_DISCOVERY_PROVIDERS {
-        statuses
-            .entry((*provider).to_string())
-            .or_insert(DiscoveryAvailability::FeatureGated(feature));
-    }
-
-    statuses.into_iter().collect()
+        .collect()
 }
 
 pub fn live_discovery_availability(provider: &str) -> DiscoveryAvailability {
@@ -206,13 +176,6 @@ pub fn live_discovery_availability(provider: &str) -> DiscoveryAvailability {
         .any(|adapter| adapter.canonical_name() == canonical)
     {
         return DiscoveryAvailability::Supported;
-    }
-
-    if let Some((_, feature)) = FEATURE_GATED_DISCOVERY_PROVIDERS
-        .iter()
-        .find(|(provider_name, _)| *provider_name == canonical)
-    {
-        return DiscoveryAvailability::FeatureGated(feature);
     }
 
     DiscoveryAvailability::Unsupported
@@ -398,38 +361,6 @@ fn parse_openai_models_payload(payload: &str) -> anyhow::Result<Vec<String>> {
     Ok(response.data.into_iter().map(|model| model.id).collect())
 }
 
-#[cfg(test)]
-fn parse_ollama_models_payload(payload: &str) -> anyhow::Result<Vec<String>> {
-    #[derive(Deserialize)]
-    struct OllamaTagModel {
-        name: Option<String>,
-        model: Option<String>,
-    }
-
-    #[derive(Deserialize)]
-    struct OllamaTags {
-        models: Vec<OllamaTagModel>,
-    }
-
-    let response: OllamaTags =
-        serde_json::from_str(payload).context("failed to parse ollama models payload")?;
-    Ok(response
-        .models
-        .into_iter()
-        .filter_map(|model| model.name.or(model.model))
-        .collect())
-}
-
-#[cfg(test)]
-fn extract_copilot_models(response: CopilotModelsResponse) -> Vec<String> {
-    response
-        .data
-        .into_iter()
-        .filter(crate::copilot_model_policy::copilot_model_is_agent_selectable)
-        .map(|model| model.id)
-        .collect()
-}
-
 async fn fetch_openai_compatible_models(
     base_url: &str,
     api_key: Option<&str>,
@@ -551,87 +482,6 @@ impl ModelDiscoveryAdapter for LMStudioDiscovery {
     }
 }
 
-#[async_trait]
-impl ModelDiscoveryAdapter for GeminiDiscovery {
-    fn canonical_name(&self) -> &'static str {
-        "google"
-    }
-
-    fn aliases(&self) -> &'static [&'static str] {
-        &["gemini"]
-    }
-
-    fn cache_ttl(&self) -> Duration {
-        Duration::from_secs(REMOTE_CACHE_TTL_SECS)
-    }
-
-    async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        Err(anyhow::Error::msg("Gemini provider is no longer supported. Use an OpenAI-compatible provider instead."))
-    }
-}
-
-#[async_trait]
-impl ModelDiscoveryAdapter for CopilotDiscovery {
-    fn canonical_name(&self) -> &'static str {
-        "copilot"
-    }
-
-    fn aliases(&self) -> &'static [&'static str] {
-        &["vscode-copilot", "vscode"]
-    }
-
-    fn cache_ttl(&self) -> Duration {
-        Duration::from_secs(REMOTE_CACHE_TTL_SECS)
-    }
-
-    async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        let base_url = std::env::var("COPILOT_BASE_URL")
-            .unwrap_or_else(|_| "https://api.githubcopilot.com/v1".to_string());
-        let api_key = std::env::var("COPILOT_API_KEY").ok();
-        let discovery = ModelDiscovery::new(base_url, api_key);
-        let models = discovery.list_models().await?.into_iter().map(|m| m.id).collect();
-        Ok(models)
-    }
-}
-
-#[cfg(feature = "bedrock-model-discovery")]
-#[async_trait]
-impl ModelDiscoveryAdapter for BedrockDiscovery {
-    fn canonical_name(&self) -> &'static str {
-        "bedrock"
-    }
-
-    fn aliases(&self) -> &'static [&'static str] {
-        &["aws-bedrock", "aws_bedrock", "aws bedrock"]
-    }
-
-    fn cache_ttl(&self) -> Duration {
-        Duration::from_secs(BEDROCK_CACHE_TTL_SECS)
-    }
-
-    async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        let config = aws_config::load_from_env().await;
-        let client = aws_sdk_bedrock::Client::new(&config);
-        let response = client.list_foundation_models().send().await?;
-
-        let mut models = Vec::new();
-        for summary in response.model_summaries() {
-            let output_modalities = summary
-                .output_modalities()
-                .iter()
-                .map(|modality| modality.as_str())
-                .collect::<Vec<_>>();
-            if !output_modalities.contains(&"TEXT") {
-                continue;
-            }
-
-            models.push(summary.model_id().to_string());
-        }
-
-        Ok(models)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -647,7 +497,6 @@ mod tests {
         let _guard = env_lock().lock().expect("env lock");
         let tempdir = TempDir::new().expect("temp dir");
         let original = std::env::var("LINGSHU_HOME").ok();
-        // SAFETY: tests in this module are single-threaded and restore the env var.
         unsafe { std::env::set_var("LINGSHU_HOME", tempdir.path()) };
         let result = test();
         match original {
@@ -659,12 +508,9 @@ mod tests {
 
     #[test]
     fn normalize_provider_aliases() {
-        assert_eq!(normalize_discovery_provider("gemini"), "google");
-        assert_eq!(normalize_discovery_provider("vscode-copilot"), "copilot");
-        assert_eq!(normalize_discovery_provider("lm-studio"), "lmstudio");
         assert_eq!(normalize_discovery_provider("grok"), "xai");
+        assert_eq!(normalize_discovery_provider("lm-studio"), "lmstudio");
         assert_eq!(normalize_discovery_provider("nvidia-nim"), "nvidia");
-        assert_eq!(normalize_discovery_provider("aws-bedrock"), "bedrock");
     }
 
     #[test]
@@ -674,19 +520,11 @@ mod tests {
         assert!(providers.contains(&"openai".to_string()));
         assert!(providers.contains(&"ollama".to_string()));
         assert!(providers.contains(&"lmstudio".to_string()));
-        assert!(providers.contains(&"google".to_string()));
-        assert!(providers.contains(&"copilot".to_string()));
         assert!(providers.contains(&"xai".to_string()));
         assert!(providers.contains(&"mistral".to_string()));
         assert!(providers.contains(&"groq".to_string()));
         assert!(providers.contains(&"deepseek".to_string()));
         assert!(providers.contains(&"nvidia".to_string()));
-    }
-
-    #[test]
-    fn discovery_statuses_include_feature_gated_providers() {
-        let statuses = discovery_provider_statuses();
-        assert!(statuses.iter().any(|(provider, _)| provider == "bedrock"));
     }
 
     #[test]
@@ -766,73 +604,6 @@ mod tests {
         assert_eq!(
             parse_openai_models_payload(payload).expect("parse payload"),
             vec!["gpt-4.1".to_string(), "gpt-4.1-mini".to_string()]
-        );
-    }
-
-    #[test]
-    fn parses_ollama_models() {
-        let payload =
-            r#"{"models":[{"name":"qwen3:latest"},{"model":"llama3.2:3b"},{"name":null}]}"#;
-        assert_eq!(
-            parse_ollama_models_payload(payload).expect("parse payload"),
-            vec!["qwen3:latest".to_string(), "llama3.2:3b".to_string()]
-        );
-    }
-
-    #[test]
-    fn filters_gemini_models_to_generation_capable_entries() {
-        let response = GeminiModelsResponse {
-            models: vec![
-                lingshu_llm::providers::gemini::GeminiModelInfo {
-                    name: "models/gemini-2.5-flash".to_string(),
-                    display_name: String::new(),
-                    description: String::new(),
-                    input_token_limit: None,
-                    output_token_limit: None,
-                    supported_generation_methods: vec!["generateContent".to_string()],
-                },
-                lingshu_llm::providers::gemini::GeminiModelInfo {
-                    name: "models/text-embedding-004".to_string(),
-                    display_name: String::new(),
-                    description: String::new(),
-                    input_token_limit: None,
-                    output_token_limit: None,
-                    supported_generation_methods: vec!["embedContent".to_string()],
-                },
-            ],
-        };
-        assert_eq!(
-            extract_gemini_models(response),
-            vec!["gemini-2.5-flash".to_string()]
-        );
-    }
-
-    #[test]
-    fn filters_copilot_models_to_chat_picker_entries() {
-        let response: CopilotModelsResponse = serde_json::from_value(serde_json::json!({
-            "data": [
-                {
-                    "id": "gpt-4.1",
-                    "model_picker_enabled": true,
-                    "capabilities": { "type": "chat" }
-                },
-                {
-                    "id": "text-embedding-3-small",
-                    "model_picker_enabled": true,
-                    "capabilities": { "type": "embedding" }
-                },
-                {
-                    "id": "disabled-chat",
-                    "model_picker_enabled": false,
-                    "capabilities": { "type": "chat" }
-                }
-            ]
-        }))
-        .expect("copilot response");
-
-        assert_eq!(
-            extract_copilot_models(response),
-            vec!["gpt-4.1".to_string()]
         );
     }
 
