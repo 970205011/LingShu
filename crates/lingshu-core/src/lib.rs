@@ -40,7 +40,6 @@ pub mod model_discovery;
 pub mod model_router;
 pub mod model_transfer;
 pub mod multimodal_tool_content;
-pub mod oauth;
 pub mod pricing;
 pub mod prompt_builder;
 pub mod session_handoff;

@@ -5,7 +5,6 @@ use std::path::PathBuf;
 
 use anyhow::Context;
 use clap::Parser;
-use lingshu_llm::providers::vscode::token::TokenManager;
 
 use crate::gateway_cmd;
 
@@ -252,7 +251,6 @@ fn discover_profile_wrappers() -> anyhow::Result<Vec<PathBuf>> {
 }
 
 fn copilot_cache_dir() -> Option<PathBuf> {
-    let _ = TokenManager::new().ok()?;
     dirs::config_dir().map(|base| base.join("edgequake").join("copilot"))
 }
 

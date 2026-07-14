@@ -1,7 +1,7 @@
 use async_trait::async_trait;
+use futures::Stream;
 use tokio::sync::mpsc::UnboundedSender;
 
-use crate::error::LlmError;
 use crate::types::{ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition};
 
 /// LLM 提供商抽象。
@@ -31,6 +31,16 @@ pub trait LLMProvider: Send + Sync {
     /// 是否支持函数调用。
     fn supports_function_calling(&self) -> bool {
         true
+    }
+
+    /// 是否支持流式响应。
+    fn supports_streaming(&self) -> bool {
+        true
+    }
+
+    /// 是否支持 JSON 模式。
+    fn supports_json_mode(&self) -> bool {
+        false
     }
 
     /// 简单文本补全。
@@ -86,7 +96,14 @@ pub trait LLMProvider: Send + Sync {
         options: Option<&CompletionOptions>,
         tx: UnboundedSender<StreamChunk>,
     ) -> crate::Result<()>;
+
+    /// 流式对话补全（返回 Stream）。
+    async fn chat_with_tools_stream(
+        &self,
+        messages: &[ChatMessage],
+        tools: &[ToolDefinition],
+        tool_choice: Option<ToolChoice>,
+        options: Option<&CompletionOptions>,
+    ) -> crate::Result<std::pin::Pin<Box<dyn Stream<Item = crate::Result<StreamChunk>> + Send>>>;
 }
 
-/// 用于对象安全的 trait object 类型。
-pub type ProviderRef = std::sync::Arc<dyn LLMProvider>;

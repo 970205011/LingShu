@@ -1,4 +1,4 @@
-//! LLM 类型定义，尽量与旧 `edgequake_llm` 接口保持兼容。
+//! LLM 类型定义。
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -15,8 +15,14 @@ pub enum MessageRole {
     Tool,
 }
 
-/// 兼容旧代码的别名。
-pub type ChatRole = MessageRole;
+/// 模型类型。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ModelType {
+    Llm,
+    Embedding,
+    Multimodal,
+    ImageGeneration,
+}
 
 /// 图片数据。
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -68,6 +74,8 @@ pub struct ChatMessage {
     pub tool_call_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub images: Option<Vec<ImageData>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_control: Option<CacheControl>,
 }
 
 impl ChatMessage {
@@ -146,6 +154,14 @@ impl FunctionCall {
     pub fn parsed_arguments(&self) -> Option<Value> {
         self.arguments.as_ref().and_then(|s| serde_json::from_str(s).ok())
     }
+}
+
+#[derive(Debug, Clone)]
+pub struct ToolCallDelta {
+    pub id: String,
+    pub index: usize,
+    pub function_name: Option<String>,
+    pub function_arguments: Option<String>,
 }
 
 /// 工具定义。
@@ -229,7 +245,7 @@ pub struct CompletionOptions {
 }
 
 /// LLM 响应。
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct LLMResponse {
     pub content: String,
     pub reasoning: Option<String>,
@@ -237,6 +253,14 @@ pub struct LLMResponse {
     pub tool_calls: Vec<ToolCall>,
     pub usage: Option<Usage>,
     pub finish_reason: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_hit_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_write_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thinking_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thinking_content: Option<String>,
 }
 
 impl LLMResponse {
@@ -246,6 +270,40 @@ impl LLMResponse {
             model: model.into(),
             ..Default::default()
         }
+    }
+
+    pub fn has_tool_calls(&self) -> bool {
+        !self.tool_calls.is_empty()
+    }
+
+    pub fn with_cache_hit_tokens(mut self, tokens: u32) -> Self {
+        self.cache_hit_tokens = Some(tokens);
+        self
+    }
+
+    pub fn with_cache_write_tokens(mut self, tokens: u32) -> Self {
+        self.cache_write_tokens = Some(tokens);
+        self
+    }
+
+    pub fn with_thinking_tokens(mut self, tokens: u32) -> Self {
+        self.thinking_tokens = Some(tokens);
+        self
+    }
+
+    pub fn with_thinking_content(mut self, content: impl Into<String>) -> Self {
+        self.thinking_content = Some(content.into());
+        self
+    }
+
+    pub fn with_usage(mut self, prompt_tokens: u32, completion_tokens: u32) -> Self {
+        self.usage = Some(Usage {
+            prompt_tokens,
+            completion_tokens,
+            total_tokens: prompt_tokens + completion_tokens,
+            ..Default::default()
+        });
+        self
     }
 
     /// 便捷访问 prompt token 数。
@@ -274,28 +332,41 @@ pub struct Usage {
     pub cached_tokens: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cost_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_hit_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_write_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thinking_tokens: Option<u32>,
 }
 
 /// 流式事件。
 #[derive(Debug, Clone)]
 pub enum StreamChunk {
     Content(String),
-    ThinkingContent(String),
-    ToolCallDelta(ToolCallDelta),
-    PrefillProgress(String),
+    ThinkingContent {
+        text: String,
+        tokens_used: Option<usize>,
+        #[allow(dead_code)]
+        model: Option<String>,
+    },
+    ToolCallDelta {
+        index: usize,
+        id: Option<String>,
+        function_name: Option<String>,
+        function_arguments: Option<String>,
+        thought_signature: Option<String>,
+    },
+    PrefillProgress {
+        progress: f32,
+        #[allow(dead_code)]
+        model: Option<String>,
+    },
     Usage(StreamUsage),
     Finished {
         reason: Option<String>,
         usage: Option<StreamUsage>,
     },
-}
-
-#[derive(Debug, Clone, Default)]
-pub struct ToolCallDelta {
-    pub id: String,
-    pub index: usize,
-    pub function_name: Option<String>,
-    pub function_arguments: Option<String>,
 }
 
 /// 流式用量。
@@ -308,9 +379,31 @@ pub struct StreamUsage {
     pub cached_tokens: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cost_usd: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_hit_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cache_write_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thinking_tokens: Option<u32>,
 }
 
-/// 缓存控制（兼容旧接口，但 OpenAI 标准节点通常忽略）。
+impl StreamUsage {
+    pub fn new(prompt_tokens: u32, completion_tokens: u32) -> Self {
+        Self {
+            prompt_tokens,
+            completion_tokens,
+            total_tokens: prompt_tokens + completion_tokens,
+            ..Default::default()
+        }
+    }
+
+    pub fn with_cache_write_tokens(mut self, tokens: u32) -> Self {
+        self.cache_write_tokens = Some(tokens);
+        self
+    }
+}
+
+/// 缓存控制。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CacheControl {
@@ -334,12 +427,15 @@ impl CacheControl {
 pub struct CachePromptConfig {
     pub enabled: bool,
     pub ttl: Option<String>,
+    pub cache_ttl: Option<String>,
+    pub cache_system_prompt: bool,
 }
 
-/// 将缓存控制应用到消息列表（兼容性函数，当前实现不修改内容）。
+/// 将缓存控制应用到消息列表。
+///
+/// 标准 OpenAI 兼容节点不支持 Anthropic 风格的 cache_control 扩展，
+/// 因此此实现为空操作。支持缓存的 provider 应自行实现。
 pub fn apply_cache_control(messages: &mut [ChatMessage], _config: Option<&CachePromptConfig>) {
-    // async-openai 标准节点不支持 Anthropic 的 cache_control 扩展。
-    // 保留函数签名以兼容旧代码，实际为空操作。
     let _ = messages;
 }
 
@@ -360,6 +456,7 @@ impl From<&ToolDefinition> for async_openai::types::ChatCompletionTool {
 
 /// 将内部 ChatMessage 转换为 async-openai 的请求消息。
 impl From<&ChatMessage> for async_openai::types::ChatCompletionRequestMessage {
+    #[allow(deprecated)]
     fn from(msg: &ChatMessage) -> Self {
         use async_openai::types::*;
         use crate::types::MessageRole;
@@ -441,6 +538,9 @@ pub fn usage_from_openai(usage: Option<&async_openai::types::CompletionUsage>) -
         total_tokens: u.total_tokens,
         cached_tokens: u.prompt_tokens_details.as_ref().and_then(|d| d.cached_tokens),
         cost_usd: None,
+        cache_hit_tokens: u.prompt_tokens_details.as_ref().and_then(|d| d.cached_tokens),
+        cache_write_tokens: None,
+        thinking_tokens: None,
     })
 }
 
@@ -452,6 +552,9 @@ pub fn stream_usage_from_openai(usage: Option<&async_openai::types::CompletionUs
         total_tokens: u.total_tokens,
         cached_tokens: u.prompt_tokens_details.as_ref().and_then(|d| d.cached_tokens),
         cost_usd: None,
+        cache_hit_tokens: u.prompt_tokens_details.as_ref().and_then(|d| d.cached_tokens),
+        cache_write_tokens: None,
+        thinking_tokens: None,
     })
 }
 
@@ -462,3 +565,59 @@ impl From<async_openai::error::OpenAIError> for crate::error::LlmError {
 }
 
 pub type Result<T> = std::result::Result<T, crate::error::LlmError>;
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CopilotModel {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_picker_enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub supported_endpoints: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub capabilities: Option<CopilotModelCapabilities>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CopilotModelCapabilities {
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub model_type: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CopilotModelsResponse {
+    pub data: Vec<CopilotModel>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct OllamaModelsResponse {
+    pub models: Vec<OllamaModel>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct OllamaModel {
+    pub name: String,
+}
+
+pub fn tool_call_from_types(tc: &lingshu_types::ToolCall) -> ToolCall {
+    ToolCall {
+        id: tc.id.clone(),
+        call_type: Some(tc.r#type.clone()),
+        function: FunctionCall {
+            name: tc.function.name.clone(),
+            arguments: Some(tc.function.arguments.clone()),
+        },
+        thought_signature: tc.thought_signature.clone(),
+    }
+}
+
+pub fn tool_call_to_types(tc: &ToolCall) -> lingshu_types::ToolCall {
+    lingshu_types::ToolCall {
+        id: tc.id.clone(),
+        r#type: tc.call_type.clone().unwrap_or_else(|| "function".to_string()),
+        function: lingshu_types::FunctionCall {
+            name: tc.function.name.clone(),
+            arguments: tc.function.arguments.clone().unwrap_or_default(),
+        },
+        thought_signature: tc.thought_signature.clone(),
+    }
+}

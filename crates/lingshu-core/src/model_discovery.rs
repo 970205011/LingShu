@@ -11,11 +11,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::Context;
 use async_trait::async_trait;
-use lingshu_tools::build_copilot_provider;
-use lingshu_llm::providers::gemini::GeminiModelsResponse;
-use lingshu_llm::{
-    CopilotModelsResponse, GeminiProvider, LMStudioProvider, OllamaProvider, OpenRouterProvider,
-};
+use lingshu_llm::ModelDiscovery;
+#[cfg(test)]
+use lingshu_llm::CopilotModelsResponse;
 use futures::future::join_all;
 use serde::{Deserialize, Serialize};
 
@@ -422,42 +420,7 @@ fn parse_ollama_models_payload(payload: &str) -> anyhow::Result<Vec<String>> {
         .collect())
 }
 
-fn extract_gemini_models(response: GeminiModelsResponse) -> Vec<String> {
-    response
-        .models
-        .into_iter()
-        .filter(|model| {
-            model
-                .supported_generation_methods
-                .iter()
-                .any(|method: &String| {
-                    matches!(method.as_str(), "generateContent" | "streamGenerateContent")
-                })
-        })
-        .map(|model| {
-            model
-                .name
-                .strip_prefix("models/")
-                .unwrap_or(model.name.as_str())
-                .to_string()
-        })
-        .collect()
-}
-
-fn extract_ollama_models(response: lingshu_llm::OllamaModelsResponse) -> Vec<String> {
-    response
-        .models
-        .into_iter()
-        .map(|model| {
-            if model.name.trim().is_empty() {
-                model.model
-            } else {
-                model.name
-            }
-        })
-        .collect()
-}
-
+#[cfg(test)]
 fn extract_copilot_models(response: CopilotModelsResponse) -> Vec<String> {
     response
         .data
@@ -535,13 +498,11 @@ impl ModelDiscoveryAdapter for OpenRouterDiscovery {
     }
 
     async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        let provider = OpenRouterProvider::from_env()?;
-        Ok(provider
-            .list_models()
-            .await?
-            .into_iter()
-            .map(|model| model.id)
-            .collect())
+        let base_url = std::env::var("OPENROUTER_BASE_URL")
+            .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
+        let api_key = std::env::var("OPENROUTER_API_KEY").ok();
+        let discovery = ModelDiscovery::new(base_url, api_key);
+        Ok(discovery.list_models().await?.into_iter().map(|m| m.id).collect())
     }
 }
 
@@ -560,8 +521,10 @@ impl ModelDiscoveryAdapter for OllamaDiscovery {
     }
 
     async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        let provider = OllamaProvider::from_env()?;
-        Ok(extract_ollama_models(provider.list_models().await?))
+        let base_url = std::env::var("OLLAMA_BASE_URL")
+            .unwrap_or_else(|_| "http://127.0.0.1:11434/v1".to_string());
+        let discovery = ModelDiscovery::new(base_url, None);
+        Ok(discovery.list_models().await?.into_iter().map(|m| m.id).collect())
     }
 }
 
@@ -580,11 +543,11 @@ impl ModelDiscoveryAdapter for LMStudioDiscovery {
     }
 
     async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        let _provider = LMStudioProvider::from_env()?;
         let base_url = std::env::var("LMSTUDIO_BASE_URL")
             .or_else(|_| std::env::var("LMSTUDIO_HOST"))
-            .unwrap_or_else(|_| "http://127.0.0.1:1234".to_string());
-        fetch_openai_compatible_models(&base_url, None).await
+            .unwrap_or_else(|_| "http://127.0.0.1:1234/v1".to_string());
+        let discovery = ModelDiscovery::new(base_url, None);
+        Ok(discovery.list_models().await?.into_iter().map(|m| m.id).collect())
     }
 }
 
@@ -603,9 +566,7 @@ impl ModelDiscoveryAdapter for GeminiDiscovery {
     }
 
     async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        let provider = GeminiProvider::from_env()?;
-        let response = provider.list_models().await?;
-        Ok(extract_gemini_models(response))
+        Err(anyhow::Error::msg("Gemini provider is no longer supported. Use an OpenAI-compatible provider instead."))
     }
 }
 
@@ -624,9 +585,12 @@ impl ModelDiscoveryAdapter for CopilotDiscovery {
     }
 
     async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
-        let provider = build_copilot_provider("gpt-4o-mini", false).map_err(anyhow::Error::msg)?;
-        let response = provider.list_models().await?;
-        Ok(extract_copilot_models(response))
+        let base_url = std::env::var("COPILOT_BASE_URL")
+            .unwrap_or_else(|_| "https://api.githubcopilot.com/v1".to_string());
+        let api_key = std::env::var("COPILOT_API_KEY").ok();
+        let discovery = ModelDiscovery::new(base_url, api_key);
+        let models = discovery.list_models().await?.into_iter().map(|m| m.id).collect();
+        Ok(models)
     }
 }
 

@@ -1,11 +1,3 @@
-//! Shared image-generation model inventory and parsing helpers for the CLI.
-//!
-//! WHY a dedicated module: `generate_image`, `/image_model`, and persisted
-//! config must agree on provider aliases and the available provider/model
-//! combinations exposed by `lingshu-llm`.
-
-use lingshu_llm::{FalImageGen, GeminiImageGenProvider, ImageGenProvider, VertexAIImageGen};
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageModelOption {
     pub selection_spec: String,
@@ -40,39 +32,12 @@ pub fn default_selection_spec() -> String {
 }
 
 pub fn available_image_model_options() -> Vec<ImageModelOption> {
-    let mut options = Vec::new();
-
-    append_provider_models(
-        &mut options,
-        "gemini",
-        "Google Gemini image via lingshu-llm",
-        GeminiImageGenProvider::new("test-key").available_models(),
-    );
-    append_provider_models(
-        &mut options,
-        "vertexai",
-        "Vertex AI Gemini image via lingshu-llm",
-        GeminiImageGenProvider::vertex_ai("test-project", "us-central1", "token")
-            .available_models(),
-    );
-    append_provider_models(
-        &mut options,
-        "imagen",
-        "Vertex Imagen via lingshu-llm",
-        VertexAIImageGen::new("test-project", "us-central1", "token").available_models(),
-    );
-    append_provider_models(
-        &mut options,
-        "fal",
-        "FAL image generation via lingshu-llm",
-        FalImageGen::new("test-key").available_models(),
-    );
-    options.push(ImageModelOption {
+    let mut options = vec![ImageModelOption {
         selection_spec: "openai/dall-e-3".into(),
         provider: "openai".into(),
         model: "dall-e-3".into(),
-        detail: "Legacy OpenAI fallback outside lingshu-llm".into(),
-    });
+        detail: "OpenAI DALL-E image generation".into(),
+    }];
 
     options.sort_by(|left, right| {
         image_model_rank(&left.selection_spec)
@@ -82,27 +47,9 @@ pub fn available_image_model_options() -> Vec<ImageModelOption> {
     options
 }
 
-fn append_provider_models(
-    out: &mut Vec<ImageModelOption>,
-    provider: &str,
-    detail: &str,
-    models: Vec<&str>,
-) {
-    for model in models {
-        out.push(ImageModelOption {
-            selection_spec: format!("{provider}/{model}"),
-            provider: provider.to_string(),
-            model: model.to_string(),
-            detail: detail.to_string(),
-        });
-    }
-}
-
 fn image_model_rank(selection_spec: &str) -> usize {
     match selection_spec {
-        "gemini/gemini-2.5-flash-image" => 0,
-        "vertexai/gemini-2.5-flash-image" => 1,
-        "imagen/imagen-4.0-fast-generate-001" => 2,
+        "openai/dall-e-3" => 0,
         _ => 10,
     }
 }
@@ -114,28 +61,18 @@ mod tests {
     #[test]
     fn parse_selection_spec_normalizes_aliases() {
         let (provider, model) =
-            parse_selection_spec("google/gemini-2.5-flash-image").expect("selection spec");
-        assert_eq!(provider, "gemini");
-        assert_eq!(model, "gemini-2.5-flash-image");
+            parse_selection_spec("openai/dall-e-3").expect("selection spec");
+        assert_eq!(provider, "openai");
+        assert_eq!(model, "dall-e-3");
     }
 
     #[test]
-    fn inventory_includes_default_edgequake_models() {
+    fn inventory_includes_default_models() {
         let options = available_image_model_options();
         assert!(
             options
                 .iter()
-                .any(|option| option.selection_spec == "gemini/gemini-2.5-flash-image")
-        );
-        assert!(
-            options
-                .iter()
-                .any(|option| option.selection_spec == "imagen/imagen-4.0-generate-001")
-        );
-        assert!(
-            options
-                .iter()
-                .any(|option| option.selection_spec == "fal/fal-ai/flux/dev")
+                .any(|option| option.selection_spec == "openai/dall-e-3")
         );
     }
 }

@@ -288,7 +288,7 @@ pub struct ToolContext {
     pub delegation_event_tx: Option<tokio::sync::mpsc::UnboundedSender<DelegationEvent>>,
     /// Optional channel to request user clarification.
     /// WHY Option: Only CLI/interactive mode provides this. Gateway and
-    /// ACP modes fall back to returning the [CLARIFY] marker.
+    /// ACP modes fall back to returning the \[CLARIFY\] marker.
     pub clarify_tx: Option<tokio::sync::mpsc::UnboundedSender<ClarifyRequest>>,
     /// Optional channel to request dangerous-command approval.
     ///
@@ -298,7 +298,7 @@ pub struct ToolContext {
     pub approval_tx: Option<tokio::sync::mpsc::UnboundedSender<ApprovalRequest>>,
     /// Optional callback invoked whenever a skill is created, edited, patched,
     /// or deleted. Used by lingshu-core to invalidate the skills prompt cache.
-    /// WHY Option + Arc<dyn Fn>: lingshu-tools must not depend on lingshu-core;
+    /// WHY Option + Arc\<dyn Fn\>: lingshu-tools must not depend on lingshu-core;
     /// this callback lets core inject the invalidation hook at startup without
     /// creating a circular crate dependency.
     pub on_skills_changed: Option<Arc<dyn Fn() + Send + Sync>>,

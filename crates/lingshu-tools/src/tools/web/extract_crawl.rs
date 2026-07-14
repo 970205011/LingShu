@@ -37,9 +37,9 @@
 //! ## How to enable richer search
 //!
 //! Set one of these environment variables in `~/.lingshu/.env`:
-//! - `FIRECRAWL_API_KEY=fc-...` (premium web search/scrape/crawl: https://firecrawl.dev)
-//! - `TAVILY_API_KEY=tvly-...` (free tier: https://app.tavily.com)
-//! - `BRAVE_API_KEY=BSA...` (free tier: https://api.search.brave.com/app/keys)
+//! - `FIRECRAWL_API_KEY=fc-...` (premium web search/scrape/crawl: <https://firecrawl.dev>)
+//! - `TAVILY_API_KEY=tvly-...` (free tier: <https://app.tavily.com>)
+//! - `BRAVE_API_KEY=BSA...` (free tier: <https://api.search.brave.com/app/keys>)
 
 use async_trait::async_trait;
 use regex::Regex;

@@ -116,7 +116,7 @@ impl Message {
         Self::tool_result_from_output_with_policy(tool_call_id, name, content, true)
     }
 
-    /// Like [`tool_result_from_output`], but when `store_inline_images` is false,
+    /// Like `tool_result_from_output`, but when `store_inline_images` is false,
     /// never promotes inline screenshots into `Content::Parts` (Hermes session cache parity).
     pub fn tool_result_from_output_with_policy(
         tool_call_id: &str,

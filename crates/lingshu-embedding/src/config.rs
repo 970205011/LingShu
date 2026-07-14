@@ -22,8 +22,8 @@ pub struct EmbeddingConfig {
 pub struct EmbeddingProviderConfig {
     /// API endpoint URL
     /// Examples:
-    /// - "https://api.siliconflow.cn/v1/embeddings" (SiliconFlow)
-    /// - "https://api.openai.com/v1/embeddings" (OpenAI)
+    /// - <https://api.siliconflow.cn/v1/embeddings> (SiliconFlow)
+    /// - <https://api.openai.com/v1/embeddings> (OpenAI)
     /// - "http://localhost:11434/api/embeddings" (Ollama)
     pub endpoint: String,
 

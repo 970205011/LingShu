@@ -368,6 +368,37 @@ mod tests {
                 self.model(),
             ))
         }
+
+        async fn chat_with_tools(
+            &self,
+            _messages: &[ChatMessage],
+            _tools: &[ToolDefinition],
+            _tool_choice: Option<ToolChoice>,
+            _options: Option<&CompletionOptions>,
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new("", self.model()))
+        }
+
+        async fn chat_streaming(
+            &self,
+            _messages: &[ChatMessage],
+            _tools: Option<&[ToolDefinition]>,
+            _tool_choice: Option<ToolChoice>,
+            _options: Option<&CompletionOptions>,
+            _tx: tokio::sync::mpsc::UnboundedSender<StreamChunk>,
+        ) -> lingshu_llm::Result<()> {
+            Ok(())
+        }
+
+        async fn chat_with_tools_stream(
+            &self,
+            _messages: &[ChatMessage],
+            _tools: &[ToolDefinition],
+            _tool_choice: Option<ToolChoice>,
+            _options: Option<&CompletionOptions>,
+        ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
+            Ok(Box::pin(futures::stream::empty()))
+        }
     }
 
     #[test]
@@ -415,6 +446,37 @@ mod tests {
                 _options: Option<&CompletionOptions>,
             ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
                 Ok(lingshu_llm::LLMResponse::new("", self.model()))
+            }
+
+            async fn chat_with_tools(
+                &self,
+                _messages: &[ChatMessage],
+                _tools: &[ToolDefinition],
+                _tool_choice: Option<ToolChoice>,
+                _options: Option<&CompletionOptions>,
+            ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+                Ok(lingshu_llm::LLMResponse::new("", self.model()))
+            }
+
+            async fn chat_streaming(
+                &self,
+                _messages: &[ChatMessage],
+                _tools: Option<&[ToolDefinition]>,
+                _tool_choice: Option<ToolChoice>,
+                _options: Option<&CompletionOptions>,
+                _tx: tokio::sync::mpsc::UnboundedSender<StreamChunk>,
+            ) -> lingshu_llm::Result<()> {
+                Ok(())
+            }
+
+            async fn chat_with_tools_stream(
+                &self,
+                _messages: &[ChatMessage],
+                _tools: &[ToolDefinition],
+                _tool_choice: Option<ToolChoice>,
+                _options: Option<&CompletionOptions>,
+            ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
+                Ok(Box::pin(futures::stream::empty()))
             }
         }
 

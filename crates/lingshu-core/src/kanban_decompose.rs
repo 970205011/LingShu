@@ -207,7 +207,7 @@ pub(crate) async fn decompose_task(
         lingshu_llm::ChatMessage::user(&user),
     ];
     let options = lingshu_llm::CompletionOptions {
-        max_tokens: Some(decomposer_cfg.max_tokens as usize),
+        max_tokens: Some(decomposer_cfg.max_tokens),
         temperature: Some(0.3),
         ..Default::default()
     };

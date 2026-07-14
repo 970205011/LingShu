@@ -24,8 +24,10 @@ pub fn create_provider_from_env() -> crate::Result<Arc<dyn LLMProvider>> {
 
 /// 创建指定模型和 provider 的 provider。
 pub fn create_provider_for_model(provider_name: &str, model_name: &str) -> crate::Result<Arc<dyn LLMProvider>> {
-    let mut config = LlmConfig::default();
-    config.provider = provider_name.to_string();
-    config.model = model_name.to_string();
+    let config = LlmConfig {
+        provider: provider_name.to_string(),
+        model: model_name.to_string(),
+        ..Default::default()
+    };
     create_provider(config)
 }

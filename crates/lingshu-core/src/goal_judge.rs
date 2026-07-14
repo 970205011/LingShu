@@ -121,7 +121,7 @@ pub async fn run_goal_judge(
         lingshu_llm::ChatMessage::user(&user_prompt),
     ];
     let options = lingshu_llm::CompletionOptions {
-        max_tokens: Some(max_tokens),
+        max_tokens: Some(max_tokens as u32),
         temperature: Some(0.0),
         ..Default::default()
     };

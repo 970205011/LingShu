@@ -196,10 +196,6 @@ impl App {
             self.render_web_setup_tui(frame, frame.area());
         }
 
-        if self.proxy_setup.active {
-            self.render_proxy_setup_tui(frame, frame.area());
-        }
-
         if self.grok_auth.active {
             self.render_grok_auth_tui(frame, frame.area());
         }

@@ -256,35 +256,6 @@ impl App {
             return;
         }
 
-        if self.proxy_setup.active {
-            let action = self.proxy_setup.handle_key(key);
-            match action {
-                crate::proxy_setup_tui::ProxySetupAction::Close => {
-                    self.proxy_setup.close();
-                    self.needs_redraw = true;
-                }
-                crate::proxy_setup_tui::ProxySetupAction::Redraw
-                | crate::proxy_setup_tui::ProxySetupAction::ConfigSaved => {
-                    self.needs_redraw = true;
-                }
-                crate::proxy_setup_tui::ProxySetupAction::RunOAuthLogin(target) => {
-                    if crate::auth_cmd::is_grok_auth_target(target) {
-                        self.open_grok_auth_overlay(crate::grok_auth_tui::GrokAuthScreen::Start);
-                        self.proxy_setup.toast = Some(
-                            "Grok sign-in — follow the overlay (paste code from x.ai).".into(),
-                        );
-                    } else {
-                        self.run_login_target_with_terminal_handoff(target, false, false);
-                        self.proxy_setup.toast =
-                            Some("OAuth sign-in finished — check ✓ on the preset.".into());
-                    }
-                    self.needs_redraw = true;
-                }
-                crate::proxy_setup_tui::ProxySetupAction::None => {}
-            }
-            return;
-        }
-
         if self.document_overlay.is_some() {
             self.handle_document_overlay_key(key);
             return;

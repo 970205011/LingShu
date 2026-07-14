@@ -25,7 +25,7 @@
 //! | File lock (tick)            | ✓ .tick.lock      | ✓                     |
 //! | Atomic writes               | ✓ tmp+rename      | ✓                     |
 //! | Output persistence          | ✓ output/{id}/    | ✓                     |
-//! | Silent marker               | ✓ [SILENT]        | ✓ (injected in prompt) |
+//! | Silent marker               | ✓ \[SILENT\]      | ✓ (injected in prompt) |
 //! | Grace period (missed jobs)  | ✓                 | ✓                     |
 //! | Job states (sched/paused/…) | ✓                 | ✓                     |
 //! | Per-job model override      | ✓                 | ✓                     |

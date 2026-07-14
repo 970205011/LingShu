@@ -63,21 +63,21 @@ impl LlmConfig {
         if let Some(key) = &self.api_key {
             return Some(key.clone());
         }
-        if let Some(env_name) = &self.api_key_env {
-            if let Ok(key) = std::env::var(env_name) {
-                let trimmed = key.trim();
-                if !trimmed.is_empty() {
-                    return Some(trimmed.to_string());
-                }
+        if let Some(env_name) = &self.api_key_env
+            && let Ok(key) = std::env::var(env_name)
+        {
+            let trimmed = key.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
             }
         }
         // 兼容旧 OPENAI_API_KEY
-        if self.api_key_env.as_deref() != Some("OPENAI_API_KEY") {
-            if let Ok(key) = std::env::var("OPENAI_API_KEY") {
-                let trimmed = key.trim();
-                if !trimmed.is_empty() {
-                    return Some(trimmed.to_string());
-                }
+        if self.api_key_env.as_deref() != Some("OPENAI_API_KEY")
+            && let Ok(key) = std::env::var("OPENAI_API_KEY")
+        {
+            let trimmed = key.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
             }
         }
         None
@@ -118,12 +118,12 @@ impl FallbackConfig {
         if let Some(key) = &self.api_key {
             return Some(key.clone());
         }
-        if let Some(env_name) = &self.api_key_env {
-            if let Ok(key) = std::env::var(env_name) {
-                let trimmed = key.trim();
-                if !trimmed.is_empty() {
-                    return Some(trimmed.to_string());
-                }
+        if let Some(env_name) = &self.api_key_env
+            && let Ok(key) = std::env::var(env_name)
+        {
+            let trimmed = key.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
             }
         }
         None

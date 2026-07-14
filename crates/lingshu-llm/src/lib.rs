@@ -26,12 +26,3 @@ pub use model_catalog::*;
 pub use provider::*;
 pub use traits::*;
 pub use types::*;
-
-/// Convenience re-export of core async-openai types used by callers.
-pub use async_openai::types::{
-    ChatCompletionResponseStream, CreateChatCompletionRequest,
-    CreateChatCompletionRequestArgs, CreateChatCompletionResponse,
-};
-
-/// 兼容性重导出：旧的 `edgequake_llm::MockProvider` 用法迁移到 `MockLlmProvider`。
-pub use provider::mock::MockLlmProvider;

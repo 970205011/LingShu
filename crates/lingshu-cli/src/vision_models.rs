@@ -11,7 +11,6 @@ use lingshu_core::ModelCatalog;
 use lingshu_tools::vision_models::{
     VisionSupportLevel, model_supports_vision, parse_provider_model_spec, vision_support_level,
 };
-use lingshu_llm::{ModelType, ModelsConfig};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VisionModelOption {
@@ -44,8 +43,7 @@ pub fn current_model_supports_vision(model_spec: &str) -> bool {
         return false;
     };
 
-    let config = ModelsConfig::load().ok();
-    model_supports_vision(config.as_ref(), &provider, &model)
+    model_supports_vision(None, &provider, &model)
 }
 
 pub fn available_vision_model_options() -> Vec<VisionModelOption> {
@@ -66,37 +64,6 @@ pub fn available_vision_model_options_with_dynamic(
 ) -> Vec<VisionModelOption> {
     let mut options = Vec::new();
     let mut seen = BTreeSet::new();
-
-    if let Ok(config) = ModelsConfig::load() {
-        let mut providers: Vec<_> = config
-            .providers
-            .iter()
-            .filter(|provider| provider.enabled)
-            .collect();
-        providers.sort_by_key(|provider| provider.priority);
-
-        for provider in providers {
-            for model in provider.models.iter().filter(|model| {
-                matches!(model.model_type, ModelType::Llm | ModelType::Multimodal)
-                    && !model.deprecated
-            }) {
-                let display_provider = display_provider(&provider.name);
-                let selection_spec = format!("{display_provider}/{}", model.name);
-                if !seen.insert(selection_spec.clone()) {
-                    continue;
-                }
-                let support_level =
-                    vision_support_level(Some(&config), &provider.name, &model.name);
-                options.push(VisionModelOption {
-                    selection_spec,
-                    provider: display_provider,
-                    model: model.name.clone(),
-                    detail: vision_support_detail(support_level, &provider.display_name),
-                    support_level,
-                });
-            }
-        }
-    }
 
     for (provider, model) in ModelCatalog::flat_catalog()
         .into_iter()

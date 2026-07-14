@@ -263,7 +263,7 @@ pub enum CommandResult {
     MacosPermissions(String),
     /// macOS computer_use status / permissions probe.
     ShowComputer(String),
-    /// Restore a file checkpoint (list if no name given, restore <name> otherwise).
+    /// Restore a file checkpoint (list if no name given, restore \<name\> otherwise).
     /// Wires to the `checkpoint` tool via the agent.
     RollbackCheckpoint(String),
     /// Drop all active MCP server connections and re-connect on next tool call.

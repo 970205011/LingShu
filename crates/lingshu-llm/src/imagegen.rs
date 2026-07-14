@@ -1,15 +1,11 @@
-//! 图像生成类型（兼容性占位）。
-
 use serde::{Deserialize, Serialize};
 
-/// 图像数据。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ImageGenData {
     Bytes(Vec<u8>),
     Url(String),
 }
 
-/// 单张生成图像。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GeneratedImage {
     pub data: ImageGenData,
@@ -20,7 +16,6 @@ pub struct GeneratedImage {
     pub seed: Option<u64>,
 }
 
-/// 图像生成响应。
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImageGenResponse {
     pub images: Vec<GeneratedImage>,
@@ -29,4 +24,23 @@ pub struct ImageGenResponse {
     pub latency_ms: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enhanced_prompt: Option<String>,
+}
+
+#[async_trait::async_trait]
+pub trait ImageGenProvider: Send + Sync {
+    async fn generate_image(
+        &self,
+        prompt: &str,
+        options: ImageGenOptions,
+    ) -> Result<ImageGenResponse, crate::error::LlmError>;
+    fn name(&self) -> &str;
+    fn model(&self) -> &str;
+}
+
+#[derive(Debug, Clone)]
+pub struct ImageGenOptions {
+    pub width: u32,
+    pub height: u32,
+    pub seed: Option<u64>,
+    pub num_images: u32,
 }

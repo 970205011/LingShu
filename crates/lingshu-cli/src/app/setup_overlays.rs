@@ -176,82 +176,15 @@ impl App {
         frame.render_widget(Paragraph::new(help), chunks[2]);
     }
 
-    pub(super) fn render_proxy_setup_tui(&self, frame: &mut Frame, area: Rect) {
-        use crate::proxy_setup_tui::ProxySetupScreen;
-        use ratatui::widgets::{Block, Borders, List, Paragraph, Wrap};
-
-        frame.render_widget(Clear, area);
-        let chunks = picker_three_layout(area);
-        let body = picker_two_cols(chunks[1], 38);
-
-        let setup = &self.proxy_setup;
-        let accent = crate::proxy_hub::PROXY_ACCENT;
-
-        let title = match setup.screen {
-            ProxySetupScreen::PickPreset => " /proxy — OpenAI bridge (Grok / Nous) ",
-            ProxySetupScreen::ConfirmEnable => " Enable upstream? ",
-        };
-
-        frame.render_widget(
-            Paragraph::new(setup.status_line()).block(
-                Block::default()
-                    .borders(Borders::ALL)
-                    .border_style(Style::default().fg(accent))
-                    .title(title),
-            ),
-            chunks[0],
-        );
-
-        let list_items = if setup.screen == ProxySetupScreen::ConfirmEnable {
-            vec![ListItem::new(Line::from(Span::styled(
-                "  Confirm enable preset and create proxy token?",
-                Style::default().fg(Color::Rgb(180, 220, 255)),
-            )))]
-        } else {
-            setup.build_list_items(accent)
-        };
-
-        frame.render_widget(
-            List::new(list_items).block(
-                Block::default()
-                    .borders(Borders::LEFT | Borders::RIGHT)
-                    .title(" Presets "),
-            ),
-            body[0],
-        );
-
-        let detail = if setup.screen == ProxySetupScreen::ConfirmEnable {
-            setup.confirm_lines()
-        } else {
-            setup.detail_lines()
-        };
-
-        frame.render_widget(
-            Paragraph::new(detail).wrap(Wrap { trim: true }).block(
-                Block::default()
-                    .borders(Borders::LEFT | Borders::RIGHT)
-                    .title(" Details "),
-            ),
-            body[1],
-        );
-
-        let help = if setup.screen == ProxySetupScreen::ConfirmEnable {
-            crate::proxy_setup_tui::ProxySetupTui::confirm_help_line()
-        } else {
-            crate::proxy_setup_tui::ProxySetupTui::help_line()
-        };
-        frame.render_widget(Paragraph::new(help), chunks[2]);
-    }
-
     pub(super) fn render_grok_auth_tui(&self, frame: &mut Frame, area: Rect) {
         use ratatui::widgets::{Block, Borders, Paragraph, Wrap};
 
         frame.render_widget(Clear, area);
         let chunks = picker_three_layout(area);
-        let accent = crate::proxy_hub::PROXY_ACCENT;
+        let accent = Color::LightCyan;
 
         frame.render_widget(
-            Paragraph::new("SuperGrok / X Premium+ — subscription OAuth").block(
+            Paragraph::new("OAuth-based authentication has been removed per ADR-003").block(
                 Block::default()
                     .borders(Borders::ALL)
                     .border_style(Style::default().fg(accent))

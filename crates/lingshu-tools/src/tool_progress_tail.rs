@@ -1017,7 +1017,7 @@ pub fn format_local_transport_stall_notice(provider: &str) -> String {
     }
 }
 
-/// Single shelf/status label for [`StreamEvent::LlmWaitProgress`] (DRY entry point).
+/// Single shelf/status label for `StreamEvent::LlmWaitProgress` (DRY entry point).
 pub fn llm_wait_progress_label(
     provider: &str,
     elapsed_secs: u64,

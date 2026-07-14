@@ -61,9 +61,6 @@ mod plugins;
 mod plugins_cmd;
 mod process_tail_panel;
 mod profile;
-mod proxy_cmd;
-mod proxy_hub;
-mod proxy_setup_tui;
 mod queued_messages;
 mod runtime;
 mod secret_capture_overlay;
@@ -106,12 +103,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyhow::{Context, anyhow};
-use async_trait::async_trait;
 use clap::{CommandFactory, Parser};
 use lingshu_plugins::{discover_plugins, invoke_hermes_cli_command};
-use lingshu_llm::{
-    ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
-};
 use shell_words::split as shell_split;
 use tokio_util::sync::CancellationToken;
 
@@ -159,12 +152,6 @@ pub(crate) async fn create_provider_async(
     }
 
     if let Some((provider_name, model_name)) = explicit_provider_request(model) {
-        if matches!(provider_name, "super-grok" | "super_grok") {
-            prepare_super_grok_oauth_env().await?;
-        }
-        lingshu_core::oauth::inject_subscription_oauth_env(provider_name)
-            .await
-            .map_err(anyhow::Error::msg)?;
         let canonical = normalize_provider_name(provider_name);
         tracing::info!(
             provider = canonical,
@@ -229,12 +216,6 @@ fn create_provider_inner(model: &str) -> anyhow::Result<Arc<dyn lingshu_llm::LLM
         return create_explicit_provider(&canonical, model_name);
     }
 
-    // Fallback: environment auto-detection (only reached when no explicit
-    // "provider/model" syntax was used).
-    if let Ok((llm, _embedding)) = lingshu_llm::ProviderFactory::from_env() {
-        return Ok(llm);
-    }
-
     tracing::warn!("no provider configured, falling back to mock");
     Ok(Arc::new(lingshu_llm::MockProvider::new()))
 }
@@ -243,50 +224,13 @@ fn explicit_provider_request(model: &str) -> Option<(&str, &str)> {
     model.split_once('/')
 }
 
-async fn prepare_super_grok_oauth_env() -> anyhow::Result<()> {
-    if std::env::var("XAI_API_KEY")
-        .ok()
-        .is_some_and(|v| !v.trim().is_empty())
-    {
-        return Ok(());
-    }
-    let auth_path = lingshu_llm::auth_path_for_provider(lingshu_llm::XAI_OAUTH_PROVIDER);
-    let (bearer, base_url) = lingshu_llm::resolve_xai_credentials_async(
-        &auth_path,
-        lingshu_llm::XAI_OAUTH_PROVIDER,
-        lingshu_llm::DEFAULT_XAI_API,
-        0,
-        false,
-    )
-    .await
-    .map_err(|e| {
-        anyhow!(
-            "SuperGrok OAuth unavailable: {e}\n\
-             Active profile likely uses super-grok. Fix one of:\n\
-               lingshu auth add grok     # browser OAuth → ~/.lingshu/auth.json\n\
-               /profile use default       # switch to ollama (or another profile)\n\
-               export XAI_API_KEY=...     # static xAI API key"
-        )
-    })?;
 
-    // SAFETY: Provider construction intentionally updates process-wide env credentials.
-    unsafe {
-        std::env::set_var("XAI_API_KEY", bearer);
-        std::env::set_var("XAI_BASE_URL", base_url);
-    }
-    Ok(())
-}
 
 fn create_explicit_provider(
     provider_name: &str,
     model_name: &str,
 ) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
-    let provider = create_explicit_provider_raw(provider_name, model_name)?;
-    Ok(OAuthRefreshingProvider::wrap_if_needed(
-        provider_name,
-        model_name,
-        provider,
-    ))
+    create_explicit_provider_raw(provider_name, model_name)
 }
 
 fn create_explicit_provider_raw(
@@ -294,15 +238,11 @@ fn create_explicit_provider_raw(
     model_name: &str,
 ) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
     if provider_name == "openai-codex" {
-        lingshu_core::oauth::prepare_openai_codex_compatible_env();
-        return lingshu_llm::ProviderFactory::create_llm_provider(
-            "openai-compatible",
-            model_name,
-        )
-        .map_err(|e| {
+        return create_provider_for_model("openai", model_name).map_err(|e| {
             anyhow::anyhow!(
                 "openai-codex (ChatGPT Pro) provider failed: {e}\n\
-                     Fix: lingshu auth add chatgpt-pro"
+                     Note: OAuth-based authentication has been removed per ADR-003.\n\
+                     Fix: set OPENAI_API_KEY environment variable"
             )
         });
     }
@@ -333,176 +273,6 @@ fn create_explicit_provider_raw(
             guidance
         )
     })
-}
-
-fn oauth_error_needs_refresh(err: &lingshu_llm::LlmError) -> bool {
-    let msg = err.to_string().to_ascii_lowercase();
-    msg.contains("401")
-        || msg.contains("unauthorized")
-        || msg.contains("invalid token")
-        || msg.contains("invalid api key")
-}
-
-struct OAuthRefreshingProvider {
-    provider_name: String,
-    model_name: String,
-    inner: Arc<dyn LLMProvider>,
-}
-
-impl OAuthRefreshingProvider {
-    fn wrap_if_needed(
-        provider_name: &str,
-        model_name: &str,
-        inner: Arc<dyn LLMProvider>,
-    ) -> Arc<dyn LLMProvider> {
-        if matches!(provider_name, "anthropic" | "openai-codex") {
-            Arc::new(Self {
-                provider_name: provider_name.to_string(),
-                model_name: model_name.to_string(),
-                inner,
-            })
-        } else {
-            inner
-        }
-    }
-
-    async fn refresh_oauth_token(&self) -> Result<(), lingshu_llm::LlmError> {
-        match self.provider_name.as_str() {
-            "anthropic" => {
-                let token = lingshu_core::oauth::refresh_anthropic_from_store()
-                    .await
-                    .map_err(|e| {
-                        lingshu_llm::LlmError::AuthError(format!(
-                            "re-login required: /login claude-pro ({e})"
-                        ))
-                    })?;
-                // SAFETY: runtime auth refresh intentionally updates process-wide provider env.
-                unsafe { std::env::set_var("ANTHROPIC_API_KEY", token) };
-                Ok(())
-            }
-            "openai-codex" => {
-                let token = lingshu_core::oauth::refresh_codex_from_store()
-                    .await
-                    .map_err(|e| {
-                        lingshu_llm::LlmError::AuthError(format!(
-                            "re-login required: /login chatgpt-pro ({e})"
-                        ))
-                    })?;
-                // SAFETY: runtime auth refresh intentionally updates process-wide provider env.
-                unsafe {
-                    std::env::set_var("OPENAI_API_KEY", &token);
-                    std::env::set_var("OPENAI_COMPATIBLE_API_KEY", &token);
-                }
-                lingshu_core::oauth::prepare_openai_codex_compatible_env();
-                Ok(())
-            }
-            _ => Ok(()),
-        }
-    }
-
-    fn rebuild_inner(&self) -> Result<Arc<dyn LLMProvider>, lingshu_llm::LlmError> {
-        create_explicit_provider_raw(&self.provider_name, &self.model_name)
-            .map_err(|e| lingshu_llm::LlmError::ProviderError(e.to_string()))
-    }
-}
-
-#[async_trait]
-impl LLMProvider for OAuthRefreshingProvider {
-    fn name(&self) -> &str {
-        self.inner.name()
-    }
-
-    fn model(&self) -> &str {
-        self.inner.model()
-    }
-
-    fn max_context_length(&self) -> usize {
-        self.inner.max_context_length()
-    }
-
-    async fn complete(&self, prompt: &str) -> lingshu_llm::Result<LLMResponse> {
-        match self.inner.complete(prompt).await {
-            Ok(ok) => Ok(ok),
-            Err(err) if oauth_error_needs_refresh(&err) => {
-                self.refresh_oauth_token().await?;
-                let retry = self.rebuild_inner()?;
-                retry.complete(prompt).await
-            }
-            Err(err) => Err(err),
-        }
-    }
-
-    async fn complete_with_options(
-        &self,
-        prompt: &str,
-        options: &CompletionOptions,
-    ) -> lingshu_llm::Result<LLMResponse> {
-        match self.inner.complete_with_options(prompt, options).await {
-            Ok(ok) => Ok(ok),
-            Err(err) if oauth_error_needs_refresh(&err) => {
-                self.refresh_oauth_token().await?;
-                let retry = self.rebuild_inner()?;
-                retry.complete_with_options(prompt, options).await
-            }
-            Err(err) => Err(err),
-        }
-    }
-
-    async fn chat(
-        &self,
-        messages: &[ChatMessage],
-        options: Option<&CompletionOptions>,
-    ) -> lingshu_llm::Result<LLMResponse> {
-        match self.inner.chat(messages, options).await {
-            Ok(ok) => Ok(ok),
-            Err(err) if oauth_error_needs_refresh(&err) => {
-                self.refresh_oauth_token().await?;
-                let retry = self.rebuild_inner()?;
-                retry.chat(messages, options).await
-            }
-            Err(err) => Err(err),
-        }
-    }
-
-    async fn chat_with_tools(
-        &self,
-        messages: &[ChatMessage],
-        tools: &[ToolDefinition],
-        tool_choice: Option<ToolChoice>,
-        options: Option<&CompletionOptions>,
-    ) -> lingshu_llm::Result<LLMResponse> {
-        match self
-            .inner
-            .chat_with_tools(messages, tools, tool_choice.clone(), options)
-            .await
-        {
-            Ok(ok) => Ok(ok),
-            Err(err) if oauth_error_needs_refresh(&err) => {
-                self.refresh_oauth_token().await?;
-                let retry = self.rebuild_inner()?;
-                retry
-                    .chat_with_tools(messages, tools, tool_choice, options)
-                    .await
-            }
-            Err(err) => Err(err),
-        }
-    }
-
-    fn supports_streaming(&self) -> bool {
-        self.inner.supports_streaming()
-    }
-
-    fn supports_tool_streaming(&self) -> bool {
-        self.inner.supports_tool_streaming()
-    }
-
-    fn supports_json_mode(&self) -> bool {
-        self.inner.supports_json_mode()
-    }
-
-    fn supports_function_calling(&self) -> bool {
-        self.inner.supports_function_calling()
-    }
 }
 
 #[tokio::main]
@@ -1089,8 +859,8 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
             run_cron(command, args).await?;
         }
 
-        Command::Proxy { command } => {
-            proxy_cmd::run(command).await?;
+        Command::Proxy { .. } => {
+            anyhow::bail!("Proxy functionality has been removed per ADR-003.")
         }
 
         Command::Gateway { command } => {

@@ -53,10 +53,10 @@ impl ModelDiscovery {
             .map_err(LlmError::from)?;
 
         let mut request = client.get(format!("{base}/models"));
-        if let Some(api_key) = &self.api_key {
-            if !api_key.trim().is_empty() {
-                request = request.bearer_auth(api_key);
-            }
+        if let Some(api_key) = &self.api_key
+            && !api_key.trim().is_empty()
+        {
+            request = request.bearer_auth(api_key);
         }
 
         let payload = request

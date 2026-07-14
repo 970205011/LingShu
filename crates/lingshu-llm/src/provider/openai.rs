@@ -1,11 +1,8 @@
-use std::sync::Arc;
-use std::time::Duration;
-
 use async_openai::Client as OpenAiClient;
 use async_openai::config::OpenAIConfig;
 use async_openai::types::*;
 use async_trait::async_trait;
-use futures::StreamExt;
+use futures::{Stream, StreamExt};
 use tokio::sync::mpsc::UnboundedSender;
 use tracing::{debug, trace};
 
@@ -241,7 +238,7 @@ impl LLMProvider for OpenAiProvider {
                         let func = tc_delta.function.unwrap();
 
                         if tool_call_accumulators.len() <= index {
-                            tool_call_accumulators.push(ToolCallDelta {
+                            tool_call_accumulators.push(crate::types::ToolCallDelta {
                                 id: tc_delta.id.clone().unwrap_or_default(),
                                 index,
                                 function_name: func.name.clone(),
@@ -257,19 +254,20 @@ impl LLMProvider for OpenAiProvider {
                                     .get_or_insert_with(String::new)
                                     .push_str(args);
                             }
-                            if acc.id.is_empty() {
-                                if let Some(id) = &tc_delta.id {
-                                    acc.id = id.clone();
-                                }
+                            if acc.id.is_empty()
+                                && let Some(id) = &tc_delta.id
+                            {
+                                acc.id = id.clone();
                             }
                         }
 
-                        tx.send(StreamChunk::ToolCallDelta(ToolCallDelta {
-                            id: tc_delta.id.clone().unwrap_or_default(),
+                        tx.send(StreamChunk::ToolCallDelta {
                             index,
+                            id: tc_delta.id.clone(),
                             function_name: func.name.clone(),
                             function_arguments: func.arguments.clone(),
-                        }))
+                            thought_signature: None,
+                        })
                         .map_err(|e| LlmError::StreamError(e.to_string()))?;
                     }
                 }
@@ -296,6 +294,76 @@ impl LLMProvider for OpenAiProvider {
 
         debug!(content_len = accumulated_content.len(), "streaming completed");
         Ok(())
+    }
+
+    async fn chat_with_tools_stream(
+        &self,
+        messages: &[ChatMessage],
+        tools: &[ToolDefinition],
+        tool_choice: Option<ToolChoice>,
+        options: Option<&CompletionOptions>,
+    ) -> crate::Result<std::pin::Pin<Box<dyn Stream<Item = crate::Result<StreamChunk>> + Send>>> {
+        let request = self.build_stream_request(messages, Some(tools), tool_choice, options)?;
+        trace!(model = %self.config.model, "starting streaming chat");
+
+        let stream = self
+            .client
+            .chat()
+            .create_stream(request)
+            .await
+            .map_err(LlmError::from)?;
+
+        let stream = stream.map(|chunk| {
+            let chunk = chunk.map_err(LlmError::from)?;
+            if let Some(choice) = chunk.choices.into_iter().next() {
+                let delta = choice.delta;
+
+                if let Some(content) = delta.content {
+                    return Ok(StreamChunk::Content(content));
+                }
+
+                if let Some(tool_calls) = delta.tool_calls {
+                    for (index, tc_delta) in tool_calls.into_iter().enumerate() {
+                        if tc_delta.function.is_none() {
+                            continue;
+                        }
+                        let func = tc_delta.function.unwrap();
+                        return Ok(StreamChunk::ToolCallDelta {
+                            index,
+                            id: tc_delta.id.clone(),
+                            function_name: func.name.clone(),
+                            function_arguments: func.arguments.clone(),
+                            thought_signature: None,
+                        });
+                    }
+                }
+
+                if let Some(reason) = choice.finish_reason {
+                    let reason_str = serde_json::to_string(&reason).unwrap_or_default().trim_matches('"').to_string();
+                    if let Some(usage) = chunk.usage.as_ref() {
+                        let stream_usage = stream_usage_from_openai(Some(usage));
+                        return Ok(StreamChunk::Finished {
+                            reason: Some(reason_str),
+                            usage: stream_usage,
+                        });
+                    }
+                    return Ok(StreamChunk::Finished {
+                        reason: Some(reason_str),
+                        usage: None,
+                    });
+                }
+            }
+
+            if let Some(usage) = chunk.usage.as_ref()
+                && let Some(stream_usage) = stream_usage_from_openai(Some(usage))
+            {
+                return Ok(StreamChunk::Usage(stream_usage));
+            }
+
+            Err(LlmError::StreamError("empty chunk".to_string()))
+        });
+
+        Ok(Box::pin(stream))
     }
 }
 

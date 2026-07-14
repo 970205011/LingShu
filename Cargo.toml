@@ -1,5 +1,4 @@
 [workspace]
-name = "lingshu"
 resolver = "2"
 default-members = ["crates/lingshu-cli"]
 members = [

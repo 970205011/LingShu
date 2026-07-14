@@ -1087,7 +1087,7 @@ async fn llm_summarize(
     };
 
     let options = lingshu_llm::CompletionOptions {
-        max_tokens: Some(summary_budget * 2),
+        max_tokens: Some((summary_budget * 2) as u32),
         temperature: Some(0.3),
         ..Default::default()
     };
@@ -1874,6 +1874,27 @@ mod tests {
             ) -> lingshu_llm::Result<LLMResponse> {
                 Err(LlmError::ApiError("simulated failure".to_string()))
             }
+
+            async fn chat_streaming(
+                &self,
+                _: &[ChatMessage],
+                _: Option<&[ToolDefinition]>,
+                _: Option<ToolChoice>,
+                _: Option<&CompletionOptions>,
+                _: tokio::sync::mpsc::UnboundedSender<StreamChunk>,
+            ) -> lingshu_llm::Result<()> {
+                Err(LlmError::ApiError("simulated failure".to_string()))
+            }
+
+            async fn chat_with_tools_stream(
+                &self,
+                _: &[ChatMessage],
+                _: &[ToolDefinition],
+                _: Option<ToolChoice>,
+                _: Option<&CompletionOptions>,
+            ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
+                Err(LlmError::ApiError("simulated failure".to_string()))
+            }
         }
 
         // Build enough messages to trigger compression.
@@ -1956,6 +1977,27 @@ mod tests {
                 _: Option<&CompletionOptions>,
             ) -> lingshu_llm::Result<LLMResponse> {
                 Ok(LLMResponse::new("summary text", "test-model"))
+            }
+
+            async fn chat_streaming(
+                &self,
+                _: &[ChatMessage],
+                _: Option<&[ToolDefinition]>,
+                _: Option<ToolChoice>,
+                _: Option<&CompletionOptions>,
+                _: tokio::sync::mpsc::UnboundedSender<lingshu_llm::types::StreamChunk>,
+            ) -> lingshu_llm::Result<()> {
+                Ok(())
+            }
+
+            async fn chat_with_tools_stream(
+                &self,
+                _: &[ChatMessage],
+                _: &[ToolDefinition],
+                _: Option<ToolChoice>,
+                _: Option<&CompletionOptions>,
+            ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<lingshu_llm::types::StreamChunk>> + Send>>> {
+                Ok(Box::pin(futures::stream::empty()))
             }
         }
 

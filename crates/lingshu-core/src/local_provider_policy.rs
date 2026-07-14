@@ -250,8 +250,8 @@ pub fn local_tool_turn_plan(
     }
     let absolute = local_tool_turn_absolute_max_tokens(config_absolute_max);
     let max_tokens = options.max_tokens.unwrap_or_else(|| {
-        local_tool_turn_max_tokens(provider, max_mutation_payload_bytes, config_absolute_max)
-    });
+        local_tool_turn_max_tokens(provider, max_mutation_payload_bytes, config_absolute_max) as u32
+    }) as usize;
     let reasoning_effort = options
         .reasoning_effort
         .clone()
@@ -287,7 +287,7 @@ pub fn effective_completion_options(
     if !has_tools || !is_local_inference_provider(provider.name()) {
         return base.clone();
     }
-    let cap = local_tool_turn_max_tokens(provider, max_mutation_payload_bytes, config_absolute_max);
+    let cap = local_tool_turn_max_tokens(provider, max_mutation_payload_bytes, config_absolute_max) as u32;
     let mut options = base.clone();
     options.max_tokens = Some(base.max_tokens.map(|tokens| tokens.min(cap)).unwrap_or(cap));
 
@@ -623,6 +623,37 @@ mod tests {
                     .unwrap_or(""),
                 self.model(),
             ))
+        }
+
+        async fn chat_with_tools(
+            &self,
+            _messages: &[lingshu_llm::ChatMessage],
+            _tools: &[ToolDefinition],
+            _tool_choice: Option<ToolChoice>,
+            _options: Option<&CompletionOptions>,
+        ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
+            Ok(lingshu_llm::LLMResponse::new("", self.model()))
+        }
+
+        async fn chat_streaming(
+            &self,
+            _messages: &[lingshu_llm::ChatMessage],
+            _tools: Option<&[ToolDefinition]>,
+            _tool_choice: Option<ToolChoice>,
+            _options: Option<&CompletionOptions>,
+            _tx: tokio::sync::mpsc::UnboundedSender<StreamChunk>,
+        ) -> lingshu_llm::Result<()> {
+            Ok(())
+        }
+
+        async fn chat_with_tools_stream(
+            &self,
+            _messages: &[lingshu_llm::ChatMessage],
+            _tools: &[ToolDefinition],
+            _tool_choice: Option<ToolChoice>,
+            _options: Option<&CompletionOptions>,
+        ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
+            Ok(Box::pin(futures::stream::empty()))
         }
     }
 

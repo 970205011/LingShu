@@ -74,7 +74,7 @@ pub trait ContextEngine: Send + Sync + 'static {
     /// Handle a tool call that was routed to this engine.
     ///
     /// Called by the conversation loop when the tool name matches one of the
-    /// schemas returned by [`get_tool_schemas`]. Default implementation returns
+    /// schemas returned by `get_tool_schemas`. Default implementation returns
     /// `None` (fall through to ToolRegistry), which is correct for engines
     /// that inject no tools.
     ///

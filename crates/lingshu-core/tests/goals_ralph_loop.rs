@@ -72,8 +72,8 @@ impl LLMProvider for VerdictProvider {
         _tools: &[ToolDefinition],
         _tool_choice: Option<ToolChoice>,
         _options: Option<&CompletionOptions>,
-    ) -> LlmResult<futures::stream::BoxStream<'static, LlmResult<StreamChunk>>> {
-        Ok(futures::stream::iter(Vec::<LlmResult<StreamChunk>>::new()).boxed())
+    ) -> LlmResult<std::pin::Pin<Box<dyn futures::Stream<Item = LlmResult<StreamChunk>> + Send>>> {
+        Ok(Box::pin(futures::stream::iter(Vec::<LlmResult<StreamChunk>>::new())))
     }
 }
 

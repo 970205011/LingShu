@@ -4460,7 +4460,7 @@ mod tests {
     use async_trait::async_trait;
     use lingshu_core::{AgentBuilder, AppConfig};
     use lingshu_llm::traits::{
-        ChatMessage, ChatRole, CompletionOptions, ToolChoice, ToolDefinition,
+        ChatMessage, MessageRole, CompletionOptions, ToolChoice, ToolDefinition,
     };
     use std::sync::Mutex;
     use tempfile::TempDir;
@@ -4691,7 +4691,7 @@ mod tests {
         ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             let user_messages = messages
                 .iter()
-                .filter(|message| message.role == ChatRole::User)
+                .filter(|message| message.role == MessageRole::User)
                 .map(|message| message.content.clone())
                 .collect::<Vec<_>>();
             let current = user_messages.last().cloned().unwrap_or_default();

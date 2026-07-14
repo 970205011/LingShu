@@ -79,7 +79,7 @@ pub fn backend_is_configured(name: &str, cfg: &WebSearchBackendConfigRef) -> boo
     }
 }
 
-/// Fail with [`SearchError::not_configured`] when credentials are missing.
+/// Fail with `SearchError::not_configured` when credentials are missing.
 pub fn require_backend_configured(
     backend: &str,
     cfg: &WebSearchBackendConfigRef,

@@ -99,7 +99,7 @@ fn normalize_items(args: &Args) -> Option<Vec<TodoItem>> {
 
 /// Per-session in-memory task list, safe for concurrent access.
 ///
-/// WHY Arc<TodoStore> not Arc<Mutex<Vec>>: The Mutex lives inside the
+/// WHY `Arc<TodoStore>` not `Arc<Mutex<Vec>>`: The Mutex lives inside the
 /// store, so callers can share `Arc<TodoStore>` without a separate
 /// wrapping `Mutex`. Each method handles its own locking.
 pub struct TodoStore {

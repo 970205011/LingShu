@@ -136,8 +136,6 @@ use lingshu_tools::registry::{ToolHandler, ToolInventoryEntry};
 use lingshu_tools::tools::transcribe::TranscribeAudioTool;
 use lingshu_tools::tools::tts::{TextToSpeechTool, sanitize_text_for_tts};
 use lingshu_tools::{AppConfigRef, ToolContext};
-#[cfg(test)]
-use lingshu_llm::ProviderFactory;
 use tokio_util::sync::CancellationToken;
 
 mod approval_overlay;
@@ -4029,8 +4027,6 @@ pub struct App {
     stream_selector_cursor: usize,
     /// In-TUI web configurator (`/web`).
     web_setup: crate::web_setup_tui::WebSetupTui,
-    /// In-TUI OpenAI-compat proxy setup (`/proxy`).
-    proxy_setup: crate::proxy_setup_tui::ProxySetupTui,
     /// In-TUI xAI Grok OAuth (`/login grok`).
     grok_auth: crate::grok_auth_tui::GrokAuthTui,
     /// Status bar picker overlay (activated by `/statusbar` with no args)
@@ -5057,9 +5053,6 @@ impl App {
             stream_selector_active: false,
             stream_selector_cursor: 0,
             web_setup: crate::web_setup_tui::WebSetupTui::new(
-                lingshu_core::lingshu_home().join("config.yaml"),
-            ),
-            proxy_setup: crate::proxy_setup_tui::ProxySetupTui::new(
                 lingshu_core::lingshu_home().join("config.yaml"),
             ),
             grok_auth: crate::grok_auth_tui::GrokAuthTui::new(),
@@ -8954,18 +8947,11 @@ impl App {
         if self.grok_auth.active
             && self.grok_auth.screen == crate::grok_auth_tui::GrokAuthScreen::Finish
         {
-            match crate::auth_cmd::extract_grok_auth_code(&text) {
-                Ok(code) => {
-                    self.grok_auth.set_pending_code(code);
-                    self.push_output(
-                        "Grok sign-in: code loaded — press Enter to save.",
-                        OutputRole::System,
-                    );
-                }
-                Err(e) => {
-                    self.grok_auth.set_error(e.to_string());
-                }
-            }
+            self.grok_auth.set_pending_code(text);
+            self.push_output(
+                "Grok sign-in: code loaded — press Enter to save.",
+                OutputRole::System,
+            );
             self.needs_redraw = true;
             return;
         }
@@ -12827,66 +12813,11 @@ impl App {
     }
 
     /// Open the proxy setup TUI (`/proxy`) or text subcommands.
-    fn open_proxy_config(&mut self) {
-        self.document_overlay = None;
-        self.web_setup.close();
-        self.proxy_setup.open();
-        self.needs_redraw = true;
-    }
-
-    fn handle_proxy_command(&mut self, args: String) {
-        let trimmed = args.trim();
-        let first = trimmed.to_ascii_lowercase();
-        let first = first.split_whitespace().next().unwrap_or("");
-        match first {
-            "help" => {
-                self.push_output(crate::proxy_hub::usage(), OutputRole::System);
-            }
-            "status" => match crate::proxy_cmd::ProxySession::load() {
-                Ok(session) => self.open_report_overlay(
-                    "OpenAI Proxy",
-                    crate::proxy_hub::listen_url(session.proxy()),
-                    crate::proxy_hub::format_status(&session),
-                ),
-                Err(e) => self.push_output(format!("Proxy: {e}"), OutputRole::Error),
-            },
-            "doctor" | "diag" => match crate::proxy_cmd::ProxySession::load() {
-                Ok(session) => {
-                    let (_, body) = crate::proxy_hub::format_doctor(&session);
-                    self.open_report_overlay("Proxy Doctor", "Preflight checks", body);
-                }
-                Err(e) => self.push_output(format!("Proxy: {e}"), OutputRole::Error),
-            },
-            "client" => match crate::proxy_cmd::ProxySession::load() {
-                Ok(session) => match crate::proxy_hub::client_report(&session, false) {
-                    Ok(body) => self.open_report_overlay(
-                        "Proxy Client",
-                        "OPENAI_API_BASE / model (token redacted)",
-                        body,
-                    ),
-                    Err(e) => self.push_output(format!("Proxy: {e}"), OutputRole::Error),
-                },
-                Err(e) => self.push_output(format!("Proxy: {e}"), OutputRole::Error),
-            },
-            "enable" => {
-                let preset = trimmed.split_whitespace().nth(1).unwrap_or("grok");
-                match crate::proxy_cmd::ProxySession::load() {
-                    Ok(mut session) => match crate::proxy_hub::enable_by_name(&mut session, preset)
-                    {
-                        Ok(msg) => self.push_output(msg, OutputRole::System),
-                        Err(e) => self.push_output(format!("Proxy: {e}"), OutputRole::Error),
-                    },
-                    Err(e) => self.push_output(format!("Proxy: {e}"), OutputRole::Error),
-                }
-            }
-            "setup" | "configure" | "edit" | "" => self.open_proxy_config(),
-            _ => {
-                self.push_output(
-                    format!("Unknown /proxy subcommand `{first}`. Try /proxy help."),
-                    OutputRole::System,
-                );
-            }
-        }
+    fn handle_proxy_command(&mut self, _args: String) {
+        self.push_output(
+            "Proxy feature has been removed per ADR-003. Use environment variables for API keys instead (e.g., OPENAI_API_KEY).".to_string(),
+            OutputRole::System,
+        );
     }
 
     fn current_worktree_status(&self) -> crate::worktree::WorktreeRuntimeStatus {
@@ -15980,11 +15911,11 @@ impl App {
     ///
     /// Supported subcommands (parity with `hermes cron`):
     ///   list [--all]             — show scheduled jobs (markdown)
-    ///   add <schedule> <prompt>  — create a new job (alias: create)
-    ///   pause <id>               — pause a job
-    ///   resume <id>              — resume a paused job
-    ///   run <id>                 — trigger job on next scheduler tick
-    ///   remove <id>              — delete a job (alias: rm, delete)
+    ///   add \<schedule\> \<prompt\>  — create a new job (alias: create)
+    ///   pause \<id\>               — pause a job
+    ///   resume \<id\>              — resume a paused job
+    ///   run \<id\>                 — trigger job on next scheduler tick
+    ///   remove \<id\>              — delete a job (alias: rm, delete)
     ///   status                   — show status summary (markdown)
     ///   help                     — full command reference (markdown)
     ///   (empty)                  — same as "status"
@@ -17345,145 +17276,16 @@ impl App {
         action_result
     }
 
-    fn open_grok_auth_overlay(&mut self, screen: crate::grok_auth_tui::GrokAuthScreen) {
-        self.grok_auth.open(screen);
-        if self.grok_auth.screen == crate::grok_auth_tui::GrokAuthScreen::Start {
-            self.run_grok_oauth_start();
-        }
-        self.needs_redraw = true;
+    fn open_grok_auth_overlay(&mut self, _screen: crate::grok_auth_tui::GrokAuthScreen) {
+        self.push_output(
+            "OAuth-based authentication has been removed per ADR-003. Use environment variables for API keys instead.",
+            OutputRole::System,
+        );
     }
 
-    fn run_grok_oauth_start(&mut self) {
-        self.grok_auth.busy = true;
-        self.grok_auth.error = None;
+    fn handle_grok_auth_key(&mut self, _key: crossterm::event::KeyEvent) {
+        self.grok_auth.close();
         self.needs_redraw = true;
-        let no_browser = self.grok_auth.no_browser;
-        let result = self
-            .rt_handle
-            .block_on(async { crate::auth_cmd::grok_auth_start_for_ui(no_browser).await });
-        match result {
-            Ok((url, path)) => match crate::auth_cmd::open_grok_authorize_url(&url) {
-                Ok(()) => {
-                    self.grok_auth.set_start_result(url, path);
-                    self.push_output(
-                        "Grok: x.ai opened in your browser. Copy the code, then press Enter in the overlay.",
-                        OutputRole::System,
-                    );
-                }
-                Err(e) => {
-                    self.grok_auth.set_start_result(url, path);
-                    self.grok_auth.set_error(format!(
-                        "Could not open browser: {e}. Press o to retry, or open the URL from step 2."
-                    ));
-                }
-            },
-            Err(e) => self.grok_auth.set_error(e.to_string()),
-        }
-        self.needs_redraw = true;
-    }
-
-    fn resolve_grok_auth_code_for_finish(&mut self) -> anyhow::Result<String> {
-        if let Some(code) = self.grok_auth.pending_code.take() {
-            return Ok(code);
-        }
-        if let Ok(code) = crate::auth_cmd::grok_read_clipboard_code() {
-            return Ok(code);
-        }
-        self.with_tui_suspended(crate::auth_cmd::prompt_and_read_grok_code)
-    }
-
-    fn exchange_grok_auth_code(&mut self, code: String) {
-        self.grok_auth.active = true;
-        self.grok_auth.screen = crate::grok_auth_tui::GrokAuthScreen::Finish;
-        self.grok_auth.busy = true;
-        self.grok_auth.error = None;
-        self.needs_redraw = true;
-        let result = self
-            .rt_handle
-            .block_on(async { crate::auth_cmd::grok_auth_finish_for_ui(code).await });
-        match result {
-            Ok(msg) => {
-                self.grok_auth.set_finish_success(msg);
-                self.push_output(
-                    "Grok OAuth saved. Use /proxy to enable the preset or `lingshu proxy start --provider xai`.",
-                    OutputRole::System,
-                );
-            }
-            Err(e) => {
-                let msg = e.to_string();
-                if crate::auth_cmd::is_grok_pending_expired_error(&msg) {
-                    self.run_grok_oauth_start();
-                    self.push_output(
-                        "Grok session expired — opened a fresh x.ai sign-in in your browser. Paste the new code and press Enter.",
-                        OutputRole::System,
-                    );
-                } else {
-                    self.grok_auth.set_error(msg);
-                }
-            }
-        }
-        self.needs_redraw = true;
-    }
-
-    fn handle_grok_auth_key(&mut self, key: crossterm::event::KeyEvent) {
-        use crate::grok_auth_tui::GrokAuthAction;
-
-        let action = self.grok_auth.handle_key(key);
-        match action {
-            GrokAuthAction::None => {}
-            GrokAuthAction::Close => {
-                self.grok_auth.close();
-                self.needs_redraw = true;
-            }
-            GrokAuthAction::OpenBrowser => {
-                if let Some(url) = self.grok_auth.authorize_url.clone() {
-                    if let Err(e) = crate::auth_cmd::open_grok_authorize_url(&url) {
-                        self.grok_auth.set_error(e.to_string());
-                    }
-                } else {
-                    self.run_grok_oauth_start();
-                }
-                self.needs_redraw = true;
-            }
-            GrokAuthAction::RunStart => {
-                self.run_grok_oauth_start();
-            }
-            GrokAuthAction::LoadClipboard => match crate::auth_cmd::grok_read_clipboard_code() {
-                Ok(code) => {
-                    self.grok_auth.set_pending_code(code);
-                    self.needs_redraw = true;
-                }
-                Err(e) => {
-                    self.grok_auth.set_error(e.to_string());
-                    self.needs_redraw = true;
-                }
-            },
-            GrokAuthAction::RunFinish => {
-                if !crate::auth_cmd::grok_has_valid_pending_session() {
-                    self.run_grok_oauth_start();
-                    self.needs_redraw = true;
-                    return;
-                }
-                match self.resolve_grok_auth_code_for_finish() {
-                    Ok(code) => self.exchange_grok_auth_code(code),
-                    Err(e) => {
-                        let msg = e.to_string();
-                        if crate::auth_cmd::is_grok_pending_expired_error(&msg) {
-                            self.run_grok_oauth_start();
-                        } else if let Some(url) = self.grok_auth.authorize_url.clone() {
-                            let _ = crate::auth_cmd::open_grok_authorize_url(&url);
-                            self.grok_auth.set_error(format!(
-                                "{msg}\nReopened x.ai — paste your code and press Enter again."
-                            ));
-                        } else {
-                            self.grok_auth.active = true;
-                            self.grok_auth.set_error(msg);
-                        }
-                        self.needs_redraw = true;
-                    }
-                }
-            }
-        }
     }
 
     fn run_login_target_with_terminal_handoff(
@@ -17523,47 +17325,21 @@ impl App {
     }
 
     fn handle_copilot_auth(&mut self) {
-        use lingshu_llm::providers::vscode::token::TokenManager;
-        self.push_output("Checking for GitHub Copilot token...", OutputRole::System);
-        let result = self.rt_handle.block_on(async {
-            let manager = TokenManager::new()?;
-            manager.import_vscode_token().await
-        });
-        match result {
-            Ok(true) => {
-                self.push_output(
-                    "Copilot token imported from VS Code. You can now use copilot/... models.",
-                    OutputRole::System,
-                );
-            }
-            Ok(false) => {
-                self.push_output(
-                    "VS Code Copilot token not found (~/.config/github-copilot/hosts.json missing or no token).\nRun /login to start the GitHub device flow on a dedicated copy-friendly screen.",
-                    OutputRole::System,
-                );
-            }
-            Err(e) => {
-                self.push_output(
-                    format!("Copilot auth error: {e}\nRun /login to start the GitHub device flow on a dedicated copy-friendly screen."),
-                    OutputRole::Error,
-                );
-            }
-        }
+        self.push_output("GitHub Copilot token management has been removed per ADR-003.", OutputRole::System);
     }
 
     fn handle_paste_clipboard(&mut self) {
         if self.grok_auth.active
             && self.grok_auth.screen == crate::grok_auth_tui::GrokAuthScreen::Finish
         {
-            match crate::auth_cmd::grok_read_clipboard_code() {
-                Ok(code) => {
-                    self.grok_auth.set_pending_code(code);
-                    self.push_output(
-                        "Grok sign-in: code loaded from clipboard — press Enter to save.",
-                        OutputRole::System,
-                    );
-                }
-                Err(e) => self.grok_auth.set_error(e.to_string()),
+            if let Ok(text) = arboard::Clipboard::new().and_then(|mut cb| cb.get_text())
+                && !text.is_empty()
+            {
+                self.grok_auth.set_pending_code(text);
+                self.push_output(
+                    "Grok sign-in: code loaded from clipboard — press Enter to save.",
+                    OutputRole::System,
+                );
             }
             self.needs_redraw = true;
             return;
@@ -18592,10 +18368,10 @@ impl App {
     /// Manage MCP OAuth Bearer tokens stored at ~/.lingshu/mcp-tokens/.
     ///
     /// Subcommands:
-    ///   set <server> <token>  — store an access token for an HTTP MCP server
-    ///   set-refresh <server> <token>  — store a refresh token for OAuth flows
-    ///   status <server>       — show cached token state for one server
-    ///   remove <server>       — delete stored tokens for a server
+    ///   set \<server\> \<token\>  — store an access token for an HTTP MCP server
+    ///   set-refresh \<server\> \<token\>  — store a refresh token for OAuth flows
+    ///   status \<server\>       — show cached token state for one server
+    ///   remove \<server\>       — delete stored tokens for a server
     ///   list                  — list servers with stored tokens
     fn handle_mcp_token(&mut self, args: String) {
         use lingshu_tools::tools::mcp_client::{
@@ -24260,34 +24036,5 @@ kind = "skill"
         assert!(report.contains("bedrock-model-discovery"));
         assert!(report.contains("AWS Bedrock"));
         assert!(report.contains("amazon.nova-lite-v1:0 *"));
-    }
-
-    #[tokio::test(flavor = "multi_thread")]
-    #[ignore] // Skip - requires TLS/TrustStore setup for bedrock
-    async fn bedrock_provider_factory_is_wired() {
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            ProviderFactory::create_llm_provider("bedrock", "amazon.nova-lite-v1:0")
-        }));
-
-        match result {
-            Ok(Ok(_)) => {}
-            Ok(Err(err)) => {
-                assert!(
-                    !err.to_string().contains("Unknown LLM provider"),
-                    "bedrock must be recognized by the runtime provider factory: {err}"
-                );
-            }
-            Err(panic) => {
-                let panic_text = panic
-                    .downcast_ref::<String>()
-                    .map(String::as_str)
-                    .or_else(|| panic.downcast_ref::<&'static str>().copied())
-                    .unwrap_or("<non-string panic>");
-                assert!(
-                    panic_text.contains("TrustStore configured to enable native roots"),
-                    "bedrock provider wiring should not panic unexpectedly: {panic_text}"
-                );
-            }
-        }
     }
 }

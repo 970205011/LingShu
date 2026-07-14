@@ -1274,7 +1274,7 @@ fn build_todo_verbose_lines(
 /// Build a rich tool-completion display line for the output area.
 ///
 /// Format (separate Span values so ratatui width-accounting is correct):
-///   ┊ [emoji]  [tool name · name_w cols]  [key: value preview]   [timing]
+///   ┊ \[emoji\]  [tool name · name_w cols]  [key: value preview]   \[timing\]
 ///
 /// Column widths adapt to `widths` (computed from terminal width).
 #[allow(dead_code)]

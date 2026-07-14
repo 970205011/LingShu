@@ -7,7 +7,7 @@
 //!
 //! | Variable               | Required | Description                            |
 //! |------------------------|----------|----------------------------------------|
-//! | `MATRIX_HOMESERVER`    | Yes      | Homeserver URL (e.g. https://matrix.org)|
+//! | `MATRIX_HOMESERVER`    | Yes      | Homeserver URL (e.g. <https://matrix.org>)|
 //! | `MATRIX_ACCESS_TOKEN`  | Yes*     | Access token (preferred auth)          |
 //! | `MATRIX_USER_ID`       | No       | Full user ID (@bot:server)             |
 //! | `MATRIX_ALLOWED_USERS` | No       | Comma-separated Matrix user IDs        |

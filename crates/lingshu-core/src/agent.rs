@@ -1963,7 +1963,7 @@ impl Agent {
 
     /// Refresh in-memory `web_search` from disk after `/web` chain edits.
     ///
-    /// Tool dispatch already reads the on-disk chain via [`effective_web_search_config`];
+    /// Tool dispatch already reads the on-disk chain via `effective_web_search_config`;
     /// this keeps the agent snapshot aligned for diagnostics and future turns.
     pub async fn reload_web_search_from_disk(&self) {
         let path = crate::config::lingshu_home().join("config.yaml");
@@ -2828,23 +2828,20 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> lingshu_llm::Result<
-            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
-        > {
+        ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
             let chunks = vec![
                 Ok(StreamChunk::ThinkingContent {
                     text: "live reasoning".to_string(),
                     tokens_used: Some(3),
-                    budget_total: None,
+                    model: None,
                 }),
                 Ok(StreamChunk::Content("streamed answer".to_string())),
                 Ok(StreamChunk::Finished {
-                    reason: "stop".to_string(),
-                    ttft_ms: None,
+                    reason: Some("stop".to_string()),
                     usage: None,
                 }),
             ];
-            Ok(futures::stream::iter(chunks).boxed())
+            Ok(Box::pin(futures::stream::iter(chunks)))
         }
 
         fn supports_streaming(&self) -> bool {

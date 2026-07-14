@@ -1,4 +1,4 @@
-//! xAI Grok agentic web search backend (https://docs.x.ai/developers/tools/web-search).
+//! xAI Grok agentic web search backend (<https://docs.x.ai/developers/tools/web-search>).
 //!
 //! Uses the Responses API with the server-side `web_search` tool. Requires `XAI_API_KEY`
 //! (Hermes also supports OAuth — env key only for now).

@@ -7,7 +7,7 @@
 //!
 //! | Variable                  | Required | Description                     |
 //! |---------------------------|----------|---------------------------------|
-//! | `MATTERMOST_URL`          | Yes      | Server URL (e.g. https://mm.co) |
+//! | `MATTERMOST_URL`          | Yes      | Server URL (e.g. <https://mm.co>) |
 //! | `MATTERMOST_TOKEN`        | Yes      | Bot token or PAT                |
 //! | `MATTERMOST_ALLOWED_USERS`| No       | Comma-separated user IDs        |
 //!

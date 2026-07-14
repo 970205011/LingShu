@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use lingshu_core::{AppConfig, lingshu_home};
-use lingshu_llm::{ProviderFactory, ProviderType};
+use lingshu_llm::OpenAiProvider;
 
 use crate::runtime::load_dot_env;
 use crate::apply_provider_config_env;
@@ -648,13 +648,6 @@ async fn check_provider_ping(context: &DoctorContext) -> Check {
         );
     };
 
-    let Some(provider) = configured_provider(&model) else {
-        return Check::warn(
-            "Provider ping",
-            format!("{provider_str} → unsupported configured provider"),
-        );
-    };
-
     if let Ok(config) = AppConfig::load_from(&context.config_path) {
         apply_provider_config_env(
             &model,
@@ -666,11 +659,14 @@ async fn check_provider_ping(context: &DoctorContext) -> Check {
     let start = Instant::now();
     let result: anyhow::Result<String> = async {
         let (_, model_name) = split_model_identifier(&model);
-        let (llm, _) = ProviderFactory::create_with_model(provider, model_name.as_deref())
-            .map_err(|e| anyhow::anyhow!("{e}"))?;
-        // Use the simple `complete` API (takes &str prompt directly)
+        let llm: std::sync::Arc<dyn lingshu_llm::LLMProvider> = std::sync::Arc::new(OpenAiProvider::new(lingshu_llm::LlmConfig {
+                provider: "openai".to_string(),
+                model: model_name.unwrap_or_else(|| "gpt-4o".to_string()),
+                ..Default::default()
+            })
+            .map_err(|e| anyhow::anyhow!("{e}"))?);
         let resp = llm
-            .complete("ping")
+            .chat(&[lingshu_llm::ChatMessage::user("ping")], None)
             .await
             .map_err(|e| anyhow::anyhow!("{e}"))?;
         Ok(resp.content.chars().take(40).collect())
@@ -716,12 +712,6 @@ fn describe_configured_provider(model: &str) -> String {
         Some(model_name) => format!("{provider}/{model_name}"),
         None => provider,
     }
-}
-
-fn configured_provider(model: &str) -> Option<ProviderType> {
-    let (provider, _) = split_model_identifier(model);
-    let canonical = lingshu_tools::vision_models::normalize_provider_name(&provider);
-    ProviderType::from_str(&canonical)
 }
 
 fn split_model_identifier(model: &str) -> (String, Option<String>) {

@@ -22,7 +22,7 @@ pub struct OutputLine {
     pub prebuilt_spans: Option<Vec<Span<'static>>>,
     /// Full tool result body for Ctrl+Shift+T expand (terminal / execute_code).
     pub expandable_body: Option<String>,
-    /// Whether [`expandable_body`] is shown instead of the collapsed spans.
+    /// Whether `expandable_body` is shown instead of the collapsed spans.
     pub expanded: bool,
     pub(crate) collapsed_prebuilt_spans: Option<Vec<Span<'static>>>,
     pub(crate) rendered: Option<Vec<Line<'static>>>,

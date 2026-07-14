@@ -26,6 +26,10 @@ pub enum LlmError {
     Serialization(String),
     #[error("Stream error: {0}")]
     StreamError(String),
+    #[error("Model not found: {0}")]
+    ModelNotFound(String),
+    #[error("Token limit exceeded")]
+    TokenLimitExceeded,
 }
 
 impl LlmError {
@@ -43,8 +47,6 @@ impl LlmError {
             async_openai::error::OpenAIError::Reqwest(e) => {
                 if e.is_timeout() {
                     LlmError::Timeout
-                } else if e.is_connect() {
-                    LlmError::NetworkError(e.to_string())
                 } else {
                     LlmError::NetworkError(e.to_string())
                 }
@@ -101,8 +103,6 @@ impl From<reqwest::Error> for LlmError {
     fn from(err: reqwest::Error) -> Self {
         if err.is_timeout() {
             LlmError::Timeout
-        } else if err.is_connect() {
-            LlmError::NetworkError(err.to_string())
         } else {
             LlmError::NetworkError(err.to_string())
         }

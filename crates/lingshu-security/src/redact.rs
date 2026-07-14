@@ -8,7 +8,7 @@
 //!   Replicate, npm, PyPI, DigitalOcean, Stripe, SendGrid, AWS)
 //! - Environment variable assignments: SECRET_KEY=value
 //! - JSON fields: "api_key": "value"
-//! - Authorization headers: Bearer <token>
+//! - Authorization headers: Bearer \<token\>
 //! - Telegram bot tokens
 //! - PEM private key blocks
 //! - Database connection strings: postgres://user:pass@host

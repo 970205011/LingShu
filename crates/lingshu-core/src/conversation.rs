@@ -59,7 +59,7 @@ use lingshu_types::trajectory::{
 use lingshu_types::{
     AgentError, Content, Cost, Message, Role, ToolError, ToolErrorResponse, Trajectory, Usage,
 };
-use lingshu_llm::traits::{CacheControl, StreamChunk, StreamUsage};
+use lingshu_llm::types::{CacheControl, StreamChunk, StreamUsage};
 use lingshu_llm::{CachePromptConfig, LLMProvider, apply_cache_control};
 use futures::StreamExt;
 use tokio_util::sync::CancellationToken;
@@ -289,7 +289,7 @@ fn is_streamed_tool_capability_error(error: &lingshu_llm::LlmError) -> bool {
 
 fn completion_options_for(config: &crate::agent::AgentConfig) -> lingshu_llm::CompletionOptions {
     lingshu_llm::CompletionOptions {
-        max_tokens: config.model_config.max_tokens.map(|tokens| tokens as usize),
+        max_tokens: config.model_config.max_tokens,
         temperature: config.temperature.or(config.model_config.temperature),
         reasoning_effort: config.reasoning_effort.clone(),
         ..Default::default()
@@ -1580,10 +1580,6 @@ impl Agent {
             //
             // WHY check_compression_status: Unlike the old boolean needs_compression(),
             // this returns a 3-way enum so we can emit a UI warning before firing.
-            if crate::local_provider_policy::is_local_inference_provider(effective_provider.name())
-            {
-                let _ = effective_provider.refresh_model_metadata().await;
-            }
             let mut compression_params =
                 CompressionParams::from_model_config(&config.model, &config.compression);
             if crate::local_provider_policy::is_local_inference_provider(effective_provider.name())
@@ -2248,13 +2244,13 @@ impl Agent {
                 let length_metrics = crate::local_provider_policy::LocalLlmResponseMetrics {
                     elapsed_ms: 0,
                     finish_reason: Some("length".to_string()),
-                    prompt_tokens: response.prompt_tokens(),
-                    completion_tokens: response.completion_tokens(),
-                    thinking_tokens: Some(thinking_tokens),
+                    prompt_tokens: response.prompt_tokens() as usize,
+                    completion_tokens: response.completion_tokens() as usize,
+                    thinking_tokens: Some(thinking_tokens as usize),
                     tool_call_count: 0,
                     content_len: response.content.len(),
                     has_reasoning_content: response.thinking_content.is_some(),
-                    max_tokens: Some(max_tokens),
+                    max_tokens: Some(max_tokens as usize),
                     tool_choice_required: true,
                 };
                 crate::local_provider_policy::log_local_tool_length_failure(
@@ -2267,9 +2263,9 @@ impl Agent {
                     let _ = tx.send(crate::StreamEvent::ActivityNotice(
                         lingshu_tools::tool_progress_tail::format_local_length_without_tools_notice(
                             provider.name(),
-                            response.completion_tokens(),
-                            thinking_tokens,
-                            max_tokens,
+                            response.completion_tokens() as usize,
+                            thinking_tokens as usize,
+                            max_tokens as usize,
                         ),
                     ));
                 }
@@ -3016,7 +3012,7 @@ fn append_conversation_messages(
                     && !tool_calls.is_empty()
                 {
                     let llm_calls: Vec<lingshu_llm::ToolCall> =
-                        tool_calls.iter().map(|tc| tc.to_llm()).collect();
+                        tool_calls.iter().map(lingshu_llm::types::tool_call_from_types).collect();
                     out.push(lingshu_llm::ChatMessage::assistant_with_tools(
                         &text, llm_calls,
                     ));
@@ -3109,7 +3105,7 @@ pub fn build_chat_messages_blocks(
             cache_system_prompt: false,
             ..cfg.clone()
         };
-        apply_cache_control(&mut out, &user_cfg);
+        apply_cache_control(&mut out, Some(&user_cfg));
     }
 
     out
@@ -3156,7 +3152,7 @@ pub fn build_chat_messages(
     // Inject Anthropic cache_control breakpoints when prompt caching is enabled.
     // System message → always cacheable; last N user messages → breakpoints.
     if let Some(cfg) = cache_config {
-        apply_cache_control(&mut out, cfg);
+        apply_cache_control(&mut out, Some(cfg));
     }
 
     out
@@ -3178,7 +3174,7 @@ fn prompt_cache_config_for(
         return None;
     }
     Some(CachePromptConfig {
-        cache_ttl: Some(prefix_cfg.normalized_ttl().to_string()),
+        ttl: Some(prefix_cfg.normalized_ttl().to_string()),
         ..Default::default()
     })
 }
@@ -3774,10 +3770,10 @@ fn finalize_streamed_tool_calls(
                 lingshu_tools::tool_argument_pipeline::canonical_tool_args_json(&parsed);
             Ok(lingshu_llm::ToolCall {
                 id,
-                call_type: "function".to_string(),
+                call_type: Some("function".to_string()),
                 function: lingshu_llm::FunctionCall {
                     name: function_name,
-                    arguments,
+                    arguments: Some(arguments),
                 },
                 thought_signature: partial.thought_signature,
             })
@@ -3912,9 +3908,9 @@ async fn api_call_streaming(
             break;
         };
         match chunk? {
-            StreamChunk::PrefillProgress { progress } => {
+            StreamChunk::PrefillProgress { progress, model: _ } => {
                 let prefill_pct =
-                    Some((progress.clamp(0.0, 1.0) * 100.0) as f32);
+                    Some(progress.clamp(0.0, 1.0) * 100.0);
                 let _ = event_tx.send(crate::StreamEvent::LlmWaitProgress {
                     provider: provider.name().to_string(),
                     elapsed_secs: stream_started.elapsed().as_secs(),
@@ -4013,9 +4009,12 @@ async fn api_call_streaming(
                     ));
                 }
             }
+            StreamChunk::Usage(usage) => {
+                final_usage = Some(usage);
+            }
             StreamChunk::Finished { reason, usage, .. } => {
                 saw_meaningful_chunk = true;
-                finish_reason = Some(reason);
+                finish_reason = reason;
                 if usage.is_some() {
                     final_usage = usage;
                 }
@@ -4084,7 +4083,7 @@ async fn api_call_streaming(
         if let Some(authoritative_thinking_tokens) = usage.thinking_tokens {
             response = response.with_thinking_tokens(authoritative_thinking_tokens);
         } else if thinking_tokens > 0 {
-            response = response.with_thinking_tokens(thinking_tokens);
+            response = response.with_thinking_tokens(thinking_tokens as u32);
         }
     } else {
         let estimated_prompt_tokens = estimate_stream_prompt_tokens(messages, tool_defs);
@@ -4094,10 +4093,10 @@ async fn api_call_streaming(
             &response.tool_calls,
         );
         if estimated_prompt_tokens > 0 || estimated_completion_tokens > 0 {
-            response = response.with_usage(estimated_prompt_tokens, estimated_completion_tokens);
+            response = response.with_usage(estimated_prompt_tokens as u32, estimated_completion_tokens as u32);
         }
         if thinking_tokens > 0 {
-            response = response.with_thinking_tokens(thinking_tokens);
+            response = response.with_thinking_tokens(thinking_tokens as u32);
         }
     }
 
@@ -4608,13 +4607,13 @@ async fn api_call_with_retry(
                     let response_metrics = crate::local_provider_policy::LocalLlmResponseMetrics {
                         elapsed_ms,
                         finish_reason: response.finish_reason.clone(),
-                        prompt_tokens: response.prompt_tokens(),
-                        completion_tokens: response.completion_tokens(),
-                        thinking_tokens: response.thinking_tokens,
+                        prompt_tokens: response.prompt_tokens() as usize,
+                        completion_tokens: response.completion_tokens() as usize,
+                        thinking_tokens: response.thinking_tokens.map(|t| t as usize),
                         tool_call_count: response.tool_calls.len(),
                         content_len: response.content.len(),
                         has_reasoning_content: response.thinking_content.is_some(),
-                        max_tokens: ctx.options.and_then(|o| o.max_tokens),
+                        max_tokens: ctx.options.and_then(|o| o.max_tokens.map(|t| t as usize)),
                         tool_choice_required,
                     };
                     crate::local_provider_policy::log_local_llm_response(
@@ -4745,7 +4744,7 @@ async fn api_call_with_retry(
                         lingshu_llm::LlmError::AuthError(_)
                             | lingshu_llm::LlmError::InvalidRequest(_)
                             | lingshu_llm::LlmError::ModelNotFound(_)
-                            | lingshu_llm::LlmError::TokenLimitExceeded { .. }
+                            | lingshu_llm::LlmError::TokenLimitExceeded
                     ) || crate::multimodal_tool_content::is_tool_message_order_error(
                         &e.to_string(),
                     ) {
@@ -5165,7 +5164,7 @@ async fn process_response(
             .iter()
             .map(|tc| {
                 dctx.registry.as_ref().map_or_else(
-                    || lingshu_types::ToolCall::from_llm(tc),
+                    || lingshu_llm::types::tool_call_to_types(tc),
                     |reg| lingshu_tools::tool_call_pipeline::normalize_incoming_tool_call(reg, tc),
                 )
             })
@@ -5236,7 +5235,7 @@ async fn process_response(
                 call_type: raw.call_type.clone(),
                 function: lingshu_llm::FunctionCall {
                     name: normalized.function.name.clone(),
-                    arguments: normalized.function.arguments.clone(),
+                    arguments: Some(normalized.function.arguments.clone()),
                 },
                 thought_signature: raw.thought_signature.clone(),
             })
@@ -5257,7 +5256,7 @@ async fn process_response(
         for tc in &dispatch_calls {
             if let Err(violation) = lingshu_tools::mutation_turn_policy::check_tool_argument_budget(
                 &tc.function.name,
-                &tc.function.arguments,
+                tc.function.arguments.as_deref().unwrap_or_default(),
                 dctx.app_config_ref.max_write_payload_bytes(),
                 dctx.provider.as_deref(),
             ) {
@@ -5279,11 +5278,11 @@ async fn process_response(
                 } else {
                     failure_tracker.record_success();
                 }
-                dedup_tracker.record(&tc.function.name, &tc.function.arguments, &tool_result);
+                dedup_tracker.record(&tc.function.name, tc.function.arguments.as_deref().unwrap_or_default(), &tool_result);
                 tool_errors.push(lingshu_types::ToolErrorRecord {
                     turn: session.api_call_count,
                     tool_name: tc.function.name.clone(),
-                    arguments: tc.function.arguments.clone(),
+                    arguments: tc.function.arguments.clone().unwrap_or_default(),
                     error: extract_tool_error_text(&tool_result),
                     tool_result: tool_result.clone(),
                 });
@@ -5303,7 +5302,7 @@ async fn process_response(
                 .map(|r| {
                     r.can_parallelize_in_batch(
                         &tc.function.name,
-                        &tc.function.arguments,
+                        tc.function.arguments.as_deref().unwrap_or_default(),
                         &claimed_paths,
                     )
                 })
@@ -5314,14 +5313,14 @@ async fn process_response(
                 let _ = tx.send(crate::StreamEvent::ToolExec {
                     tool_call_id: tc.id.clone(),
                     name: tc.function.name.clone(),
-                    args_json: tc.function.arguments.clone(),
+                    args_json: tc.function.arguments.clone().unwrap_or_default(),
                 });
             }
 
             if is_parallel {
                 // Claim paths so subsequent tools targeting the same file go sequential.
                 if let Some(ref reg) = dctx.registry {
-                    for p in reg.extract_paths(&tc.function.name, &tc.function.arguments) {
+                    for p in reg.extract_paths(&tc.function.name, tc.function.arguments.as_deref().unwrap_or_default()) {
                         claimed_paths.insert(p);
                     }
                 }
@@ -5330,7 +5329,7 @@ async fn process_response(
                 // Spawn parallel-safe tools concurrently
                 let tc_id = tc.id.clone();
                 let tc_name = tc.function.name.clone();
-                let tc_args = tc.function.arguments.clone();
+                let tc_args = tc.function.arguments.clone().unwrap_or_default();
                 let reg = dctx.registry.clone();
                 let cancel_token = dctx.cancel.clone();
                 let state = dctx.state_db.clone();
@@ -5341,7 +5340,7 @@ async fn process_response(
                 let sar = dctx.sub_agent_runner.clone();
                 let clarify = dctx.clarify_tx.clone();
                 let approval = dctx.approval_tx.clone();
-                let args_for_done = tc.function.arguments.clone();
+                let args_for_done = tc_args.clone();
                 let origin = dctx.origin_chat.clone();
                 let app_cfg_ref = dctx.app_config_ref.clone();
                 let conv_sess_id = dctx.conversation_session_id.clone();
@@ -5487,7 +5486,7 @@ async fn process_response(
             // If the exact same tool+args was called in the previous turn,
             // skip re-execution and return the cached result with a nudge.
             if let Some(cached) = dedup_tracker
-                .check_duplicate(&tc.function.name, &tc.function.arguments)
+                .check_duplicate(&tc.function.name, tc.function.arguments.as_deref().unwrap_or_default())
                 .map(|s| s.to_owned())
             {
                 tracing::info!(
@@ -5502,7 +5501,7 @@ async fn process_response(
                     dctx.event_tx.as_ref(),
                     &tc.id,
                     &tc.function.name,
-                    &tc.function.arguments,
+                    tc.function.arguments.as_deref().unwrap_or_default(),
                     &dedup_result,
                     0,
                     false,
@@ -5512,13 +5511,13 @@ async fn process_response(
                     &tc.function.name,
                     &dedup_result,
                 ));
-                dedup_tracker.record(&tc.function.name, &tc.function.arguments, &cached);
+                dedup_tracker.record(&tc.function.name, tc.function.arguments.as_deref().unwrap_or_default(), &cached);
                 continue;
             }
 
             let started = std::time::Instant::now();
             let (tool_result, injected_messages) =
-                dispatch_single_tool(&tc.id, &tc.function.name, &tc.function.arguments, dctx).await;
+                dispatch_single_tool(&tc.id, &tc.function.name, tc.function.arguments.as_deref().unwrap_or_default(), dctx).await;
             let duration_ms = started.elapsed().as_millis() as u64;
 
             let is_error = is_tool_error(&tool_result);
@@ -5526,7 +5525,7 @@ async fn process_response(
                 dctx.event_tx.as_ref(),
                 &tc.id,
                 &tc.function.name,
-                &tc.function.arguments,
+                tc.function.arguments.as_deref().unwrap_or_default(),
                 &tool_result,
                 duration_ms,
                 is_error,
@@ -5535,13 +5534,13 @@ async fn process_response(
                 remember_tool_suppression(
                     &dctx.capability_suppressions,
                     &tc.function.name,
-                    &tc.function.arguments,
+                    tc.function.arguments.as_deref().unwrap_or_default(),
                     &tool_result,
                 );
                 tool_errors.push(lingshu_types::ToolErrorRecord {
                     turn: session.api_call_count,
                     tool_name: tc.function.name.clone(),
-                    arguments: tc.function.arguments.clone(),
+                    arguments: tc.function.arguments.clone().unwrap_or_default(),
                     error: extract_tool_error_text(&tool_result),
                     tool_result: tool_result.clone(),
                 });
@@ -5559,7 +5558,7 @@ async fn process_response(
                 failure_tracker.record_success();
             }
             // Record for duplicate detection (FP11)
-            dedup_tracker.record(&tc.function.name, &tc.function.arguments, &tool_result);
+            dedup_tracker.record(&tc.function.name, tc.function.arguments.as_deref().unwrap_or_default(), &tool_result);
             append_tool_result_to_session(session, dctx, &tc.id, &tc.function.name, &tool_result);
             crate::compression::maybe_prune_computer_use_screenshots(
                 &mut session.messages,
@@ -6318,12 +6317,8 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> lingshu_llm::Result<
-            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
-        > {
-            use futures::StreamExt;
-
-            Ok(futures::stream::iter(self.chunks.clone().into_iter().map(Ok)).boxed())
+        ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
+            Ok(Box::pin(futures::stream::iter(self.chunks.clone().into_iter().map(Ok))))
         }
 
         fn supports_tool_streaming(&self) -> bool {
@@ -6380,7 +6375,7 @@ mod tests {
         ) -> lingshu_llm::Result<()> {
             let mut valid_tool_ids = std::collections::HashSet::new();
             for message in messages {
-                if matches!(message.role, lingshu_llm::ChatRole::Assistant)
+                if matches!(message.role, lingshu_llm::MessageRole::Assistant)
                     && let Some(tool_calls) = &message.tool_calls
                 {
                     for tool_call in tool_calls {
@@ -6388,7 +6383,7 @@ mod tests {
                     }
                 }
                 let tool_call_id = message.tool_call_id.as_deref();
-                if matches!(message.role, lingshu_llm::ChatRole::Tool)
+                if matches!(message.role, lingshu_llm::MessageRole::Tool)
                     && tool_call_id.is_none_or(|id| !valid_tool_ids.contains(id))
                 {
                     return Err(lingshu_llm::LlmError::ApiError(
@@ -6496,11 +6491,7 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> lingshu_llm::Result<
-            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
-        > {
-            use futures::StreamExt;
-
+        ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
             let attempt = self
                 .attempts
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -6514,8 +6505,7 @@ mod tests {
                         thought_signature: None,
                     },
                     StreamChunk::Finished {
-                        reason: "stop".into(),
-                        ttft_ms: None,
+                        reason: Some("stop".into()),
                         usage: None,
                     },
                 ]
@@ -6523,14 +6513,13 @@ mod tests {
                 vec![
                     StreamChunk::Content("recovered".into()),
                     StreamChunk::Finished {
-                        reason: "stop".into(),
-                        ttft_ms: None,
+                        reason: Some("stop".into()),
                         usage: None,
                     },
                 ]
             };
 
-            Ok(futures::stream::iter(chunks.into_iter().map(Ok)).boxed())
+            Ok(Box::pin(futures::stream::iter(chunks.into_iter().map(Ok))))
         }
 
         fn supports_tool_streaming(&self) -> bool {
@@ -6596,14 +6585,10 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> lingshu_llm::Result<
-            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
-        > {
-            use futures::StreamExt;
-
+        ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
             self.stream_attempts
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            Ok(futures::stream::pending().boxed())
+            Ok(Box::pin(futures::stream::pending()))
         }
 
         fn supports_tool_streaming(&self) -> bool {
@@ -6669,9 +6654,7 @@ mod tests {
             _tools: &[ToolDefinition],
             _tool_choice: Option<ToolChoice>,
             _options: Option<&CompletionOptions>,
-        ) -> lingshu_llm::Result<
-            futures::stream::BoxStream<'static, lingshu_llm::Result<StreamChunk>>,
-        > {
+        ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
             self.stream_attempts
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             Err(lingshu_llm::LlmError::InvalidRequest(
@@ -6734,7 +6717,7 @@ mod tests {
             _options: Option<&CompletionOptions>,
         ) -> lingshu_llm::Result<lingshu_llm::LLMResponse> {
             let tail = messages.iter().rev().find_map(|m| {
-                matches!(m.role, lingshu_llm::ChatRole::User).then(|| m.content.clone())
+                matches!(m.role, lingshu_llm::MessageRole::User).then(|| m.content.clone())
             });
             *self.last_user_tail.lock().expect("lock") = tail;
             Ok(lingshu_llm::LLMResponse::new("ok", self.model()))
@@ -7742,7 +7725,7 @@ def register(ctx):
         let chat = build_chat_messages(None, &messages, None, attach);
         let tool = chat
             .iter()
-            .find(|m| m.role == lingshu_llm::ChatRole::Tool)
+            .find(|m| m.role == lingshu_llm::MessageRole::Tool)
             .expect("tool");
         assert!(tool.images.is_none());
         assert!(multimodal_disk_image_from_content(&tool.content).is_some());
@@ -7761,7 +7744,7 @@ def register(ctx):
         let chat = build_chat_messages(None, &messages, None, true);
         let tool = chat
             .iter()
-            .find(|m| m.role == lingshu_llm::ChatRole::Tool)
+            .find(|m| m.role == lingshu_llm::MessageRole::Tool)
             .expect("tool");
         assert!(tool.images.as_ref().is_some_and(|imgs| !imgs.is_empty()));
     }

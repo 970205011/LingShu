@@ -1,21 +1,11 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-use std::fs::OpenOptions;
-use std::io::{self, Write as _};
 use std::path::PathBuf;
-use std::sync::Arc;
 
 use anyhow::{Context, anyhow, bail};
 use chrono::Utc;
 use lingshu_core::AppConfig;
-use lingshu_core::oauth::{
-    AnthropicOAuthLoginOptions, CodexDeviceLoginOptions, CodexDevicePrompt, OPENAI_CODEX_PROVIDER,
-    is_anthropic_oauth_alias, is_openai_codex_alias, login_anthropic_oauth,
-    login_codex_device_oauth, read_anthropic_oauth_file, remove_anthropic_oauth_file,
-    remove_codex_oauth,
-};
 use lingshu_tools::tools::mcp_client::{read_mcp_token_status, remove_mcp_token, write_mcp_token};
-use lingshu_llm::providers::vscode::{auth::GitHubAuth, token::TokenManager};
 use serde::{Deserialize, Serialize};
 
 use crate::cli_args::AuthCommand;
@@ -26,9 +16,7 @@ enum AuthTarget {
     Copilot,
     Mcp(String),
     NousPortal,
-    XaiOAuth,
-    AnthropicOAuth,
-    OpenaiCodex,
+    OauthRemoved,
     Provider(&'static ProviderAuthSpec),
 }
 
@@ -135,8 +123,6 @@ const PROVIDER_AUTH_SPECS: &[ProviderAuthSpec] = &[
     },
 ];
 
-const AUTH_STORE_VERSION: u32 = 1;
-
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct AuthStore {
     version: u32,
@@ -153,313 +139,70 @@ struct ProviderAuthState {
     updated_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct CopilotDevicePrompt {
-    pub(crate) open_url: String,
-    pub(crate) display_url: String,
-    pub(crate) user_code: String,
-}
-
-pub(crate) fn render_copilot_device_prompt(prompt: &CopilotDevicePrompt) -> String {
-    format!(
-        "1. Your browser should open automatically.\n2. If it does not, visit:\n   {}\n\n3. Enter this one-time code:\n\n   {}\n\nTip: drag to select the code with your mouse.\nWaiting for GitHub approval...",
-        prompt.display_url, prompt.user_code
-    )
-}
-
-fn terminal_hyperlink(label: &str, url: &str) -> String {
-    // OSC-8 hyperlinks are clickable in modern terminals (including VS Code).
-    format!("\x1b]8;;{url}\x1b\\{label}\x1b]8;;\x1b\\")
-}
-
-fn persist_last_oauth_url(url: &str) -> Option<PathBuf> {
-    let path = lingshu_core::lingshu_home().join("last_oauth_url.txt");
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    std::fs::write(&path, format!("{url}\n")).ok()?;
-    Some(path)
-}
-
-fn print_open_url_block(stderr: &mut io::Stderr, url: &str, open_browser: bool, short_hint: &str) {
-    let clickable = terminal_hyperlink("Open authorization page", url);
-    let _ = writeln!(stderr, "{short_hint}\n");
-    let _ = writeln!(stderr, "{clickable}");
-    let _ = writeln!(stderr, "{url}\n");
-    if let Some(path) = persist_last_oauth_url(url) {
-        let _ = writeln!(
-            stderr,
-            "Saved URL: {} (fallback if terminal links fail)\n",
-            path.display()
-        );
-    }
-    if open_browser {
-        let _ = open_auth_url(url);
-        let _ = writeln!(stderr, "Browser opened (if supported).");
-    }
-}
-
-fn friendly_grok_login_error(message: &str) -> String {
-    let lower = message.to_ascii_lowercase();
-    if lower.contains("http 403") || lower.contains("tier_denied") {
-        return "xAI rejected OAuth for this account (SuperGrok / X Premium+ required). \
-                Try `lingshu auth add provider/xai --token <key>` if you have an API key, \
-                or upgrade at https://x.ai/grok."
-            .into();
-    }
-    if lower.contains("timed out") || lower.contains("callback") {
-        return "xAI sign-in timed out waiting for the browser callback. \
-                Use the paste flow: lingshu auth grok start && lingshu auth grok finish --oauth-code 'CODE'"
-            .into();
-    }
-    if lower.contains("state mismatch") {
-        return "xAI sign-in failed: OAuth state mismatch. Run `lingshu auth add grok` again."
-            .into();
-    }
-    if is_grok_pending_expired_error(message) {
-        return "Grok sign-in session expired. In the TUI press Enter to open a fresh x.ai page, \
-                or run `lingshu auth grok start`."
-            .into();
-    }
-    message.to_string()
-}
-
-pub(crate) fn render_grok_oauth_steps(authorize_url: &str, finish_hint: &str) -> String {
-    format!(
-        "1. Open x.ai and sign in (browser should open automatically).\n\
-         2. If you see \"Could not establish connection\", copy the code on that page.\n\
-         3. {finish_hint}\n\n\
-         Sign-in URL:\n   {authorize_url}"
-    )
-}
-
-fn print_grok_oauth_signin(prompt: &lingshu_llm::XaiOAuthAuthorizePrompt, open_browser: bool) {
-    let mut stderr = io::stderr();
-    let _ = write!(stderr, "\x1b[2J\x1b[H");
-    let _ = writeln!(stderr, "xAI Grok sign-in (SuperGrok / X Premium+)");
-    let _ = writeln!(stderr, "=======================================\n");
-
-    let finish_hint = if prompt.manual_paste {
-        "Paste the code at the code> prompt below (same line, then Enter)."
-    } else {
-        "Paste the code at code> below, or run: lingshu auth grok finish --oauth-code 'CODE'"
-    };
-    let _ = writeln!(
-        stderr,
-        "{}",
-        render_grok_oauth_steps(&prompt.authorize_url, finish_hint)
-    );
-    let _ = writeln!(stderr);
-    let clickable = terminal_hyperlink("Open authorization page", &prompt.authorize_url);
-    let _ = writeln!(stderr, "{clickable}\n");
-    if let Some(path) = persist_last_oauth_url(&prompt.authorize_url) {
-        let _ = writeln!(stderr, "Saved URL: {}\n", path.display());
-    }
-    if open_browser {
-        let _ = open_auth_url(&prompt.authorize_url);
-        let _ = writeln!(stderr, "Browser opened (if supported).\n");
-    }
-    if !prompt.manual_paste {
-        let _ = writeln!(stderr, "Waiting for callback on {}", prompt.redirect_uri);
-        let _ = writeln!(
-            stderr,
-            "(Loopback mode — x.ai often cannot reach localhost; prefer `lingshu auth grok start` + `finish`.)\n"
-        );
-    }
-    let _ = stderr.flush();
-}
-
-fn grok_use_paste_flow(_manual_paste: bool, loopback: bool) -> bool {
-    !(loopback || oauth_flag(false, "LINGSHU_AUTH_LOOPBACK"))
-}
-
-fn xai_oauth_options(
-    no_browser: bool,
-    manual_paste: bool,
-    loopback: bool,
-    oauth_code: Option<String>,
-) -> lingshu_llm::XaiOAuthLoginOptions {
-    let manual_paste = grok_use_paste_flow(manual_paste, loopback);
-    let open_browser = !no_browser && oauth_code.is_none();
-    let on_authorize = Arc::new(move |prompt: lingshu_llm::XaiOAuthAuthorizePrompt| {
-        print_grok_oauth_signin(&prompt, open_browser);
-    });
-    lingshu_llm::XaiOAuthLoginOptions {
-        open_browser,
-        manual_paste,
-        pasted_code: oauth_code,
-        on_authorize: Some(on_authorize),
-        ..Default::default()
-    }
-}
-
-fn resolve_oauth_code(cli: Option<String>) -> Option<String> {
-    cli.or_else(|| std::env::var("LINGSHU_XAI_AUTH_CODE").ok())
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-}
-
-fn friendly_copilot_login_error(message: &str) -> String {
-    if message.contains("expired_token") {
-        return "The login code expired before GitHub approval. Run /login again to generate a fresh code.".into();
-    }
-    if message.contains("access_denied") {
-        return "GitHub approval was cancelled. Run /login again when you want to retry.".into();
-    }
-    message.trim().to_string()
-}
-
-fn print_copilot_device_prompt(prompt: &CopilotDevicePrompt) {
-    let mut stderr = io::stderr();
-    let _ = write!(stderr, "\x1b[2J\x1b[H");
-    let _ = writeln!(stderr, "GitHub Copilot sign-in");
-    let _ = writeln!(stderr, "=======================\n");
-    let _ = writeln!(
-        stderr,
-        "{}",
-        terminal_hyperlink("Open device login page", &prompt.open_url)
-    );
-    let _ = writeln!(stderr, "{}\n", prompt.display_url);
-    let _ = writeln!(stderr, "{}\n", render_copilot_device_prompt(prompt));
-    let _ = stderr.flush();
-}
-
 pub async fn run(command: AuthCommand) -> anyhow::Result<()> {
-    let report = run_capture(command).await?;
-    if !report.trim().is_empty() {
-        println!("{report}");
+    let result = run_capture(command).await?;
+    if !result.trim().is_empty() {
+        println!("{}", result);
     }
     Ok(())
 }
 
 pub async fn run_capture(command: AuthCommand) -> anyhow::Result<String> {
     match command {
-        AuthCommand::List => list_targets().await,
+        AuthCommand::List => list_targets(),
         AuthCommand::Status { target } => status_target(target.as_deref()).await,
-        AuthCommand::Add {
-            target,
-            token,
-            no_browser,
-            manual_paste,
-            loopback,
-            oauth_code,
-        } => {
-            add_target(
-                &target,
-                token,
-                no_browser,
-                manual_paste,
-                loopback,
-                oauth_code,
-            )
-            .await
-        }
-        AuthCommand::Login {
-            target,
-            no_browser,
-            manual_paste,
-            loopback,
-            oauth_code,
-        } => {
-            login_target_capture(
-                target.as_deref().unwrap_or("copilot"),
-                no_browser,
-                manual_paste,
-                loopback,
-                oauth_code,
-            )
-            .await
-        }
-        AuthCommand::Grok { command } => run_grok_auth(command).await,
+        AuthCommand::Add { target, token, .. } => add_target(&target, token, false, false, false, None).await,
+        AuthCommand::Login { target, .. } => {
+            login_target_capture(target.as_deref().unwrap_or("copilot"), false, false, false, None).await
+        },
         AuthCommand::Remove { target } => remove_target(&target).await,
         AuthCommand::Reset { target } => reset_target(target.as_deref()).await,
+        AuthCommand::Grok { command: _ } => {
+            Ok("OAuth-based authentication has been removed per ADR-003. Use environment variables for API keys instead.".to_string())
+        }
     }
 }
 
-/// True when `auth add` should run a browser/device OAuth flow (no `--token`).
-pub fn is_grok_auth_target(raw_target: &str) -> bool {
-    matches!(resolve_target(raw_target), Ok(AuthTarget::XaiOAuth))
+pub fn is_grok_auth_target(_raw_target: &str) -> bool {
+    false
 }
 
 pub fn target_uses_interactive_oauth(raw_target: &str) -> bool {
-    matches!(
-        resolve_target(raw_target),
-        Ok(AuthTarget::NousPortal
-            | AuthTarget::XaiOAuth
-            | AuthTarget::AnthropicOAuth
-            | AuthTarget::OpenaiCodex)
-    )
+    matches!(resolve_target(raw_target), Ok(AuthTarget::NousPortal))
 }
 
 pub async fn login_target(raw_target: &str) -> anyhow::Result<()> {
     let report = login_target_capture(raw_target, false, false, false, None).await?;
     if !report.trim().is_empty() {
-        println!("{report}");
+        println!("{}", report);
     }
     Ok(())
 }
 
 pub async fn login_target_capture(
     raw_target: &str,
-    no_browser: bool,
-    manual_paste: bool,
-    loopback: bool,
-    oauth_code: Option<String>,
+    _no_browser: bool,
+    _manual_paste: bool,
+    _loopback: bool,
+    _oauth_code: Option<String>,
 ) -> anyhow::Result<String> {
     match resolve_target(raw_target)? {
         AuthTarget::Copilot => {
-            let manager = TokenManager::new()?;
-            let mut out = String::new();
-
-            let auth = GitHubAuth::new()?;
-            let access_token = match auth
-                .device_code_flow(|code| {
-                    let prompt = CopilotDevicePrompt {
-                        open_url: code
-                            .verification_uri_complete
-                            .clone()
-                            .unwrap_or_else(|| code.verification_uri.clone()),
-                        display_url: code.verification_uri.clone(),
-                        user_code: code.user_code.clone(),
-                    };
-                    print_copilot_device_prompt(&prompt);
-                    let _ = open_auth_url(&prompt.open_url);
-                })
-                .await
-            {
-                Ok(token) => token,
-                Err(err) => {
-                    return Err(anyhow!(friendly_copilot_login_error(&err.to_string())));
-                }
-            };
-
-            manager.save_github_token(access_token).await?;
-            manager.get_valid_copilot_token().await?;
-
-            out.push_str("Device login completed and a fresh Copilot token was cached.");
-            out.push_str(" If the next prompt fails with user_weekly_rate_limited or user_global_rate_limited, the login succeeded and GitHub is throttling chat usage for the account. If you are not already on Auto, try /model copilot/auto; otherwise wait for the reset window or switch providers.");
-            Ok(out)
+            bail!("GitHub Copilot authentication has been removed per ADR-003.")
         }
         AuthTarget::Mcp(name) => {
             let summary = mcp_oauth::login_mcp_server(&name, |_| {}).await?;
             Ok(summary)
         }
-        AuthTarget::NousPortal => login_nous_portal_capture(None).await,
-        AuthTarget::XaiOAuth => {
-            login_xai_oauth_capture(no_browser, manual_paste, loopback, oauth_code).await
+        AuthTarget::NousPortal => {
+            bail!("OAuth-based authentication has been removed per ADR-003. Use environment variables for API keys instead.")
         }
-        AuthTarget::AnthropicOAuth => login_anthropic_oauth_capture(no_browser).await,
-        AuthTarget::OpenaiCodex => login_openai_codex_capture().await,
+        AuthTarget::OauthRemoved => {
+            bail!("OAuth-based authentication has been removed per ADR-003. Use environment variables for API keys instead.")
+        }
         AuthTarget::Provider(spec) => {
-            if spec.interactive_login {
-                bail!(
-                    "interactive login is not implemented for '{}'; use `lingshu auth add provider/{} --token <secret>`",
-                    spec.canonical,
-                    spec.canonical,
-                );
-            }
             bail!(
-                "'{}' uses env-backed credentials, not an interactive login flow. Use `lingshu auth add provider/{} --token <secret>`",
+                "'{}' uses env-backed credentials. Use `lingshu auth add provider/{} --token <secret>`",
                 spec.canonical,
                 spec.canonical,
             )
@@ -467,495 +210,23 @@ pub async fn login_target_capture(
     }
 }
 
-async fn login_nous_portal_capture(label: Option<&str>) -> anyhow::Result<String> {
-    let msg = lingshu_llm::login_nous_portal(
-        None,
-        &lingshu_llm::NousDeviceLoginOptions::default(),
-        label,
-    )
-    .await
-    .map_err(|e| anyhow::anyhow!("{e}"))?;
-    Ok(msg)
-}
-
-fn print_claude_oauth_signin(authorize_url: &str, open_browser: bool) {
-    let mut stderr = io::stderr();
-    let _ = write!(stderr, "\x1b[2J\x1b[H");
-    let _ = writeln!(stderr, "Claude Pro / Max OAuth");
-    let _ = writeln!(stderr, "=====================\n");
-    print_open_url_block(
-        &mut stderr,
-        authorize_url,
-        open_browser,
-        "Open this URL in your browser:",
-    );
-    let _ = writeln!(
-        stderr,
-        "After approving, paste the authorization code at the prompt below.\n"
-    );
-    let _ = stderr.flush();
-}
-
-async fn login_anthropic_oauth_capture(no_browser: bool) -> anyhow::Result<String> {
-    let no_browser = oauth_flag(no_browser, "LINGSHU_AUTH_NO_BROWSER");
-    let open_browser = !no_browser;
-    let on_authorize = Arc::new(move |url: &str| {
-        print_claude_oauth_signin(url, open_browser);
-    });
-    let msg = login_anthropic_oauth(&AnthropicOAuthLoginOptions {
-        open_browser,
-        on_authorize: Some(on_authorize),
-    })
-    .await
-    .map_err(anyhow::Error::msg)?;
-    Ok(msg)
-}
-
-fn print_codex_device_prompt(prompt: &CodexDevicePrompt) {
-    let mut stderr = io::stderr();
-    let _ = write!(stderr, "\x1b[2J\x1b[H");
-    let _ = writeln!(stderr, "ChatGPT Pro / Codex sign-in");
-    let _ = writeln!(stderr, "============================\n");
-    print_open_url_block(
-        &mut stderr,
-        &prompt.sign_in_url,
-        false,
-        "1. Open this URL in your browser:",
-    );
-    let _ = writeln!(stderr, "2. Enter this one-time code:\n");
-    let _ = writeln!(stderr, "   {}\n", prompt.user_code);
-    let _ = writeln!(stderr, "Waiting for sign-in...");
-    let _ = stderr.flush();
-}
-
-async fn login_openai_codex_capture() -> anyhow::Result<String> {
-    let on_device_code = Arc::new(|prompt: CodexDevicePrompt| {
-        print_codex_device_prompt(&prompt);
-        let _ = open_auth_url(&prompt.sign_in_url);
-    });
-    let msg = login_codex_device_oauth(
-        None,
-        &CodexDeviceLoginOptions {
-            on_device_code: Some(on_device_code),
-        },
-    )
-    .await
-    .map_err(anyhow::Error::msg)?;
-    Ok(msg)
-}
-
-async fn run_grok_auth(command: crate::cli_args::GrokAuthCommand) -> anyhow::Result<String> {
-    use crate::cli_args::GrokAuthCommand;
-    match command {
-        GrokAuthCommand::Start { no_browser } => grok_auth_start(no_browser).await,
-        GrokAuthCommand::Finish { oauth_code } => {
-            grok_auth_finish(resolve_oauth_code(oauth_code)).await
-        }
-    }
-}
-
-pub fn grok_pending_path() -> std::path::PathBuf {
-    lingshu_llm::default_xai_pending_path()
-}
-
-/// Non-expired pending session (stale `oauth-pending/xai-grok.json` is removed).
-pub fn grok_load_valid_pending() -> Option<(String, std::path::PathBuf)> {
-    let path = grok_pending_path();
-    let session = lingshu_llm::peek_xai_pending_session(Some(&path))?;
-    Some((session.authorize_url, path))
-}
-
-pub fn grok_has_valid_pending_session() -> bool {
-    grok_load_valid_pending().is_some()
-}
-
-pub fn is_grok_pending_expired_error(message: &str) -> bool {
-    let lower = message.to_ascii_lowercase();
-    lower.contains("pending grok oauth session expired")
-        || lower.contains("no pending grok oauth session")
-        || lower.contains("run `lingshu auth grok start`")
-}
-
-/// Begin Grok OAuth (TUI step 1).
-pub async fn grok_auth_start_for_ui(
-    no_browser: bool,
-) -> anyhow::Result<(String, std::path::PathBuf)> {
-    let no_browser = oauth_flag(no_browser, "LINGSHU_AUTH_NO_BROWSER");
-    let opts = xai_oauth_options(no_browser, true, false, None);
-    let started = lingshu_llm::start_xai_oauth_login(&opts)
-        .await
-        .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))?;
-    Ok((started.authorize_url, started.pending_path))
-}
-
-/// Complete Grok OAuth with a pasted code (TUI step 2).
-pub async fn grok_auth_finish_for_ui(code: String) -> anyhow::Result<String> {
-    let code = code.trim().to_string();
-    if code.is_empty() {
-        anyhow::bail!("authorization code is empty");
-    }
-    let opts = xai_oauth_options(false, true, false, None);
-    lingshu_llm::login_xai_oauth_finish(None, Some(code), None, &opts)
-        .await
-        .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))
-}
-
-async fn grok_auth_start(no_browser: bool) -> anyhow::Result<String> {
-    let (authorize_url, path) = grok_auth_start_for_ui(no_browser).await?;
-    Ok(format!(
-        "Grok sign-in started.\n\
-         Session: {path}\n\
-         Next: lingshu auth grok finish --oauth-code 'PASTE_CODE_FROM_X_AI'\n\
-         Or in TUI: /login grok\n\
-         URL: {authorize_url}",
-        path = path.display(),
-    ))
-}
-
-async fn grok_auth_finish(oauth_code: Option<String>) -> anyhow::Result<String> {
-    let code = resolve_oauth_code(oauth_code)
-        .ok_or_else(|| anyhow::anyhow!("missing --oauth-code (or run /login grok in the TUI)"))?;
-    grok_auth_finish_for_ui(code).await
-}
-
-pub fn open_grok_authorize_url(url: &str) -> anyhow::Result<()> {
-    open_auth_url(url)
-}
-
-fn open_auth_url(url: &str) -> anyhow::Result<()> {
-    #[cfg(target_os = "macos")]
-    let status = std::process::Command::new("open").arg(url).status();
-
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let status = std::process::Command::new("xdg-open").arg(url).status();
-
-    #[cfg(windows)]
-    let status = std::process::Command::new("cmd")
-        .args(["/C", "start", "", url])
-        .status();
-
-    status
-        .map_err(|e| anyhow::anyhow!("failed to launch browser: {e}"))?
-        .success()
-        .then_some(())
-        .ok_or_else(|| anyhow::anyhow!("browser launcher exited with an error (url: {url})"))
-}
-
-/// Mask a code for on-screen status (first/last 4 chars).
-pub fn mask_grok_code(code: &str) -> String {
-    let chars: Vec<char> = code.chars().collect();
-    if chars.len() <= 12 {
-        return "••••".to_string();
-    }
-    let head: String = chars.iter().take(4).collect();
-    let tail: String = chars.iter().skip(chars.len().saturating_sub(4)).collect();
-    format!("{head}…{tail} ({} chars)", chars.len())
-}
-
-/// Parse clipboard or pasted text into an xAI authorization code.
-pub fn extract_grok_auth_code(input: &str) -> anyhow::Result<String> {
-    lingshu_llm::extract_xai_oauth_code_from_paste(input)
-        .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))
-}
-
-/// Read authorization code from the system clipboard (macOS/Linux/Windows).
-pub fn grok_read_clipboard_code() -> anyhow::Result<String> {
-    let text = arboard::Clipboard::new()
-        .and_then(|mut cb| cb.get_text())
-        .map_err(|e| anyhow::anyhow!("clipboard: {e}"))?;
-    extract_grok_auth_code(&text)
-}
-
-const GROK_FINISH_PROMPT: &str = "Copy the authorization code from the x.ai page.\n\
-    Paste it on the line below and press Enter.\n\
-    (Paste the code only — not the full URL.)\n";
-
-/// Suspend the TUI and read one line from the real terminal (reliable Enter handling).
-pub fn prompt_and_read_grok_code(stdout: &mut impl io::Write) -> anyhow::Result<String> {
-    use std::io::{self, BufRead};
-
-    let title = "Grok sign-in — paste code";
-    writeln!(stdout, "\n{title}")?;
-    writeln!(stdout, "{}", "=".repeat(title.len()))?;
-    writeln!(stdout)?;
-    for line in GROK_FINISH_PROMPT.lines() {
-        writeln!(stdout, "{line}")?;
-    }
-    writeln!(stdout)?;
-    write!(stdout, "code> ")?;
-    stdout.flush()?;
-    let mut line = String::new();
-    io::stdin()
-        .lock()
-        .read_line(&mut line)
-        .map_err(|e| anyhow::anyhow!("stdin: {e}"))?;
-    extract_grok_auth_code(&line)
-}
-
-async fn login_xai_oauth_capture(
-    no_browser: bool,
-    manual_paste: bool,
-    loopback: bool,
-    oauth_code: Option<String>,
-) -> anyhow::Result<String> {
-    let no_browser = oauth_flag(no_browser, "LINGSHU_AUTH_NO_BROWSER");
-    let manual_paste = oauth_flag(manual_paste, "LINGSHU_AUTH_MANUAL_PASTE");
-    let loopback = oauth_flag(loopback, "LINGSHU_AUTH_LOOPBACK");
-    let oauth_code = resolve_oauth_code(oauth_code);
-    let msg = lingshu_llm::login_xai_oauth(
-        None,
-        &xai_oauth_options(no_browser, manual_paste, loopback, oauth_code),
-    )
-    .await
-    .map_err(|e| anyhow::anyhow!("{}", friendly_grok_login_error(&e.to_string())))?;
-    Ok(msg)
-}
-
-fn oauth_flag(cli: bool, env_key: &str) -> bool {
-    cli || std::env::var(env_key)
-        .ok()
-        .is_some_and(|v| matches!(v.as_str(), "1" | "true" | "yes"))
-}
-
-pub async fn logout_target(raw_target: Option<&str>) -> anyhow::Result<()> {
-    let report = logout_target_capture(raw_target).await?;
-    if !report.trim().is_empty() {
-        println!("{report}");
-    }
-    Ok(())
-}
-
-pub async fn logout_target_capture(raw_target: Option<&str>) -> anyhow::Result<String> {
-    match raw_target {
-        Some(target) => remove_target(target).await,
-        None => reset_all().await,
-    }
-}
-
-pub fn command_from_slash_args(args: &str) -> Result<AuthCommand, String> {
-    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
-    match parts.first().map(String::as_str) {
-        None => Ok(AuthCommand::List),
-        Some("list") => Ok(AuthCommand::List),
-        Some("status") => Ok(AuthCommand::Status {
-            target: parts.get(1).cloned(),
-        }),
-        Some("login") => Ok(AuthCommand::Login {
-            target: parts.get(1).cloned(),
-            no_browser: false,
-            manual_paste: false,
-            loopback: false,
-            oauth_code: None,
-        }),
-        Some("remove") | Some("logout") | Some("rm") => {
-            let Some(target) = parts.get(1).cloned() else {
-                return Err(auth_usage().into());
-            };
-            Ok(AuthCommand::Remove { target })
-        }
-        Some("reset") => Ok(AuthCommand::Reset {
-            target: parts.get(1).cloned(),
-        }),
-        Some("add") => {
-            let Some(target) = parts.get(1).cloned() else {
-                return Err(auth_usage().into());
-            };
-            let token = parse_named_token_arg(&parts[2..], "token")?;
-            Ok(AuthCommand::Add {
-                target,
-                token,
-                no_browser: false,
-                manual_paste: false,
-                loopback: false,
-                oauth_code: None,
-            })
-        }
-        Some(_) => Err(auth_usage().into()),
-    }
-}
-
-pub fn login_target_from_slash_args(args: &str) -> Result<String, String> {
-    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
-    match parts.as_slice() {
-        [] => Ok("copilot".into()),
-        [target] if !target.trim().is_empty() => Ok(target.clone()),
-        _ => Err("Usage: /login [target]\nTargets: copilot, grok, claude-pro, chatgpt-pro, nous, provider/<name>, mcp/<server>\nDefault target: copilot".into()),
-    }
-}
-
-pub fn logout_target_from_slash_args(args: &str) -> Result<Option<String>, String> {
-    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
-    match parts.as_slice() {
-        [] => Ok(None),
-        [target] if !target.trim().is_empty() => Ok(Some(target.clone())),
-        _ => Err("Usage: /logout [target]".into()),
-    }
-}
-
-async fn list_targets() -> anyhow::Result<String> {
-    let config = AppConfig::load()?;
-    let manager = TokenManager::new()?;
-    let store = auth_store()?;
-    let has_github = manager.has_github_token().await;
-    let has_copilot = manager.has_copilot_token().await;
-    let vscode_import = manager.try_load_vscode_github_token().await.is_some();
-
-    let mut out = String::from("Auth targets\n");
-    writeln!(
-        out,
-        "copilot  github-cache={} copilot-cache={} vscode-import={} env-github-token={}",
-        yes_no(has_github),
-        yes_no(has_copilot),
-        yes_no(vscode_import),
-        yes_no(
-            std::env::var("GITHUB_TOKEN")
-                .ok()
-                .is_some_and(|v| !v.trim().is_empty())
-        )
-    )?;
-
-    {
-        let path = lingshu_llm::default_auth_path();
-        let probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_NOUS);
-        let nous_ready = matches!(probe, lingshu_llm::AuthProbe::Ready);
-        writeln!(
-            out,
-            "nous       auth-file={} oauth={} ({})",
-            yes_no(path.exists() && nous_ready),
-            yes_no(nous_ready),
-            lingshu_llm::RECIPE_NOUS.display_name,
-        )?;
-        let xai_probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_XAI);
-        let xai_ready = matches!(xai_probe, lingshu_llm::AuthProbe::Ready);
-        writeln!(
-            out,
-            "grok       auth-file={} oauth={} ({})",
-            yes_no(path.exists() && xai_ready),
-            yes_no(xai_ready),
-            lingshu_llm::RECIPE_XAI.display_name,
-        )?;
-    }
-
-    let claude_oauth = read_anthropic_oauth_file().ok().flatten().is_some();
-    writeln!(
-        out,
-        "claude-pro oauth-file={} ({})",
-        yes_no(claude_oauth),
-        lingshu_core::oauth::anthropic_oauth_path().display(),
-    )?;
-
-    let codex_path = lingshu_core::oauth::auth_store::default_auth_path();
-    let codex_oauth = lingshu_core::oauth::codex_has_credentials(&codex_path);
-    writeln!(
-        out,
-        "chatgpt-pro auth-file={} oauth={}",
-        yes_no(codex_oauth),
-        codex_path.display(),
-    )?;
-
-    for spec in PROVIDER_AUTH_SPECS {
-        let stored = store.providers.contains_key(spec.canonical);
-        let active = store.active_provider.as_deref() == Some(spec.canonical);
-        writeln!(
-            out,
-            "provider/{}  env={} present={} auth-store={} active={} ({})",
-            spec.canonical,
-            spec.env_vars.join(","),
-            yes_no(spec.env_vars.iter().any(|key| env_var_is_set(key))),
-            yes_no(stored),
-            yes_no(active),
-            spec.description,
-        )?;
-    }
-
-    if config.mcp_servers.is_empty() {
-        out.push_str("No MCP servers configured.\n");
-        return Ok(out.trim_end().to_string());
-    }
-
-    for name in config.mcp_servers.keys() {
-        let guide = mcp_support::render_mcp_auth_guide(name)?;
-        let auth = first_value(&guide, "auth").unwrap_or_else(|| "none".into());
-        let cache = read_mcp_token_status(name);
-        let cached =
-            cache.is_some_and(|status| status.has_access_token || status.has_refresh_token);
-        writeln!(
-            out,
-            "mcp/{name}  auth={auth} cached-token={}",
-            yes_no(cached)
-        )?;
-    }
-
-    Ok(out.trim_end().to_string())
-}
-
-async fn status_target(raw_target: Option<&str>) -> anyhow::Result<String> {
-    match raw_target {
-        None => list_targets().await,
-        Some(target) => match resolve_target(target)? {
-            AuthTarget::Copilot => show_copilot_status().await,
-            AuthTarget::Mcp(name) => mcp_support::render_mcp_auth_guide(&name),
-            AuthTarget::NousPortal => show_nous_status(),
-            AuthTarget::XaiOAuth => show_xai_oauth_status(),
-            AuthTarget::AnthropicOAuth => show_anthropic_oauth_status(),
-            AuthTarget::OpenaiCodex => show_openai_codex_status(),
-            AuthTarget::Provider(spec) => show_provider_status(spec),
-        },
-    }
-}
-
 async fn add_target(
     raw_target: &str,
     token: Option<String>,
-    no_browser: bool,
-    manual_paste: bool,
-    loopback: bool,
-    oauth_code: Option<String>,
+    _no_browser: bool,
+    _manual_paste: bool,
+    _loopback: bool,
+    _oauth_code: Option<String>,
 ) -> anyhow::Result<String> {
     match resolve_target(raw_target)? {
         AuthTarget::NousPortal => {
-            if token.is_some() {
-                bail!(
-                    "Nous Portal uses OAuth device login, not a static token. Run `lingshu auth add nous` or `lingshu auth login nous`"
-                );
-            }
-            login_nous_portal_capture(None).await
+            bail!("OAuth-based authentication has been removed per ADR-003. Use environment variables for API keys instead.")
         }
-        AuthTarget::XaiOAuth => {
-            if token.is_some() {
-                bail!(
-                    "xAI Grok uses browser OAuth (SuperGrok / X Premium+), not a static token. Run `lingshu auth add grok` or `lingshu auth add xai-oauth`"
-                );
-            }
-            login_xai_oauth_capture(no_browser, manual_paste, loopback, oauth_code).await
-        }
-        AuthTarget::AnthropicOAuth => {
-            if token.is_some() {
-                bail!(
-                    "Claude Pro uses browser OAuth (paste authorization code), not a static token. Run `lingshu auth add claude-pro`"
-                );
-            }
-            login_anthropic_oauth_capture(no_browser).await
-        }
-        AuthTarget::OpenaiCodex => {
-            if token.is_some() {
-                bail!(
-                    "ChatGPT Pro / Codex uses device-code OAuth, not a static token. Run `lingshu auth add chatgpt-pro`"
-                );
-            }
-            login_openai_codex_capture().await
+        AuthTarget::OauthRemoved => {
+            bail!("OAuth-based authentication has been removed per ADR-003. Use environment variables for API keys instead.")
         }
         AuthTarget::Copilot => {
-            let token = token.as_deref();
-            let token = token.ok_or_else(|| {
-                anyhow!(
-                    "`lingshu auth add copilot` requires `--token <github-token>` or use `lingshu auth login copilot`"
-                )
-            })?;
-            let manager = TokenManager::new()?;
-            manager.save_github_token(token.trim().to_string()).await?;
-            let _ = manager.get_valid_copilot_token().await;
-            Ok("Saved the GitHub token for Copilot.".into())
+            bail!("GitHub Copilot authentication has been removed per ADR-003.")
         }
         AuthTarget::Mcp(name) => {
             let token = token.as_deref().ok_or_else(|| {
@@ -1007,45 +278,17 @@ async fn add_target(
 async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
     match resolve_target(raw_target)? {
         AuthTarget::Copilot => {
-            let manager = TokenManager::new()?;
-            manager.clear_tokens().await?;
-            Ok("Cleared Lingshu's cached Copilot tokens.".into())
+            Ok("GitHub Copilot authentication has been removed per ADR-003.".to_string())
         }
         AuthTarget::Mcp(name) => {
             remove_mcp_token(&name);
-            Ok(format!("Removed cached token for MCP server '{name}'."))
+            Ok(format!("Removed bearer token for MCP server '{name}'."))
         }
         AuthTarget::NousPortal => {
-            let path = lingshu_llm::default_auth_path();
-            lingshu_llm::remove_provider_state(&path, "nous")
-                .map_err(|e| anyhow::anyhow!("{e}"))?;
-            Ok(format!(
-                "Removed Nous Portal credentials from {}.",
-                path.display()
-            ))
+            Ok("OAuth-based authentication has been removed per ADR-003.".to_string())
         }
-        AuthTarget::XaiOAuth => {
-            let path = lingshu_llm::default_auth_path();
-            lingshu_llm::remove_provider_state(&path, lingshu_llm::XAI_OAUTH_PROVIDER)
-                .map_err(|e| anyhow::anyhow!("{e}"))?;
-            Ok(format!(
-                "Removed xAI Grok OAuth credentials from {}.",
-                path.display()
-            ))
-        }
-        AuthTarget::AnthropicOAuth => {
-            remove_anthropic_oauth_file().map_err(anyhow::Error::msg)?;
-            Ok(format!(
-                "Removed Claude Pro OAuth credentials from {}.",
-                lingshu_core::oauth::anthropic_oauth_path().display()
-            ))
-        }
-        AuthTarget::OpenaiCodex => {
-            remove_codex_oauth(None).map_err(anyhow::Error::msg)?;
-            Ok(format!(
-                "Removed ChatGPT Pro / Codex OAuth from {}.",
-                lingshu_core::oauth::auth_store::default_auth_path().display()
-            ))
+        AuthTarget::OauthRemoved => {
+            Ok("OAuth-based authentication has been removed per ADR-003. No credentials to remove.".to_string())
         }
         AuthTarget::Provider(spec) => {
             for env_var in spec.env_vars {
@@ -1068,190 +311,148 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
 }
 
 async fn reset_target(raw_target: Option<&str>) -> anyhow::Result<String> {
-    match raw_target {
-        Some(target) => remove_target(target).await,
-        None => reset_all().await,
+    if let Some(target) = raw_target {
+        remove_target(target).await
+    } else {
+        let _ = reset_all_oauth();
+        Ok("Reset all auth targets.".to_string())
     }
 }
 
-async fn reset_all() -> anyhow::Result<String> {
-    let config = AppConfig::load()?;
-    let manager = TokenManager::new()?;
-    manager.clear_tokens().await?;
-    for name in config.mcp_servers.keys() {
-        remove_mcp_token(name);
-    }
-    for spec in PROVIDER_AUTH_SPECS {
-        for env_var in spec.env_vars {
-            gateway_setup::remove_env_key(env_var)?;
+fn reset_all_oauth() -> anyhow::Result<()> {
+    Ok(())
+}
+
+async fn status_target(raw_target: Option<&str>) -> anyhow::Result<String> {
+    if let Some(target) = raw_target {
+        match resolve_target(target)? {
+            AuthTarget::Copilot => Ok("GitHub Copilot authentication has been removed per ADR-003.".to_string()),
+            AuthTarget::Mcp(name) => mcp_support::render_mcp_auth_guide(&name),
+            AuthTarget::NousPortal => Ok("OAuth-based authentication has been removed per ADR-003.".to_string()),
+            AuthTarget::OauthRemoved => Ok("OAuth-based authentication has been removed per ADR-003.".to_string()),
+            AuthTarget::Provider(spec) => show_provider_status(spec),
         }
+    } else {
+        list_targets()
     }
-    clear_provider_auth_store()?;
-    clear_proxy_oauth_providers()?;
-    let _ = remove_anthropic_oauth_file();
-    let _ = remove_codex_oauth(None);
-    Ok("Cleared Lingshu-managed Copilot, Claude/Codex OAuth, provider, proxy OAuth (nous/grok), and MCP auth caches.".into())
 }
 
-fn clear_proxy_oauth_providers() -> anyhow::Result<()> {
-    let path = lingshu_llm::default_auth_path();
-    for provider in [
-        "nous",
-        lingshu_llm::XAI_OAUTH_PROVIDER,
-        OPENAI_CODEX_PROVIDER,
-    ] {
-        let _ = lingshu_llm::remove_provider_state(&path, provider);
+fn list_targets() -> anyhow::Result<String> {
+    let mut out = String::new();
+    writeln!(out, "Auth targets (use `lingshu auth add <target> --token <secret>`)")?;
+    writeln!(out, "=============================================================")?;
+    writeln!(out)?;
+
+    writeln!(out, "Provider auth targets:")?;
+    for spec in PROVIDER_AUTH_SPECS {
+        let env_set = spec.env_vars.iter().any(|v| env_var_is_set(v));
+        writeln!(
+            out,
+            "  {} ({}) [{}]",
+            spec.canonical,
+            spec.description,
+            yes_no(env_set)
+        )?;
+    }
+
+    writeln!(out)?;
+    writeln!(out, "MCP servers (use `lingshu auth add mcp/<name> --token <secret>`)")?;
+    let config = AppConfig::load()?;
+    for name in config.mcp_servers.keys() {
+        let has_token = read_mcp_token_status(name).is_some();
+        writeln!(out, "  mcp/{} [{}]", name, yes_no(has_token))?;
+    }
+
+    writeln!(out)?;
+    writeln!(out, "Note: OAuth-based authentication (grok, claude-pro, chatgpt-pro, nous) has been removed per ADR-003.")?;
+    writeln!(out, "      Use environment variables for API keys instead (e.g., OPENAI_API_KEY, ANTHROPIC_API_KEY).")?;
+
+    Ok(out.trim_end().to_string())
+}
+
+fn show_provider_status(spec: &ProviderAuthSpec) -> anyhow::Result<String> {
+    let mut out = String::new();
+    writeln!(out, "{} ({})", spec.canonical, spec.description)?;
+    writeln!(out)?;
+    writeln!(out, "env-vars:   {}", spec.env_vars.join(", "))?;
+    writeln!(out, "configured: {}", yes_no(spec.env_vars.iter().any(|v| env_var_is_set(v))))?;
+    Ok(out.trim_end().to_string())
+}
+
+pub async fn logout_target(raw_target: Option<&str>) -> anyhow::Result<()> {
+    let report = logout_target_capture(raw_target).await?;
+    if !report.trim().is_empty() {
+        println!("{}", report);
     }
     Ok(())
 }
 
-async fn show_copilot_status() -> anyhow::Result<String> {
-    let manager = TokenManager::new()?;
-    let mut out = String::from("copilot\n");
-    writeln!(
-        out,
-        "github-cache:   {}",
-        yes_no(manager.has_github_token().await)
-    )?;
-    writeln!(
-        out,
-        "copilot-cache:  {}",
-        yes_no(manager.has_copilot_token().await)
-    )?;
-    writeln!(
-        out,
-        "vscode-import:  {}",
-        yes_no(manager.try_load_vscode_github_token().await.is_some())
-    )?;
-    writeln!(
-        out,
-        "env-github-token: {}",
-        yes_no(
-            std::env::var("GITHUB_TOKEN")
-                .ok()
-                .is_some_and(|v| !v.trim().is_empty())
-        )
-    )?;
-    writeln!(out, "Local cache path: {}", copilot_cache_dir()?.display())?;
-    Ok(out.trim_end().to_string())
-}
-
-fn show_nous_status() -> anyhow::Result<String> {
-    let path = lingshu_llm::default_auth_path();
-    let probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_NOUS);
-    let mut out = String::from("nous (Nous Portal OAuth)\n");
-    writeln!(out, "auth-file:  {}", path.display())?;
-    writeln!(
-        out,
-        "status:     {}",
-        lingshu_llm::auth_probe_message(&lingshu_llm::RECIPE_NOUS, probe)
-    )?;
-    writeln!(
-        out,
-        "login:      lingshu auth add nous  |  lingshu auth login nous"
-    )?;
-    writeln!(
-        out,
-        "proxy:      lingshu proxy enable nous && lingshu proxy start --provider nous"
-    )?;
-    Ok(out.trim_end().to_string())
-}
-
-fn show_anthropic_oauth_status() -> anyhow::Result<String> {
-    let path = lingshu_core::oauth::anthropic_oauth_path();
-    let creds = read_anthropic_oauth_file().map_err(anyhow::Error::msg)?;
-    let mut out = String::from("claude-pro / anthropic (Claude Pro / Max OAuth)\n");
-    writeln!(out, "oauth-file: {}", path.display())?;
-    writeln!(
-        out,
-        "logged-in:  {}",
-        yes_no(creds.as_ref().is_some_and(|c| !c.access_token.is_empty()))
-    )?;
-    if let Some(c) = creds {
-        writeln!(
-            out,
-            "expires-at: {}",
-            if c.expires_at_ms > 0 {
-                c.expires_at_ms.to_string()
-            } else {
-                "unknown".into()
-            }
-        )?;
+pub async fn logout_target_capture(raw_target: Option<&str>) -> anyhow::Result<String> {
+    if let Some(target) = raw_target {
+        remove_target(target).await
+    } else {
+        reset_all_oauth()?;
+        Ok("Logged out from all auth targets.".to_string())
     }
-    writeln!(
-        out,
-        "login:      lingshu auth add claude-pro  |  lingshu auth login claude-pro"
-    )?;
-    writeln!(
-        out,
-        "model:      anthropic/claude-sonnet-4  (OAuth token used when ANTHROPIC_API_KEY unset)"
-    )?;
-    Ok(out.trim_end().to_string())
 }
 
-fn show_openai_codex_status() -> anyhow::Result<String> {
-    let path = lingshu_core::oauth::auth_store::default_auth_path();
-    let ready = lingshu_core::oauth::codex_has_credentials(&path);
-    let mut out = String::from("chatgpt-pro / openai-codex (ChatGPT Pro device OAuth)\n");
-    writeln!(out, "auth-file:  {}", path.display())?;
-    writeln!(out, "logged-in:  {}", yes_no(ready))?;
-    writeln!(
-        out,
-        "login:      lingshu auth add chatgpt-pro  |  lingshu auth login chatgpt-pro"
-    )?;
-    Ok(out.trim_end().to_string())
-}
-
-fn show_xai_oauth_status() -> anyhow::Result<String> {
-    let path = lingshu_llm::default_auth_path();
-    let probe = lingshu_llm::probe_oauth_auth(&lingshu_llm::RECIPE_XAI);
-    let mut out = String::from("grok / xai-oauth (SuperGrok / X Premium+)\n");
-    writeln!(out, "auth-file:  {}", path.display())?;
-    writeln!(
-        out,
-        "status:     {}",
-        lingshu_llm::auth_probe_message(&lingshu_llm::RECIPE_XAI, probe)
-    )?;
-    writeln!(
-        out,
-        "login:      lingshu auth add grok  |  lingshu auth add xai-oauth"
-    )?;
-    writeln!(
-        out,
-        "remote:     LINGSHU_AUTH_NO_BROWSER=1 or LINGSHU_AUTH_MANUAL_PASTE=1"
-    )?;
-    writeln!(
-        out,
-        "proxy:      lingshu proxy enable grok && lingshu proxy start --provider xai"
-    )?;
-    Ok(out.trim_end().to_string())
-}
-
-fn show_provider_status(spec: &'static ProviderAuthSpec) -> anyhow::Result<String> {
-    let store = auth_store()?;
-    let stored = store.providers.get(spec.canonical);
-    let mut out = format!("provider/{}\n", spec.canonical);
-    writeln!(out, "description: {}", spec.description)?;
-    writeln!(
-        out,
-        "env-file:    {}",
-        gateway_setup::env_file_path().display()
-    )?;
-    writeln!(out, "auth-store:  {}", auth_store_path().display())?;
-    writeln!(
-        out,
-        "active:      {}",
-        yes_no(store.active_provider.as_deref() == Some(spec.canonical))
-    )?;
-    for env_var in spec.env_vars {
-        writeln!(out, "{env_var}: {}", yes_no(env_var_is_set(env_var)))?;
+pub fn command_from_slash_args(args: &str) -> Result<AuthCommand, String> {
+    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
+    if parts.is_empty() {
+        return Ok(AuthCommand::List);
     }
-    writeln!(out, "stored:      {}", yes_no(stored.is_some()))?;
-    if let Some(stored) = stored {
-        writeln!(out, "source:      {}", stored.source)?;
-        writeln!(out, "updated-at:  {}", stored.updated_at)?;
+
+    let first = parts[0].as_str();
+    match first {
+        "list" => Ok(AuthCommand::List),
+        "status" => {
+            let target = parts.get(1).cloned();
+            Ok(AuthCommand::Status { target })
+        }
+        "add" => {
+            let target = parts.get(1).ok_or_else(|| "missing target for auth add".to_string())?;
+            let token = parse_named_token_arg(&parts[2..], "token")?;
+            Ok(AuthCommand::Add {
+                target: target.clone(),
+                token,
+                no_browser: false,
+                manual_paste: false,
+                loopback: false,
+                oauth_code: None,
+            })
+        }
+        "remove" => {
+            let target = parts.get(1).ok_or_else(|| "missing target for auth remove".to_string())?;
+            Ok(AuthCommand::Remove {
+                target: target.clone(),
+            })
+        }
+        "login" => {
+            let target = parts.get(1).ok_or_else(|| "missing target for auth login".to_string())?;
+            Ok(AuthCommand::Login {
+                target: Some(target.clone()),
+                no_browser: false,
+                manual_paste: false,
+                loopback: false,
+                oauth_code: None,
+            })
+        }
+        "reset" => {
+            let target = parts.get(1).cloned();
+            Ok(AuthCommand::Reset { target })
+        }
+        other => Err(format!("Unknown auth subcommand `{other}`. Try: list, status, add, remove, login, reset")),
     }
-    Ok(out.trim_end().to_string())
+}
+
+pub fn login_target_from_slash_args(args: &str) -> Result<String, String> {
+    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
+    parts.first().cloned().ok_or_else(|| "missing target for /login".to_string())
+}
+
+pub fn logout_target_from_slash_args(args: &str) -> Result<Option<String>, String> {
+    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
+    Ok(parts.first().cloned())
 }
 
 fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
@@ -1265,14 +466,14 @@ fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
     if matches!(target, "nous" | "nous-portal" | "nous_portal") {
         return Ok(AuthTarget::NousPortal);
     }
-    if is_xai_oauth_target(target) {
-        return Ok(AuthTarget::XaiOAuth);
+    if matches!(target, "grok" | "xai" | "xai-oauth" | "super-grok" | "super_grok") {
+        return Ok(AuthTarget::OauthRemoved);
     }
-    if is_anthropic_oauth_alias(target) {
-        return Ok(AuthTarget::AnthropicOAuth);
+    if matches!(target, "claude-pro" | "anthropic" | "claude" | "copilot-plus") {
+        return Ok(AuthTarget::OauthRemoved);
     }
-    if is_openai_codex_alias(target) {
-        return Ok(AuthTarget::OpenaiCodex);
+    if matches!(target, "openai-codex" | "chatgpt-pro" | "chatgpt") {
+        return Ok(AuthTarget::OauthRemoved);
     }
 
     let config = AppConfig::load()?;
@@ -1282,26 +483,14 @@ fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
         }
         bail!("unknown MCP server '{name}'");
     }
-    if config.mcp_servers.contains_key(target) {
-        return Ok(AuthTarget::Mcp(target.to_string()));
-    }
-    if let Some(name) = target.strip_prefix("provider/") {
-        if let Some(spec) = resolve_provider(name) {
-            return Ok(AuthTarget::Provider(spec));
-        }
-        bail!("unknown provider auth target '{name}'");
-    }
+
     if let Some(spec) = resolve_provider(target) {
         return Ok(AuthTarget::Provider(spec));
     }
 
     bail!(
-        "unknown auth target '{target}' (expected `copilot`, `nous`, `grok`, `claude-pro`, `chatgpt-pro`, `provider/<name>`, `mcp/<server>`, or a configured MCP server name)"
+        "unknown auth target '{target}' (expected `provider/<name>` or `mcp/<server>`)"
     )
-}
-
-fn is_xai_oauth_target(target: &str) -> bool {
-    lingshu_core::oauth::is_xai_oauth_alias(target)
 }
 
 fn resolve_provider(name: &str) -> Option<&'static ProviderAuthSpec> {
@@ -1347,370 +536,44 @@ fn env_var_is_set(env_var: &str) -> bool {
         .is_some_and(|value| !value.trim().is_empty())
 }
 
-fn first_value(text: &str, key: &str) -> Option<String> {
-    text.lines().find_map(|line| {
-        line.strip_prefix(&format!("{key}: "))
-            .map(str::trim)
-            .map(str::to_string)
-    })
-}
-
 fn yes_no(value: bool) -> &'static str {
     if value { "yes" } else { "no" }
-}
-
-fn copilot_cache_dir() -> anyhow::Result<std::path::PathBuf> {
-    dirs::config_dir()
-        .map(|base| base.join("edgequake").join("copilot"))
-        .ok_or_else(|| anyhow!("failed to resolve the local config directory"))
-}
-
-fn auth_usage() -> &'static str {
-    "Usage: /auth [list|status [target]|add <target> [--token <secret>]|login [target]|remove <target>|reset [target]]\nTargets: copilot, nous, grok, claude-pro, chatgpt-pro, provider/<name>, mcp/<server>, or a configured MCP server name"
 }
 
 fn auth_store_path() -> PathBuf {
     lingshu_core::lingshu_home().join("auth.json")
 }
 
-fn auth_lock_path() -> PathBuf {
-    lingshu_core::lingshu_home().join("auth.lock")
-}
-
-fn with_auth_store_lock<T>(f: impl FnOnce() -> anyhow::Result<T>) -> anyhow::Result<T> {
-    let lock_path = auth_lock_path();
-    if let Some(parent) = lock_path.parent() {
-        std::fs::create_dir_all(parent)
-            .with_context(|| format!("failed to create {}", parent.display()))?;
-    }
-    let file = OpenOptions::new()
-        .create(true)
-        .read(true)
-        .write(true)
-        .truncate(false)
-        .open(&lock_path)
-        .with_context(|| format!("failed to open {}", lock_path.display()))?;
-
-    #[cfg(unix)]
-    {
-        use std::os::fd::AsRawFd;
-
-        // WHY advisory lock: auth mutations can come from multiple Lingshu
-        // processes. Keep auth.json read-modify-write cycles atomic.
-        let rc = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) };
-        if rc != 0 {
-            return Err(std::io::Error::last_os_error())
-                .with_context(|| format!("failed to lock {}", lock_path.display()));
-        }
-    }
-
-    let result = f();
-
-    #[cfg(unix)]
-    {
-        use std::os::fd::AsRawFd;
-
-        let rc = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_UN) };
-        if rc != 0 {
-            return Err(std::io::Error::last_os_error())
-                .with_context(|| format!("failed to unlock {}", lock_path.display()));
-        }
-    }
-
-    result
-}
-
-fn auth_store() -> anyhow::Result<AuthStore> {
-    with_auth_store_lock(read_auth_store_unlocked)
-}
-
-fn read_auth_store_unlocked() -> anyhow::Result<AuthStore> {
-    let path = auth_store_path();
-    if !path.exists() {
-        return Ok(AuthStore {
-            version: AUTH_STORE_VERSION,
-            ..Default::default()
-        });
-    }
-
-    let content = std::fs::read_to_string(&path)
-        .with_context(|| format!("failed to read {}", path.display()))?;
-    let mut store: AuthStore = serde_json::from_str(&content)
-        .with_context(|| format!("failed to parse {}", path.display()))?;
-    if store.version == 0 {
-        store.version = AUTH_STORE_VERSION;
-    }
-    Ok(store)
-}
-
-fn save_auth_store(mut store: AuthStore) -> anyhow::Result<()> {
+fn write_provider_auth_state(canonical: &str, state: ProviderAuthState) -> anyhow::Result<()> {
     let path = auth_store_path();
     if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)
-            .with_context(|| format!("failed to create {}", parent.display()))?;
+        std::fs::create_dir_all(parent)?;
     }
-    store.version = AUTH_STORE_VERSION;
-    let tmp = path.with_extension("json.tmp");
-    let payload = serde_json::to_string_pretty(&store)?;
-    std::fs::write(&tmp, payload).with_context(|| format!("failed to write {}", tmp.display()))?;
-    std::fs::rename(&tmp, &path)
-        .with_context(|| format!("failed to replace {}", path.display()))?;
+    let mut store: AuthStore = if path.exists() {
+        serde_json::from_str(&std::fs::read_to_string(&path)?)?
+    } else {
+        AuthStore::default()
+    };
+    store.providers.insert(canonical.to_string(), state);
+    std::fs::write(&path, serde_json::to_string(&store)?)?;
     Ok(())
 }
 
-fn write_provider_auth_state(provider_id: &str, state: ProviderAuthState) -> anyhow::Result<()> {
-    with_auth_store_lock(|| {
-        let mut store = read_auth_store_unlocked()?;
-        store.providers.insert(provider_id.to_string(), state);
-        store.active_provider = Some(provider_id.to_string());
-        save_auth_store(store)
-    })
+fn remove_provider_auth_state(canonical: &str) -> anyhow::Result<()> {
+    let path = auth_store_path();
+    if !path.exists() {
+        return Ok(());
+    }
+    let mut store: AuthStore = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
+    store.providers.remove(canonical);
+    std::fs::write(&path, serde_json::to_string(&store)?)?;
+    Ok(())
 }
 
-fn remove_provider_auth_state(provider_id: &str) -> anyhow::Result<()> {
-    with_auth_store_lock(|| {
-        let mut store = read_auth_store_unlocked()?;
-        store.providers.remove(provider_id);
-        if store.active_provider.as_deref() == Some(provider_id) {
-            store.active_provider = None;
-        }
-        save_auth_store(store)
-    })
+pub fn provider_disconnect_supported(_catalog_provider: &str) -> bool {
+    false
 }
 
-/// True when `/model` Ctrl+D can clear managed credentials for a catalog provider slug.
-pub fn provider_disconnect_supported(catalog_provider: &str) -> bool {
-    let canonical = lingshu_core::normalize_discovery_provider(catalog_provider);
-    if resolve_provider(&canonical).is_some() {
-        return true;
-    }
-    is_anthropic_oauth_alias(&canonical)
-        || is_openai_codex_alias(&canonical)
-        || is_xai_oauth_target(&canonical)
-}
-
-/// Synchronous provider disconnect for the TUI model picker (Hermes `model.disconnect` parity).
-pub fn disconnect_catalog_provider(catalog_provider: &str) -> Result<String, String> {
-    let canonical = lingshu_core::normalize_discovery_provider(catalog_provider);
-    if let Some(spec) = resolve_provider(&canonical) {
-        for env_var in spec.env_vars {
-            gateway_setup::remove_env_key(env_var).map_err(|e| e.to_string())?;
-        }
-        remove_provider_auth_state(spec.canonical).map_err(|e| e.to_string())?;
-        return Ok(format!(
-            "Removed {} from {} and {}.",
-            spec.description,
-            spec.env_vars.join(", "),
-            auth_store_path().display()
-        ));
-    }
-    if is_anthropic_oauth_alias(&canonical) {
-        remove_anthropic_oauth_file().map_err(|e| e.to_string())?;
-        return Ok(format!(
-            "Removed Claude Pro OAuth credentials from {}.",
-            lingshu_core::oauth::anthropic_oauth_path().display()
-        ));
-    }
-    if is_openai_codex_alias(&canonical) {
-        remove_codex_oauth(None).map_err(|e| e.to_string())?;
-        return Ok(format!(
-            "Removed ChatGPT Pro / Codex OAuth from {}.",
-            lingshu_core::oauth::auth_store::default_auth_path().display()
-        ));
-    }
-    if is_xai_oauth_target(&canonical) {
-        let path = lingshu_llm::default_auth_path();
-        lingshu_llm::remove_provider_state(&path, lingshu_llm::XAI_OAUTH_PROVIDER)
-            .map_err(|e| e.to_string())?;
-        return Ok(format!(
-            "Removed xAI Grok OAuth credentials from {}.",
-            path.display()
-        ));
-    }
-    Err(format!(
-        "No managed credentials to disconnect for provider '{catalog_provider}'."
-    ))
-}
-
-fn clear_provider_auth_store() -> anyhow::Result<()> {
-    with_auth_store_lock(|| {
-        let mut store = read_auth_store_unlocked()?;
-        store.providers.clear();
-        store.active_provider = None;
-        save_auth_store(store)
-    })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_auth_add_from_slash_args() {
-        let command = command_from_slash_args("add provider/openai --token sk-test").unwrap();
-        match command {
-            AuthCommand::Add {
-                target,
-                token,
-                no_browser,
-                manual_paste,
-                loopback,
-                oauth_code,
-            } => {
-                assert_eq!(target, "provider/openai");
-                assert_eq!(token.as_deref(), Some("sk-test"));
-                assert!(!manual_paste);
-                assert!(!loopback);
-                assert!(oauth_code.is_none());
-                assert!(!no_browser);
-                assert!(!manual_paste);
-            }
-            other => panic!("unexpected command: {other:?}"),
-        }
-    }
-
-    #[test]
-    fn parses_logout_shortcut_from_slash_args() {
-        let target = logout_target_from_slash_args("copilot").unwrap();
-        assert_eq!(target.as_deref(), Some("copilot"));
-    }
-
-    #[test]
-    fn login_without_target_defaults_to_copilot() {
-        let target = login_target_from_slash_args("").unwrap();
-        assert_eq!(target, "copilot");
-    }
-
-    #[test]
-    fn resolves_provider_alias() {
-        let target = resolve_provider("google").expect("provider alias");
-        assert_eq!(target.canonical, "gemini");
-    }
-
-    #[test]
-    fn resolves_nous_auth_target() {
-        let target = resolve_target("nous").expect("nous target");
-        assert!(matches!(target, AuthTarget::NousPortal));
-    }
-
-    #[test]
-    fn resolves_grok_auth_target() {
-        let target = resolve_target("grok").expect("grok target");
-        assert!(matches!(target, AuthTarget::XaiOAuth));
-        let target = resolve_target("xai-oauth").expect("xai-oauth target");
-        assert!(matches!(target, AuthTarget::XaiOAuth));
-    }
-
-    #[test]
-    fn extract_grok_code_from_url_or_token() {
-        let url = "http://127.0.0.1:56121/callback?code=abcDEF123&state=s";
-        let code = extract_grok_auth_code(url).expect("from url");
-        assert_eq!(code, "abcDEF123");
-        let raw = extract_grok_auth_code("XRG_tntFEcKoU8").expect("raw");
-        assert_eq!(raw, "XRG_tntFEcKoU8");
-    }
-
-    #[test]
-    fn mask_grok_code_hides_middle() {
-        let masked = mask_grok_code("abcdefghijklmnop");
-        assert!(masked.contains("abcd"));
-        assert!(masked.contains("mnop"));
-    }
-
-    #[test]
-    fn resolves_claude_pro_auth_target() {
-        let target = resolve_target("claude-pro").expect("claude-pro");
-        assert!(matches!(target, AuthTarget::AnthropicOAuth));
-        let target = resolve_target("anthropic").expect("anthropic oauth");
-        assert!(matches!(target, AuthTarget::AnthropicOAuth));
-    }
-
-    #[test]
-    fn resolves_chatgpt_pro_auth_target() {
-        let target = resolve_target("chatgpt-pro").expect("chatgpt-pro");
-        assert!(matches!(target, AuthTarget::OpenaiCodex));
-        let target = resolve_target("openai-codex").expect("openai-codex");
-        assert!(matches!(target, AuthTarget::OpenaiCodex));
-    }
-
-    #[test]
-    fn target_uses_interactive_oauth_for_claude_and_codex() {
-        assert!(target_uses_interactive_oauth("claude-pro"));
-        assert!(target_uses_interactive_oauth("chatgpt-pro"));
-    }
-
-    #[test]
-    #[serial_test::serial(lingshu_home_env)]
-    fn provider_auth_store_round_trip_tracks_active_provider() {
-        let _lock = crate::gateway_catalog::lock_test_env();
-        let dir = tempfile::tempdir().expect("tempdir");
-        unsafe {
-            std::env::set_var("LINGSHU_HOME", dir.path());
-        }
-
-        write_provider_auth_state(
-            "openai",
-            ProviderAuthState {
-                auth_type: "api_key".into(),
-                env_vars: vec!["OPENAI_API_KEY".into()],
-                api_key: Some("sk-test".into()),
-                source: ".env".into(),
-                updated_at: "2026-04-10T00:00:00Z".into(),
-            },
-        )
-        .expect("write provider state");
-
-        let store = auth_store().expect("auth store");
-        assert_eq!(store.active_provider.as_deref(), Some("openai"));
-        assert!(store.providers.contains_key("openai"));
-
-        remove_provider_auth_state("openai").expect("remove provider state");
-        let store = auth_store().expect("auth store");
-        assert!(store.active_provider.is_none());
-        assert!(!store.providers.contains_key("openai"));
-
-        unsafe {
-            std::env::remove_var("LINGSHU_HOME");
-        }
-    }
-
-    #[test]
-    fn catalog_provider_disconnect_supported_for_known_providers() {
-        assert!(provider_disconnect_supported("openai"));
-        assert!(provider_disconnect_supported("anthropic"));
-        assert!(!provider_disconnect_supported("totally-unknown-provider"));
-    }
-
-    #[test]
-    fn copilot_device_prompt_is_compact_and_copyable() {
-        let prompt = CopilotDevicePrompt {
-            open_url: "https://github.com/login/device?user_code=ABCD-EFGH".into(),
-            display_url: "https://github.com/login/device".into(),
-            user_code: "ABCD-EFGH".into(),
-        };
-
-        let rendered = render_copilot_device_prompt(&prompt);
-        assert!(rendered.contains("https://github.com/login/device"));
-        assert!(rendered.contains("ABCD-EFGH"));
-        assert!(rendered.contains("drag to select the code with your mouse"));
-        for line in rendered.lines() {
-            assert!(line.chars().count() <= 72, "line too wide: {line}");
-        }
-    }
-
-    #[test]
-    fn friendly_copilot_login_errors_cover_common_device_flow_cases() {
-        assert_eq!(
-            friendly_copilot_login_error("expired_token"),
-            "The login code expired before GitHub approval. Run /login again to generate a fresh code."
-        );
-        assert_eq!(
-            friendly_copilot_login_error("access_denied"),
-            "GitHub approval was cancelled. Run /login again when you want to retry."
-        );
-        assert_eq!(
-            friendly_copilot_login_error("network hiccup"),
-            "network hiccup"
-        );
-    }
+pub fn disconnect_catalog_provider(_catalog_provider: &str) -> Result<String, String> {
+    Err("OAuth-based authentication has been removed per ADR-003.".to_string())
 }

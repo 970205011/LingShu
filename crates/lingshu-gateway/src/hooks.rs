@@ -486,7 +486,7 @@ impl HookRegistry {
 
     /// Discover and load hooks from an explicit directory path.
     ///
-    /// This is the testable counterpart of [`discover_and_load()`].  In
+    /// This is the testable counterpart of `discover_and_load()`.  In
     /// production code use `discover_and_load()`; in tests use this method
     /// with a `tempfile::tempdir()` path.
     pub fn discover_and_load_from(&mut self, hooks_dir: &std::path::Path) {

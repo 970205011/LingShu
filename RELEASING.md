@@ -106,20 +106,20 @@ crates.io 工作流按依赖顺序发布 crates，并在依赖发布之间保持
 GitHub App 方法更安全，因为：
 - 令牌是短期的，权限范围最小化
 - 每个工作流运行自动生成令牌
-- 不在仓库中存储持久机密
+- 不在仓库中存储持久密钥
 - 更好的审计追踪
 - 需要时可立即撤销
 
 **设置 GitHub App：**
 1. 创建一个具有 tap 仓库 `contents: write` 权限的 GitHub App
-2. 生成并存储私钥和应用 ID 作为机密
+2. 生成并存储私钥和应用 ID 作为密钥
 3. 更新工作流以使用 `actions/create-github-app-token@v1`
 
 有关详细设置说明，请参阅下面的 **[Homebrew Tap 认证](#-homebrew-tap-authentication-security-best-practice)** 部分。
 
 **如果使用传统 PAT 方法（不推荐）：**
 
-如果无法使用 GitHub App，可以在仓库机密中配置 `HOMEBREW_TAP_PUSH_TOKEN`，但这应该只是临时解决方案。遵循 [Fallback](#fallback-if-using-github-pat) 部分中记录的安全实践
+如果无法使用 GitHub App，可以在仓库密钥中配置 `HOMEBREW_TAP_PUSH_TOKEN`，但这应该只是临时解决方案。遵循 [Fallback](#fallback-if-using-github-pat) 部分中记录的安全实践
 
 ```bash
 gh release download "v${VERSION}" \
@@ -183,16 +183,16 @@ lingshu --version
 
 ---
 
-## 必需的机密 / 环境
+## 必需的密钥 / 环境
 
-| 机密 | 位置 | 被使用 | 类型 |
+| 密钥 | 位置 | 被使用 | 类型 |
 |------|------|--------|------|
 | `NPM_TOKEN` | `npm` 环境 | `release-npm-cli.yml` | npm Bearer token |
-| `CARGO_REGISTRY_TOKEN` | 仓库机密 | `release-rust.yml` | Cargo API token |
+| `CARGO_REGISTRY_TOKEN` | 仓库密钥 | `release-rust.yml` | Cargo API token |
 | PyPI OIDC 可信发布者 | `pypi` 环境 | `release-pypi-cli.yml` | OIDC 联合凭证 |
-| `PYPI_API_TOKEN` | `pypi` 环境 + 仓库机密 | `release-python.yml` | PyPI API token — 当 OIDC 可信发布者尚未为新项目名称注册时需要（例如 `lingshu` 的首次发布）；一旦项目在 PyPI 上存在，OIDC 将接管 `release-pypi-cli.yml` |
-| `HOMEBREW_TAP_DEPLOY_KEY` | 仓库机密 | `release-homebrew-tap.yml` | 具有对 `raphaelmansuy/homebrew-tap` 写入权限的 ed25519 SSH 部署密钥（密钥 ID 148386829）；**自 v0.4.1 起的主要认证方法** |
-| `HOMEBREW_TAP_PUSH_TOKEN` | 仓库机密 | `release-homebrew-tap.yml` | **已弃用** — 传统 GitHub PAT；被 `HOMEBREW_TAP_DEPLOY_KEY` 取代 |
+| `PYPI_API_TOKEN` | `pypi` 环境 + 仓库密钥 | `release-python.yml` | PyPI API token — 当 OIDC 可信发布者尚未为新项目名称注册时需要（例如 `lingshu` 的首次发布）；一旦项目在 PyPI 上存在，OIDC 将接管 `release-pypi-cli.yml` |
+| `HOMEBREW_TAP_DEPLOY_KEY` | 仓库密钥 | `release-homebrew-tap.yml` | 具有对 `raphaelmansuy/homebrew-tap` 写入权限的 ed25519 SSH 部署密钥（密钥 ID 148386829）；**自 v0.4.1 起的主要认证方法** |
+| `HOMEBREW_TAP_PUSH_TOKEN` | 仓库密钥 | `release-homebrew-tap.yml` | **已弃用** — 传统 GitHub PAT；被 `HOMEBREW_TAP_DEPLOY_KEY` 取代 |
 | `GITHUB_TOKEN` | 自动配置 | 所有工作流 | GitHub Actions 自动令牌 |
 
 ### Homebrew Tap 认证 — 当前设置（v0.4.1+）
@@ -207,7 +207,7 @@ Tap 通过存储为 `HOMEBREW_TAP_DEPLOY_KEY` 的 **SSH 部署密钥**自动更�
 **关键细节：**
 - 密钥 ID：`148386829`，类型：`ed25519`
 - 授权范围：仅对 `raphaelmansuy/homebrew-tap` 的写入权限
-- 存储方式：作为仓库机密 `HOMEBREW_TAP_DEPLOY_KEY` 中的 base64 编码 PEM
+- 存储方式：作为仓库密钥 `HOMEBREW_TAP_DEPLOY_KEY` 中的 base64 编码 PEM
 
 **轮换部署密钥：**
 ```bash
@@ -217,7 +217,7 @@ ssh-keygen -t ed25519 -C "lingshu-homebrew-deploy" -f homebrew_deploy_key -N ""
 # 2. 将公钥添加到 raphaelmansuy/homebrew-tap → Settings → Deploy keys
 #    标题：lingshu-homebrew-deploy，允许写入权限：✅
 
-# 3. 将 base64 编码的私钥存储为仓库机密
+# 3. 将 base64 编码的私钥存储为仓库密钥
 gh secret set HOMEBREW_TAP_DEPLOY_KEY -R raphaelmansuy/lingshu < <(base64 < homebrew_deploy_key)
 
 # 4. 删除本地密钥文件
@@ -228,7 +228,7 @@ rm homebrew_deploy_key homebrew_deploy_key.pub
 
 #### 回退：GitHub App（可选升级）
 
-如果想要短期应用令牌而不是静态部署密钥，可以配置在 tap 仓库上具有 `contents: write` 的 GitHub App。将 `HOMEBREW_TAP_APP_ID` 和 `HOMEBREW_TAP_APP_PRIVATE_KEY` 存储为仓库机密，然后更新工作流以使用 `actions/create-github-app-token@v1`。部署密钥方法更简单，目前足够。
+如果想要短期应用令牌而不是静态部署密钥，可以配置在 tap 仓库上具有 `contents: write` 的 GitHub App。将 `HOMEBREW_TAP_APP_ID` 和 `HOMEBREW_TAP_APP_PRIVATE_KEY` 存储为仓库密钥，然后更新工作流以使用 `actions/create-github-app-token@v1`。部署密钥方法更简单，目前足够。
 
 #### 回退：GitHub PAT（已弃用）
 
@@ -248,7 +248,7 @@ rm homebrew_deploy_key homebrew_deploy_key.pub
 
 1. 本地构建：`cd sdks/python && python3 -m build --outdir dist/`
 2. 使用 PyPI API 令牌上传（存储在 `~/.pypirc`）：`python3 -m twine upload dist/*`
-3. 一旦项目存在，未来的 CI 通过 `PYPI_API_TOKEN` 机密发布就可以正常工作。
+3. 一旦项目存在，未来的 CI 通过 `PYPI_API_TOKEN` 密钥发布就可以正常工作。
 4. 最终在 pypi.org 上为 `lingshu` 注册 OIDC 可信发布者以允许无密码 CI。
 
 **注意：** `lingshu-sdk` 仍然存在于 PyPI 上（0.4.1）且无法删除，但所有未来版本将仅以 `lingshu` 发布。Node.js SDK 在 npm 上仍然是 `lingshu-sdk`（有意的）。
@@ -273,7 +273,7 @@ rm homebrew_deploy_key homebrew_deploy_key.pub
 
 **背景：** tap 最初配置了 GitHub PAT（`HOMEBREW_TAP_PUSH_TOKEN`），它过期了，导致 v0.3.4 tap 更新被静默跳过。当时的 `RELEASING.md` 将 GitHub App 记录为"推荐"路径，但实际上两者都没有配置。
 
-**当前设置（v0.4.1+）：** 具有对 `raphaelmansuy/homebrew-tap` 写入权限的 ed25519 SSH 部署密钥（`HOMEBREW_TAP_DEPLOY_KEY`）作为仓库机密存储。这是实际运行的方式。
+**当前设置（v0.4.1+）：** 具有对 `raphaelmansuy/homebrew-tap` 写入权限的 ed25519 SSH 部署密钥（`HOMEBREW_TAP_DEPLOY_KEY`）作为仓库密钥存储。这是实际运行的方式。
 
 `release-homebrew-tap.yml` 工作流按顺序尝试：部署密钥 → GitHub App 令牌 → PAT → 跳过。
 
@@ -300,7 +300,7 @@ Lingshu 遵循 [语义版本控制](https://semver.org)：
 | **Release — Rust (crates.io)** | ✅ Success | 按依赖顺序发布工作区 crates |
 | **Release — npm CLI (lingshu-cli)** | ✅ Success | 二进制文件的 npm 包装器 |
 | **Release — PyPI CLI (lingshu-cli)** | ✅ Success | 二进制文件的 PyPI 包装器 |
-| **Release — Homebrew Tap** | ⚠️ 如果令牌缺失则手动 | 参见上面的 [配置机密](#configuring-the-secret) |
+| **Release — Homebrew Tap** | ⚠️ 如果令牌缺失则手动 | 参见上面的 [配置密钥](#configuring-the-secret) |
 
 ### 工作流失败时怎么办
 
@@ -324,7 +324,7 @@ Lingshu 遵循 [语义版本控制](https://semver.org)：
 - ⚠️ Homebrew Tap 由于缺少认证失败
 
 **Homebrew Tap 失败原因：**
-工作流配置为使用 `HOMEBREW_TAP_PUSH_TOKEN`（传统 GitHub PAT），但未在仓库机密中配置。工作流干净退出，显示：
+工作流配置为使用 `HOMEBREW_TAP_PUSH_TOKEN`（传统 GitHub PAT），但未在仓库密钥中配置。工作流干净退出，显示：
 ```
 HOMEBREW_TAP_PUSH_TOKEN is not configured; automatic tap push cannot proceed.
 ```

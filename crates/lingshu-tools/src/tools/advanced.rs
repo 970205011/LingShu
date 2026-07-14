@@ -75,10 +75,6 @@ impl AspectRatio {
             AspectRatio::Square => "1024x1024",
         }
     }
-
-    fn count_or_default(&self) -> u8 {
-        1
-    }
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -96,23 +92,6 @@ impl ImageFormat {
             ImageFormat::Jpeg => "jpg",
             ImageFormat::Webp => "webp",
         }
-    }
-}
-
-#[derive(Debug, Clone, Default)]
-struct ImageGenOptions {
-    aspect_ratio: AspectRatio,
-    quality: String,
-    format: ImageFormat,
-    count: u8,
-}
-
-impl ImageGenOptions {
-    fn aspect_ratio_or_default(&self) -> AspectRatio {
-        self.aspect_ratio
-    }
-    fn count_or_default(&self) -> u8 {
-        self.count.max(1)
     }
 }
 
@@ -172,7 +151,7 @@ impl ToolHandler for GenerateImageTool {
         let aspect_ratio = parse_aspect_ratio(args.size.as_deref(), args.aspect_ratio.as_deref())?;
         let quality = args.quality.as_deref().unwrap_or("standard");
         let format = parse_output_format(args.format.as_deref());
-        let count = args.count.unwrap_or(1).max(1).min(4);
+        let count = args.count.unwrap_or(1).clamp(1, 4);
 
         let out_dir = ctx.config.lingshu_home.join("generated");
         tokio::fs::create_dir_all(&out_dir)
@@ -276,13 +255,6 @@ async fn download_image(url: &str, out_path: &Path) -> Result<(), ToolError> {
     tokio::fs::write(out_path, &bytes)
         .await
         .map_err(|e| ToolError::Other(format!("Image write failed: {e}")))
-}
-
-fn imagegen_error(tool: &str, message: &str) -> ToolError {
-    ToolError::ExecutionFailed {
-        tool: tool.into(),
-        message: message.to_string(),
-    }
 }
 
 fn parse_aspect_ratio(

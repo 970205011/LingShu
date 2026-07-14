@@ -1619,9 +1619,25 @@ Lingshu 欢迎贡献。代码库有零 clippy 警告策略，并强制执行 `ca
 git clone https://github.com/970205011/lingshu
 cd lingshu
 cargo build --workspace                    # 验证编译
-cargo test --workspace                     # 运行测试套件
-cargo clippy --workspace -- -D warnings    # 必须零警告
+cargo doc --no-deps --open          # 浏览生成的文档
 ```
+
+```bash
+cargo install cargo-machete
+cargo machete                             # 查未使用的依赖（Cargo.toml 里声明了但没用）
+cargo install cargo-dead
+cargo dead                                # 查未使用的函数/模块/变量（比 clippy 更深）
+
+# 0. 运行测试套件
+cargo test --workspace                     # 运行测试套件
+# 1. 必须零警告
+cargo clippy --workspace -- -D warnings
+# 2. 未使用依赖
+cargo udeps
+# 3. 未使用函数/模块
+cargo dead
+```
+
 
 **添加新工具：**
 1. 创建 `crates/lingshu-tools/src/tools/my_tool.rs`

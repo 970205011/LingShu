@@ -720,7 +720,7 @@ pub enum WebhookCommand {
     /// Create or update a dynamic webhook route
     #[command(visible_alias = "add")]
     Subscribe {
-        /// Route name, exposed as /webhooks/<name>
+        /// Route name, exposed as /webhooks/\<name\>
         name: String,
         /// Human-readable description
         #[arg(long)]
@@ -937,7 +937,7 @@ pub enum CronCommand {
         /// Run job at most N times, then remove it
         #[arg(long)]
         repeat: Option<u32>,
-        /// Delivery target: local | origin | <platform>:<chat_id> (default: local)
+        /// Delivery target: local | origin | \<platform\>:\<chat_id\> (default: local)
         #[arg(long)]
         deliver: Option<String>,
     },
@@ -962,7 +962,7 @@ pub enum CronCommand {
         /// Remove all skills from this job
         #[arg(long)]
         clear_skills: bool,
-        /// Delivery target: local | origin | <platform>:<chat_id>
+        /// Delivery target: local | origin | \<platform\>:\<chat_id\>
         #[arg(long)]
         deliver: Option<String>,
     },
@@ -1206,7 +1206,7 @@ pub enum ProfileCommand {
     Export {
         /// Profile to export
         name: String,
-        /// Output file path (default: <name>.tar.gz)
+        /// Output file path (default: \<name\>.tar.gz)
         #[arg(short, long)]
         output: Option<String>,
     },

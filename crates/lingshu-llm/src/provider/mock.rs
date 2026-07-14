@@ -1,20 +1,29 @@
 use async_trait::async_trait;
+use futures::Stream;
+use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::traits::LLMProvider;
 use crate::types::*;
 
-/// Mock LLM provider，用于测试。
-pub struct MockLlmProvider {
-    name: String,
-    model: String,
+#[derive(Debug, Clone)]
+pub struct MockResponse {
+    pub content: String,
+    pub tool_calls: Vec<ToolCall>,
 }
 
-impl MockLlmProvider {
+pub struct MockProvider {
+    name: String,
+    model: String,
+    responses: Arc<Mutex<Vec<MockResponse>>>,
+}
+
+impl MockProvider {
     pub fn new() -> Self {
         Self {
             name: "mock".to_string(),
             model: "mock-model".to_string(),
+            responses: Arc::new(Mutex::new(vec![])),
         }
     }
 
@@ -22,16 +31,23 @@ impl MockLlmProvider {
         self.model = model.into();
         self
     }
+
+    pub fn add_response(&self, content: impl Into<String>) {
+        self.responses.lock().unwrap().push(MockResponse {
+            content: content.into(),
+            tool_calls: vec![],
+        });
+    }
 }
 
-impl Default for MockLlmProvider {
+impl Default for MockProvider {
     fn default() -> Self {
         Self::new()
     }
 }
 
 #[async_trait]
-impl LLMProvider for MockLlmProvider {
+impl LLMProvider for MockProvider {
     fn name(&self) -> &str {
         &self.name
     }
@@ -57,10 +73,15 @@ impl LLMProvider for MockLlmProvider {
         _messages: &[ChatMessage],
         _options: Option<&CompletionOptions>,
     ) -> crate::Result<LLMResponse> {
-        Ok(LLMResponse::new(
-            "This is a mock response from MockLlmProvider.",
-            &self.model,
-        ))
+        let mut responses = self.responses.lock().unwrap();
+        if let Some(response) = responses.pop() {
+            Ok(LLMResponse::new(&response.content, &self.model))
+        } else {
+            Ok(LLMResponse::new(
+                "This is a mock response from MockProvider.",
+                &self.model,
+            ))
+        }
     }
 
     async fn chat_with_tools(
@@ -70,10 +91,17 @@ impl LLMProvider for MockLlmProvider {
         _tool_choice: Option<ToolChoice>,
         _options: Option<&CompletionOptions>,
     ) -> crate::Result<LLMResponse> {
-        Ok(LLMResponse::new(
-            "This is a mock response with tools.",
-            &self.model,
-        ))
+        let mut responses = self.responses.lock().unwrap();
+        if let Some(response) = responses.pop() {
+            let mut result = LLMResponse::new(&response.content, &self.model);
+            result.tool_calls = response.tool_calls;
+            Ok(result)
+        } else {
+            Ok(LLMResponse::new(
+                "This is a mock response with tools.",
+                &self.model,
+            ))
+        }
     }
 
     async fn chat_streaming(
@@ -97,11 +125,30 @@ impl LLMProvider for MockLlmProvider {
         .map_err(|e| crate::error::LlmError::StreamError(e.to_string()))?;
         Ok(())
     }
+
+    async fn chat_with_tools_stream(
+        &self,
+        _messages: &[ChatMessage],
+        _tools: &[ToolDefinition],
+        _tool_choice: Option<ToolChoice>,
+        _options: Option<&CompletionOptions>,
+    ) -> crate::Result<std::pin::Pin<Box<dyn Stream<Item = crate::Result<StreamChunk>> + Send>>> {
+        let chunks = vec![
+            Ok(StreamChunk::Content("mock ".to_string())),
+            Ok(StreamChunk::Content("streaming ".to_string())),
+            Ok(StreamChunk::Content("response".to_string())),
+            Ok(StreamChunk::Finished {
+                reason: Some("stop".to_string()),
+                usage: None,
+            }),
+        ];
+        Ok(Box::pin(futures::stream::iter(chunks)))
+    }
 }
 
-impl std::fmt::Debug for MockLlmProvider {
+impl std::fmt::Debug for MockProvider {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("MockLlmProvider")
+        f.debug_struct("MockProvider")
             .field("name", &self.name)
             .field("model", &self.model)
             .finish()

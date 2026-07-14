@@ -179,7 +179,7 @@ pub fn downgrade_tool_images_in_chat_messages(
 ) -> bool {
     let mut changed = false;
     for msg in messages.iter_mut() {
-        if msg.role != lingshu_llm::ChatRole::Tool {
+        if msg.role != lingshu_llm::MessageRole::Tool {
             continue;
         }
         if msg.images.as_ref().is_some_and(|imgs| !imgs.is_empty()) {

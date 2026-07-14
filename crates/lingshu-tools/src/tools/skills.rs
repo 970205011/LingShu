@@ -2571,7 +2571,7 @@ pub struct RegistrySkillMeta {
 }
 
 /// Fetch skills from skills.sh registry API.
-/// API: GET https://skills.sh/api/search?q=<query>&limit=<limit>
+/// API: GET <https://skills.sh/api/search?q=>\<query\>&limit=\<limit\>
 pub async fn search_skills_sh_registry(
     query: &str,
     limit: usize,
@@ -2636,7 +2636,7 @@ pub async fn search_skills_sh_registry(
 }
 
 /// Fetch skills from well-known endpoints discovery protocol.
-/// Spec: https://agentskills.io/well-known-skills/
+/// Spec: <https://agentskills.io/well-known-skills/>
 pub async fn discover_well_known_skills(base_url: &str) -> Result<Vec<RegistrySkillMeta>, String> {
     let well_known_url = format!(
         "{}/.well-known/skills/index.json",

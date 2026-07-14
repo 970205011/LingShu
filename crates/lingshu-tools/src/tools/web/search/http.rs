@@ -59,7 +59,7 @@ pub fn build_chrome_client(timeout_secs: u64) -> Result<wreq::Client, SearchErro
     build_chrome_client_with_headers(timeout_secs, None, None, None)
 }
 
-/// Legacy Chrome client — shares TLS/UA pool with DDGS [`fingerprint`] module.
+/// Legacy Chrome client — shares TLS/UA pool with DDGS `fingerprint` module.
 pub fn build_chrome_client_with_headers(
     timeout_secs: u64,
     referer: Option<&str>,

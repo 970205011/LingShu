@@ -2,11 +2,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
+use futures::Stream;
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::time::sleep;
 use tracing::{debug, warn};
 
-use crate::config::{FallbackConfig, LlmConfig};
+use crate::config::LlmConfig;
 use crate::error::LlmError;
 use crate::provider::openai::OpenAiProvider;
 use crate::traits::LLMProvider;
@@ -183,6 +184,37 @@ impl LLMProvider for FallbackProvider {
             async move { p.chat_streaming(&messages, tools.as_deref(), tool_choice, options, tx).await }
         })
         .await
+    }
+
+    async fn chat_with_tools_stream(
+        &self,
+        messages: &[ChatMessage],
+        tools: &[ToolDefinition],
+        tool_choice: Option<ToolChoice>,
+        options: Option<&CompletionOptions>,
+    ) -> crate::Result<std::pin::Pin<Box<dyn Stream<Item = crate::Result<StreamChunk>> + Send>>> {
+        let messages = messages.to_vec();
+        let tools = tools.to_vec();
+
+        match self.primary.chat_with_tools_stream(&messages, &tools, tool_choice.clone(), options).await {
+            Ok(stream) => Ok(stream),
+            Err(e) => {
+                warn!(provider = %self.primary_model, error = %e, "primary provider failed");
+                for (idx, fallback) in self.fallbacks.iter().enumerate() {
+                    sleep(Duration::from_millis(200)).await;
+                    match fallback.chat_with_tools_stream(&messages, &tools, tool_choice.clone(), options).await {
+                        Ok(stream) => {
+                            debug!("fallback model succeeded after {} retries", idx + 1);
+                            return Ok(stream);
+                        }
+                        Err(e) => {
+                            warn!(provider = %self.fallback_models[idx], error = %e, "fallback provider failed");
+                        }
+                    }
+                }
+                Err(e)
+            }
+        }
     }
 }
 
