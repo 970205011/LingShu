@@ -845,8 +845,6 @@ lingshu --model groq/llama-3.3-70b-versatile "quick task"
 /reasoning high                      # 启用扩展思考（Anthropic/OpenAI）
 ```
 
-**为什么 `copilot/auto` 现在是最佳默认值：** GitHub Copilot 决定您的实时会话使用哪个支持聊天的模型和计费路径。跟随服务器选择避免了可避免的模型特定节流，并使 Lingshu 与真实的 VS Code 体验保持一致。
-
 **智能路由**（实验性）：根据轮次复杂度自动选择廉价 vs 全模型：
 ```yaml
 model:
@@ -1004,7 +1002,6 @@ lingshu -S skill1,skill2 "p"     # 预加载技能
 lingshu setup [--section s] [--force]    # 交互式向导
 lingshu doctor                           # 完整健康检查
 lingshu version                          # 版本 + 提供商
-lingshu migrate [--dry-run]              # 导入 hermes-agent 状态
 
 # 会话
 lingshu sessions list
@@ -1036,8 +1033,7 @@ lingshu auth login [copilot|mcp/<server>]
 lingshu login [target]                                  # 默认 copilot
 lingshu logout [target]                                 # 清除本地认证缓存；提供商目标也清除 auth.json 元数据
 
-# 如果 GitHub Copilot 需要重新登录，Lingshu 会打开一个专用的纯终端
-# 认证屏幕，使一次性代码易于阅读和鼠标选择。
+# MCP
 lingshu mcp list
 lingshu mcp add <name>
 lingshu mcp remove <name>
@@ -1212,22 +1208,9 @@ lingshu completion fish
 
 ## 架构
 
-Lingshu 是一个 11 个 crate 的 Rust 工作区。依赖图是严格的 DAG — 无循环依赖，无反转图的功能标志。
+Lingshu 依赖图是严格的 DAG — 无循环依赖，无反转图的功能标志。
 
-```
-lingshu-types      (共享类型 — 无其他 crate 依赖)
-       ↑
-lingshu-security   (路径安全，SSRF，命令扫描 — 仅类型)
-lingshu-cron       (独立 cron 存储 + 调度解析器)
-       ↑
-lingshu-tools      (ToolRegistry + 内置工具实现)
-lingshu-lsp        (语言服务器客户端，文档同步，语义工具)
-lingshu-state      (SQLite WAL + FTS5 会话存储)
-       ↑
-lingshu-core       (Agent，ReAct 循环，提示词构建器，压缩)
-       ↑
-lingshu-cli    lingshu-gateway    lingshu-acp    lingshu-migrate
-```
+详见 [项目概述](/项目概述.md)
 
 | Crate | 职责 |
 |-------|------|

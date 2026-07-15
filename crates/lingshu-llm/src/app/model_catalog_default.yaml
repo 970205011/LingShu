@@ -210,6 +210,90 @@ providers:
         tier: standard
         pricing: { input: 0.55, output: 2.19 }
 
+  # ─── Moonshot AI (Kimi) ────────────────────────────────────────────
+  moonshot:
+    label: "Moonshot AI (Kimi)"
+    default_model: "kimi-k2-5"
+    models:
+      - model: "kimi-k2-5"
+        context: 256000
+        tier: reasoning
+      - model: "kimi-k2-5-reasoning"
+        context: 256000
+        tier: reasoning
+      - model: "kimi-k2-5-32k"
+        context: 32000
+        tier: standard
+      - model: "kimi-k2-5-longcontext"
+        context: 256000
+        tier: standard
+
+  # ─── SiliconFlow (硅基流动) ───────────────────────────────────────
+  siliconflow:
+    label: "SiliconFlow (硅基流动)"
+    default_model: "deepseek-ai/DeepSeek-V3"
+    models:
+      - model: "deepseek-ai/DeepSeek-V3"
+        context: 64000
+        tier: standard
+      - model: "deepseek-ai/DeepSeek-R1"
+        context: 64000
+        tier: reasoning
+      - model: "Qwen/Qwen3-235B-A22B"
+        context: 128000
+        tier: reasoning
+      - model: "Qwen/Qwen3-8B"
+        context: 128000
+        tier: fast
+      - model: "THUDM/GLM-4-32B-0414"
+        context: 128000
+        tier: standard
+
+  # ─── Alibaba Bailian (阿里云百炼) ─────────────────────────────────
+  bailian:
+    label: "Alibaba Bailian (阿里云百炼)"
+    default_model: "qwen-plus"
+    models:
+      - model: "qwen-plus"
+        context: 128000
+        tier: standard
+      - model: "qwen-max"
+        context: 128000
+        tier: reasoning
+      - model: "qwen-turbo"
+        context: 128000
+        tier: fast
+      - model: "qwen-coder-plus"
+        context: 128000
+        tier: standard
+      - model: "deepseek-v3"
+        context: 64000
+        tier: standard
+      - model: "deepseek-r1"
+        context: 64000
+        tier: reasoning
+
+  # ─── Volcengine (火山引擎 / 豆包) ──────────────────────────────────
+  volcengine:
+    label: "Volcengine (火山引擎)"
+    default_model: "doubao-1-5-pro-32k"
+    models:
+      - model: "doubao-1-5-pro-32k"
+        context: 32000
+        tier: standard
+      - model: "doubao-1-5-lite-32k"
+        context: 32000
+        tier: fast
+      - model: "doubao-1-5-vision-pro-32k"
+        context: 32000
+        tier: standard
+      - model: "deepseek-v3-250324"
+        context: 64000
+        tier: standard
+      - model: "deepseek-r1-250120"
+        context: 64000
+        tier: reasoning
+
   # ─── Mistral ─────────────────────────────────────────────────────
   mistral:
     label: "Mistral AI"
