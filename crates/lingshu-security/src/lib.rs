@@ -1,16 +1,42 @@
 //! # lingshu-security
 //!
-//! Security primitives for the Lingshu agent:
-//! - Path traversal prevention (jail check)
-//! - URL safety (SSRF prevention)
-//! - Command injection scanning (~30 destructive patterns)
-//! - Prompt injection detection for user-supplied content
-//! - Command normalization (ANSI strip + NFKC + null byte removal)
-//! - Secret redaction (API keys, tokens in output)
-//! - Approval policy engine (manual / smart / off)
+//! Security primitives for the Lingshu agent.
+//!
+//! ## Public API
+//!
+//! **Recommended**: Use the `ids` module for all external interactions:
+//! ```rust
+//! use lingshu_security::ids::*;
+//! ```
+//!
+//! ## Architecture
+//!
+//! ```text
+//!   lingshu-security
+//!     ├── ids/                — Public interface definitions (IDS)
+//!     │   ├── approval.rs     — ApprovalPolicy
+//!     │   ├── command.rs      — scan_command
+//!     │   ├── injection.rs    — check_injection
+//!     │   ├── normalize.rs    — normalize_command
+//!     │   ├── path.rs         — is_path_safe, validate_path
+//!     │   ├── redact.rs       — redact_secrets
+//!     │   └── url.rs          — is_url_safe, validate_url
+//!     └── src/                — Internal implementations
+//!         ├── approval.rs     — Approval policy engine
+//!         ├── command_scan.rs — Command injection scanning
+//!         ├── injection.rs    — Prompt injection detection
+//!         ├── normalize.rs    — Input normalization
+//!         ├── path_jail.rs    — Path traversal prevention
+//!         ├── redact.rs       — Secret redaction
+//!         └── url_safety.rs   — URL safety checking
+//! ```
 
 #![deny(clippy::unwrap_used)]
 
+pub mod ids;
+pub use ids::*;
+
+// Legacy exports for backward compatibility
 pub mod approval;
 pub mod command_scan;
 pub mod injection;
