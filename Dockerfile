@@ -31,7 +31,6 @@ COPY crates/lingshu-core/Cargo.toml            crates/lingshu-core/
 COPY crates/lingshu-cli/Cargo.toml             crates/lingshu-cli/
 COPY crates/lingshu-gateway/Cargo.toml         crates/lingshu-gateway/
 COPY crates/lingshu-acp/Cargo.toml             crates/lingshu-acp/
-COPY crates/lingshu-migrate/Cargo.toml         crates/lingshu-migrate/
 COPY crates/lingshu-sdk-core/Cargo.toml        crates/lingshu-sdk-core/
 COPY crates/lingshu-sdk-macros/Cargo.toml      crates/lingshu-sdk-macros/
 COPY crates/lingshu-sdk/Cargo.toml             crates/lingshu-sdk/

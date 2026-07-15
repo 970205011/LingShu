@@ -22,10 +22,8 @@
         publish-rust publish-rust-dry \
         publish-python publish-python-dry \
         publish-node publish-node-dry \
-        publish-npm-cli publish-npm-cli-dry \
-        publish-pypi-cli publish-pypi-cli-dry \
         publish-all publish-all-dry \
-        publish-python-local publish-node-local publish-npm-cli-local publish-pypi-cli-local \
+        publish-python-local publish-node-local \
         publish-local verify-release \
         version-bump tag-release \
         site-dev site-build site-preview site-install site-deploy site-deploy-status \
@@ -188,9 +186,8 @@ test-python: ## Run Python SDK tests and packaging checks
 	$(call log,Python SDK tests)
 	@cd sdks/python && python3 -m pip install -q --upgrade build twine pytest pytest-asyncio && python3 -m pip install -e . -q && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -p pytest_asyncio.plugin tests/test_sdk_e2e.py -v && python3 -m build --sdist && python3 -m twine check dist/*
 
-test-node: ## Run public and native Node.js SDK tests
+test-node: ## Run native Node.js SDK tests
 	$(call log,Node.js SDK tests)
-	@cd sdks/node && npm ci --silent && npm run build && npm test && npm pack --dry-run
 	@cd sdks/nodejs-native && npm ci --silent && npm run build && npm test
 
 test-sdks: test-python test-node ## Run all SDK test suites
@@ -204,9 +201,9 @@ test-sdks: test-python test-node ## Run all SDK test suites
 
 # Dry-run every crate in publish order.  Uses --no-verify + --allow-dirty so
 # workspace path deps don't cause false failures locally.
-publish-rust-dry: ## Dry-run: verify all 12 crates package cleanly
+publish-rust-dry: ## Dry-run: verify all crates package cleanly
 	$(call log,Dry-run: all Rust crates ...)
-	@for crate in lingshu-types lingshu-security lingshu-state lingshu-cron lingshu-tools lingshu-plugins lingshu-lsp lingshu-core lingshu-gateway lingshu-acp lingshu-migrate lingshu-cli; do \
+	@for crate in lingshu-types lingshu-security lingshu-state lingshu-cron lingshu-tools lingshu-plugins lingshu-lsp lingshu-core lingshu-gateway lingshu-acp lingshu-cli; do \
 	  printf " $(CYAN)→$(RESET) cargo publish -p $$crate --dry-run\n"; \
 	  cargo publish -p $$crate --dry-run --allow-dirty --no-verify 2>&1 | grep -v 'Uploading' || true; \
 	done
@@ -216,7 +213,7 @@ publish-rust-dry: ## Dry-run: verify all 12 crates package cleanly
 # we sleep 30 s so crates.io has time to index the crate before the next
 # dependent crate is submitted.  Errors due to "already published" are
 # treated as non-fatal; all other errors abort immediately.
-publish-rust: ## Publish all 12 crates to crates.io (dependency order)
+publish-rust: ## Publish all crates to crates.io (dependency order)
 	$(call log,Publishing lingshu-types ...)
 	@OUTPUT=$$(cargo publish -p lingshu-types 2>&1); STATUS=$$?; \
 	 echo "$$OUTPUT"; \
@@ -226,7 +223,7 @@ publish-rust: ## Publish all 12 crates to crates.io (dependency order)
 	$(call log,Waiting 30 s for index propagation ...)
 	@sleep 30
 	$(call log,Publishing remaining crates ...)
-	@for crate in lingshu-security lingshu-state lingshu-cron lingshu-tools lingshu-plugins lingshu-lsp lingshu-core lingshu-gateway lingshu-acp lingshu-migrate lingshu-cli; do \
+	@for crate in lingshu-security lingshu-state lingshu-cron lingshu-tools lingshu-plugins lingshu-lsp lingshu-core lingshu-gateway lingshu-acp lingshu-cli; do \
 	  printf " $(CYAN)→$(RESET) cargo publish -p $$crate --no-verify\n"; \
 	  OUTPUT=$$(cargo publish -p $$crate --no-verify 2>&1); STATUS=$$?; \
 	  echo "$$OUTPUT"; \
@@ -259,73 +256,36 @@ publish-python-local: ## Build Python SDK wheel and install it locally with pip
 	$(call ok,Python SDK installed locally)
 
 # ── Node.js / npm ────────────────────────────────────────────────────────────
-publish-node-dry: ## Dry-run: build and pack Node.js SDK
+publish-node-dry: ## Dry-run: build and pack Node.js native SDK
 	$(call log,Building Node.js SDK [dry-run])
-	@cd sdks/node && npm ci && npm run build
-	@cd sdks/node && npm pack --dry-run
+	@cd sdks/nodejs-native && npm ci && npm run build
+	@cd sdks/nodejs-native && npm pack --dry-run
 	$(call ok,Node.js dry-run passed)
 
-publish-node: ## Build and publish Node.js SDK to npm
+publish-node: ## Build and publish Node.js native SDK to npm
 	$(call log,Building Node.js SDK ...)
-	@cd sdks/node && npm ci && npm run build
+	@cd sdks/nodejs-native && npm ci && npm run build
 	$(call log,Publishing to npm ...)
-	@cd sdks/node && npm publish --access public
+	@cd sdks/nodejs-native && npm publish --access public
 	$(call ok,Node.js SDK published to npm)
 
 publish-node-local: ## Build Node.js SDK, pack it, and install it locally via npm link
 	$(call log,Building Node.js SDK ...)
-	@cd sdks/node && npm ci && npm run build
+	@cd sdks/nodejs-native && npm ci && npm run build
 	$(call log,Linking Node.js SDK locally ...)
-	@cd sdks/node && npm link --force
+	@cd sdks/nodejs-native && npm link --force
 	$(call ok,Node.js SDK linked locally — use 'npm link lingshu-sdk' in your project)
-
-# ── npm CLI (lingshu-cli wrapper) ───────────────────────────────────────────
-publish-npm-cli-dry: ## Dry-run: pack npm CLI wrapper package
-	$(call log,npm CLI dry-run pack)
-	@cd sdks/npm-cli && npm pack --dry-run
-	$(call ok,npm CLI dry-run passed)
-
-publish-npm-cli: ## Publish npm CLI wrapper to npm registry
-	$(call log,Publishing npm CLI wrapper ...)
-	@cd sdks/npm-cli && npm publish --access public
-	$(call ok,npm CLI published to npm)
-
-publish-npm-cli-local: ## Pack npm CLI wrapper and install it globally via npm link
-	$(call log,Linking npm CLI wrapper locally ...)
-	@cd sdks/npm-cli && npm link
-	$(call ok,npm CLI linked globally — 'lingshu' command now available)
-
-# ── PyPI CLI (lingshu-cli wrapper) ──────────────────────────────────────────
-publish-pypi-cli-dry: ## Dry-run: build PyPI CLI wrapper and check with twine
-	$(call log,Building PyPI CLI wrapper [dry-run])
-	@cd sdks/pypi-cli && python -m build --sdist
-	@twine check sdks/pypi-cli/dist/*
-	$(call ok,PyPI CLI dry-run passed)
-
-publish-pypi-cli: ## Build and upload PyPI CLI wrapper to PyPI
-	$(call log,Building PyPI CLI wrapper ...)
-	@cd sdks/pypi-cli && python -m build
-	$(call log,Uploading to PyPI ...)
-	@twine upload sdks/pypi-cli/dist/*
-	$(call ok,PyPI CLI published)
-
-publish-pypi-cli-local: ## Build PyPI CLI wrapper wheel and install it locally with pip
-	$(call log,Building PyPI CLI wrapper wheel ...)
-	@cd sdks/pypi-cli && python -m build
-	$(call log,Installing PyPI CLI wrapper locally ...)
-	@pip install --force-reinstall sdks/pypi-cli/dist/lingshu_cli-*.whl
-	$(call ok,PyPI CLI installed locally)
 
 # ── Publish all ───────────────────────────────────────────────────────────────
 
 # Dry-run preflight for every package — run before tagging a release.
-publish-all-dry: publish-rust-dry publish-python-dry publish-node-dry publish-npm-cli-dry publish-pypi-cli-dry ## Dry-run all packages (preflight before tagging)
+publish-all-dry: publish-rust-dry publish-python-dry publish-node-dry ## Dry-run all packages (preflight before tagging)
 	$(call ok,All dry-runs passed — safe to tag and release)
 
-publish-all: publish-rust publish-python publish-node publish-npm-cli publish-pypi-cli ## Publish all packages (crates.io + PyPI + npm)
+publish-all: publish-rust publish-python publish-node ## Publish all packages (crates.io + PyPI + npm)
 	$(call ok,All packages published)
 
-publish-local: publish-python-local publish-node-local publish-npm-cli-local publish-pypi-cli-local ## Build and install/link all Python + npm packages locally (no registry)
+publish-local: publish-python-local publish-node-local ## Build and install/link all Python + npm packages locally (no registry)
 	$(call ok,All packages published locally)
 
 verify-release: ## Verify public release publication. Usage: make verify-release VERSION=0.7.0
@@ -407,9 +367,7 @@ clean: ## Remove Rust build artifacts
 	@cargo clean
 
 clean-all: clean ## Remove all build artifacts (Rust + SDKs + site)
-	@rm -rf sdks/node/dist sdks/node/node_modules
 	@rm -rf sdks/python/dist sdks/python/*.egg-info
-	@rm -rf sdks/npm-cli/bin/lingshu sdks/npm-cli/bin/lingshu.exe
-	@rm -rf sdks/pypi-cli/dist sdks/pypi-cli/*.egg-info sdks/pypi-cli/lingshu_cli/_bin
+	@rm -rf sdks/nodejs-native/dist sdks/nodejs-native/node_modules
 	@rm -rf $(SITE_DIR)/dist $(SITE_DIR)/.astro
 	$(call ok,All build artifacts removed)
