@@ -8,142 +8,12 @@ use uuid::Uuid;
 
 use lingshu_types::AgentError;
 
+use crate::ids::kanban::{
+    KanbanDecomposeChild, KanbanEvent, KanbanRun, KanbanStatus,
+    KanbanStore, KanbanTask, DEFAULT_FAILURE_LIMIT,
+};
+
 const DEFAULT_CLAIM_TTL_SECS: i64 = 15 * 60;
-pub const DEFAULT_FAILURE_LIMIT: u32 = 2;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum KanbanStatus {
-    Triage,
-    Todo,
-    Doing,
-    Done,
-    Blocked,
-    Archived,
-}
-
-impl KanbanStatus {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Triage => "triage",
-            Self::Todo => "todo",
-            Self::Doing => "doing",
-            Self::Done => "done",
-            Self::Blocked => "blocked",
-            Self::Archived => "archived",
-        }
-    }
-
-    pub fn parse(s: &str) -> Option<Self> {
-        match s.trim().to_ascii_lowercase().as_str() {
-            "triage" => Some(Self::Triage),
-            "todo" | "ready" => Some(Self::Todo),
-            "doing" | "running" => Some(Self::Doing),
-            "done" | "complete" | "completed" => Some(Self::Done),
-            "blocked" | "block" => Some(Self::Blocked),
-            "archived" | "archive" => Some(Self::Archived),
-            _ => None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KanbanDecomposeChild {
-    pub title: String,
-    #[serde(default)]
-    pub body: Option<String>,
-    #[serde(default)]
-    pub assignee: Option<String>,
-    #[serde(default)]
-    pub parents: Vec<usize>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KanbanComment {
-    pub id: String,
-    pub task_id: String,
-    pub author: String,
-    pub body: String,
-    pub created_at: i64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KanbanRun {
-    pub id: String,
-    pub task_id: String,
-    pub status: String,
-    pub worker_id: Option<String>,
-    pub claim_expires: Option<i64>,
-    pub started_at: i64,
-    pub ended_at: Option<i64>,
-    pub outcome: Option<String>,
-    pub summary: Option<String>,
-    pub error: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ParentBlocker {
-    pub id: String,
-    pub title: String,
-    pub status: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KanbanEvent {
-    pub id: String,
-    pub task_id: String,
-    pub kind: String,
-    pub payload: Option<String>,
-    pub created_at: i64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KanbanNotifySub {
-    pub task_id: String,
-    pub platform: String,
-    pub chat_id: String,
-    pub thread_id: String,
-    pub user_id: Option<String>,
-    pub created_at: i64,
-    pub last_event_id: i64,
-}
-
-pub const KANBAN_NOTIFY_TERMINAL_KINDS: &[&str] = &[
-    "completed",
-    "blocked",
-    "gave_up",
-    "spawn_auto_blocked",
-    "crashed",
-    "timed_out",
-];
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct KanbanTask {
-    pub id: String,
-    pub title: String,
-    pub body: Option<String>,
-    pub status: String,
-    pub priority: i32,
-    pub worker_id: Option<String>,
-    pub claim_expires: Option<i64>,
-    pub result: Option<String>,
-    pub created_at: i64,
-    pub updated_at: i64,
-    #[serde(default)]
-    pub consecutive_failures: i32,
-    #[serde(default)]
-    pub last_failure_error: Option<String>,
-    #[serde(default)]
-    pub max_retries: Option<i32>,
-    #[serde(default)]
-    pub current_run_id: Option<String>,
-    #[serde(default)]
-    pub max_runtime_seconds: Option<i32>,
-    #[serde(default)]
-    pub assignee: Option<String>,
-    #[serde(default)]
-    pub scheduled_at: Option<i64>,
-}
 
 fn now_secs() -> i64 {
     SystemTime::now()
@@ -166,6 +36,13 @@ fn clean_record_id(id_str: &str) -> String {
         }
     }
     id_str.to_string()
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct ParentBlocker {
+    pub id: String,
+    pub title: String,
+    pub status: String,
 }
 
 pub struct KanbanDb {
@@ -227,7 +104,7 @@ impl KanbanDb {
         Self::open(std::path::Path::new("kanban"))
     }
 
-    pub fn default_claim_ttl_secs() -> i64 {
+    pub fn default_claim_ttl_secs(&self) -> i64 {
         DEFAULT_CLAIM_TTL_SECS
     }
 
@@ -1538,7 +1415,7 @@ impl KanbanDb {
         task_id: &str,
         author: &str,
         body: &str,
-    ) -> Result<KanbanComment, AgentError> {
+    ) -> Result<crate::ids::kanban::KanbanComment, AgentError> {
         let author = author.trim();
         let body = body.trim();
 
@@ -1568,7 +1445,7 @@ impl KanbanDb {
             Ok::<(), AgentError>(())
         })?;
 
-        Ok(KanbanComment {
+        Ok(crate::ids::kanban::KanbanComment {
             id: comment_id,
             task_id: task_id.to_string(),
             author: author.to_string(),
@@ -1577,7 +1454,7 @@ impl KanbanDb {
         })
     }
 
-    pub fn list_comments(&self, task_id: &str) -> Result<Vec<KanbanComment>, AgentError> {
+    pub fn list_comments(&self, task_id: &str) -> Result<Vec<crate::ids::kanban::KanbanComment>, AgentError> {
         self.rt.block_on(async {
             let result: Vec<serde_json::Value> = self.db
                 .query("SELECT * FROM kanban_task_comment WHERE task_id = $task_id ORDER BY created_at ASC")
@@ -1633,359 +1510,161 @@ impl KanbanDb {
 
         self.rt.block_on(async {
             self.db
-                .query("UPDATE kanban_task SET status = 'blocked', worker_id = NULL, claim_expires = NULL, result = $reason, updated_at = $now WHERE id = type::record('kanban_task', $task_id) AND status IN ('todo', 'doing')")
-                .bind(("reason", reason.map(str::to_string)))
+                .query("UPDATE kanban_task SET status = 'blocked', worker_id = NULL, claim_expires = NULL, result = $reason, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
+                .bind(("reason", reason.map(|s| s.to_string())))
                 .bind(("now", now))
                 .bind(("task_id", task_id.to_string()))
                 .await
                 .map_err(|e| AgentError::Database(format!("kanban block: {}", e)))?;
             Ok::<(), AgentError>(())
         })?;
-
-        self.close_current_run(
-            task_id,
-            "blocked",
-            Some("blocked"),
-            reason,
-            None,
-        )?;
-
-        if worker_id.is_some() {
-            let payload = reason.map(|r| serde_json::json!({ "reason": r }).to_string());
-            self.append_event(task_id, "blocked", payload.as_deref())?;
-        }
+        let payload = serde_json::json!({ "reason": reason }).to_string();
+        self.append_event(task_id, "blocked", Some(&payload))?;
 
         self.get_task(task_id)?
             .ok_or_else(|| AgentError::Validation(format!("task '{}' missing after block", task_id)))
     }
 
     pub fn unblock_task(&self, task_id: &str) -> Result<KanbanTask, AgentError> {
-        let now = now_secs();
-
-        let result = self.get_task(task_id)?;
-        if result.is_none() {
-            return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
-        }
-        let task = result.expect("task should exist");
+        let task = self
+            .get_task(task_id)?
+            .ok_or_else(|| AgentError::Validation(format!("task '{}' not found", task_id)))?;
 
         if task.status != "blocked" {
             return Err(AgentError::Validation(format!(
-                "task '{}' not unblocked (not blocked)", task_id
+                "task '{}' is not blocked", task_id
             )));
         }
 
+        let now = now_secs();
+
         self.rt.block_on(async {
             self.db
-                .query("UPDATE kanban_task SET status = 'todo', worker_id = NULL, claim_expires = NULL, updated_at = $now WHERE id = type::record('kanban_task', $task_id) AND status = 'blocked'")
+                .query("UPDATE kanban_task SET status = 'todo', worker_id = NULL, claim_expires = NULL, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
                 .bind(("now", now))
                 .bind(("task_id", task_id.to_string()))
                 .await
                 .map_err(|e| AgentError::Database(format!("kanban unblock: {}", e)))?;
             Ok::<(), AgentError>(())
         })?;
-
-        self.close_current_run(task_id, "reclaimed", Some("reclaimed"), None, None)?;
-
-        self.rt.block_on(async {
-            self.db
-                .query("UPDATE kanban_task SET consecutive_failures = 0, last_failure_error = NULL, current_run_id = NULL, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
-                .bind(("now", now))
-                .bind(("task_id", task_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban unblock reset: {}", e)))?;
-            Ok::<(), AgentError>(())
-        })?;
-
         self.append_event(task_id, "unblocked", None)?;
         let _ = self.recompute_ready(DEFAULT_FAILURE_LIMIT);
 
         self.get_task(task_id)?
             .ok_or_else(|| AgentError::Validation(format!("task '{}' missing after unblock", task_id)))
     }
+}
 
-    pub fn set_task_assignee(
-        &self,
-        task_id: &str,
-        assignee: Option<&str>,
-    ) -> Result<(), AgentError> {
-        let task = self
-            .get_task(task_id)?
-            .ok_or_else(|| AgentError::Validation(format!("task '{}' not found", task_id)))?;
-
-        if task.status == "doing" && task.worker_id.is_some() {
-            return Err(AgentError::Validation(format!(
-                "cannot reassign {}: currently doing (claimed). Wait for completion or reclaim the stale lock first.",
-                task_id
-            )));
-        }
-
-        let new_assignee = assignee.map(str::trim).filter(|s| !s.is_empty());
-        let now = now_secs();
-
-        self.rt.block_on(async {
-            self.db
-                .query("UPDATE kanban_task SET assignee = $assignee, consecutive_failures = 0, last_failure_error = NULL, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
-                .bind(("assignee", new_assignee))
-                .bind(("now", now))
-                .bind(("task_id", task_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban assign: {}", e)))?;
-            Ok::<(), AgentError>(())
-        })?;
-
-        let payload = serde_json::json!({ "assignee": new_assignee }).to_string();
-        self.append_event(task_id, "assigned", Some(&payload))?;
-        Ok::<(), AgentError>(())
+impl KanbanStore for KanbanDb {
+    fn create_task(&self, title: &str, body: Option<&str>, priority: i32) -> Result<KanbanTask, AgentError> {
+        KanbanDb::create_task(self, title, body, priority)
     }
 
-    pub fn set_task_status(&self, task_id: &str, status: &str) -> Result<KanbanTask, AgentError> {
-        let task = self
-            .get_task(task_id)?
-            .ok_or_else(|| AgentError::Validation(format!("task '{}' not found", task_id)))?;
-
-        if task.status == status {
-            return Ok(task);
-        }
-
-        if status == "todo" {
-            let blockers = self.parents_blocking_todo(task_id)?;
-            if !blockers.is_empty() {
-                let names: Vec<String> = blockers
-                    .iter()
-                    .map(|p| format!("'{}' ({}, status={})", p.title, p.id, p.status))
-                    .collect();
-                return Err(AgentError::Validation(format!(
-                    "KANBAN_CONFLICT: Cannot move to 'todo': blocked by parent(s) not done — {}",
-                    names.join(", ")
-                )));
-            }
-        }
-
-        if task.status == "doing" && status != "doing" {
-            self.close_current_run(task_id, "reclaimed", Some("reclaimed"), None, None)?;
-        }
-
-        let now = now_secs();
-        self.rt.block_on(async {
-            self.db
-                .query("UPDATE kanban_task SET status = $status, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
-                .bind(("status", status.to_string()))
-                .bind(("now", now))
-                .bind(("task_id", task_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban set status: {}", e)))?;
-            Ok::<(), AgentError>(())
-        })?;
-
-        let payload = serde_json::json!({ "status": status }).to_string();
-        self.append_event(task_id, "status", Some(&payload))?;
-        let _ = self.recompute_ready(DEFAULT_FAILURE_LIMIT);
-
-        self.get_task(task_id)?
-            .ok_or_else(|| AgentError::Validation(format!("task '{}' missing after status set", task_id)))
+    fn create_task_with_runtime(&self, title: &str, body: Option<&str>, priority: i32, max_runtime_seconds: Option<i32>) -> Result<KanbanTask, AgentError> {
+        KanbanDb::create_task_with_runtime(self, title, body, priority, max_runtime_seconds)
     }
 
-    pub fn set_task_priority(&self, task_id: &str, priority: i32) -> Result<(), AgentError> {
-        if self.get_task(task_id)?.is_none() {
-            return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
-        }
-
-        let now = now_secs();
-        self.rt.block_on(async {
-            self.db
-                .query("UPDATE kanban_task SET priority = $priority, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
-                .bind(("priority", priority))
-                .bind(("now", now))
-                .bind(("task_id", task_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban priority: {}", e)))?;
-            Ok::<(), AgentError>(())
-        })?;
-
-        let payload = serde_json::json!({ "priority": priority }).to_string();
-        self.append_event(task_id, "reprioritized", Some(&payload))?;
-        Ok::<(), AgentError>(())
+    fn create_task_with_assignee(&self, title: &str, body: Option<&str>, priority: i32, max_runtime_seconds: Option<i32>, assignee: Option<&str>) -> Result<KanbanTask, AgentError> {
+        KanbanDb::create_task_with_assignee(self, title, body, priority, max_runtime_seconds, assignee)
     }
 
-    pub fn edit_task(
-        &self,
-        task_id: &str,
-        title: Option<&str>,
-        body: Option<&str>,
-    ) -> Result<(), AgentError> {
-        if self.get_task(task_id)?.is_none() {
-            return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
-        }
-
-        if let Some(t) = title && t.trim().is_empty() {
-            return Err(AgentError::Validation("title cannot be empty".into()));
-        }
-
-        let now = now_secs();
-
-        match (title, body) {
-            (Some(t), Some(b)) => {
-                self.rt.block_on(async {
-                    self.db
-                        .query("UPDATE kanban_task SET title = $title, body = $body, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
-                        .bind(("title", t.trim().to_string()))
-                        .bind(("body", b.to_string()))
-                        .bind(("now", now))
-                        .bind(("task_id", task_id.to_string()))
-                        .await
-                        .map_err(|e| AgentError::Database(format!("kanban edit: {}", e)))
-                })?;
-            }
-            (Some(t), None) => {
-                self.rt.block_on(async {
-                    self.db
-                        .query("UPDATE kanban_task SET title = $title, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
-                        .bind(("title", t.trim().to_string()))
-                        .bind(("now", now))
-                        .bind(("task_id", task_id.to_string()))
-                        .await
-                        .map_err(|e| AgentError::Database(format!("kanban edit: {}", e)))
-                })?;
-            }
-            (None, Some(b)) => {
-                self.rt.block_on(async {
-                    self.db
-                        .query("UPDATE kanban_task SET body = $body, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
-                        .bind(("body", b.to_string()))
-                        .bind(("now", now))
-                        .bind(("task_id", task_id.to_string()))
-                        .await
-                        .map_err(|e| AgentError::Database(format!("kanban edit: {}", e)))
-                })?;
-            }
-            (None, None) => return Ok(()),
-        }
-        Ok(())
+    fn create_triage_task(&self, title: &str, body: Option<&str>, priority: i32) -> Result<KanbanTask, AgentError> {
+        KanbanDb::create_triage_task(self, title, body, priority)
     }
 
-    pub fn add_notify_sub(
-        &self,
-        task_id: &str,
-        platform: &str,
-        chat_id: &str,
-        thread_id: Option<&str>,
-        user_id: Option<&str>,
-    ) -> Result<(), AgentError> {
-        let now = now_secs();
-        let thread = thread_id.unwrap_or("");
-
-        self.rt.block_on(async {
-            self.db
-                .query("INSERT INTO kanban_notify_sub (task_id, platform, chat_id, thread_id, user_id, created_at, last_event_id) VALUES ($task_id, $platform, $chat_id, $thread_id, $user_id, $created_at, '') ON CONFLICT DO NOTHING")
-                .bind(("task_id", task_id.to_string()))
-                .bind(("platform", platform.to_string()))
-                .bind(("chat_id", chat_id.to_string()))
-                .bind(("thread_id", thread.to_string()))
-                .bind(("user_id", user_id.map(str::to_string)))
-                .bind(("created_at", now))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban notify sub: {}", e)))?;
-            Ok::<(), AgentError>(())
-        })
+    fn create_triage_task_with_assignee(&self, title: &str, body: Option<&str>, priority: i32, assignee: Option<&str>) -> Result<KanbanTask, AgentError> {
+        KanbanDb::create_triage_task_with_assignee(self, title, body, priority, assignee)
     }
 
-    pub fn list_notify_subs(&self) -> Result<Vec<KanbanNotifySub>, AgentError> {
-        self.rt.block_on(async {
-            let result: Vec<serde_json::Value> = self.db
-                .query("SELECT * FROM kanban_notify_sub")
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban notify list: {}", e)))?
-                .take(0)
-                .map_err(|e| AgentError::Database(format!("kanban notify list parse: {}", e)))?;
-
-            let mut out = Vec::new();
-            for v in result {
-                if let Ok(sub) = serde_json::from_value(v) {
-                    out.push(sub);
-                }
-            }
-            Ok(out)
-        })
+    fn specify_triage_task(&self, task_id: &str, title: &str, body: Option<&str>, assignee: Option<&str>, author: Option<&str>) -> Result<bool, AgentError> {
+        KanbanDb::specify_triage_task(self, task_id, title, body, assignee, author)
     }
 
-    pub fn claim_unseen_events_for_sub(
-        &self,
-        task_id: &str,
-        platform: &str,
-        chat_id: &str,
-        thread_id: Option<&str>,
-        kinds: &[&str],
-    ) -> Result<(i64, i64, Vec<KanbanEvent>), AgentError> {
-        let thread = thread_id.unwrap_or("");
-
-        let result = self.list_notify_subs()?;
-        let sub = result.iter().find(|s| {
-            s.task_id == task_id && s.platform == platform && s.chat_id == chat_id && s.thread_id == thread
-        });
-
-        if sub.is_none() {
-            return Ok((0, 0, Vec::new()));
-        }
-
-        let (_, all_events) = self.list_events_after(0, 500)?;
-        let task_events: Vec<KanbanEvent> = all_events
-            .into_iter()
-            .filter(|e| e.task_id == task_id && kinds.contains(&e.kind.as_str()))
-            .collect();
-
-        let new_cursor = task_events.last().map(|e| e.created_at).unwrap_or(0);
-
-        Ok((0, new_cursor, task_events))
+    fn apply_default_assignee(&self, task_id: &str, assignee: &str) -> Result<bool, AgentError> {
+        KanbanDb::apply_default_assignee(self, task_id, assignee)
     }
 
-    pub fn rewind_notify_cursor(
-        &self,
-        task_id: &str,
-        platform: &str,
-        chat_id: &str,
-        thread_id: Option<&str>,
-        _claimed_cursor: i64,
-        old_cursor: i64,
-    ) -> Result<bool, AgentError> {
-        let thread = thread_id.unwrap_or("");
-
-        let _ = old_cursor;
-        self.rt.block_on(async {
-            self.db
-                .query("UPDATE kanban_notify_sub SET last_event_id = '' WHERE task_id = $task_id AND platform = $platform AND chat_id = $chat_id AND thread_id = $thread_id")
-                .bind(("task_id", task_id.to_string()))
-                .bind(("platform", platform.to_string()))
-                .bind(("chat_id", chat_id.to_string()))
-                .bind(("thread_id", thread.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban notify rewind: {}", e)))?;
-            Ok(true)
-        })
+    fn decompose_triage_task(&self, task_id: &str, root_assignee: Option<&str>, children: &[KanbanDecomposeChild], author: Option<&str>) -> Result<Option<Vec<String>>, AgentError> {
+        KanbanDb::decompose_triage_task(self, task_id, root_assignee, children, author)
     }
 
-    pub fn remove_notify_subs_for_task(&self, task_id: &str) -> Result<usize, AgentError> {
-        self.rt.block_on(async {
-            let result: Vec<serde_json::Value> = self.db
-                .query("SELECT COUNT(*) as cnt FROM kanban_notify_sub WHERE task_id = $task_id")
-                .bind(("task_id", task_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban notify remove count: {}", e)))?
-                .take(0)
-                .map_err(|e| AgentError::Database(format!("kanban notify remove count parse: {}", e)))?;
+    fn get_task(&self, id: &str) -> Result<Option<KanbanTask>, AgentError> {
+        KanbanDb::get_task(self, id)
+    }
 
-            let count = result.first()
-                .and_then(|v| v.get("cnt"))
-                .and_then(|c| c.as_i64())
-                .map(|n| n as usize)
-                .unwrap_or(0);
+    fn list_tasks(&self, status: Option<KanbanStatus>, limit: usize) -> Result<Vec<KanbanTask>, AgentError> {
+        KanbanDb::list_tasks(self, status, limit)
+    }
 
-            self.db
-                .query("DELETE kanban_notify_sub WHERE task_id = $task_id")
-                .bind(("task_id", task_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban notify remove: {}", e)))?;
+    fn claim_task(&self, task_id: &str, worker_id: &str, ttl_secs: i64) -> Result<KanbanTask, AgentError> {
+        KanbanDb::claim_task(self, task_id, worker_id, ttl_secs)
+    }
 
-            Ok(count)
-        })
+    fn release_task(&self, task_id: &str, worker_id: Option<&str>) -> Result<KanbanTask, AgentError> {
+        KanbanDb::release_task(self, task_id, worker_id)
+    }
+
+    fn complete_task(&self, task_id: &str, worker_id: Option<&str>, result: Option<&str>) -> Result<KanbanTask, AgentError> {
+        KanbanDb::complete_task(self, task_id, worker_id, result)
+    }
+
+    fn heartbeat_task(&self, task_id: &str, worker_id: &str, ttl_secs: i64) -> Result<(), AgentError> {
+        KanbanDb::heartbeat_task(self, task_id, worker_id, ttl_secs)
+    }
+
+    fn record_task_failure(&self, task_id: &str, error: &str, failure_limit: u32) -> Result<bool, AgentError> {
+        KanbanDb::record_task_failure(self, task_id, error, failure_limit)
+    }
+
+    fn recompute_ready(&self, failure_limit: u32) -> Result<usize, AgentError> {
+        KanbanDb::recompute_ready(self, failure_limit)
+    }
+
+    fn list_task_runs(&self, task_id: &str, limit: usize) -> Result<Vec<KanbanRun>, AgentError> {
+        KanbanDb::list_task_runs(self, task_id, limit)
+    }
+
+    fn handle_worker_failure(&self, task_id: &str, worker_id: &str, error: &str, failure_limit: u32) -> Result<bool, AgentError> {
+        KanbanDb::handle_worker_failure(self, task_id, worker_id, error, failure_limit)
+    }
+
+    fn requeue_rate_limited(&self, task_id: &str, worker_id: &str, error: &str) -> Result<(), AgentError> {
+        KanbanDb::requeue_rate_limited(self, task_id, worker_id, error)
+    }
+
+    fn latest_ended_run(&self, task_id: &str) -> Result<Option<KanbanRun>, AgentError> {
+        KanbanDb::latest_ended_run(self, task_id)
+    }
+
+    fn set_scheduled_at(&self, task_id: &str, at: Option<i64>) -> Result<(), AgentError> {
+        KanbanDb::set_scheduled_at(self, task_id, at)
+    }
+
+    fn list_claimable_tasks(&self, limit: usize) -> Result<Vec<KanbanTask>, AgentError> {
+        KanbanDb::list_claimable_tasks(self, limit)
+    }
+
+    fn count_doing_tasks(&self) -> Result<usize, AgentError> {
+        KanbanDb::count_doing_tasks(self)
+    }
+
+    fn link_tasks(&self, parent_id: &str, child_id: &str) -> Result<(), AgentError> {
+        KanbanDb::link_tasks(self, parent_id, child_id)
+    }
+
+    fn parent_ids(&self, task_id: &str) -> Result<Vec<String>, AgentError> {
+        KanbanDb::parent_ids(self, task_id)
+    }
+
+    fn child_ids(&self, task_id: &str) -> Result<Vec<String>, AgentError> {
+        KanbanDb::child_ids(self, task_id)
+    }
+
+    fn list_events_after(&self, since_id: i64, limit: usize) -> Result<(i64, Vec<KanbanEvent>), AgentError> {
+        KanbanDb::list_events_after(self, since_id, limit)
+    }
+
+    fn default_claim_ttl_secs(&self) -> i64 {
+        KanbanDb::default_claim_ttl_secs(self)
     }
 }

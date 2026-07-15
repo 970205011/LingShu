@@ -6,22 +6,27 @@
 //! ## Organization
 //!
 //! IDS modules are organized by **business domain**, not by implementation technology.
-//! - `kanban.rs` - Kanban board subsystem contract
-//! - `session.rs` - Session management subsystem contract
+//! - `kanban.rs` - Kanban board subsystem contract (KanbanStore trait + data structures)
+//! - `session.rs` - Session management subsystem contract (SessionStore trait + data structures)
 //!
 //! Implementation details (like SurrealDB-specific code) live in `app/`.
 
 pub use self::kanban::{
-    KanbanComment, KanbanDb, KanbanDecomposeChild, KanbanEvent, KanbanNotifySub, KanbanRun,
-    KanbanStatus, KanbanTask, build_worker_context, ensure_board, get_current_board,
-    kanban_db_path_for_board, kanban_home, list_board_slugs, set_current_board,
+    DEFAULT_BOARD, DEFAULT_FAILURE_LIMIT, ensure_board, get_current_board,
+    kanban_db_path_for_board, kanban_home, KanbanComment, KanbanDecomposeChild, KanbanEvent,
+    KanbanNotifySub, KanbanRun, KanbanStatus, KanbanStore, KanbanTask, KANBAN_NOTIFY_TERMINAL_KINDS,
+    list_board_slugs, set_current_board,
 };
 pub use self::session::{
     DailyActivity, HandoffRecord, InsightsOverview, InsightsReport, ModelBreakdown,
-    ModelTransferRecord, PendingSessionHandoff, PlatformBreakdown, SearchResult, SessionDb,
+    ModelTransferRecord, PendingSessionHandoff, PlatformBreakdown, SearchResult,
     SessionExport, SessionHandoffStatus, SessionRecord, SessionRichSummary, SessionSearchHit,
-    SessionStats, SessionSummary, StoredGoalState, StoredSubGoal, ToolUsage,
+    SessionStats, SessionStore, SessionSummary, StoredGoalState, StoredSubGoal, ToolUsage,
 };
+
+pub use crate::app::kanban_worker::build_worker_context;
+pub use crate::app::session_surreal::SessionDb;
+pub use crate::app::kanban_surreal::KanbanDb;
 
 pub mod kanban;
 pub mod session;

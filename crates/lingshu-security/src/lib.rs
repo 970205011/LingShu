@@ -44,7 +44,31 @@
 pub mod ids;
 pub use ids::*;
 
-pub(crate) mod app;
+pub mod app;
+
+pub mod path_policy {
+    pub use crate::ids::path::PathPolicy;
+}
+
+pub mod path_jail {
+    pub use crate::ids::path::resolve_safe_path;
+}
+
+pub mod command_scan {
+    pub use crate::ids::command::CommandScanner;
+}
+
+pub mod url_validation {
+    pub use crate::ids::url::{validate_outbound_url, UrlValidationError};
+}
+
+pub mod url_safety {
+    pub use crate::ids::url::{build_ssrf_safe_client, build_ssrf_safe_client_with_proxy, is_safe_url};
+}
+
+pub mod proxy {
+    pub use crate::app::proxy::resolve_proxy_url;
+}
 
 pub fn validate_header_value(value: &str) -> Result<(), &'static str> {
     if value.contains('\r') || value.contains('\n') {

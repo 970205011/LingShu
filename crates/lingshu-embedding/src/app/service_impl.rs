@@ -1,26 +1,16 @@
-//! Embedding service with automatic fallback
+//! Embedding service implementation
 
 use std::sync::Arc;
 
 use tracing::{debug, warn};
 
-use crate::http::HttpEmbedding;
-use crate::{EmbeddingConfig, EmbeddingError, EmbeddingModel, EmbeddingResult};
-
-/// Embedding service with primary and fallback providers
-pub struct EmbeddingService {
-    /// Primary provider
-    primary: Option<Arc<dyn EmbeddingModel>>,
-
-    /// Fallback provider (optional, inherits model/dimension from primary)
-    fallback: Option<Arc<dyn EmbeddingModel>>,
-
-    /// Global enabled flag
-    enabled: bool,
-}
+use crate::app::http_embedding::HttpEmbedding;
+use crate::ids::config::EmbeddingConfig;
+use crate::ids::error::{EmbeddingError, EmbeddingResult};
+use crate::ids::model::EmbeddingModel;
+use crate::ids::service::EmbeddingService;
 
 impl EmbeddingService {
-    /// Create a new embedding service from configuration
     pub fn new(config: &EmbeddingConfig) -> EmbeddingResult<Self> {
         if !config.enabled {
             return Ok(Self {
@@ -30,7 +20,6 @@ impl EmbeddingService {
             });
         }
 
-        // Create primary provider
         let primary: Option<Arc<dyn EmbeddingModel>> = match HttpEmbedding::new(&config.primary) {
             Ok(embedding) => Some(Arc::new(embedding)),
             Err(e) => {
@@ -39,7 +28,6 @@ impl EmbeddingService {
             }
         };
 
-        // Create fallback provider (if configured)
         let fallback: Option<Arc<dyn EmbeddingModel>> = 
             if let Some(fallback_config) = config.build_fallback_provider_config() {
                 if config.has_fallback() {
@@ -57,7 +45,6 @@ impl EmbeddingService {
                 None
             };
 
-        // Validate that at least one provider exists
         if primary.is_none() && fallback.is_none() {
             return Err(EmbeddingError::NoProviders);
         }
@@ -69,9 +56,6 @@ impl EmbeddingService {
         })
     }
 
-    /// Embed texts with automatic fallback
-    ///
-    /// Priority: Primary → Fallback → Error
     pub async fn embed(&self, texts: &[String]) -> EmbeddingResult<Vec<Vec<f32>>> {
         if !self.enabled {
             return Err(EmbeddingError::Disabled);
@@ -81,7 +65,6 @@ impl EmbeddingService {
             return Ok(Vec::new());
         }
 
-        // Try primary first
         if let Some(primary) = &self.primary {
             debug!("Trying primary embedding for {} texts", texts.len());
 
@@ -96,7 +79,6 @@ impl EmbeddingService {
             }
         }
 
-        // Try fallback
         if let Some(fallback) = &self.fallback {
             debug!("Trying fallback embedding for {} texts", texts.len());
 
@@ -111,34 +93,26 @@ impl EmbeddingService {
             }
         }
 
-        // All providers failed
         Err(EmbeddingError::NoProviders)
     }
 
-    /// Check if embedding service is enabled
     pub fn is_enabled(&self) -> bool {
         self.enabled
     }
 
-    /// Get vector dimension
-    ///
-    /// Returns the dimension of the primary provider, or fallback if primary unavailable
     pub fn dimension(&self) -> Option<usize> {
         self.primary.as_ref().map(|p| p.dimension())
             .or_else(|| self.fallback.as_ref().map(|f| f.dimension()))
     }
 
-    /// Get primary model name
     pub fn primary_model_name(&self) -> Option<&str> {
         self.primary.as_ref().map(|p| p.model_name())
     }
 
-    /// Get fallback model name (same as primary, inherited)
     pub fn fallback_model_name(&self) -> Option<&str> {
         self.fallback.as_ref().map(|f| f.model_name())
     }
 
-    /// Check if primary provider is available
     pub async fn primary_available(&self) -> bool {
         if let Some(primary) = &self.primary {
             primary.is_available().await
@@ -147,7 +121,6 @@ impl EmbeddingService {
         }
     }
 
-    /// Check if fallback provider is available
     pub async fn fallback_available(&self) -> bool {
         if let Some(fallback) = &self.fallback {
             fallback.is_available().await

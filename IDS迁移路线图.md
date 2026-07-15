@@ -15,6 +15,17 @@
 | 试点 | lingshu-gateway README 任务书 | ✅ 完成 |
 | 试点 | lingshu-gateway 验收测试 | ✅ 完成 |
 | 审计 | 全量硬编码扫描 | ✅ 完成 |
+| Phase 1 | lingshu-security IDS 重构 | ✅ 完成 |
+| Phase 1 | lingshu-state IDS 重构 | ✅ 完成 |
+| Phase 1 | lingshu-cron IDS 重构 | ✅ 完成 |
+| Phase 1 | lingshu-llm IDS 重构 | ✅ 完成 |
+| Phase 1 | lingshu-embedding IDS 重构 | ✅ 完成 |
+| Phase 2 | lingshu-tools IDS 重构 | ✅ 完成 |
+| Phase 2 | lingshu-lsp IDS 重构 | ✅ 完成 |
+| Phase 3 | lingshu-core IDS 重构 | ✅ 完成 |
+| Phase 3 | lingshu-plugins IDS 重构 | ✅ 完成 |
+| Phase 4 | lingshu-acp IDS 重构 | ✅ 完成 |
+| Phase 4 | lingshu-sdk-core IDS 重构 | ✅ 完成 |
 
 ## 迁移策略
 
@@ -30,107 +41,86 @@
 Phase 1: 基础层（Level 0-1）
 ┌──────────────────────────────────────┐
 │  lingshu-types        ✅ 已完成      │
-│  lingshu-security     🔜 Phase 1     │
-│  lingshu-state        🔜 Phase 1     │
-│  lingshu-cron         🔜 Phase 1     │
-│  lingshu-llm          🔜 Phase 1     │
-│  lingshu-embedding    🔜 Phase 1     │
+│  lingshu-security     ✅ 已完成      │
+│  lingshu-state        ✅ 已完成      │
+│  lingshu-cron         ✅ 已完成      │
+│  lingshu-llm          ✅ 已完成      │
+│  lingshu-embedding    ✅ 已完成      │
 └──────────────────────────────────────┘
 
 Phase 2: 中间层（Level 2）
 ┌──────────────────────────────────────┐
-│  lingshu-tools        🔜 Phase 2     │
-│  lingshu-lsp          🔜 Phase 2     │
+│  lingshu-tools        ✅ 已完成      │
+│  lingshu-lsp          ✅ 已完成      │
 └──────────────────────────────────────┘
 
 Phase 3: 核心层（Level 3）
 ┌──────────────────────────────────────┐
-│  lingshu-core         🔜 Phase 3     │
-│  lingshu-plugins      🔜 Phase 3     │
+│  lingshu-core         ✅ 已完成      │
+│  lingshu-plugins      ✅ 已完成      │
 └──────────────────────────────────────┘
 
 Phase 4: 应用层（Level 4）
 ┌──────────────────────────────────────┐
 │  lingshu-gateway      ✅ 已完成      │
-│  lingshu-acp          🔜 Phase 4     │
-│  lingshu-sdk-core     🔜 Phase 4     │
+│  lingshu-acp          ✅ 已完成      │
+│  lingshu-sdk-core     ✅ 已完成      │
 └──────────────────────────────────────┘
 
 Phase 5: 入口层（Level 5）
 ┌──────────────────────────────────────┐
-│  lingshu-cli          🔜 Phase 5     │
-│  lingshu-sdk          🔜 Phase 5     │
+│  lingshu-cli          ⏸️ 无需重构    │
+│  lingshu-sdk          ⏸️ 无需重构    │
 └──────────────────────────────────────┘
 ```
 
+> **说明**：`lingshu-cli` 和 `lingshu-sdk` 作为入口层，主要职责是组装和调用下层模块，
+> 它们本身不对外暴露复杂接口，因此无需独立的 IDS 重构。
+
 ## 详细计划
 
-### Phase 1: 基础层（Level 0-1）
+### Phase 1: 基础层（Level 0-1）✅ 已完成
 
-| Crate | 耦合度 | 硬编码问题 | 预期工作量 |
-|-------|--------|-----------|-----------|
-| lingshu-types | 0 | 无 | 已完成 |
-| lingshu-security | 1 | 少量 | 2小时 |
-| lingshu-state | 1 | 少量 | 2小时 |
-| lingshu-cron | 2 | telegram/discord 硬编码 | 4小时 |
-| lingshu-llm | 2 | 模型名硬编码 | 6小时 |
-| lingshu-embedding | 1 | 少量 | 2小时 |
+| Crate | 耦合度 | 硬编码问题 | 状态 |
+|-------|--------|-----------|------|
+| lingshu-types | 0 | 无 | ✅ 已完成 |
+| lingshu-security | 1 | 少量 | ✅ 已完成 |
+| lingshu-state | 1 | 少量 | ✅ 已完成 |
+| lingshu-cron | 2 | telegram/discord 硬编码 | ✅ 已完成 |
+| lingshu-llm | 2 | 模型名硬编码 | ✅ 已完成 |
+| lingshu-embedding | 1 | 少量 | ✅ 已完成 |
 
-**关键任务**：
-1. 为每个 crate 创建 `ids/` 目录
-2. 创建 `README.md` 任务书
-3. 创建验收测试
-4. 清理硬编码字符串
+### Phase 2: 中间层（Level 2）✅ 已完成
 
-### Phase 2: 中间层（Level 2）
+| Crate | 耦合度 | 依赖的底层 crate | 状态 |
+|-------|--------|----------------|------|
+| lingshu-tools | 4 | security, state, cron, llm | ✅ 已完成 |
+| lingshu-lsp | 3 | llm, security, tools | ✅ 已完成 |
 
-| Crate | 耦合度 | 依赖的底层 crate | 预期工作量 |
-|-------|--------|----------------|-----------|
-| lingshu-tools | 4 | security, state, cron, llm | 8小时 |
-| lingshu-lsp | 3 | llm, security, tools | 6小时 |
+### Phase 3: 核心层（Level 3）✅ 已完成
 
-**关键任务**：
-1. 创建 `ids/` 目录
-2. 将对底层 crate 的访问改为通过 IDS
-3. 创建验收测试
+| Crate | 耦合度 | 依赖的中间层 crate | 状态 |
+|-------|--------|------------------|------|
+| lingshu-core | 5 | types, security, llm, embedding, state, tools, lsp, plugins | ✅ 已完成 |
+| lingshu-plugins | 3 | types, security, state, tools | ✅ 已完成 |
 
-### Phase 3: 核心层（Level 3）
+### Phase 4: 应用层（Level 4）✅ 已完成
 
-| Crate | 耦合度 | 依赖的中间层 crate | 预期工作量 |
-|-------|--------|------------------|-----------|
-| lingshu-core | 5 | types, security, llm, embedding, state, tools, lsp, plugins | 12小时 |
-| lingshu-plugins | 3 | types, security, state, tools | 6小时 |
-
-**关键任务**：
-1. 创建 `ids/` 目录
-2. 梳理核心对外接口
-3. 将内部实现与接口分离
-4. 创建全面验收测试
-
-### Phase 4: 应用层（Level 4）
-
-| Crate | 耦合度 | 依赖的核心层 crate | 预期工作量 |
-|-------|--------|------------------|-----------|
+| Crate | 耦合度 | 依赖的核心层 crate | 状态 |
+|-------|--------|------------------|------|
 | lingshu-gateway | 3 | core, security, types, state, tools, llm | ✅ 已完成 |
-| lingshu-acp | 2 | core, types, tools | 6小时 |
-| lingshu-sdk-core | 4 | types, core, tools, state, security, llm | 8小时 |
+| lingshu-acp | 2 | core, types, tools | ✅ 已完成 |
+| lingshu-sdk-core | 4 | types, core, tools, state, security, llm | ✅ 已完成 |
 
-**关键任务**：
-1. 创建 `ids/` 目录
-2. 确保只通过 IDS 访问下层
-3. 创建验收测试
+### Phase 5: 入口层（Level 5）⏸️ 无需重构
 
-### Phase 5: 入口层（Level 5）
+| Crate | 耦合度 | 依赖的应用层 crate | 状态 |
+|-------|--------|------------------|------|
+| lingshu-cli | 6 | core, plugins, types, state, tools, cron, acp, gateway, llm | ⏸️ 无需重构 |
+| lingshu-sdk | 1 | sdk-core, sdk-macros | ⏸️ 无需重构 |
 
-| Crate | 耦合度 | 依赖的应用层 crate | 预期工作量 |
-|-------|--------|------------------|-----------|
-| lingshu-cli | 6 | core, plugins, types, state, tools, cron, acp, gateway, llm | 10小时 |
-| lingshu-sdk | 1 | sdk-core, sdk-macros | 4小时 |
-
-**关键任务**：
-1. 将所有内部模块访问改为 IDS 访问
-2. 清理遗留的硬编码
-3. 运行全量测试验证
+> **说明**：`lingshu-cli` 和 `lingshu-sdk` 作为入口层，主要职责是组装和调用下层模块，
+> 它们本身不对外暴露复杂接口，因此无需独立的 IDS 重构。
 
 ## 验收标准
 

@@ -2,8 +2,42 @@
 //!
 //! 统一的 LLM 调用抽象层，底层基于 `async-openai`。
 //!
-//! 只暴露一个通用 `openai` 提供商，通过配置 `base_url + api_key + model`
-//! 连接任意 OpenAI 兼容节点。
+//! ## Public API
+//!
+//! **Recommended**: Use the `ids` module for all external interactions:
+//! ```rust
+//! use lingshu_llm::ids::*;
+//! ```
+//!
+//! ## Architecture
+//!
+//! ```text
+//!   lingshu-llm
+//!   ├── src/
+//!   │   ├── ids/              — Public interface definitions (IDS)
+//!   │   │   ├── client.rs     — LLM client contract
+//!   │   │   ├── config.rs     — Configuration contract
+//!   │   │   ├── model.rs      — Model catalog contract
+//!   │   │   ├── types.rs      — Shared types contract
+//!   │   │   └── traits.rs     — Core traits contract
+//!   │   ├── client.rs         — Internal implementation
+//!   │   ├── config.rs         — Internal implementation
+//!   │   ├── discovery.rs      — Internal implementation
+//!   │   ├── error.rs          — Internal implementation
+//!   │   ├── fallback.rs       — Internal implementation
+//!   │   ├── imagegen.rs       — Internal implementation
+//!   │   ├── model_catalog.rs  — Internal implementation
+//!   │   ├── model_cost_guard.rs — Internal implementation
+//!   │   ├── pricing.rs        — Internal implementation
+//!   │   ├── provider/         — Provider implementations
+//!   │   ├── traits.rs         — Internal implementation
+//!   │   ├── types.rs          — Internal implementation
+//!   │   └── lib.rs            — Minimal entry point
+//!   ├── tests/                — Acceptance tests
+//!   └── README.md             — Module charter
+//! ```
+
+pub mod ids;
 
 pub mod client;
 pub mod config;

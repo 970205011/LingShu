@@ -4,8 +4,23 @@
 //!
 //! ## Architecture
 //!
-//! - **Primary service**: Cloud API or local service (user configured)
-//! - **Fallback service**: Backup provider (inherits model/dimension from primary)
+//! ```text
+//!   lingshu-embedding
+//!   ├── src/
+//!   │   ├── ids/           — Public interface definitions (IDS)
+//!   │   │   ├── mod.rs     — IDS exports
+//!   │   │   ├── model.rs   — EmbeddingModel trait
+//!   │   │   ├── service.rs — EmbeddingService struct
+//!   │   │   ├── config.rs  — Configuration types
+//!   │   │   └── error.rs   — Error types
+//!   │   ├── app/           — Internal implementation
+//!   │   │   ├── mod.rs
+//!   │   │   ├── http_embedding.rs — HTTP provider implementation
+//!   │   │   └── service_impl.rs   — Service methods implementation
+//!   │   └── lib.rs         — Minimal entry point (pub use only)
+//!   ├── tests/             — Acceptance tests
+//!   └── README.md          — Module charter
+//! ```
 //!
 //! ## Configuration
 //!
@@ -21,31 +36,12 @@
 //!   fallback:
 //!     enabled: true
 //!     endpoint: "http://localhost:11434/api/embeddings"
-//!     api_key: null  # local doesn't need
+//!     api_key: null
 //! ```
 //!
-//! **Note**: Fallback inherits `model`, `dimension`, and `api_style` from primary
-//! to ensure vector consistency.
-//!
-//! ## Usage
-//!
-//! ```rust,ignore
-//! use lingshu_embedding::{EmbeddingService, EmbeddingConfig};
-//!
-//! let config = EmbeddingConfig::default();
-//! let service = EmbeddingService::new(&config)?;
-//!
-//! // Embed text
-//! let vectors = service.embed(&["hello world", "test text"]).await?;
-//! ```
+//! **Note**: Fallback inherits `model`, `dimension`, and `api_style` from primary.
 
-mod error;
-mod config;
-mod model;
-mod http;
-mod service;
+pub mod ids;
+pub mod app;
 
-pub use error::{EmbeddingError, EmbeddingResult};
-pub use config::{EmbeddingConfig, EmbeddingProviderConfig, FallbackConfig};
-pub use model::EmbeddingModel;
-pub use service::EmbeddingService;
+pub use ids::*;

@@ -2,11 +2,26 @@
 //!
 //! Agent core: conversation loop, prompt builder, context compression,
 //! model routing, @context reference expansion.
+//!
+//! ## Architecture
+//!
+//! ```text
+//!   lingshu-core
+//!   ├── src/
+//!   │   ├── ids/              — Public interface definitions (IDS)
+//!   │   ├── app/              — Internal implementation
+//!   │   └── lib.rs            — Minimal entry point
+//!   ├── tests/                — Acceptance tests
+//!   └── README.md             — Module charter
+//! ```
 
 #![deny(clippy::unwrap_used)]
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 
 use lingshu_lsp as _;
+
+pub mod ids;
+pub use ids::*;
 
 pub mod agent;
 pub mod auxiliary_model;

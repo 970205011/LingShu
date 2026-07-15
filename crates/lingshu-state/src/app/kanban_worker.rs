@@ -2,7 +2,8 @@
 //!
 //! Bounded markdown handoff injected into dispatched workers and `kanban_show`.
 
-use crate::{KanbanDb, KanbanRun};
+use crate::app::kanban_surreal::KanbanDb;
+use crate::ids::kanban::KanbanRun;
 use lingshu_types::AgentError;
 
 const MAX_PRIOR_ATTEMPTS: usize = 10;

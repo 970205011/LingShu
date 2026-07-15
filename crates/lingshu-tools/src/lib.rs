@@ -3,54 +3,71 @@
 //! Tool registry (`ToolHandler` trait), toolset composition, and all tool
 //! implementations. Uses `inventory` crate for compile-time registration.
 //!
+//! ## Architecture
+//!
 //! ```text
 //!   lingshu-tools
-//!     ├── registry.rs     — ToolHandler trait, ToolRegistry, ToolContext
-//!     ├── config_ref.rs   — AppConfigRef (lightweight config for tool context)
-//!     ├── toolsets.rs      — CORE_TOOLS, ACP_TOOLS, alias resolution
-//!     └── tools/           — individual tool implementations (Phase 2.2+)
+//!   ├── src/
+//!   │   ├── ids/           — Public interface definitions (IDS)
+//!   │   │   ├── registry.rs        — ToolHandler, ToolRegistry, ToolContext
+//!   │   │   ├── config_ref.rs      — AppConfigRef
+//!   │   │   ├── mutations.rs       — Mutation types
+//!   │   │   ├── lsp_gate.rs        — LSP gate interface
+//!   │   │   ├── process_table.rs   — Process management
+//!   │   │   ├── artifact_spill.rs  — Artifact spill interface
+//!   │   │   ├── toolsets.rs        — Toolset composition
+//!   │   │   ├── tool_call_pipeline.rs
+//!   │   │   ├── tool_argument_pipeline.rs
+//!   │   │   └── tool_name_repair.rs
+//!   │   ├── app/           — Internal implementation
+//!   │   └── lib.rs         — Minimal entry point (pub use only)
+//!   ├── tests/             — Acceptance tests
+//!   └── README.md          — Module charter
 //! ```
 
 #![deny(clippy::unwrap_used)]
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 #![allow(clippy::result_large_err)]
 
-pub mod approval_runtime;
-pub mod artifact_spill;
+pub mod ids;
+pub mod app;
+
+mod approval_runtime;
+mod artifact_spill;
 mod command_interaction;
-pub mod config_ref;
-pub mod delegation_state;
-pub mod edit_contract;
-pub mod execution_fs;
-pub mod execution_tmp;
-pub mod fuzzy_match;
+mod config_ref;
+mod delegation_state;
+mod edit_contract;
+mod execution_fs;
+mod execution_tmp;
+mod fuzzy_match;
 mod local_pty;
-pub mod kanban_gating;
-pub mod lsp_gate;
+mod kanban_gating;
+mod lsp_gate;
 #[cfg(target_os = "macos")]
-pub mod macos_permissions;
+mod macos_permissions;
 #[cfg(not(target_os = "macos"))]
 #[path = "macos_permissions_stub.rs"]
-pub mod macos_permissions;
-pub mod mutations;
-pub mod mutation_turn_policy;
-pub mod path_utils;
-pub mod process_table;
-pub mod provider_factory;
-pub mod read_tracker;
-pub mod recovery_catalog;
-pub mod registry;
+mod macos_permissions;
+mod mutations;
+mod mutation_turn_policy;
+mod path_utils;
+mod process_table;
+mod provider_factory;
+mod read_tracker;
+mod recovery_catalog;
+mod registry;
 mod shell_syntax;
-pub mod skills;
-pub mod smart_approval;
-pub mod subagent_ids;
-pub mod tool_call_pipeline;
-pub mod tool_argument_pipeline;
-pub mod tool_name_repair;
-pub mod tool_progress_tail;
-pub mod tools;
-pub mod toolsets;
-pub mod vision_models;
+mod skills;
+mod smart_approval;
+mod subagent_ids;
+mod tool_call_pipeline;
+mod tool_argument_pipeline;
+mod tool_name_repair;
+mod tool_progress_tail;
+mod tools;
+mod toolsets;
+mod vision_models;
 
 /// Truncate `s` to at most `max_bytes` bytes, always stopping at a valid UTF-8
 /// char boundary so that multi-byte / emoji characters are never split.
@@ -66,37 +83,9 @@ pub(crate) fn safe_truncate(s: &str, max_bytes: usize) -> &str {
     &s[..boundary]
 }
 
-pub use artifact_spill::{
-    SpillConfig, SpillOutcome, SpillSequence, SpillWritten, WEB_EXTRACT_INLINE_BYTES,
-    WEB_SEARCH_INLINE_BYTES,
-};
-pub use config_ref::AppConfigRef;
+pub use ids::*;
 pub use execution_fs::{ExecutionFilesystemView, describe_execution_filesystem};
-pub use lsp_gate::{
-    LspEditContext, LspGate, LspWriteHook, ToolDiagnostic, attach_post_write_diagnostics,
-};
-pub use mutations::{
-    MutationKind, MutationRecord, MutationTurnState, extract_file_mutation_targets,
-    file_mutation_result_landed, render_failure_footer, render_success_footer,
-    render_success_footer_width,
-};
-pub use process_table::ProcessTable;
 pub use provider_factory::{create_copilot_provider_for_model, create_provider_for_model};
-pub use registry::{
-    SubAgentResult, SubAgentRunner, ToolContext, ToolHandler, ToolProgressUpdate, ToolRegistry,
-    to_llm_definitions,
-};
-pub use tool_argument_pipeline::{
-    canonical_tool_args_json, parse_tool_arguments_json, prepare_parsed_tool_arguments,
-    repair_stream_tool_arguments, repair_tool_arguments,
-};
-pub use tool_call_pipeline::{
-    PreparedToolCall, MAX_INVALID_TOOL_RETRIES, classify_unknown_tool_batch,
-    is_tool_registered, normalize_incoming_tool_call, prepare_tool_call,
-    repair_tool_call_arguments_for_api, sanitize_assistant_tool_calls_for_api,
-    unknown_tool_error_response, unknown_tool_names,
-};
-pub use tool_name_repair::{ResolvedToolName, fuzzy_match_tool_name, repair_tool_name, resolve_tool_call_name};
 pub use smart_approval::handle_approvals_slash;
 pub use lingshu_security::approval::ApprovalMode;
 pub use tools::checkpoint::{
@@ -132,10 +121,6 @@ pub use tools::web::{
     search_override_warning, search_section_override_from_path, summarize_web_search_backend,
     web_command_overlay, web_command_usage, web_menu_status_hint, web_provider_picker_rows,
     web_search_is_available, web_search_result_note, web_status_one_liner,
-};
-pub use toolsets::{
-    ACP_TOOLS, CORE_TOOLS, LSP_TOOLS, MCP_EXTENDED_TOOLS, MOA_TOOLS, acp_tools,
-    resolve_active_toolsets, resolve_alias,
 };
 
 #[cfg(test)]

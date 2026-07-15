@@ -16,19 +16,24 @@
 //!   lingshu-state
 //!   ├── src/
 //!   │   ├── ids/           — Public interface definitions (IDS)
-//!   │   │   ├── kanban.rs  — Kanban board management
-//!   │   │   ├── session.rs — Session database
-//!   │   │   └── surreal.rs — SurrealDB backend
+//!   │   │   ├── kanban.rs  — KanbanStore trait + data structures
+//!   │   │   └── session.rs — SessionStore trait + data structures
 //!   │   ├── app/           — Internal implementation
-//!   │   │   ├── session_db_surreal.rs
-//!   │   │   ├── surreal_backend.rs
-//!   │   │   ├── kanban_db_surreal.rs
-//!   │   │   ├── kanban_board.rs
-//!   │   │   └── kanban_worker_context.rs
-//!   │   └── lib.rs         — Minimal entry point
+//!   │   │   ├── kanban_surreal.rs — KanbanStore impl for SurrealDB
+//!   │   │   ├── session_surreal.rs — SessionStore impl for SurrealDB
+//!   │   │   ├── kanban_core.rs     — Kanban core logic
+//!   │   │   ├── kanban_worker.rs   — Kanban worker context
+//!   │   │   └── surreal_backend.rs — SurrealDB lifecycle management
+//!   │   └── lib.rs         — Minimal entry point (pub use only)
 //!   ├── tests/             — Acceptance tests
 //!   └── README.md          — Module charter
 //! ```
+//!
+//! ## Design Principles
+//!
+//! - **IDS layer**: Pure business contracts (trait + data structures), no tech-specific names
+//! - **app layer**: Implementation details, isolated from external consumers
+//! - **Trait-based**: External modules depend on traits, not concrete implementations
 
 #![deny(clippy::unwrap_used)]
 #![cfg_attr(test, allow(clippy::unwrap_used))]
