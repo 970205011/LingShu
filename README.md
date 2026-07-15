@@ -4,32 +4,9 @@
 
 [![License](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.95%2B-orange.svg)](https://www.rust-lang.org/)
-[![CI](https://github.com/970205011/LingShu/actions/workflows/ci.yml/badge.svg)](https://github.com/970205011/LingShu/actions/workflows/ci.yml)
-
 [![Changelog](https://img.shields.io/badge/Changelog-CHANGELOG.md-blue.svg)](CHANGELOG.md)
 
-Lingshu 是一个**超级代理** — 一个用 Rust 打造的个人助手和编码代理。它承载着 **Nous Hermes Agent** 的灵魂（自主推理、持久化记忆、用户优先对齐）和 **OpenClaw** 的始终在线存在感（17 个消息网关、智能家居集成），打包为一个精简的原生发布二进制文件，在当前 macOS arm64 构建上约 **49 MB**，零 Python 或 Node.js 运行时依赖。可在 Linux、macOS 和 Android（Termux）上运行。
-
-> **最新版本：v0.10.0** — Hermes 兼容的**终端用户体验**：带有工具进度尾部的实时活动架、`/agents` 委派仪表板（kill · replay · Gantt · spawn pause）、队列消息编辑器、`/model` 即时热交换，以及模块化 TUI 覆盖层堆栈。加上 Ralph 循环目标、LSP 诊断、原生网络搜索、OpenAI 代理和订阅 OAuth。
-
-
-## 架构
-
-![Architecture](./assets/lingshu-archi.jpg)
-
-
-
-| 指标 | Lingshu 灵枢🧠 | 
-|------|-------------|
-| 二进制 | ~49 MB 精简发布构建 |
-| 运行时引导 | 无 | Python + uv |
-| 内存 | 工作负载相关的原生进程 |
-| LLM 提供商 | 16 个内置 |
-| 消息平台 | 17 个网关 |
-| 测试 | 1629 个通过（Rust） |
-
-![Lingshu — The Clash of the Crustaceans](assets/lingshu-hero.jpeg)
-
+Lingshu 是一个**超级代理** — 一个用 Rust 打造的个人助手和编码代理。它基于 **EdgeCrab** 衍生(edgecrab 是基于 **Nous Hermes Agent** 的一个rust实现)，承袭了其功能，对架构进行了大幅度的优化，并删除了海外平台以缩小项目体积和方便部署，于此同时添加了一些新的功能，零 Python 或 Node.js 运行时依赖。可在 Linux、macOS 和 Android（Termux）上运行。
 ---
 
 ## 目录
@@ -81,13 +58,11 @@ Lingshu 是一个**超级代理** — 一个用 Rust 打造的个人助手和编
   - [所有 CLI 命令](#所有-cli-命令)
   - [所有斜杠命令](#所有斜杠命令)
   - [安全模型](#安全模型)
-  - [架构](#架构-1)
   - [配置](#配置)
   - [SDKs](#sdks-one-lingshu-experience)
     - [Python SDK（`lingshu`）](#python-sdk-lingshu)
     - [Node.js SDK（`lingshu`）](#nodejs-sdk-lingshu)
   - [Docker](#docker)
-  - [从 hermes-agent 迁移](#从-hermes-agent-迁移)
   - [测试](#测试)
   - [项目结构](#项目结构)
   - [要求与构建](#要求与构建)
@@ -855,25 +830,7 @@ TTS 提供商：OpenAI TTS、edge-tts（离线）。
 
 ## 16 个 LLM 提供商
 
-Lingshu 内置 16 个 LLM 提供商（14 个云端，2 个本地）。编译了 200+ 个模型，用户可通过 `~/.lingshu/models.yaml` 覆盖。
-
-| 提供商 | 环境变量 | 著名模型 |
-|--------|----------|----------|
-| `copilot` | `GITHUB_TOKEN` 或 VS Code 认证缓存 | `copilot/auto`、GPT-5 mini、GPT-4.1 — 由 GitHub Copilot 路由 |
-| `openai` | `OPENAI_API_KEY` | GPT-4.1、GPT-5、o3、o4-mini |
-| `anthropic` | `ANTHROPIC_API_KEY` | Claude Opus 4.6、Sonnet 4.6、Haiku 4.5 |
-| `google` | `GOOGLE_API_KEY` | Gemini 2.5 Pro、Gemini 2.5 Flash |
-| `vertexai` | `GOOGLE_APPLICATION_CREDENTIALS` | 通过 Google Cloud 的 Gemini |
-| `nvidia` | `NVIDIA_API_KEY` | NVIDIA NIM（Nemotron、Llama、DeepSeek 系列） |
-| `xai` | `XAI_API_KEY` | Grok 3、Grok 4 |
-| `deepseek` | `DEEPSEEK_API_KEY` | DeepSeek V3、DeepSeek R1 |
-| `mistral` | `MISTRAL_API_KEY` | Mistral Large、Mistral Small |
-| `groq` | `GROQ_API_KEY` | Llama 3.3 70B、Gemma2 9B（极快推理） |
-| `huggingface` | `HUGGING_FACE_HUB_TOKEN` | 任何 HF Inference API 模型 |
-| `zai` | `ZAI_API_KEY` | Z.AI / GLM 系列 |
-| `openrouter` | `OPENROUTER_API_KEY` | 600+ 模型通过一个端点 |
-| `ollama` | *(无)* | 任何模型 — `ollama serve` 在端口 11434 |
-| `lmstudio` | *(无)* | 任何模型 — LM Studio 在端口 1234 |
+Lingshu 通过配置自定义openai兼容格式的LLM模型。
 
 **随时切换提供商：**
 ```bash
