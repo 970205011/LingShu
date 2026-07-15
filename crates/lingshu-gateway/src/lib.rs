@@ -2,16 +2,38 @@
 //!
 //! Multi-platform messaging gateway (Feishu, WeCom, Weixin, DingTalk, etc.).
 //!
+//! ## Public API
+//!
+//! **Recommended**: Use the `ids` module for all external interactions:
+//! ```rust
+//! use lingshu_gateway::ids::*;
+//! ```
+//!
+//! ## Architecture
+//!
 //! ```text
 //!   lingshu-gateway
-//!     ├── adapters/          — Platform adapters (feishu, wecom, weixin, etc.)
-//!     ├── platform.rs        — PlatformAdapter trait, IncomingMessage, OutgoingMessage
-//!     ├── session.rs         — SessionManager with DashMap, session lifecycle
-//!     ├── delivery.rs        — DeliveryRouter, message splitting
-//!     ├── hooks.rs           — GatewayHook trait, HookRegistry, event matching
-//!     ├── config.rs          — GatewayConfig (serde YAML)
-//!     └── run.rs             — Gateway runner, axum HTTP server, dispatch loop
+//!     ├── ids/                — Public interface definitions (IDS)
+//!     │   ├── config.rs       — GatewayConfig
+//!     │   ├── messages.rs     — IncomingMessage, OutgoingMessage
+//!     │   ├── platform.rs     — PlatformAdapter, PlatformRegistry
+//!     │   └── run.rs          — Gateway runner
+//!     ├── adapters/           — Platform adapters (internal)
+//!     │   ├── descriptors.rs  — Platform descriptors (registered at startup)
+//!     │   └── ...             — Individual platform implementations
+//!     └── internal/           — Core runtime (internal)
+//!         ├── session.rs      — SessionManager
+//!         ├── delivery.rs     — DeliveryRouter
+//!         ├── hooks.rs        — HookRegistry
+//!         └── run.rs          — Gateway runner
 //! ```
+//!
+//! ## Adding a New Platform
+//!
+//! 1. Define descriptor in `adapters/descriptors.rs`
+//! 2. Register in `register_all_descriptors()`
+//! 3. Implement `PlatformAdapter` trait in a new adapter file
+//! 4. Export from lib.rs (legacy) or keep internal
 
 #![deny(clippy::unwrap_used)]
 #![cfg_attr(
@@ -23,8 +45,11 @@
     )
 )]
 
+pub mod ids;
+pub use ids::*;
+
+pub use adapters::descriptors::register_all_descriptors;
 pub mod adapters;
-pub use adapters::descriptors::{register_all_descriptors, FEISHU_DESCRIPTOR, WECOM_DESCRIPTOR, WEIXIN_DESCRIPTOR, DINGTALK_DESCRIPTOR, EMAIL_DESCRIPTOR, HOMEASSISTANT_DESCRIPTOR, WEBHOOK_DESCRIPTOR, API_SERVER_DESCRIPTOR};
 pub mod attachment_cache;
 pub mod auth;
 pub mod channel_directory;
