@@ -17,8 +17,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::schedule::{Schedule, compute_next_run, schedule_display};
-use crate::time::{lingshu_home_dir, to_user_timezone};
+use crate::app::schedule::{Schedule, compute_next_run, schedule_display};
+use crate::app::time::{lingshu_home_dir, to_user_timezone};
 
 // ─── Delivery target ─────────────────────────────────────────────────
 

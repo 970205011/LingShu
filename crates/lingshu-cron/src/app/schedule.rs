@@ -20,7 +20,7 @@ use chrono::{DateTime, Duration, NaiveDate, NaiveDateTime, Utc};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 
-use crate::time::{naive_local_to_utc, now_in_user_timezone, to_user_timezone};
+use crate::app::time::{naive_local_to_utc, now_in_user_timezone, to_user_timezone};
 
 // ─── Types ────────────────────────────────────────────────────────────
 
