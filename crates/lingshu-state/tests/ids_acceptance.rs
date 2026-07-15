@@ -26,8 +26,3 @@ fn kanban_types_are_accessible() {
     let _comment: KanbanComment;
     let _run: KanbanRun;
 }
-
-#[test]
-fn surreal_functions_are_accessible() {
-    let _ = surreal_status();
-}

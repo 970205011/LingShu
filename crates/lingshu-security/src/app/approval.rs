@@ -23,8 +23,8 @@ use std::sync::RwLock;
 
 use serde::{Deserialize, Serialize};
 
-use crate::command_scan::{CommandScanner, ScanResult};
-use crate::normalize::normalize_command;
+use crate::app::command_scan::{CommandScanner, ScanResult};
+use crate::app::normalize::normalize_command;
 
 /// Decision from the approval flow.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -240,9 +240,9 @@ fn scan_signature_key(scan: &ScanResult) -> Option<String> {
 }
 
 /// Helper to get a human-readable label for DangerCategory.
-impl crate::command_scan::MatchedPattern {
+impl crate::app::command_scan::MatchedPattern {
     pub fn category_label(&self) -> &'static str {
-        use crate::command_scan::DangerCategory;
+        use crate::app::command_scan::DangerCategory;
         match self.category {
             DangerCategory::DestructiveFileOps => "destructive-file-ops",
             DangerCategory::PermissionEscalation => "permission-escalation",

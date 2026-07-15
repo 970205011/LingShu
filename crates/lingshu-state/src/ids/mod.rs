@@ -2,6 +2,14 @@
 //!
 //! This module defines the **public interface** for the lingshu-state crate.
 //! All external consumers should only use types and functions exported from here.
+//!
+//! ## Organization
+//!
+//! IDS modules are organized by **business domain**, not by implementation technology.
+//! - `kanban.rs` - Kanban board subsystem contract
+//! - `session.rs` - Session management subsystem contract
+//!
+//! Implementation details (like SurrealDB-specific code) live in `app/`.
 
 pub use self::kanban::{
     KanbanComment, KanbanDb, KanbanDecomposeChild, KanbanEvent, KanbanNotifySub, KanbanRun,
@@ -14,10 +22,6 @@ pub use self::session::{
     SessionExport, SessionHandoffStatus, SessionRecord, SessionRichSummary, SessionSearchHit,
     SessionStats, SessionSummary, StoredGoalState, StoredSubGoal, ToolUsage,
 };
-pub use self::surreal::{
-    ensure_surreal_available, ensure_surreal_running, surreal_status, surreal_stop,
-};
 
 pub mod kanban;
 pub mod session;
-pub mod surreal;

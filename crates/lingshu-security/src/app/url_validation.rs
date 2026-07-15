@@ -4,8 +4,8 @@
 
 use thiserror::Error;
 
-use crate::url_safety;
-use crate::website_policy;
+use crate::app::url_safety;
+use crate::app::website_policy;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum UrlValidationError {
@@ -49,7 +49,7 @@ pub fn validate_outbound_url(url: &str) -> Result<(), UrlValidationError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::website_policy::invalidate_cache;
+    use crate::app::website_policy::invalidate_cache;
     use tempfile::TempDir;
 
     #[test]

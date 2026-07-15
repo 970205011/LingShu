@@ -12,7 +12,7 @@
 use aho_corasick::AhoCorasick;
 use regex::Regex;
 
-use crate::normalize::normalize_command;
+use crate::app::normalize::normalize_command;
 
 /// Categories of dangerous commands detected by the scanner.
 #[derive(Debug, Clone, PartialEq, Eq)]

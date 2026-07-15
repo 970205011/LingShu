@@ -113,7 +113,7 @@ pub fn build_ssrf_safe_client_with_proxy(
     let resolved_proxy = match proxy_url {
         Some(url) if !url.is_empty() => Some(url.to_string()),
         Some(_) => None, // empty string = force no proxy
-        None => crate::proxy::resolve_proxy_url(None),
+        None => crate::app::proxy::resolve_proxy_url(None),
     };
 
     let builder = reqwest::Client::builder()
@@ -133,7 +133,7 @@ pub fn build_ssrf_safe_client_with_proxy(
         }))
         .timeout(timeout);
 
-    let builder = crate::proxy::apply_proxy_to_builder(builder, resolved_proxy.as_deref());
+    let builder = crate::app::proxy::apply_proxy_to_builder(builder, resolved_proxy.as_deref());
 
     builder
         .build()
