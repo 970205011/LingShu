@@ -132,7 +132,7 @@ use lingshu_core::{
     discovery_provider_statuses, live_discovery_availability, live_discovery_providers,
     merge_grouped_catalog_with_dynamic, normalize_discovery_provider,
 };
-use lingshu_tools::registry::{ToolHandler, ToolInventoryEntry};
+use lingshu_tools::{ToolHandler, ToolInventoryEntry};
 use lingshu_tools::tools::transcribe::TranscribeAudioTool;
 use lingshu_tools::tools::tts::{TextToSpeechTool, sanitize_text_for_tts};
 use lingshu_tools::{AppConfigRef, ToolContext};
@@ -1689,7 +1689,7 @@ fn toolset_entries_referencing(target_toolset: &str, entries: &[String]) -> Vec<
             if entry.as_str() == target_toolset {
                 return true;
             }
-            lingshu_tools::toolsets::resolve_alias(entry)
+            lingshu_tools::resolve_alias(entry)
                 .is_some_and(|expanded| expanded.contains(&target_toolset))
         })
         .cloned()
@@ -10752,7 +10752,7 @@ impl App {
             let total_tools = tools.len();
             let selected_tools = tools.iter().filter(|tool| tool.policy_enabled).count();
             let exposed_tools = tools.iter().filter(|tool| tool.exposed()).count();
-            let toolset_enabled = lingshu_tools::toolsets::toolset_enabled(
+            let toolset_enabled = lingshu_tools::toolset_enabled(
                 Some(&enabled_toolsets),
                 Some(&disabled_toolsets),
                 &toolset,
@@ -10785,7 +10785,7 @@ impl App {
                     ToolPolicySource::ExplicitDisable
                 } else if toolset_enabled
                     && !enabled_toolsets.is_empty()
-                    && !lingshu_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
+                    && !lingshu_tools::contains_all_sentinel(&enabled_toolsets)
                 {
                     ToolPolicySource::ExplicitEnable
                 } else {
@@ -10938,7 +10938,7 @@ impl App {
 
         match entry.kind {
             ToolManagerItemKind::Toolset => {
-                let is_enabled = lingshu_tools::toolsets::toolset_enabled(
+                let is_enabled = lingshu_tools::toolset_enabled(
                     Some(&enabled_toolsets),
                     Some(&disabled_toolsets),
                     &entry.toolset,
@@ -10950,7 +10950,7 @@ impl App {
                         (!enabled_toolsets.is_empty()).then_some(enabled_toolsets);
                     let mut disabled_option =
                         (!disabled_toolsets.is_empty()).then_some(disabled_toolsets);
-                    lingshu_tools::toolsets::ensure_literal_toolset_enabled(
+                    lingshu_tools::ensure_literal_toolset_enabled(
                         &mut enabled_option,
                         &mut disabled_option,
                         &entry.toolset,
@@ -10962,7 +10962,7 @@ impl App {
                 normalize_tool_policy_list(&mut disabled_toolsets);
             }
             ToolManagerItemKind::Tool => {
-                let is_enabled = lingshu_tools::toolsets::tool_enabled(
+                let is_enabled = lingshu_tools::tool_enabled(
                     Some(&enabled_toolsets),
                     Some(&disabled_toolsets),
                     Some(&enabled_tools),
@@ -11291,7 +11291,7 @@ impl App {
         let (enabled_toolsets, disabled_toolsets) = self.current_toolset_filters();
         MoaAvailability {
             feature_enabled: moa.enabled,
-            toolset_enabled: lingshu_tools::toolsets::toolset_enabled(
+            toolset_enabled: lingshu_tools::toolset_enabled(
                 Some(&enabled_toolsets),
                 Some(&disabled_toolsets),
                 "moa",
@@ -11309,12 +11309,12 @@ impl App {
             ));
         }
 
-        if !lingshu_tools::toolsets::toolset_enabled(
+        if !lingshu_tools::toolset_enabled(
             Some(&enabled_toolsets),
             Some(&disabled_toolsets),
             "moa",
         ) && !enabled_toolsets.is_empty()
-            && !lingshu_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
+            && !lingshu_tools::contains_all_sentinel(&enabled_toolsets)
         {
             return Some(
                 "`tools.enabled_toolsets` still excludes `moa`. Add the literal `moa` entry or use an alias that expands to it."
@@ -11329,12 +11329,12 @@ impl App {
         &mut self,
         moa: lingshu_core::config::MoaConfig,
         ensure_toolset_reachable: bool,
-    ) -> Result<lingshu_tools::toolsets::ToolsetEnableSync, String> {
+    ) -> Result<lingshu_tools::ToolsetEnableSync, String> {
         let moa = moa.sanitized();
         let sync = if ensure_toolset_reachable && moa.enabled {
             self.ensure_moa_toolset_is_reachable()?
         } else {
-            lingshu_tools::toolsets::ToolsetEnableSync::default()
+            lingshu_tools::ToolsetEnableSync::default()
         };
 
         if let Some(agent) = self.agent.as_ref() {
@@ -11352,7 +11352,7 @@ impl App {
     fn emit_moa_enabled_feedback(
         &mut self,
         base_message: String,
-        sync: lingshu_tools::toolsets::ToolsetEnableSync,
+        sync: lingshu_tools::ToolsetEnableSync,
     ) {
         let availability = self.current_moa_availability();
         if availability.effective() {
@@ -11386,7 +11386,7 @@ impl App {
 
     fn ensure_moa_toolset_is_reachable(
         &mut self,
-    ) -> Result<lingshu_tools::toolsets::ToolsetEnableSync, String> {
+    ) -> Result<lingshu_tools::ToolsetEnableSync, String> {
         let (enabled_toolsets, disabled_toolsets) = self.current_toolset_filters();
         let mut enabled_option = if enabled_toolsets.is_empty() {
             None
@@ -11398,7 +11398,7 @@ impl App {
         } else {
             Some(disabled_toolsets)
         };
-        let sync = lingshu_tools::toolsets::ensure_literal_toolset_enabled(
+        let sync = lingshu_tools::ensure_literal_toolset_enabled(
             &mut enabled_option,
             &mut disabled_option,
             "moa",
@@ -14341,7 +14341,7 @@ impl App {
             let provider = agent.provider_handle().await;
             let child = match lingshu_core::AgentBuilder::new(&agent.session_snapshot().await.model)
                 .provider(provider)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .platform(lingshu_types::Platform::Cli)
                 .streaming(false)
                 .quiet_mode(true)
@@ -19376,7 +19376,7 @@ mod tests {
         Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         )
@@ -19388,7 +19388,7 @@ mod tests {
         Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .state_db(db)
                 .build()
                 .expect("build agent"),
@@ -20020,7 +20020,7 @@ description = "Demo plugin tool"
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         );
@@ -20133,7 +20133,7 @@ description = "Demo plugin tool"
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         );

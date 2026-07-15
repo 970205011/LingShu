@@ -47,7 +47,7 @@ pub use ids::*;
 pub mod app;
 
 pub mod path_policy {
-    pub use crate::ids::path::PathPolicy;
+    pub use crate::ids::path::{PathPolicy, PathPolicyError};
 }
 
 pub mod path_jail {

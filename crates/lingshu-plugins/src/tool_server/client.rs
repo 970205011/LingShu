@@ -11,7 +11,7 @@ use tokio::sync::Mutex;
 use crate::error::PluginError;
 use crate::host_api::{handle_host_request, is_host_method};
 use crate::manifest::{PluginCapabilities, PluginExecConfig, PluginRestartPolicy};
-use lingshu_tools::registry::ToolContext;
+use lingshu_tools::ToolContext;
 
 struct ProcessState {
     child: Child,

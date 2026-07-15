@@ -33,41 +33,41 @@ pub mod ids;
 pub mod app;
 
 mod approval_runtime;
-mod artifact_spill;
+pub mod artifact_spill;
 mod command_interaction;
-mod config_ref;
+pub mod config_ref;
 mod delegation_state;
-mod edit_contract;
-mod execution_fs;
+pub mod edit_contract;
+pub mod execution_fs;
 mod execution_tmp;
 mod fuzzy_match;
 mod local_pty;
 mod kanban_gating;
-mod lsp_gate;
+pub mod lsp_gate;
 #[cfg(target_os = "macos")]
 mod macos_permissions;
 #[cfg(not(target_os = "macos"))]
 #[path = "macos_permissions_stub.rs"]
 mod macos_permissions;
-mod mutations;
-mod mutation_turn_policy;
-mod path_utils;
-mod process_table;
-mod provider_factory;
-mod read_tracker;
-mod recovery_catalog;
-mod registry;
+pub mod mutations;
+pub mod mutation_turn_policy;
+pub mod path_utils;
+pub mod process_table;
+pub mod provider_factory;
+pub mod read_tracker;
+pub mod recovery_catalog;
+pub mod registry;
 mod shell_syntax;
 mod skills;
 mod smart_approval;
 mod subagent_ids;
-mod tool_call_pipeline;
-mod tool_argument_pipeline;
-mod tool_name_repair;
-mod tool_progress_tail;
-mod tools;
-mod toolsets;
-mod vision_models;
+pub mod tool_call_pipeline;
+pub mod tool_argument_pipeline;
+pub mod tool_name_repair;
+pub mod tool_progress_tail;
+pub mod tools;
+pub mod toolsets;
+pub mod vision_models;
 
 /// Truncate `s` to at most `max_bytes` bytes, always stopping at a valid UTF-8
 /// char boundary so that multi-byte / emoji characters are never split.
@@ -122,6 +122,17 @@ pub use tools::web::{
     web_command_overlay, web_command_usage, web_menu_status_hint, web_provider_picker_rows,
     web_search_is_available, web_search_result_note, web_status_one_liner,
 };
+
+pub use ids::registry::*;
+pub use ids::config_ref::*;
+pub use ids::mutations::*;
+pub use ids::lsp_gate::*;
+pub use ids::process_table::*;
+pub use ids::artifact_spill::*;
+pub use ids::toolsets::*;
+pub use ids::tool_call_pipeline::*;
+pub use ids::tool_argument_pipeline::*;
+pub use ids::tool_name_repair::*;
 
 #[cfg(test)]
 pub(crate) mod test_support {

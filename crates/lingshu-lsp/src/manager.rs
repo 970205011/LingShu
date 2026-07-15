@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use dashmap::DashMap;
-use lingshu_tools::registry::ToolContext;
+use lingshu_tools::ToolContext;
 use lingshu_tools::tools::backends::BackendKind;
 use lsp_types::{PositionEncodingKind, ServerCapabilities, Uri};
 use tokio::sync::Mutex;

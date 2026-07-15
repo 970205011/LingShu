@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use lingshu_tools::path_utils::jail_read_path;
-use lingshu_tools::registry::{ToolContext, ToolHandler};
+use lingshu_tools::{ToolContext, ToolHandler};
 use lingshu_types::{ToolError, ToolSchema};
 use lsp_types::request::{
     CallHierarchyIncomingCalls, CallHierarchyOutgoingCalls, CallHierarchyPrepare,

@@ -3,7 +3,7 @@ use std::path::Path;
 
 use chrono::Utc;
 use lingshu_security::{check_injection, check_memory_content};
-use lingshu_tools::registry::ToolContext;
+use lingshu_tools::ToolContext;
 use lingshu_types::Message;
 use serde_json::{Value, json};
 
@@ -328,8 +328,8 @@ mod tests {
     use std::sync::Arc;
 
 
-    use lingshu_tools::config_ref::AppConfigRef;
-    use lingshu_tools::registry::ToolContext;
+    use lingshu_tools::AppConfigRef;
+    use lingshu_tools::ToolContext;
     use lingshu_types::{Message, Platform};
     use tempfile::TempDir;
     use tokio_util::sync::CancellationToken;
