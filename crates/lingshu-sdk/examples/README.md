@@ -1,108 +1,115 @@
-# Lingshu Rust SDK Examples
+# lingshu-sdk examples
 
-## WHY
+## 模块职责
 
-Welcome — this folder is here so you can go from **"I want to try the SDK"** to **"I have a working Rust agent"** without reading half the codebase first.
+**SDK 示例集合** - 为 Lingshu Rust SDK 提供从入门到业务场景、再到 E2E 验证的可运行示例，帮助用户在几分钟内从“想试用 SDK”到达“拥有可工作的 Rust 智能体”。
 
-These examples are meant to feel practical, copyable, and fun to explore.
+### 核心功能
 
-Use them when you want to:
+- 提供最小可用示例：`basic_usage.rs`
+- 展示完整对话与成本信息：`full_conversation.rs`
+- 展示业务场景：客服、销售、运营等：`business_case_showcase.rs`
+- 展示记忆、会话、批量处理、多代理、成本敏感等高级模式
+- 提供 E2E 冒烟测试：`e2e_smoke.rs`（本地 Ollama 验证）
+- 按学习路径分组：入门、业务、E2E
 
-- get a first success in a few minutes
-- understand which pattern fits your app
-- learn by running real code instead of reading abstract API docs
-- validate everything locally with Ollama before you commit to a provider
+## 接口定义 (IDS)
 
-## WHAT
+示例通过直接调用 `lingshu_sdk` 公共 API 实现，无额外对外接口。
 
-### Start here if you are new
+```rust
+use lingshu_sdk::*;
 
-- Want the quickest first win? Start with `basic_usage.rs`
-- Want something business-oriented right away? Run `business_case_showcase.rs`
-- Want a more realistic app flow? Try `full_conversation.rs`
-- Want proof that the SDK is solid? Run `e2e_smoke.rs`
-
-### Prefer a guided path?
-
-- [getting-started/README.md](getting-started/README.md) — first success in a few minutes
-- [business/README.md](business/README.md) — demoable support, sales, and operations scenarios
-- [e2e/README.md](e2e/README.md) — proof-oriented validation and what the smoke run actually covers
-
-### Example map
-
-| Example | Best for | What you’ll learn |
-| --- | --- | --- |
-| `basic_usage.rs` | First run | The smallest useful agent |
-| `business_case_showcase.rs` | Business demos | Support, sales, and executive-style workflows |
-| `full_conversation.rs` | Real apps | Response metadata, usage, and cost |
-| `batch_processing.rs` | Throughput | Parallel prompt execution |
-| `config_profiles.rs` | Reuse | Profile-aware config and defaults |
-| `memory_usage.rs` | Persistence | Memory read and write patterns |
-| `model_catalog.rs` | Model choice | Provider, model, and pricing lookup |
-| `session_management.rs` | Continuity | Session listing, reuse, and export |
-| `session_aware_support.rs` | Support flows | Context-aware assistant patterns |
-| `multi_agent.rs` | Orchestration | Coordinating multiple agents |
-| `parallel_research.rs` | Research flows | Concurrent investigation patterns |
-| `cost_aware_review.rs` | Budget-sensitive work | Choosing the right model for the task |
-| `safe_sql_agent.rs` | Safe tools | Guarded tool patterns |
-| `e2e_smoke.rs` | Proof | Core SDK verification against local Ollama |
-
-## HOW
-
-### The big picture
-
-```text
-You ask a question
-        |
-        v
-  SdkAgent::builder(...)
-        |
-        +--> model choice
-        +--> optional tools
-        +--> optional memory/session state
-        |
-        v
-   Lingshu runtime does the work
-        |
-        v
-  You get a useful answer back
+// 示例中使用的核心入口
+SdkAgent::builder()
+    .config(config)
+    .tools(registry)
+    .memory(manager)
+    .session(session)
+    .build()
 ```
 
-### Prerequisites
+## 接口关系
 
-1. Start Ollama locally.
-2. Pull the local model used by the examples:
+| 上游模块 | 接口方式 | 说明 |
+|---------|---------|------|
+| 学习者/开发者 | 阅读 + 运行示例 | 理解 SDK 用法 |
+
+| 下游模块 | 接口方式 | 说明 |
+|---------|---------|------|
+| lingshu-sdk | `SdkAgent` / `SdkConfig` / `SdkToolRegistry` | 所有示例依赖 SDK 公共接口 |
+| lingshu-sdk/examples/getting-started | 文档 | 入门路径说明 |
+| lingshu-sdk/examples/business | 文档 | 业务场景路径说明 |
+| lingshu-sdk/examples/e2e | 文档 | E2E 验证路径说明 |
+
+## 验收指标
+
+### 功能指标
+
+| 指标 | 目标 | 测试方法 |
+|------|------|---------|
+| 示例可编译率 | 100% | `cargo build --examples -p lingshu-sdk` |
+| 示例运行成功率 | 100% | 在本地 Ollama 下运行 |
+| 覆盖 SDK 主要工作流 | 100% | chat、stream、batch、fork、memory、session、tools |
+
+### 质量指标
+
+| 指标 | 目标 | 测试方法 |
+|------|------|---------|
+| 文档说明完整率 | 100% | 每个示例都有 README 或注释说明 |
+| 编译警告 | 零 | `cargo clippy --examples -p lingshu-sdk` |
+
+## 目录结构
+
+```
+lingshu-sdk/examples/
+├── README.md                 # 本任务书
+├── basic_usage.rs            # 最小可用示例
+├── full_conversation.rs      # 完整对话与元数据
+├── business_case_showcase.rs # 业务场景演示
+├── session_aware_support.rs  # 上下文感知客服
+├── cost_aware_review.rs      # 成本敏感审阅
+├── multi_agent.rs            # 多智能体协作
+├── memory_usage.rs           # 记忆读写
+├── session_management.rs     # 会话管理
+├── batch_processing.rs       # 批量处理
+├── config_profiles.rs        # 配置 profile
+├── model_catalog.rs          # 模型目录查询
+├── parallel_research.rs      # 并行研究
+├── safe_sql_agent.rs         # 安全 SQL 工具模式
+├── e2e_smoke.rs              # E2E 冒烟验证
+├── getting-started/          # 入门路径文档
+├── business/                 # 业务路径文档
+└── e2e/                      # E2E 验证路径文档
+```
+
+## 依赖约束
+
+- 仅依赖 `lingshu-sdk` 公共 API
+- 不直接依赖 lingshu-core、lingshu-cli 等内部 crate
+- 示例应优先使用本地 Ollama，避免调用外部付费 API
+
+## 快速开始
 
 ```bash
+# 拉取本地模型
 ollama pull gemma4:latest
-```
 
-### Try your first example
-
-From the repository root:
-
-```bash
+# 运行最小示例
 cargo run --example basic_usage -p lingshu-sdk
-```
 
-Then move on to a richer example:
-
-```bash
+# 运行完整对话示例
 cargo run --example full_conversation -p lingshu-sdk
-```
 
-### Want the proof run?
-
-The E2E example is intentionally proof-oriented:
-
-```bash
+# E2E 验证
 cd crates/lingshu-sdk
 make e2e
 ```
 
-### A simple learning path
+## 学习路径
 
-1. Run `basic_usage.rs`
-2. Read `full_conversation.rs`
-3. Explore `memory_usage.rs` or `session_management.rs`
-4. Finish with `e2e_smoke.rs` for confidence
+1. 从 `getting-started/README.md` 开始
+2. 阅读并运行 `basic_usage.rs`、`full_conversation.rs`
+3. 探索 `memory_usage.rs` 或 `session_management.rs`
+4. 查看 `business/README.md` 了解业务场景
+5. 运行 `e2e_smoke.rs` 验证 SDK 完整性

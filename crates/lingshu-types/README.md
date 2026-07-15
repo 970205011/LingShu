@@ -1,53 +1,89 @@
 # lingshu-types
 
-> **Why this crate?** Every other crate in Lingshu needs to speak the same language.  
-> `lingshu-types` is that language — the single, zero-dependency home for every shared type:  
-> messages, tool schemas, roles, errors, and config shapes. By living here, these types are  
-> imported by all other crates without creating circular dependencies.
+## 模块职责
 
-Part of [Lingshu](https://docs.rs/lingshu-security) — the Rust SuperAgent.
+**共享类型层** - 为整个 Lingshu 项目提供零业务逻辑的基础类型，包括消息、工具 schema、角色、错误和配置形状，确保所有 crate 使用同一套语言，避免循环依赖。
 
----
+### 核心功能
 
-## What's inside
+- 消息类型：`Message`、`Role`（system / user / assistant / tool）
+- 工具类型：`ToolSchema`、`ToolCall`、`ToolResult`、`ToolError`
+- 配置类型：`ModelConfig`、`AppConfig`、`Platform`
+- 错误类型：`LingshuError`（顶层、兼容 anyhow 的错误枚举）
+- 所有类型均实现 `Serialize` / `Deserialize`，保证 JSON 往返一致性
 
-| Module | Key types |
-|--------|-----------|
-| `message` | `Message`, `Role` (system / user / assistant / tool) |
-| `tool` | `ToolSchema`, `ToolCall`, `ToolResult`, `ToolError` |
-| `config` | `ModelConfig`, `AppConfig`, `Platform` |
-| `error` | `LingshuError` (top-level anyhow-compatible error enum) |
+## 接口定义 (IDS)
 
-## Add to your crate
-
-```toml
-# Cargo.toml
-[dependencies]
-lingshu-types = { path = "../lingshu-types" }
-```
-
-## Usage
+所有对外类型通过 `src/` 顶层模块暴露，消费者直接 `use`：
 
 ```rust
-use lingshu_types::{Message, Role, ToolCall, ToolError};
+use lingshu_types::*;
 
-// Build a conversation message
-let msg = Message {
-    role: Role::User,
-    content: "Explain the ReAct loop".into(),
-    ..Default::default()
-};
+// 消息
+pub struct Message;
+pub enum Role { System, User, Assistant, Tool }
 
-// Represent a tool result
-let result: Result<String, ToolError> = Ok(r#"{"lines": 42}"#.into());
+// 工具
+pub struct ToolSchema;
+pub struct ToolCall;
+pub struct ToolResult;
+pub struct ToolError;
+
+// 配置
+pub struct ModelConfig;
+pub struct AppConfig;
+pub enum Platform;
+
+// 错误
+pub enum LingshuError;
 ```
 
-## Design rules
+## 接口关系
 
-- **Zero runtime dependencies** — only `serde`, `serde_json`, `chrono`, `uuid`, `thiserror`, `regex`, and `edgequake-llm`.
-- **All types derive `Serialize` / `Deserialize`** so they round-trip cleanly over JSON.
-- **No business logic here** — types only; behaviour lives in `lingshu-core` or `lingshu-tools`.
+| 上游模块 | 接口方式 | 说明 |
+|---------|---------|------|
+| 所有其他 crate | 直接 `use lingshu_types::*` | 共享基础类型 |
 
----
+| 下游模块 | 接口方式 | 说明 |
+|---------|---------|------|
+| 无 | 类型 crate 不依赖业务 crate | 避免循环依赖 |
 
-> Full docs, guides, and release notes → [lingshu.com](https://docs.rs/lingshu-security)
+## 验收指标
+
+### 功能指标
+
+| 指标 | 目标 | 测试方法 |
+|------|------|---------|
+| JSON 序列化/反序列化成功率 | 100% | 所有类型 round-trip 测试 |
+| 跨 crate 类型一致性 | 100% | 编译期保证 |
+| 类型导出完整率 | 100% | 消费者所需类型均在 `lib.rs` 可见 |
+
+### 质量指标
+
+| 指标 | 目标 | 测试方法 |
+|------|------|---------|
+| 单元测试覆盖率 | ≥80% | `cargo tarpaulin` |
+| 编译警告 | 零 | `cargo clippy` |
+| 文档覆盖率 | 100% | `cargo doc` |
+| 未使用依赖 | 零 | `cargo udeps` |
+
+## 目录结构
+
+```
+lingshu-types/
+├── src/
+│   ├── lib.rs          # 公共入口，统一导出所有类型
+│   ├── message.rs      # Message、Role
+│   ├── tool.rs         # ToolSchema、ToolCall、ToolResult、ToolError
+│   ├── config.rs       # ModelConfig、AppConfig、Platform
+│   └── error.rs        # LingshuError
+├── tests/              # 验收测试
+└── README.md           # 任务书
+```
+
+## 依赖约束
+
+- **仅依赖序列化/时间/UUID/正则等基础库**，不依赖任何业务 crate
+- 禁止在此 crate 中编写业务逻辑
+- 所有类型必须可 `Serialize` / `Deserialize`
+- 不直接依赖 lingshu-core、lingshu-tools、lingshu-cli 等
