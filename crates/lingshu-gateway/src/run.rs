@@ -47,8 +47,8 @@ use crate::pairing::PairingStore;
 use crate::platform::{IncomingMessage, PlatformAdapter, WebhookDelivery};
 use crate::sender::{parse_platform, resolve_target};
 use crate::session::{SessionKey, SessionManager};
+use crate::adapters::webhook::WebhookPayload;
 use crate::voice_delivery::voice_delivery_doctor;
-use crate::webhook::WebhookPayload;
 use crate::webhook_subscriptions::{
     default_max_body_bytes, default_rate_limit_per_minute, load_subscriptions, verify_signature,
 };
@@ -4096,7 +4096,7 @@ async fn webhook_incoming(
     State(state): State<GatewayState>,
     Json(payload): Json<WebhookPayload>,
 ) -> Json<serde_json::Value> {
-    use crate::webhook::WebhookAdapter;
+    use crate::adapters::webhook::WebhookAdapter;
 
     let msg = WebhookAdapter::parse_incoming(&payload);
     match state.message_tx.send(msg).await {

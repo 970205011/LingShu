@@ -232,10 +232,10 @@ pub fn is_numeric_id(value: &str) -> bool {
         return false;
     }
     let mut chars = trimmed.chars();
-    if let Some(first) = chars.next() {
-        if first == '-' || first == '+' {
-            return chars.all(|c| c.is_ascii_digit());
-        }
+    if let Some(first) = chars.next()
+        && (first == '-' || first == '+')
+    {
+        return chars.all(|c| c.is_ascii_digit());
     }
     trimmed.chars().all(|c| c.is_ascii_digit())
 }
@@ -271,13 +271,13 @@ pub fn parse_prefixed_thread_target(target: &str, prefixes: &[&str]) -> Option<R
     if trimmed.is_empty() || looks_like_named_target(trimmed) {
         return None;
     }
-    if let Some((channel_id, thread_id)) = trimmed.split_once(':') {
-        if prefixes.iter().any(|p| channel_id.starts_with(*p)) {
-            return Some(ResolvedTarget {
-                channel_id: channel_id.to_string(),
-                thread_id: Some(thread_id.to_string()),
-            });
-        }
+    if let Some((channel_id, thread_id)) = trimmed.split_once(':')
+        && prefixes.iter().any(|p| channel_id.starts_with(*p))
+    {
+        return Some(ResolvedTarget {
+            channel_id: channel_id.to_string(),
+            thread_id: Some(thread_id.to_string()),
+        });
     }
     if prefixes.iter().any(|p| trimmed.starts_with(*p)) {
         return Some(ResolvedTarget {

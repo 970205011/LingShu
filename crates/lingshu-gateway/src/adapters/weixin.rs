@@ -29,7 +29,7 @@ use tokio::sync::{Mutex, mpsc};
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
 
-use crate::weixin_crypto;
+use super::weixin_crypto;
 
 use crate::platform::{
     ChatType, IncomingMessage, MessageAttachment, MessageAttachmentKind, MessageMetadata,
