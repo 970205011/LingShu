@@ -12,7 +12,6 @@
 //! lingshu acp                     ← ACP stdio server for editors
 //! lingshu version                 ← detailed version info
 //! lingshu update                  ← check/apply updates
-//! lingshu whatsapp                ← pair and configure WhatsApp bridge
 //! ```
 
 use std::path::PathBuf;
@@ -514,7 +513,7 @@ pub enum SessionCommand {
     List {
         #[arg(long, default_value_t = 20)]
         limit: usize,
-        /// Filter by source platform (cli, telegram, discord, whatsapp, slack)
+        /// Filter by source platform (cli, feishu, wecom, dingtalk, email)
         #[arg(long)]
         source: Option<String>,
     },
@@ -566,7 +565,7 @@ pub enum LogsCommand {
     List,
     /// Print the logs directory or one resolved log-file path
     Path {
-        /// Optional log file name (for example: gateway, signal-cli, whatsapp-bridge)
+        /// Optional log file name (for example: gateway)
         name: Option<String>,
     },
     /// Print the last N lines from a log file
@@ -1095,7 +1094,7 @@ pub enum GatewayCommand {
     ///
     /// Examples:
     ///   lingshu gateway configure
-    ///   lingshu gateway configure signal
+    ///   lingshu gateway configure feishu
     Configure {
         /// Configure a specific platform only (webhook, email, dingtalk, homeassistant, feishu, wecom, weixin)
         platform: Option<String>,

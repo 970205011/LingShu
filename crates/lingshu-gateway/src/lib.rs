@@ -24,6 +24,7 @@
 )]
 
 pub mod adapters;
+pub use adapters::descriptors::{register_all_descriptors, FEISHU_DESCRIPTOR, WECOM_DESCRIPTOR, WEIXIN_DESCRIPTOR, DINGTALK_DESCRIPTOR, EMAIL_DESCRIPTOR, HOMEASSISTANT_DESCRIPTOR, WEBHOOK_DESCRIPTOR, API_SERVER_DESCRIPTOR};
 pub mod attachment_cache;
 pub mod auth;
 pub mod channel_directory;

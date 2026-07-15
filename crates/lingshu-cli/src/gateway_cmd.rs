@@ -159,6 +159,8 @@ fn build_outbound_platform_adapters(
 }
 
 async fn run_foreground(args: &CliArgs) -> anyhow::Result<()> {
+    lingshu_gateway::register_all_descriptors();
+
     let runtime = load_runtime(
         args.config.as_deref(),
         args.model.as_deref(),

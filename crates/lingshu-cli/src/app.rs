@@ -9926,7 +9926,7 @@ impl App {
 
         let mut parts = trimmed.split_whitespace();
         let first = parts.next().unwrap_or_default();
-        let supported = ["telegram", "discord", "slack"];
+        let supported = ["feishu", "wecom", "dingtalk"];
 
         let (platform, value) = if supported.contains(&first) {
             let rest = parts.collect::<Vec<_>>().join(" ");
@@ -12513,7 +12513,7 @@ impl App {
             },
             ConfigEntry {
                 title: "Gateway Home Channels".into(),
-                detail: "Review or edit Telegram, Discord, and Slack home-channel routing".into(),
+                detail: "Review or edit Feishu, WeCom, and DingTalk home-channel routing".into(),
                 tag: "gateway".into(),
                 action: ConfigAction::ShowGatewayHomes,
             },
@@ -15898,7 +15898,7 @@ impl App {
                          - `/cron add 30m Check the build`\n\
                          - `/cron add every 2h Summarize news`\n\
                          - `/cron add 0 9 * * * Morning briefing`\n\
-                         - `/cron add --deliver telegram 0 9 * * * Morning HN summary`\n\
+                         - `/cron add --deliver feishu 0 9 * * * Morning HN summary`\n\
                          - `/cron add --deliver origin every 2h Check server status`"
                     ))
                 } else {

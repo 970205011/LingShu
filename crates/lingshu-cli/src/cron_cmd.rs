@@ -18,6 +18,9 @@ use anyhow::Context;
 use chrono::Utc;
 use lingshu_cron::{
     CronJob, CronJobBuilder, Deliver, JobState, Origin, SILENT_HINT, SILENT_MARKER, Schedule,
+};
+use lingshu_gateway::platform::PlatformRegistry;
+use lingshu_cron::{
     TickLock, advance_next_run_past_now, advance_pre_exec, create_job, format_ts, load_store,
     mark_job_run, resolve_job_index, save_output, save_store, scan_cron_prompt, schedule_display,
 };
@@ -918,27 +921,23 @@ pub fn cron_help_md() -> String {
      - Cron expression: `0 9 * * *`  `0 */6 * * *`  `0 9 * * 1-5`\n\
      - ISO timestamp (one-time): `2026-03-31T09:00:00`\n\
      \n\
-     **Delivery targets:**\n\
-     \n\
-     | Target | Where output goes | Requires |\n\
-     |---|---|---|\n\
-     | `local` | `~/.lingshu/cron/output/` *(default)* | — |\n\
-     | `origin` | Reply to the chat that created the job | — |\n\
-     | `telegram` | Telegram home channel | `TELEGRAM_HOME_CHANNEL` env |\n\
-     | `discord` | Discord home channel | `DISCORD_HOME_CHANNEL` env |\n\
-     | `slack` | Slack home channel | `SLACK_HOME_CHANNEL` env |\n\
-     | `whatsapp` | WhatsApp home channel | `WHATSAPP_HOME_CHANNEL` env |\n\
-     | `signal` | Signal home channel | `SIGNAL_HOME_CHANNEL` env |\n\
-     | `email` | Email address | `EMAIL_HOME_CHANNEL` env |\n\
-     | `sms` | SMS number | `SMS_HOME_CHANNEL` env |\n\
-     | `telegram:-100123456` | Specific Telegram chat | — |\n\
-     | `discord:987654321` | Specific Discord channel | — |\n\
-     \n\
-     **Create job with delivery target:**\n\
-     - `/cron add --deliver telegram 0 9 * * * Check HN for AI news`\n\
-     - `/cron add -d discord every 2h Server health check`\n\
+     **Delivery targets:**
+
+     | Target | Where output goes | Requires |
+     |---|---|---|
+     | `local` | `~/.lingshu/cron/output/` *(default)* | — |
+     | `origin` | Reply to the chat that created the job | — |
+     | `feishu` | Feishu home channel | `FEISHU_HOME_CHANNEL` env |
+     | `wecom` | WeCom home channel | `WECOM_HOME_CHANNEL` env |
+     | `weixin` | Weixin home channel | `WEIXIN_HOME_CHANNEL` env |
+     | `dingtalk` | DingTalk home channel | `DINGTALK_HOME_CHANNEL` env |
+     | `email` | Email address | `EMAIL_HOME_CHANNEL` env |
+     | `homeassistant` | Home Assistant notification | `HOMEASSISTANT_HOME_CHANNEL` env |
+
+     **Create job with delivery target:**
+     - `/cron add --deliver feishu 0 9 * * * Check HN for AI news`
+     - `/cron add -d email every 2h Server health check`
      - `/cron add --deliver origin 30m Quick build check`\n\
-     - `/cron add --deliver telegram:-100123456 0 8 * * * Daily report`\n\
      \n\
      *Note: Cron sessions cannot create more cron jobs (recursion guard).*"
         .to_string()
@@ -1149,21 +1148,21 @@ mod tests {
     #[test]
     fn resolve_delivery_target_keeps_origin_thread_suffix() {
         let origin = Origin {
-            platform: "telegram".into(),
+            platform: "feishu".into(),
             chat_id: "-100123".into(),
             chat_name: None,
             thread_id: Some("17".into()),
         };
 
         let target = resolve_delivery_target(&Deliver::Origin, Some(&origin)).expect("target");
-        assert_eq!(target, ("telegram".into(), "-100123:17".into()));
+        assert_eq!(target, ("feishu".into(), "-100123:17".into()));
     }
 
     #[test]
     fn resolve_platform_delivery_uses_empty_recipient_for_home_channel() {
         let target =
-            resolve_delivery_target(&Deliver::Platform("telegram".into()), None).expect("target");
-        assert_eq!(target, ("telegram".into(), String::new()));
+            resolve_delivery_target(&Deliver::Platform("feishu".into()), None).expect("target");
+        assert_eq!(target, ("feishu".into(), String::new()));
     }
 
     #[test]
@@ -1242,16 +1241,7 @@ fn deliver_icon(deliver: &str) -> &'static str {
     match d {
         "" | "local" => "💾",
         "origin" => "↩",
-        "telegram" => "📱",
-        "discord" => "🎮",
-        "slack" => "💬",
-        "whatsapp" => "📲",
-        "signal" => "🔒",
-        "email" => "📧",
-        "sms" => "📟",
-        "dingtalk" => "🔔",
-        "homeassistant" => "🏠",
-        _ => "✉",
+        _ => PlatformRegistry::emoji(d),
     }
 }
 

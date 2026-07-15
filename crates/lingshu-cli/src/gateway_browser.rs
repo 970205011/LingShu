@@ -3,6 +3,7 @@ use crate::gateway_catalog::{PlatformDiagnostic, PlatformState};
 use crate::gateway_presentation::{format_gateway_delivery_line, gateway_platform_next_step};
 use lingshu_core::AppConfig;
 use lingshu_gateway::channel_directory::load_directory;
+use lingshu_gateway::platform::PlatformRegistry;
 
 #[derive(Clone)]
 pub(crate) struct GatewayPlatformEntry {
@@ -106,19 +107,7 @@ pub(crate) fn build_gateway_platform_entries(
 }
 
 pub(crate) fn supports_allowlist(platform_id: &str) -> bool {
-    matches!(
-        platform_id,
-        "telegram"
-            | "discord"
-            | "slack"
-            | "signal"
-            | "whatsapp"
-            | "sms"
-            | "dingtalk"
-            | "homeassistant"
-            | "feishu"
-            | "wecom"
-    ) || platform_id == "email"
+    PlatformRegistry::supports_allowlist(platform_id)
 }
 
 pub(crate) fn supports_home_channel(platform_id: &str) -> bool {
@@ -146,21 +135,22 @@ mod tests {
 
     #[test]
     fn browser_entries_surface_delivery_and_actions() {
+        lingshu_gateway::register_all_descriptors();
         let mut config = AppConfig::default();
-        config.gateway.enable_platform("telegram");
+        config.gateway.enable_platform("feishu");
         let diagnostics = collect_platform_diagnostics(&config);
         let entries = build_gateway_platform_entries(&config, &diagnostics);
-        let telegram = entries
+        let feishu = entries
             .iter()
-            .find(|entry| entry.diagnostic.id == "telegram")
-            .expect("telegram entry");
-        assert!(telegram.summary.contains("live edits"));
-        assert!(telegram.detail_view.contains("Enter  primary setup field"));
+            .find(|entry| entry.diagnostic.id == "feishu")
+            .expect("feishu entry");
+        assert!(feishu.summary.contains("live edits"));
+        assert!(feishu.detail_view.contains("Enter  primary setup field"));
         assert!(
-            telegram
+            feishu
                 .detail_view
                 .contains("Space  enable or disable this platform")
         );
-        assert!(telegram.detail_view.contains("X      restart the gateway"));
+        assert!(feishu.detail_view.contains("X      restart the gateway"));
     }
 }

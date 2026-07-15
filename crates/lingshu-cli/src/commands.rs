@@ -1892,8 +1892,8 @@ mod tests {
             Some(CommandResult::Output(msg)) => assert!(msg.contains("Usage: /handoff")),
             other => panic!("expected usage output, got {other:?}"),
         }
-        match reg.dispatch("/handoff telegram") {
-            Some(CommandResult::SessionHandoff(platform)) => assert_eq!(platform, "telegram"),
+        match reg.dispatch("/handoff feishu") {
+            Some(CommandResult::SessionHandoff(platform)) => assert_eq!(platform, "feishu"),
             other => panic!("expected SessionHandoff, got {other:?}"),
         }
     }

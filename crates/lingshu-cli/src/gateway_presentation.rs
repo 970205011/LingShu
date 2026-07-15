@@ -1,5 +1,6 @@
 use crate::gateway_catalog::{PlatformDiagnostic, PlatformState};
 use lingshu_core::AppConfig;
+use lingshu_gateway::platform::PlatformRegistry;
 #[cfg(test)]
 use lingshu_gateway::channel_directory::{ChannelDirectory, load_directory};
 
@@ -7,13 +8,6 @@ use lingshu_gateway::channel_directory::{ChannelDirectory, load_directory};
 pub type PendingPairingSummary = (String, String, String, String, u64);
 #[cfg(test)]
 pub type ApprovedPairingSummary = (String, String, String);
-
-struct DeliveryProfile {
-    experience: &'static str,
-    attachments: &'static str,
-    routing: &'static str,
-    max_chars: usize,
-}
 
 pub fn render_gateway_home_channel_summary(config: &AppConfig) -> String {
     let mut lines = Vec::new();
@@ -198,11 +192,7 @@ fn format_gateway_platform_line(diagnostic: &PlatformDiagnostic) -> String {
 }
 
 pub(crate) fn format_gateway_delivery_line(platform_id: &str) -> String {
-    let profile = delivery_profile(platform_id);
-    format!(
-        "{}; {}; {}; {} chars max",
-        profile.experience, profile.attachments, profile.routing, profile.max_chars
-    )
+    PlatformRegistry::delivery_line(platform_id)
 }
 
 #[cfg(test)]
@@ -217,9 +207,6 @@ fn discovered_target_count(directory: &ChannelDirectory, platform_id: &str) -> u
 pub(crate) fn gateway_platform_next_step(diagnostic: &PlatformDiagnostic) -> Option<String> {
     match diagnostic.state {
         PlatformState::Incomplete => Some(match diagnostic.id {
-            "whatsapp" => {
-                "Run `lingshu whatsapp`, finish QR pairing, then restart the gateway.".into()
-            }
             "api_server" => "Set `API_SERVER_ENABLED=true` to activate the API surface.".into(),
             _ if !diagnostic.missing_required.is_empty() => format!(
                 "Set {} and rerun `lingshu gateway configure`.",
@@ -227,106 +214,13 @@ pub(crate) fn gateway_platform_next_step(diagnostic: &PlatformDiagnostic) -> Opt
             ),
             _ => "Complete setup in `lingshu gateway configure`.".into(),
         }),
-        PlatformState::Available => Some(match diagnostic.id {
-            "telegram" | "discord" | "slack" => {
-                "Enable it in config, then set a home channel if you want proactive delivery."
-                    .into()
-            }
-            _ => "Enable it in config to make it live in the gateway.".into(),
-        }),
+        PlatformState::Available => Some(
+            "Enable it in config to make it live in the gateway.".into()
+        ),
         PlatformState::NotConfigured => {
             Some("Wire credentials only if this surface matters.".into())
         }
         PlatformState::Ready => None,
-    }
-}
-
-fn delivery_profile(platform_id: &str) -> DeliveryProfile {
-    match platform_id {
-        "telegram" => DeliveryProfile {
-            experience: "live edits + typing keepalive",
-            attachments: "images, files, native voice notes",
-            routing: "DMs, groups, forum topics",
-            max_chars: 4096,
-        },
-        "discord" => DeliveryProfile {
-            experience: "live edits + typing keepalive",
-            attachments: "images, files, native voice uploads",
-            routing: "channels, threads, DMs",
-            max_chars: 2000,
-        },
-        "slack" => DeliveryProfile {
-            experience: "live edits",
-            attachments: "images and files",
-            routing: "channels and threads",
-            max_chars: 39_000,
-        },
-        "feishu" => DeliveryProfile {
-            experience: "live edits",
-            attachments: "images and files",
-            routing: "users, chats, threads",
-            max_chars: 8000,
-        },
-        "whatsapp" => DeliveryProfile {
-            experience: "final-message delivery",
-            attachments: "images, files, voice notes",
-            routing: "DMs and chats",
-            max_chars: 65_536,
-        },
-        "signal" => DeliveryProfile {
-            experience: "final-message delivery",
-            attachments: "images and files",
-            routing: "DMs and groups",
-            max_chars: 8000,
-        },
-        "email" => DeliveryProfile {
-            experience: "full-message delivery",
-            attachments: "files and inline text",
-            routing: "inboxes and threads",
-            max_chars: 50_000,
-        },
-        "sms" => DeliveryProfile {
-            experience: "single text delivery",
-            attachments: "text only",
-            routing: "phone numbers",
-            max_chars: 1600,
-        },
-        "dingtalk" => DeliveryProfile {
-            experience: "final-message delivery",
-            attachments: "images only",
-            routing: "1:1 and group chats",
-            max_chars: 6000,
-        },
-        "wecom" => DeliveryProfile {
-            experience: "final-message delivery",
-            attachments: "images and files",
-            routing: "users and groups",
-            max_chars: 4000,
-        },
-        "homeassistant" => DeliveryProfile {
-            experience: "full-message delivery",
-            attachments: "text only",
-            routing: "configured notify surfaces",
-            max_chars: 10_000,
-        },
-        "api_server" => DeliveryProfile {
-            experience: "client-controlled delivery",
-            attachments: "JSON payloads",
-            routing: "OpenAI-compatible HTTP clients",
-            max_chars: 100_000,
-        },
-        "webhook" => DeliveryProfile {
-            experience: "web callback delivery",
-            attachments: "text only",
-            routing: "HTTP webhook consumers",
-            max_chars: 65_536,
-        },
-        _ => DeliveryProfile {
-            experience: "final-message delivery",
-            attachments: "text only",
-            routing: "platform-native routes",
-            max_chars: 4000,
-        },
     }
 }
 
@@ -335,21 +229,27 @@ mod tests {
     use super::*;
     use crate::gateway_catalog::collect_platform_diagnostics;
 
+    fn init_descriptors() {
+        lingshu_gateway::register_all_descriptors();
+    }
+
     #[test]
     fn delivery_line_highlights_live_editing_platforms() {
-        assert!(format_gateway_delivery_line("telegram").contains("live edits"));
-        assert!(format_gateway_delivery_line("discord").contains("typing keepalive"));
-        assert!(format_gateway_delivery_line("whatsapp").contains("final-message delivery"));
+        init_descriptors();
+        assert!(format_gateway_delivery_line("feishu").contains("live edits"));
+        assert!(format_gateway_delivery_line("email").contains("full-message delivery"));
+        assert!(format_gateway_delivery_line("wecom").contains("final-message delivery"));
     }
 
     #[test]
     fn panel_includes_delivery_semantics() {
+        init_descriptors();
         let mut config = AppConfig::default();
-        config.gateway.enable_platform("telegram");
+        config.gateway.enable_platform("feishu");
         let diagnostics = collect_platform_diagnostics(&config);
         let panel = render_gateway_platforms_panel(&config, &diagnostics, None, &[], &[]);
         assert!(panel.contains("Delivery:"));
-        assert!(panel.contains("DMs, groups, forum topics"));
-        assert!(panel.contains("4096 chars max"));
+        assert!(panel.contains("users, chats, threads"));
+        assert!(panel.contains("8000 chars max"));
     }
 }

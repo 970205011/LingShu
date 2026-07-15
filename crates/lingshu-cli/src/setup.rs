@@ -304,7 +304,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     // ── Step 2: Messaging Platforms (optional) ──────────────────────────────
     println!("\n──────────────────────────────────────────────────────────");
     println!("Step 2 of 2: Messaging Platforms (optional)\n");
-    println!("  Connect Lingshu to Telegram, Discord, Slack, and 12 more platforms.");
+    println!("  Connect Lingshu to Feishu, WeCom, DingTalk, and other platforms.");
     println!("  Tip: Nous Hermes 3 (NousResearch) works great inside these channels.");
     println!("  You can skip this step and run `lingshu gateway configure` later.\n");
 
@@ -675,14 +675,12 @@ fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
 /// Setup the gateway / messaging platforms section.
 ///
 /// WHY delegates to gateway_setup: the gateway wizard already has rich
-/// per-platform flows (token prompts, allowed users, home channels, Signal
-/// Docker helpers, WhatsApp QR pairing). Calling it from here eliminates
-/// duplication (DRY) and keeps both code-paths automatically in sync.
+/// per-platform flows (token prompts, allowed users, home channels).
+/// Calling it from here eliminates duplication (DRY) and keeps both
+/// code-paths automatically in sync.
 ///
-/// WHY full catalog: the old hardcoded 7-platform list missed email, sms,
-/// matrix, mattermost, dingtalk, homeassistant, webhook, and api_server.
-/// We now use `gateway_catalog::collect_platform_diagnostics` so the wizard
-/// always reflects the actual set of supported adapters.
+/// WHY full catalog: we now use `gateway_catalog::collect_platform_diagnostics`
+/// so the wizard always reflects the actual set of supported adapters.
 fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyhow::Result<()> {
     // Load AppConfig for rich status display from the full platform catalog.
     let app_config = if config_path.exists() {
@@ -727,7 +725,6 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
             config.gateway_platforms = reloaded.gateway_platforms;
             config.gateway_host = reloaded.gateway_host;
             config.gateway_port = reloaded.gateway_port;
-            // IMPORTANT: preserve the detailed gateway sub-keys (telegram.enabled, etc.)
             config.raw = reloaded.raw;
         }
         1 => {
@@ -1649,14 +1646,14 @@ mod tests {
         let config_path = tmp.path().join("config.yaml");
 
         let config = CurrentConfig {
-            model: Some("anthropic/claude-sonnet-4-20250514".into()),
-            provider: Some("anthropic".into()),
+            model: Some("openai/gpt-4o-mini".into()),
+            provider: Some("openai".into()),
             base_url: None,
             api_key_env: None,
             max_iterations: 50,
             streaming: false,
             toolsets: vec!["core".into(), "web".into()],
-            gateway_platforms: vec!["telegram".into(), "slack".into()],
+            gateway_platforms: vec!["feishu".into(), "wecom".into()],
             gateway_host: "0.0.0.0".into(),
             gateway_port: 9090,
             save_trajectories: true,
@@ -1679,13 +1676,13 @@ mod tests {
         let reloaded = load_current_config(&config_path);
         assert_eq!(
             reloaded.model.as_deref(),
-            Some("anthropic/claude-sonnet-4-20250514")
+            Some("openai/gpt-4o-mini")
         );
-        assert_eq!(reloaded.provider.as_deref(), Some("anthropic"));
+        assert_eq!(reloaded.provider.as_deref(), Some("openai"));
         assert_eq!(reloaded.max_iterations, 50);
         assert!(!reloaded.streaming);
         assert_eq!(reloaded.toolsets, vec!["core", "web"]);
-        assert_eq!(reloaded.gateway_platforms, vec!["telegram", "slack"]);
+        assert_eq!(reloaded.gateway_platforms, vec!["feishu", "wecom"]);
         assert_eq!(reloaded.vision_provider.as_deref(), Some("openai"));
         assert_eq!(reloaded.vision_model.as_deref(), Some("gpt-4o"));
         assert_eq!(reloaded.gateway_host, "0.0.0.0");

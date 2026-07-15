@@ -66,7 +66,6 @@ const LINGSHU_SUBCOMMANDS: &[&str] = &[
     "migrate",
     "acp",
     "version",
-    "whatsapp",
     "status",
     "sessions",
     "session",
@@ -1005,7 +1004,7 @@ _lingshu_completions() {
     local cur prev words cword
     _init_completion || return
 
-    local subcommands="setup doctor migrate claw acp version whatsapp status sessions config tools mcp plugins cron gateway skills profile completion"
+    local subcommands="setup doctor migrate claw acp version status sessions config tools mcp plugins cron gateway skills profile completion"
     local profile_cmds="list use create delete show alias rename export import"
 
     case "${prev}" in
@@ -1045,7 +1044,6 @@ _lingshu() {
         'claw:Migrate from OpenClaw'
         'acp:ACP stdio server for editor integration'
         'version:Show version info'
-        'whatsapp:Configure WhatsApp bridge'
         'status:Show runtime status'
         'sessions:Session management'
         'config:Inspect or modify config'

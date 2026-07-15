@@ -1,4 +1,5 @@
 pub mod api_server;
+pub mod descriptors;
 pub mod dingtalk;
 pub mod email;
 pub mod feishu;
