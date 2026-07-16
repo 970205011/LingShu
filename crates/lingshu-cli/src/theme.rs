@@ -607,7 +607,7 @@ impl Theme {
             goodbye_msg: skin
                 .goodbye_msg
                 .clone()
-                .unwrap_or_else(|| "Goodbye! 🧠  See you next time.".to_string()),
+                .unwrap_or_else(|| "Goodbye! See you next time.".to_string()),
             waiting_verbs,
             thinking_verbs,
             kaomoji_waiting,

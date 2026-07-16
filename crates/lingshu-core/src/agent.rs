@@ -875,8 +875,9 @@ impl Agent {
                     }
 
                     if streaming_enabled {
-                        for chunk in result.final_response.as_bytes().chunks(50) {
-                            let text = String::from_utf8_lossy(chunk).into_owned();
+                        let chars: Vec<char> = result.final_response.chars().collect();
+                        for chunk in chars.chunks(50) {
+                            let text: String = chunk.iter().collect();
                             let _ = chunk_tx.send(StreamEvent::Token(text));
                         }
                     } else if !result.final_response.is_empty() {

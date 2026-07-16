@@ -1,6 +1,7 @@
 //! Cached display-height estimates for transcript lines (Hermes `virtualHeights.ts` parity).
 
 use std::collections::HashMap;
+use unicode_width::UnicodeWidthChar;
 
 /// Default max chars per verbose tool trail block persisted in scrollback.
 pub const VERBOSE_TRAIL_MAX_CHARS: usize = 800;
@@ -39,7 +40,7 @@ pub fn estimate_wrapped_lines_capped(text: &str, width: u16, max_lines: u16) -> 
             rows += 1;
             line_chars = 0;
         } else {
-            line_chars += 1;
+            line_chars += UnicodeWidthChar::width(ch).unwrap_or(1);
             if line_chars >= w {
                 rows += 1;
                 line_chars = 0;

@@ -103,6 +103,7 @@ use std::sync::Arc;
 
 use anyhow::{Context, anyhow};
 use clap::{CommandFactory, Parser};
+use dotenvy;
 use lingshu_plugins::{discover_plugins, invoke_hermes_cli_command};
 use shell_words::split as shell_split;
 use tokio_util::sync::CancellationToken;
@@ -201,7 +202,31 @@ pub(crate) async fn create_provider_with_config_async(
     
     apply_provider_config_env(model, base_url, api_key_env);
     
-    create_provider_async(model).await
+    let (provider_name, model_name) = if let Some((p, m)) = explicit_provider_request(model) {
+        (normalize_provider_name(p), m.to_string())
+    } else {
+        let provider = std::env::var("OPENAI_COMPATIBLE_API_KEY")
+            .ok()
+            .map(|_| "openai-compatible".to_string())
+            .or_else(|| std::env::var("OPENAI_API_KEY").ok().map(|_| "openai".to_string()))
+            .unwrap_or_else(|| {
+                tracing::warn!("no provider configured, using default openai-compatible");
+                "openai-compatible".to_string()
+            });
+        (provider, model.to_string())
+    };
+    
+    let mut config = lingshu_llm::LlmConfig::from_env();
+    config.provider = provider_name;
+    config.model = model_name;
+    if let Some(url) = base_url {
+        config.base_url = Some(url.to_string());
+    }
+    if let Some(env_name) = api_key_env {
+        config.api_key_env = Some(env_name.to_string());
+    }
+    
+    Ok(lingshu_llm::create_provider(config)?)
 }
 
 fn create_provider_inner(model: &str) -> anyhow::Result<Arc<dyn lingshu_llm::LLMProvider>> {
@@ -309,6 +334,14 @@ async fn main() -> anyhow::Result<()> {
         args.debug,
         stderr_mode_for(&args, subcommand.as_ref()),
     )?;
+
+    let dotenv_path = logging_home.join(".env");
+    if dotenv_path.exists() {
+        match dotenvy::from_path(&dotenv_path) {
+            Ok(_) => tracing::info!(env_path = %dotenv_path.display(), "loaded .env file"),
+            Err(e) => tracing::warn!(env_path = %dotenv_path.display(), error = %e, "failed to load .env file"),
+        }
+    }
     tracing::info!(
         mode = ?logging_mode,
         command = ?subcommand,

@@ -4305,6 +4305,7 @@ dependencies = [
  "crossterm",
  "dialoguer",
  "dirs 5.0.1",
+ "dotenvy",
  "flate2",
  "libc",
  "lingshu-acp",

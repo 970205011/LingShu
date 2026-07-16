@@ -63,6 +63,16 @@ impl LlmConfig {
         if let Some(key) = &self.api_key {
             return Some(key.clone());
         }
+        
+        let provider_upper = self.provider.to_uppercase().replace('-', "_");
+        let provider_api_key_env = format!("{}_API_KEY", provider_upper);
+        if let Ok(key) = std::env::var(&provider_api_key_env) {
+            let trimmed = key.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_string());
+            }
+        }
+        
         if let Some(env_name) = &self.api_key_env
             && let Ok(key) = std::env::var(env_name)
         {
@@ -91,6 +101,16 @@ impl LlmConfig {
                 return if url.ends_with("/v1") { url } else { format!("{url}/v1") };
             }
         }
+        
+        let provider_upper = self.provider.to_uppercase().replace('-', "_");
+        let provider_base_url_env = format!("{}_BASE_URL", provider_upper);
+        if let Ok(url) = std::env::var(&provider_base_url_env) {
+            let url = url.trim().trim_end_matches('/').to_string();
+            if !url.is_empty() {
+                return if url.ends_with("/v1") { url } else { format!("{url}/v1") };
+            }
+        }
+        
         if let Ok(url) = std::env::var("OPENAI_BASE_URL") {
             let url = url.trim().trim_end_matches('/').to_string();
             if !url.is_empty() {

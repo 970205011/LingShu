@@ -207,9 +207,12 @@ impl AsyncSafeRuntime {
 
 impl Drop for AsyncSafeRuntime {
     fn drop(&mut self) {
-        if tokio::runtime::Handle::try_current().is_ok()
-            && let Some(rt) = self.rt.take()
-        {
+        // Always drop the inner Tokio runtime on a dedicated OS thread.
+        // Dropping a Runtime blocks while it shuts down its worker threads and
+        // blocking pool; doing that on the current thread can panic if the
+        // current thread is inside a Tokio async context (e.g. when this
+        // helper is used from within a `tokio::main` program).
+        if let Some(rt) = self.rt.take() {
             std::thread::spawn(move || drop(rt));
         }
     }
@@ -221,6 +224,11 @@ impl Drop for AsyncSafeRuntime {
 /// can share the same backend when they need to access the same database.
 pub struct SurrealBackend {
     db: Arc<Surreal<Client>>,
+    /// Keep the async runtime alive as long as the Surreal client. The client
+    /// may spawn background tasks on this runtime, so dropping it before the
+    /// client can leave those tasks orphaned and trigger runtime shutdown
+    /// panics.
+    _rt: Arc<AsyncSafeRuntime>,
 }
 
 impl SurrealBackend {
@@ -321,6 +329,7 @@ impl SurrealBackend {
 
         Ok(Arc::new(Self {
             db: Arc::new(db),
+            _rt: rt,
         }))
     }
 

@@ -428,8 +428,9 @@ pub fn render_status_bar(frame: &mut Frame, area: Rect, params: &StatusBarRender
     }
 
     // Model name
+    let display_model = params.model_name.split_once('/').map(|(_, m)| m).unwrap_or(params.model_name);
     left_spans.push(Span::styled(
-        format!(" {} ", params.model_name),
+        format!(" {} ", display_model),
         params.theme.status_bar_model,
     ));
 
@@ -890,7 +891,7 @@ fn render_compact_status_bar_inner(frame: &mut Frame, area: Rect, params: &Statu
         state,
         goal_part,
         divider,
-        lingshu_core::safe_truncate(params.model_name, 18),
+        params.model_name.split_once('/').map(|(_, m)| m).unwrap_or(params.model_name),
         divider,
         token_display,
         divider,

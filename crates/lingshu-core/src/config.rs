@@ -777,6 +777,8 @@ pub struct ModelConfig {
     /// Default model identifier (e.g. "anthropic/claude-sonnet-4-20250514")
     #[serde(rename = "default", alias = "default_model")]
     pub default_model: String,
+    /// Provider name (e.g. "openai-compatible", "openai", "anthropic")
+    pub provider: Option<String>,
     pub fallback: Option<FallbackConfig>,
     pub base_url: Option<String>,
     /// Name of the env var holding the API key (not the key itself!)
@@ -812,6 +814,7 @@ impl Default for ModelConfig {
     fn default() -> Self {
         Self {
             default_model: "ollama/gemma4:latest".into(),
+            provider: None,
             fallback: None,
             base_url: None,
             api_key_env: "OPENROUTER_API_KEY".into(),

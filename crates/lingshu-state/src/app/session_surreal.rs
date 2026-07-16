@@ -100,14 +100,40 @@ impl SessionDb {
     pub async fn open_default() -> Result<Self, AgentError> {
         Self::connect_local().await
     }
+}
 
+/// Strip the `session:` table prefix and surrounding brackets from a SurrealDB
+/// record id string so it can be passed back to `get_session` / `restore_session`
+/// without creating a malformed `session:session:...` id.
+fn normalize_session_id(id: &str) -> String {
+    let rest = id.strip_prefix("session:").unwrap_or(id);
+    let rest = rest.strip_prefix('`').and_then(|r| r.strip_suffix('`'))
+        .or_else(|| rest.strip_prefix('⟨').and_then(|r| r.strip_suffix('⟩')))
+        .unwrap_or(rest);
+    rest.to_string()
+}
+
+/// Clean the `id` field on a raw SurrealDB JSON row so it deserializes to a
+/// plain session id string.
+fn clean_session_json_id(mut v: serde_json::Value) -> serde_json::Value {
+    if let Some(id_str) = v.get("id").and_then(|id| id.as_str()) {
+        let pure = normalize_session_id(id_str);
+        if let Some(obj) = v.as_object_mut() {
+            obj.insert("id".to_string(), serde_json::json!(pure));
+        }
+    }
+    v
+}
+
+impl SessionDb {
     // ── Session CRUD ──────────────────────────────────────────────────
 
     pub async fn save_session(&self, session: &SessionRecord) -> Result<(), AgentError> {
-        // Use CREATE with a specific record ID
-        // The ID should be just the string part, SurrealDB will create session:<id>
+        // Use UPSERT with a specific record ID so that repeated checkpoints
+        // (e.g. after every user message and again at turn end) don't fail on
+        // an already-existing row.
         self.db
-            .query("CREATE type::record('session', $id) SET source = $source, user_id = $user_id, model = $model, system_prompt = $system_prompt, parent_session_id = $parent_session_id, started_at = $started_at, ended_at = $ended_at, end_reason = $end_reason, message_count = $message_count, tool_call_count = $tool_call_count, input_tokens = $input_tokens, output_tokens = $output_tokens, cache_read_tokens = $cache_read_tokens, cache_write_tokens = $cache_write_tokens, reasoning_tokens = $reasoning_tokens, estimated_cost_usd = $estimated_cost_usd, title = $title, handoff_state = $handoff_state, handoff_platform = $handoff_platform, handoff_error = $handoff_error")
+            .query("UPSERT type::record('session', $id) SET source = $source, user_id = $user_id, model = $model, system_prompt = $system_prompt, parent_session_id = $parent_session_id, started_at = $started_at, ended_at = $ended_at, end_reason = $end_reason, message_count = $message_count, tool_call_count = $tool_call_count, input_tokens = $input_tokens, output_tokens = $output_tokens, cache_read_tokens = $cache_read_tokens, cache_write_tokens = $cache_write_tokens, reasoning_tokens = $reasoning_tokens, estimated_cost_usd = $estimated_cost_usd, title = $title, handoff_state = $handoff_state, handoff_platform = $handoff_platform, handoff_error = $handoff_error")
             .bind(("id", session.id.clone()))
             .bind(("source", session.source.clone()))
             .bind(("user_id", session.user_id.clone()))
@@ -183,6 +209,14 @@ impl SessionDb {
         messages: &[lingshu_types::Message],
     ) -> Result<(), AgentError> {
         self.save_session(session).await?;
+        // Rewrite messages so that checkpoints are idempotent.  This lets the
+        // conversation loop persist incrementally without leaving stale or
+        // duplicated messages from earlier checkpoints.
+        self.db
+            .query("DELETE FROM message WHERE session_id = $session_id")
+            .bind(("session_id", session.id.clone()))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to clear messages: {}", e)))?;
         for msg in messages {
             self.save_message(&session.id, msg).await?;
         }
@@ -200,30 +234,10 @@ impl SessionDb {
             .take(0)
             .map_err(|e| AgentError::Database(format!("Failed to parse session: {}", e)))?;
 
-        // Parse each result, extracting the pure ID from RecordId string representation
         let records: Vec<SessionRecord> = result
             .into_iter()
-            .filter_map(|v| {
-                // Get the id field and clean it up
-                let id_str = v.get("id")?.as_str()?.to_string();
-                // SurrealDB returns RecordId as "session:`xxx`" or "session:xxx"
-                // We need to extract just "xxx"
-                let pure_id = if let Some(rest) = id_str.strip_prefix("session:") {
-                    let s = rest.strip_prefix('`').and_then(|r| r.strip_suffix('`'))
-                        .or_else(|| rest.strip_prefix('⟨').and_then(|r| r.strip_suffix('⟩')))
-                        .unwrap_or(rest);
-                    s.to_string()
-                } else {
-                    id_str.clone()
-                };
-                
-                let mut r = v;
-                // Replace id with cleaned version
-                if let Some(obj) = r.as_object_mut() {
-                    obj.insert("id".to_string(), serde_json::json!(pure_id));
-                }
-                serde_json::from_value(r).ok()
-            })
+            .map(clean_session_json_id)
+            .filter_map(|v| serde_json::from_value(v).ok())
             .collect();
 
         Ok(records.into_iter().next())
@@ -240,6 +254,7 @@ impl SessionDb {
 
         let records: Vec<SessionRecord> = result
             .into_iter()
+            .map(clean_session_json_id)
             .filter_map(|v| serde_json::from_value(v).ok())
             .collect();
 
@@ -265,6 +280,7 @@ impl SessionDb {
 
         let records: Vec<SessionRecord> = result
             .into_iter()
+            .map(clean_session_json_id)
             .filter_map(|v| serde_json::from_value(v).ok())
             .collect();
 
@@ -293,6 +309,7 @@ impl SessionDb {
 
         let records: Vec<SessionRecord> = result
             .into_iter()
+            .map(clean_session_json_id)
             .filter_map(|v| serde_json::from_value(v).ok())
             .collect();
 
@@ -304,13 +321,17 @@ impl SessionDb {
 
             let preview = self.get_session_preview(&record.id).await.unwrap_or_default();
             let last_active = self.get_session_last_active(&record.id).await.unwrap_or(record.started_at);
+            // Count actual persisted messages instead of relying on the cached
+            // message_count field, which can be stale or zero if checkpoints
+            // write before the final turn statistics are computed.
+            let message_count = self.get_session_message_count(&record.id).await.unwrap_or(0);
 
             summaries.push(SessionRichSummary {
                 id: record.id,
                 source: record.source,
                 model: record.model,
                 started_at: record.started_at,
-                message_count: record.message_count,
+                message_count,
                 title: record.title,
                 preview,
                 last_active,
@@ -318,6 +339,23 @@ impl SessionDb {
         }
 
         Ok(summaries)
+    }
+
+    async fn get_session_message_count(&self, session_id: &str) -> Result<i64, AgentError> {
+        let result: Vec<serde_json::Value> = self.db
+            .query("SELECT count() AS c FROM message WHERE session_id = $id GROUP BY ALL")
+            .bind(("id", session_id))
+            .await
+            .map_err(|e| AgentError::Database(format!("Failed to count messages: {}", e)))?
+            .take(0)
+            .map_err(|e| AgentError::Database(format!("Failed to parse message count: {}", e)))?;
+
+        if let Some(v) = result.into_iter().next() {
+            if let Some(c) = v.get("c").and_then(|c| c.as_i64()) {
+                return Ok(c);
+            }
+        }
+        Ok(0)
     }
 
     async fn get_session_preview(&self, session_id: &str) -> Result<String, AgentError> {

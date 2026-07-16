@@ -646,6 +646,73 @@ fn post_write_lsp_gate(
 }
 
 impl Agent {
+    /// Persist the current session and messages as a checkpoint to the state DB.
+    /// Called after the user's message is appended and again at the end of a turn,
+    /// so that crashes or abrupt disconnects do not lose the entire conversation.
+    async fn checkpoint_session(
+        &self,
+        session: &SessionState,
+        session_id: &str,
+        model: &str,
+        origin_chat: &Option<lingshu_types::OriginChat>,
+    ) {
+        if let Some(ref db) = self.state_db {
+            let title = session
+                .messages
+                .iter()
+                .find(|m| m.role == Role::User)
+                .map(|m| {
+                    let t = m.text_content();
+                    if t.len() > 80 {
+                        format!("{}…", crate::safe_truncate(&t, 80))
+                    } else {
+                        t
+                    }
+                })
+                .unwrap_or_else(|| "Untitled session".to_string());
+
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs_f64();
+
+            let (source, routing_key) = match origin_chat {
+                Some(origin) => (origin.platform.clone(), Some(origin.chat_id.clone())),
+                None => ("cli".to_string(), None),
+            };
+
+            let record = lingshu_state::SessionRecord {
+                id: session_id.to_string(),
+                source,
+                user_id: routing_key,
+                model: Some(model.to_string()),
+                system_prompt: session.cached_system_prompt.clone(),
+                parent_session_id: None,
+                started_at: now,
+                ended_at: None,
+                end_reason: None,
+                message_count: session.messages.len() as i64,
+                tool_call_count: session.session_tool_call_count as i64,
+                input_tokens: session.session_input_tokens as i64,
+                output_tokens: session.session_output_tokens as i64,
+                cache_read_tokens: session.session_cache_read_tokens as i64,
+                cache_write_tokens: session.session_cache_write_tokens as i64,
+                reasoning_tokens: session.session_reasoning_tokens as i64,
+                estimated_cost_usd: None,
+                title: Some(title),
+                handoff_state: None,
+                handoff_platform: None,
+                handoff_error: None,
+            };
+
+            if let Err(e) = db.save_session_with_messages(&record, &session.messages).await {
+                tracing::warn!(error = %e, session_id, "failed to checkpoint session to state DB");
+            } else {
+                tracing::info!(session_id, message_count = session.messages.len(), "checkpointed session");
+            }
+        }
+    }
+
     /// Full conversation loop with tool dispatch and retry.
     ///
     /// Replaces the simple single-call implementation in agent.rs.
@@ -1216,9 +1283,29 @@ impl Agent {
             }
         }
 
+        // Resolve the session ID early so that checkpoints can be persisted as
+        // soon as the user message is appended. This protects the conversation
+        // from crashes or abrupt disconnects mid-turn.
+        if session.session_id.is_none() {
+            let session_id = config
+                .session_id
+                .clone()
+                .unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+            session.session_id = Some(session_id);
+        }
+        let session_id = session
+            .session_id
+            .clone()
+            .expect("session_id set above");
+
         // Append the expanded user message
         session.messages.push(Message::user(&expansion.expanded));
         session.user_turn_count += 1;
+
+        // Checkpoint immediately after capturing the user message so that even
+        // a crash during provider/tool processing does not lose the prompt.
+        self.checkpoint_session(&session, &session_id, &config.model, &config.origin_chat)
+            .await;
 
         // Snapshot the tool call count at the start of this turn so we can
         // compute the per-turn delta later for the reflection gate.
@@ -2843,6 +2930,8 @@ impl Agent {
 
             if let Err(e) = db.save_session_with_messages(&record, &session.messages).await {
                 tracing::warn!(error = %e, "failed to atomically save session to state DB");
+            } else {
+                tracing::info!(session_id, message_count = session.messages.len(), "finalized session");
             }
 
             // Auto-title: on the first exchange, spawn a background task that
