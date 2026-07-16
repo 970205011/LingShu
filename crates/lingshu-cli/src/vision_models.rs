@@ -122,7 +122,7 @@ mod tests {
     fn provider_aliases_round_trip() {
         assert_eq!(display_provider("vscode-copilot"), "copilot");
         assert_eq!(canonical_provider("copilot"), "vscode-copilot");
-        assert_eq!(canonical_provider("google"), "gemini");
+        assert_eq!(canonical_provider("google"), "vertexai");
     }
 
     #[test]

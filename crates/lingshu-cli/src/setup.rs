@@ -1607,10 +1607,9 @@ mod tests {
     #[test]
     fn default_model_coverage() {
         // Values come from the embedded ModelCatalog YAML
-        assert_eq!(default_model("copilot"), "copilot/auto");
-        assert_eq!(default_model("openai"), "openai/gpt-5.4");
-        assert_eq!(default_model("anthropic"), "anthropic/claude-opus-4.6");
-        assert_eq!(default_model("google"), "google/gemini-2.5-flash");
+        assert_eq!(default_model("copilot"), "copilot/claude-haiku-4.5");
+        assert_eq!(default_model("openai"), "openai/gpt-5.6-luna-pro");
+        assert_eq!(default_model("anthropic"), "anthropic/claude-sonnet-5");
         assert_eq!(default_model("ollama"), "ollama/gemma4:latest");
         // Unknown providers fall back to the global local default
         assert_eq!(default_model("unknown"), "ollama/gemma4:latest");

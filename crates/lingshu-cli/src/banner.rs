@@ -56,7 +56,7 @@ mod tests {
     #[test]
     fn banner_is_not_empty() {
         assert!(!BANNER.is_empty());
-        assert!(BANNER.contains("Lingshu"));
+        assert!(BANNER.contains("灵枢"));
     }
 
     #[test]
