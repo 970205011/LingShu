@@ -61,7 +61,6 @@ pub use ids::model::{
     ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ModelsConfig,
     ResolvedModelSpec, estimate_cost, get_pricing, expensive_model_warning,
 };
-pub use ids::testutils::{FallbackConfig, MockProvider, OpenAiProvider};
 pub use ids::types::{
     ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
     StreamChunk, ToolCall, ToolChoice, ToolDefinition, Usage,

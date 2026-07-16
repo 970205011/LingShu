@@ -2,68 +2,6 @@ use lingshu_llm::*;
 use serde_json::json;
 
 #[test]
-fn mock_provider_basic() {
-    let provider = MockProvider::new();
-    assert_eq!(provider.name(), "mock");
-    assert_eq!(provider.model(), "mock-model");
-    assert!(provider.supports_streaming());
-    assert!(provider.supports_function_calling());
-}
-
-#[test]
-fn mock_provider_with_model() {
-    let provider = MockProvider::new().with_model("gpt-4o-mini");
-    assert_eq!(provider.model(), "gpt-4o-mini");
-}
-
-#[test]
-fn mock_provider_chat() {
-    let provider = MockProvider::new();
-    let messages = vec![ChatMessage::user("Hello")];
-    let response = tokio_test::block_on(provider.chat(&messages, None)).unwrap();
-    assert!(!response.content.is_empty());
-}
-
-#[test]
-fn llm_config_default() {
-    let config = LlmConfig::default();
-    assert_eq!(config.provider, "openai");
-    assert_eq!(config.model, "gpt-4o-mini");
-    assert_eq!(config.timeout_seconds, 60);
-    assert_eq!(config.max_retries, 3);
-}
-
-#[test]
-fn llm_config_resolve_api_key() {
-    let config = LlmConfig::default();
-    unsafe { std::env::set_var("OPENAI_API_KEY", "test-key") };
-    assert_eq!(config.resolve_api_key(), Some("test-key".to_string()));
-}
-
-#[test]
-fn llm_config_resolve_base_url() {
-    let config = LlmConfig::default();
-    assert_eq!(config.resolve_base_url(), "https://api.openai.com/v1");
-
-    let config = LlmConfig {
-        base_url: Some("https://custom.api.com".to_string()),
-        ..Default::default()
-    };
-    assert_eq!(config.resolve_base_url(), "https://custom.api.com/v1");
-}
-
-#[test]
-fn fallback_config_resolve_api_key() {
-    let fallback = FallbackConfig {
-        model: "gpt-4".to_string(),
-        base_url: None,
-        api_key_env: None,
-        api_key: Some("fallback-key".to_string()),
-    };
-    assert_eq!(fallback.resolve_api_key(), Some("fallback-key".to_string()));
-}
-
-#[test]
 fn chat_message_constructors() {
     let user_msg = ChatMessage::user("Hello");
     assert_eq!(user_msg.role, MessageRole::User);

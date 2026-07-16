@@ -156,3 +156,47 @@ fn default_timeout() -> u64 {
 fn default_max_retries() -> u32 {
     3
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn llm_config_default() {
+        let config = LlmConfig::default();
+        assert_eq!(config.provider, "openai");
+        assert_eq!(config.model, "gpt-4o-mini");
+        assert_eq!(config.timeout_seconds, 60);
+        assert_eq!(config.max_retries, 3);
+    }
+
+    #[test]
+    fn llm_config_resolve_api_key() {
+        let config = LlmConfig::default();
+        unsafe { std::env::set_var("OPENAI_API_KEY", "test-key") };
+        assert_eq!(config.resolve_api_key(), Some("test-key".to_string()));
+    }
+
+    #[test]
+    fn llm_config_resolve_base_url() {
+        let config = LlmConfig::default();
+        assert_eq!(config.resolve_base_url(), "https://api.openai.com/v1");
+
+        let config = LlmConfig {
+            base_url: Some("https://custom.api.com".to_string()),
+            ..Default::default()
+        };
+        assert_eq!(config.resolve_base_url(), "https://custom.api.com/v1");
+    }
+
+    #[test]
+    fn fallback_config_resolve_api_key() {
+        let fallback = FallbackConfig {
+            model: "gpt-4".to_string(),
+            base_url: None,
+            api_key_env: None,
+            api_key: Some("fallback-key".to_string()),
+        };
+        assert_eq!(fallback.resolve_api_key(), Some("fallback-key".to_string()));
+    }
+}

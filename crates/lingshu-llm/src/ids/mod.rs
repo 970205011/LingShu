@@ -19,7 +19,6 @@ pub use self::model::{
     ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ModelsConfig,
     ResolvedModelSpec, estimate_cost, get_pricing, expensive_model_warning,
 };
-pub use self::testutils::{FallbackConfig, MockProvider, OpenAiProvider};
 pub use self::types::{
     ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
     StreamChunk, ToolCall, ToolChoice, ToolDefinition, Usage,
@@ -30,6 +29,5 @@ pub mod client;
 pub mod config;
 pub mod imagegen;
 pub mod model;
-pub mod testutils;
 pub mod types;
 pub mod traits;

@@ -148,6 +148,34 @@ impl LLMProvider for MockProvider {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mock_provider_basic() {
+        let provider = MockProvider::new();
+        assert_eq!(provider.name(), "mock");
+        assert_eq!(provider.model(), "mock-model");
+        assert!(provider.supports_streaming());
+        assert!(provider.supports_function_calling());
+    }
+
+    #[test]
+    fn mock_provider_with_model() {
+        let provider = MockProvider::new().with_model("gpt-4o-mini");
+        assert_eq!(provider.model(), "gpt-4o-mini");
+    }
+
+    #[test]
+    fn mock_provider_chat() {
+        let provider = MockProvider::new();
+        let messages = vec![ChatMessage::user("Hello")];
+        let response = tokio_test::block_on(provider.chat(&messages, None)).unwrap();
+        assert!(!response.content.is_empty());
+    }
+}
+
 impl std::fmt::Debug for MockProvider {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("MockProvider")
