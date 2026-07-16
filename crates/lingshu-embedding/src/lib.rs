@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 //! # Lingshu Embedding Service
 //!
 //! Text embedding module for vector search support.
@@ -42,6 +44,6 @@
 //! **Note**: Fallback inherits `model`, `dimension`, and `api_style` from primary.
 
 pub mod ids;
-pub mod app;
+pub(crate) mod app;
 
 pub use ids::*;

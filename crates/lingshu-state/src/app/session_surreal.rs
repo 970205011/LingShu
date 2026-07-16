@@ -494,7 +494,23 @@ impl SessionDb {
 
         let records: Vec<SessionRecord> = result
             .into_iter()
-            .filter_map(|v| serde_json::from_value(v).ok())
+            .filter_map(|v| {
+                let id_str = v.get("id")?.as_str()?.to_string();
+                let pure_id = if let Some(rest) = id_str.strip_prefix("session:") {
+                    let s = rest.strip_prefix('`').and_then(|r| r.strip_suffix('`'))
+                        .or_else(|| rest.strip_prefix('⟨').and_then(|r| r.strip_suffix('⟩')))
+                        .unwrap_or(rest);
+                    s.to_string()
+                } else {
+                    id_str.clone()
+                };
+                
+                let mut r = v;
+                if let Some(obj) = r.as_object_mut() {
+                    obj.insert("id".to_string(), serde_json::json!(pure_id));
+                }
+                serde_json::from_value(r).ok()
+            })
             .collect();
 
         Ok(records.into_iter().next())
@@ -554,7 +570,7 @@ impl SessionDb {
         let role = message.role.to_string();
 
         self.db
-            .query("CREATE message SET session_id = $session_id, role = $role, content = $content")
+            .query("CREATE message SET session_id = $session_id, role = $role, content = $content, created_at = time::now()")
             .bind(("session_id", session_id.to_string()))
             .bind(("role", role))
             .bind(("content", content))
@@ -572,7 +588,7 @@ impl SessionDb {
         }
 
         let result: Vec<serde_json::Value> = self.db
-            .query("SELECT role, content FROM message WHERE session_id = $session_id ORDER BY id ASC")
+            .query("SELECT id, role, content, created_at FROM message WHERE session_id = $session_id ORDER BY created_at ASC")
             .bind(("session_id", session_id.to_string()))
             .await
             .map_err(|e| AgentError::Database(format!("Failed to get messages: {}", e)))?
@@ -826,26 +842,22 @@ impl SessionDb {
 
     pub async fn session_statistics(&self) -> Result<SessionStats, AgentError> {
         let result: Vec<serde_json::Value> = self.db
-            .query("SELECT COUNT(*) as total_sessions, COALESCE(SUM(message_count), 0) as total_messages FROM session")
+            .query("SELECT id, message_count FROM session")
             .await
             .map_err(|e| AgentError::Database(format!("Failed to get session stats: {}", e)))?
             .take(0)
             .map_err(|e| AgentError::Database(format!("Failed to parse stats: {}", e)))?;
 
-        let (total_sessions, total_messages) = if let Some(v) = result.first() {
-            match v.as_object() {
-                Some(obj) => (
-                    obj.get("total_sessions").and_then(|v| v.as_i64()).unwrap_or(0),
-                    obj.get("total_messages").and_then(|v| v.as_i64()).unwrap_or(0),
-                ),
-                None => (0, 0),
-            }
-        } else {
-            (0, 0)
-        };
+        let (total_sessions, total_messages) = result
+            .into_iter()
+            .fold((0, 0), |(count, total), v| {
+                let obj = v.as_object();
+                let msg_count = obj.and_then(|o| o.get("message_count")).and_then(|v| v.as_i64()).unwrap_or(0);
+                (count + 1, total + msg_count)
+            });
 
         let source_result: Vec<serde_json::Value> = self.db
-            .query("SELECT source, COUNT(*) as count FROM session GROUP BY source ORDER BY count DESC")
+            .query("SELECT source, COUNT(id) as count FROM session GROUP BY source ORDER BY count DESC")
             .await
             .map_err(|e| AgentError::Database(format!("Failed to get source stats: {}", e)))?
             .take(0)
@@ -1052,7 +1064,7 @@ impl SessionDb {
             paused_reason: Option<String>,
             last_verdict: Option<String>,
             last_reason: Option<String>,
-            consecutive_parse_failures: u32,
+            consecutive_parse_failures: Option<u32>,
         }
 
         let result: Option<serde_json::Value> = self.db
@@ -1075,7 +1087,7 @@ impl SessionDb {
                 paused_reason: g.paused_reason,
                 last_verdict: g.last_verdict,
                 last_reason: g.last_reason,
-                consecutive_parse_failures: g.consecutive_parse_failures,
+                consecutive_parse_failures: g.consecutive_parse_failures.unwrap_or(0),
             }),
             None => Ok(StoredGoalState::default()),
         }

@@ -15,19 +15,24 @@
 pub use self::client::{create_provider, create_provider_for_model, create_provider_from_env};
 pub use self::config::LlmConfig;
 pub use self::imagegen::{GeneratedImage, ImageGenData, ImageGenResponse};
+pub use self::internal::{CachePromptConfig, LlmError, ModelDiscovery, apply_cache_control};
 pub use self::model::{
-    ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ModelsConfig,
-    ResolvedModelSpec, estimate_cost, get_pricing, expensive_model_warning,
+    CatalogData, CostResult, CostSource, CostStatus, ExpensiveModelWarning, INPUT_COST_WARNING_THRESHOLD,
+    ModelCatalog, ModelCard, ModelCapabilities, ModelEntry, ModelPricing, ModelTier,
+    ModelsConfig, OUTPUT_COST_WARNING_THRESHOLD, PricingEntry, PricingPair, ProviderEntry,
+    ResolvedModelSpec, CanonicalUsage, estimate_cost, expensive_model_warning, get_pricing, is_expensive_pricing,
 };
 pub use self::types::{
-    ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
-    StreamChunk, ToolCall, ToolChoice, ToolDefinition, Usage,
+    CacheControl, ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
+    StreamChunk, StreamUsage, ToolCall, ToolChoice, ToolDefinition, Usage,
+    tool_call_from_types, tool_call_to_types,
 };
 pub use self::traits::LLMProvider;
 
 pub mod client;
 pub mod config;
 pub mod imagegen;
+pub mod internal;
 pub mod model;
 pub mod types;
 pub mod traits;

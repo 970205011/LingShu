@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use lingshu_core::{AppConfig, lingshu_home};
-use lingshu_llm::OpenAiProvider;
+use lingshu_llm::create_provider;
 
 use crate::runtime::load_dot_env;
 use crate::apply_provider_config_env;
@@ -659,12 +659,12 @@ async fn check_provider_ping(context: &DoctorContext) -> Check {
     let start = Instant::now();
     let result: anyhow::Result<String> = async {
         let (_, model_name) = split_model_identifier(&model);
-        let llm: std::sync::Arc<dyn lingshu_llm::LLMProvider> = std::sync::Arc::new(OpenAiProvider::new(lingshu_llm::LlmConfig {
+        let llm: std::sync::Arc<dyn lingshu_llm::LLMProvider> = create_provider(lingshu_llm::LlmConfig {
                 provider: "openai".to_string(),
                 model: model_name.unwrap_or_else(|| "gpt-4o".to_string()),
                 ..Default::default()
             })
-            .map_err(|e| anyhow::anyhow!("{e}"))?);
+            .map_err(|e| anyhow::anyhow!("{e}"))?;
         let resp = llm
             .chat(&[lingshu_llm::ChatMessage::user("ping")], None)
             .await

@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 //! # lingshu-llm
 //!
 //! 统一的 LLM 调用抽象层，底层基于 `async-openai`。
@@ -52,17 +54,21 @@ pub(crate) mod provider;
 pub(crate) mod traits;
 pub(crate) mod types;
 
-pub(crate) use types::Result;
+pub type Result<T> = std::result::Result<T, LlmError>;
 
 pub use ids::client::{create_provider, create_provider_for_model, create_provider_from_env};
 pub use ids::config::LlmConfig;
 pub use ids::imagegen::{GeneratedImage, ImageGenData, ImageGenResponse};
+pub use ids::internal::{CachePromptConfig, LlmError, MockProvider, ModelDiscovery, apply_cache_control};
 pub use ids::model::{
-    ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ModelsConfig,
-    ResolvedModelSpec, estimate_cost, get_pricing, expensive_model_warning,
+    CatalogData, CostResult, CostSource, CostStatus, ExpensiveModelWarning, INPUT_COST_WARNING_THRESHOLD,
+    ModelCatalog, ModelCard, ModelCapabilities, ModelEntry, ModelPricing, ModelTier,
+    ModelsConfig, OUTPUT_COST_WARNING_THRESHOLD, PricingEntry, PricingPair, ProviderEntry,
+    ResolvedModelSpec, CanonicalUsage, estimate_cost, expensive_model_warning, get_pricing, is_expensive_pricing,
 };
 pub use ids::types::{
-    ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
-    StreamChunk, ToolCall, ToolChoice, ToolDefinition, Usage,
+    CacheControl, ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
+    StreamChunk, StreamUsage, ToolCall, ToolChoice, ToolDefinition, Usage,
+    tool_call_from_types, tool_call_to_types,
 };
 pub use ids::traits::LLMProvider;

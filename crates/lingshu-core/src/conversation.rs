@@ -59,8 +59,7 @@ use lingshu_types::trajectory::{
 use lingshu_types::{
     AgentError, Content, Cost, Message, Role, ToolError, ToolErrorResponse, Trajectory, Usage,
 };
-use lingshu_llm::types::{CacheControl, StreamChunk, StreamUsage};
-use lingshu_llm::{CachePromptConfig, LLMProvider, apply_cache_control};
+use lingshu_llm::{CacheControl, CachePromptConfig, CanonicalUsage, LLMProvider, StreamChunk, StreamUsage, apply_cache_control, estimate_cost};
 use futures::StreamExt;
 use tokio_util::sync::CancellationToken;
 
@@ -72,7 +71,6 @@ use crate::compression::{
 use crate::config::lingshu_home;
 use crate::context_references::expand_context_refs_with_policy;
 use crate::model_router::{RoutingThresholds, SmartRoutingConfig, resolve_turn_route};
-use lingshu_llm::pricing::{CanonicalUsage, estimate_cost};
 use crate::prompt_builder::{
     PromptBlocks, PromptBuilder, load_global_soul, load_memory_sections, load_preloaded_skills,
     load_skill_summary,
@@ -3010,7 +3008,7 @@ fn append_conversation_messages(
                     && !tool_calls.is_empty()
                 {
                     let llm_calls: Vec<lingshu_llm::ToolCall> =
-                        tool_calls.iter().map(lingshu_llm::types::tool_call_from_types).collect();
+                        tool_calls.iter().map(lingshu_llm::tool_call_from_types).collect();
                     out.push(lingshu_llm::ChatMessage::assistant_with_tools(
                         &text, llm_calls,
                     ));
@@ -5162,7 +5160,7 @@ async fn process_response(
             .iter()
             .map(|tc| {
                 dctx.registry.as_ref().map_or_else(
-                    || lingshu_llm::types::tool_call_to_types(tc),
+                    || lingshu_llm::tool_call_to_types(tc),
                     |reg| lingshu_tools::tool_call_pipeline::normalize_incoming_tool_call(reg, tc),
                 )
             })
@@ -6224,8 +6222,7 @@ mod tests {
     use crate::goals::GoalStore;
     use async_trait::async_trait;
     use lingshu_tools::{ProcessTable, ToolRegistry};
-    use lingshu_llm::types::StreamUsage;
-    use lingshu_llm::{ChatMessage, CompletionOptions, FunctionCall, ToolChoice, ToolDefinition};
+    use lingshu_llm::{ChatMessage, CompletionOptions, FunctionCall, StreamUsage, ToolChoice, ToolDefinition};
     use serde_json::json;
     use tempfile::TempDir;
 

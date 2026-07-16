@@ -77,10 +77,8 @@ pub use goals::{
     is_goal_continuation_text, looks_like_slash_command, next_continuation_prompt,
     prompt_queue_has_real_user_message, render_goal_block, render_subgoals_list, status_line,
 };
-pub use lingshu_llm::model_catalog::{
+pub use lingshu_llm::{
     CatalogData, ModelCatalog, ModelEntry, ModelTier, PricingPair, ProviderEntry, ResolvedModelSpec,
-};
-pub use lingshu_llm::model_cost_guard::{
     ExpensiveModelWarning, INPUT_COST_WARNING_THRESHOLD, OUTPUT_COST_WARNING_THRESHOLD,
     expensive_model_warning, is_expensive_pricing,
 };
@@ -103,7 +101,7 @@ pub use model_transfer::{
     generate_model_transfer_brief, maybe_compress_for_model_transfer,
     resolve_model_transfer_target, session_requires_model_transfer,
 };
-pub use lingshu_llm::pricing::{
+pub use lingshu_llm::{
     CanonicalUsage, CostResult, CostSource, CostStatus, PricingEntry, estimate_cost, get_pricing,
 };
 pub use session_handoff::{

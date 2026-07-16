@@ -17,7 +17,7 @@ use lingshu_tools::mutation_turn_policy::{
 use lingshu_tools::registry::{annotate_llm_definitions_for_local_turn, to_llm_definitions};
 use lingshu_types::{Platform, ToolError};
 use lingshu_llm::{CompletionOptions, LLMProvider};
-use lingshu_llm::types::{StreamChunk, ToolDefinition, ToolChoice};
+use lingshu_llm::{StreamChunk, ToolDefinition, ToolChoice};
 use tokio_util::sync::CancellationToken;
 
 const LMSTUDIO_SYNCED_CTX: usize = 262_144;

@@ -15,7 +15,7 @@ use lingshu_llm::ModelDiscovery;
 use futures::future::join_all;
 use serde::{Deserialize, Serialize};
 
-use crate::ModelCatalog;
+use lingshu_llm::ModelCatalog;
 use lingshu_types::lingshu_home;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

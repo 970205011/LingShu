@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 //! # lingshu-security
 //!
 //! Security primitives for the Lingshu agent.
@@ -44,7 +46,7 @@
 pub mod ids;
 pub use ids::*;
 
-pub mod app;
+pub(crate) mod app;
 
 pub mod path_policy {
     pub use crate::ids::path::{PathPolicy, PathPolicyError};

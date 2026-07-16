@@ -1150,7 +1150,7 @@ impl Agent {
         target_spec: &str,
     ) -> Result<crate::model_transfer::ModelSwitchOutcome, crate::model_transfer::ModelTransferError>
     {
-        use lingshu_llm::model_catalog::ModelCatalog;
+        use lingshu_llm::ModelCatalog;
         use crate::model_transfer::{
             ModelSwitchOutcome, create_model_transfer_provider, resolve_model_transfer_target,
         };
@@ -2738,7 +2738,7 @@ mod tests {
     use super::*;
     use async_trait::async_trait;
     use lingshu_tools::registry::GatewaySender;
-    use lingshu_llm::types::{
+    use lingshu_llm::{
         ChatMessage, CompletionOptions, StreamChunk, ToolChoice, ToolDefinition,
     };
     use tokio::sync::Notify;
@@ -3512,7 +3512,7 @@ def register(ctx):
 
     #[test]
     fn stream_usage_cache_write_tokens_builder() {
-        use lingshu_llm::types::StreamUsage;
+        use lingshu_llm::StreamUsage;
         let u = StreamUsage::new(10, 5).with_cache_write_tokens(99);
         assert_eq!(u.cache_write_tokens, Some(99));
     }

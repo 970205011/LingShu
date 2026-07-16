@@ -16960,8 +16960,8 @@ impl App {
 
         let result = self.rt_handle.block_on(async {
             let snap = agent.session_snapshot().await;
-            let cost = lingshu_llm::pricing::estimate_cost(
-                &lingshu_llm::pricing::CanonicalUsage {
+            let cost = lingshu_llm::estimate_cost(
+                &lingshu_llm::CanonicalUsage {
                     input_tokens: snap.input_tokens,
                     output_tokens: snap.output_tokens,
                     cache_read_tokens: snap.cache_read_tokens,

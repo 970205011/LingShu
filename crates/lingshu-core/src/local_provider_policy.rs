@@ -560,7 +560,7 @@ pub fn log_local_llm_transport_failure(
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use lingshu_llm::types::{StreamChunk, ToolDefinition};
+    use lingshu_llm::{StreamChunk, ToolDefinition};
     use std::sync::Arc;
 
     struct NamedProvider {

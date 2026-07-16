@@ -65,7 +65,7 @@ use lingshu_types::{Content, ContentPart, Message, Role};
 use lingshu_llm::LLMProvider;
 
 use crate::config::CompressionConfig;
-use lingshu_llm::model_catalog::ModelCatalog;
+use lingshu_llm::ModelCatalog;
 use crate::tool_result_spill::{SpillConfig, SpillOutcome, SpillSequence};
 
 // ─── Constants ────────────────────────────────────────────────────────
@@ -1828,10 +1828,8 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_returns_false_on_llm_failure() {
         use async_trait::async_trait;
-        use lingshu_llm::error::LlmError;
-        use lingshu_llm::traits::LLMProvider;
-        use lingshu_llm::types::{
-            ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition,
+        use lingshu_llm::{
+            ChatMessage, CompletionOptions, LLMProvider, LLMResponse, LlmError, StreamChunk, ToolChoice, ToolDefinition,
         };
         // futures::stream::BoxStream not needed
 
@@ -1935,9 +1933,8 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_returns_true_on_llm_success() {
         use async_trait::async_trait;
-        use lingshu_llm::traits::LLMProvider;
-        use lingshu_llm::types::{
-            ChatMessage, CompletionOptions, LLMResponse, ToolChoice, ToolDefinition,
+        use lingshu_llm::{
+            ChatMessage, CompletionOptions, LLMProvider, LLMResponse, StreamChunk, ToolChoice, ToolDefinition,
         };
 
         struct SuccessProvider;
@@ -1987,7 +1984,7 @@ mod tests {
                 _: Option<&[ToolDefinition]>,
                 _: Option<ToolChoice>,
                 _: Option<&CompletionOptions>,
-                _: tokio::sync::mpsc::UnboundedSender<lingshu_llm::types::StreamChunk>,
+                _: tokio::sync::mpsc::UnboundedSender<StreamChunk>,
             ) -> lingshu_llm::Result<()> {
                 Ok(())
             }
@@ -1998,7 +1995,7 @@ mod tests {
                 _: &[ToolDefinition],
                 _: Option<ToolChoice>,
                 _: Option<&CompletionOptions>,
-            ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<lingshu_llm::types::StreamChunk>> + Send>>> {
+            ) -> lingshu_llm::Result<std::pin::Pin<Box<dyn futures::Stream<Item = lingshu_llm::Result<StreamChunk>> + Send>>> {
                 Ok(Box::pin(futures::stream::empty()))
             }
         }
@@ -2034,9 +2031,8 @@ mod tests {
     #[tokio::test]
     async fn compress_with_llm_fp30_avoids_adjacent_system_messages() {
         use async_trait::async_trait;
-        use lingshu_llm::traits::LLMProvider;
-        use lingshu_llm::types::{
-            ChatMessage, CompletionOptions, LLMResponse, ToolChoice, ToolDefinition,
+        use lingshu_llm::{
+            ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
         };
 
         struct SuccessProvider;
