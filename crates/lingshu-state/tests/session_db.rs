@@ -123,8 +123,7 @@ async fn session_db_list_sessions() {
         return;
     };
     
-    let summaries = db.list_sessions(10).await.expect("list sessions");
-    assert!(summaries.len() >= 0);
+    let _summaries = db.list_sessions(10).await.expect("list sessions");
 }
 
 #[tokio::test]

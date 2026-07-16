@@ -144,7 +144,7 @@ pub struct KanbanTask {
     pub scheduled_at: Option<i64>,
 }
 
-pub trait KanbanStore {
+pub trait KanbanStore: Send + Sync {
     fn create_task(&self, title: &str, body: Option<&str>, priority: i32) -> Result<KanbanTask, AgentError>;
     fn create_task_with_runtime(&self, title: &str, body: Option<&str>, priority: i32, max_runtime_seconds: Option<i32>) -> Result<KanbanTask, AgentError>;
     fn create_task_with_assignee(&self, title: &str, body: Option<&str>, priority: i32, max_runtime_seconds: Option<i32>, assignee: Option<&str>) -> Result<KanbanTask, AgentError>;

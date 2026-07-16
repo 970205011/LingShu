@@ -5,6 +5,7 @@
 //! This module defines the **business contract** for the Session subsystem.
 //! Implementation details (like SurrealDB code) live in `app/`.
 
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
 use lingshu_types::{AgentError, Message};
@@ -182,8 +183,8 @@ pub struct PendingSessionHandoff {
     pub title: Option<String>,
 }
 
-#[allow(async_fn_in_trait)]
-pub trait SessionStore {
+#[async_trait]
+pub trait SessionStore: Send + Sync {
     async fn save_session(&self, session: &SessionRecord) -> Result<(), AgentError>;
     async fn ensure_session_row(&self, session_id: &str, source: &str, user_id: Option<&str>, model: Option<&str>) -> Result<(), AgentError>;
     async fn save_session_with_messages(&self, session: &SessionRecord, messages: &[Message]) -> Result<(), AgentError>;

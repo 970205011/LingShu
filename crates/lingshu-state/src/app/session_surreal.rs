@@ -9,6 +9,7 @@
 //! - Real-time notifications via LIVE queries
 //! - Automatic reconnection handled by SDK
 
+use async_trait::async_trait;
 use std::sync::Arc;
 
 use serde::Deserialize;
@@ -1245,6 +1246,7 @@ impl SessionDb {
     }
 }
 
+#[async_trait]
 impl SessionStore for SessionDb {
     async fn save_session(&self, session: &SessionRecord) -> Result<(), AgentError> {
         SessionDb::save_session(self, session).await

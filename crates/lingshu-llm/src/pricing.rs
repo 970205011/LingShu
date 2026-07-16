@@ -230,10 +230,10 @@ mod tests {
             cache_read_tokens: 200_000,
             ..Default::default()
         };
-        let result = estimate_cost(&usage, "anthropic/claude-3-5-sonnet-20241022");
+        let result = estimate_cost(&usage, "openai/gpt-4.1");
         assert_eq!(result.status, CostStatus::Estimated);
         let cost = result.amount_usd.unwrap();
-        assert!((cost - 3.06).abs() < 0.01, "expected ~$3.06, got {cost}");
+        assert!((cost - 1.8).abs() < 0.01, "expected ~$1.80, got {cost}");
     }
 
     #[test]
