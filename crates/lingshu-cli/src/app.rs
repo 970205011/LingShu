@@ -136,6 +136,7 @@ use lingshu_tools::registry::{ToolHandler, ToolInventoryEntry};
 use lingshu_tools::tools::transcribe::TranscribeAudioTool;
 use lingshu_tools::tools::tts::{TextToSpeechTool, sanitize_text_for_tts};
 use lingshu_tools::{AppConfigRef, ToolContext};
+use lingshu_types::display_provider_name;
 use tokio_util::sync::CancellationToken;
 
 mod approval_overlay;
@@ -11789,11 +11790,7 @@ impl App {
                  Dedicated vision model: {}/{}\n\
                  Chat model fallback:    {}\n\
                  Mode:                   explicit override{}{}",
-                match provider {
-                    "vscode-copilot" => "copilot",
-                    "gemini" => "google",
-                    other => other,
-                },
+                display_provider_name(provider),
                 model,
                 current_model,
                 auxiliary
@@ -11866,11 +11863,7 @@ impl App {
         };
         let provider = canonical_provider(&parsed_provider);
         let model = canonical_model;
-        let display_provider = match provider.as_str() {
-            "vscode-copilot" => "copilot",
-            "gemini" => "google",
-            other => other,
-        };
+        let display_provider = display_provider_name(&provider);
 
         let auxiliary = lingshu_core::config::AuxiliaryConfig {
             provider: Some(provider.clone()),
@@ -15659,12 +15652,7 @@ impl App {
             (Some(provider), Some(model))
                 if !provider.trim().is_empty() && !model.trim().is_empty() =>
             {
-                let provider = match provider.trim() {
-                    "vscode-copilot" => "copilot",
-                    "gemini" => "google",
-                    other => other,
-                };
-                format!("{}/{}", provider, model.trim())
+                format!("{}/{}", display_provider_name(provider), model.trim())
             }
             _ => "auto".to_string(),
         };

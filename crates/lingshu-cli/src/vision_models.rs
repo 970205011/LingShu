@@ -11,6 +11,7 @@ use lingshu_core::ModelCatalog;
 use lingshu_tools::vision_models::{
     VisionSupportLevel, model_supports_vision, parse_provider_model_spec, vision_support_level,
 };
+use lingshu_types::display_provider_name;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VisionModelOption {
@@ -22,12 +23,7 @@ pub struct VisionModelOption {
 }
 
 pub fn display_provider(provider: &str) -> String {
-    match provider.trim().to_ascii_lowercase().as_str() {
-        "vscode-copilot" => "copilot".to_string(),
-        "gemini" => "google".to_string(),
-        "vertexai" => "vertexai".to_string(),
-        other => other.to_string(),
-    }
+    display_provider_name(provider)
 }
 
 pub fn canonical_provider(provider: &str) -> String {
