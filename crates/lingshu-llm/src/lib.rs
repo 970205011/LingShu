@@ -39,28 +39,31 @@
 
 pub mod ids;
 
-pub mod client;
-pub mod config;
-pub mod discovery;
-pub mod error;
-pub mod fallback;
-pub mod imagegen;
-pub mod model_catalog;
-pub mod model_cost_guard;
-pub mod pricing;
-pub mod provider;
-pub mod traits;
-pub mod types;
+pub(crate) mod client;
+pub(crate) mod config;
+pub(crate) mod discovery;
+pub(crate) mod error;
+pub(crate) mod fallback;
+pub(crate) mod imagegen;
+pub(crate) mod model_catalog;
+pub(crate) mod model_cost_guard;
+pub(crate) mod pricing;
+pub(crate) mod provider;
+pub(crate) mod traits;
+pub(crate) mod types;
 
-pub use client::*;
-pub use config::*;
-pub use discovery::*;
-pub use error::*;
-pub use fallback::*;
-pub use imagegen::*;
-pub use model_catalog::*;
-pub use model_cost_guard::*;
-pub use pricing::*;
-pub use provider::*;
-pub use traits::*;
-pub use types::*;
+pub(crate) use types::Result;
+
+pub use ids::client::{create_provider, create_provider_for_model, create_provider_from_env};
+pub use ids::config::LlmConfig;
+pub use ids::imagegen::{GeneratedImage, ImageGenData, ImageGenResponse};
+pub use ids::model::{
+    ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ModelsConfig,
+    ResolvedModelSpec, estimate_cost, get_pricing, expensive_model_warning,
+};
+pub use ids::testutils::{FallbackConfig, MockProvider, OpenAiProvider};
+pub use ids::types::{
+    ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
+    StreamChunk, ToolCall, ToolChoice, ToolDefinition, Usage,
+};
+pub use ids::traits::LLMProvider;

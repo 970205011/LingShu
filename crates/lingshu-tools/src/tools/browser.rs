@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use tokio_tungstenite::tungstenite::Message;
 
 use lingshu_types::{ToolError, ToolSchema};
-use lingshu_llm::types::{ChatMessage, ImageData};
+use lingshu_llm::{ChatMessage, ImageData};
 
 use crate::registry::{ToolContext, ToolHandler};
 use crate::tool_progress_tail::{
@@ -2092,7 +2092,7 @@ async fn summarize_snapshot(
     );
 
     let msg = ChatMessage::user(prompt);
-    let options = lingshu_llm::types::CompletionOptions {
+    let options = lingshu_llm::CompletionOptions {
         temperature: Some(0.1),
         max_tokens: Some(1500),
         ..Default::default()

@@ -1,3 +1,4 @@
 pub use crate::types::{
-    ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition, Usage,
+    ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
+    StreamChunk, ToolCall, ToolChoice, ToolDefinition, Usage,
 };

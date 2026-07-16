@@ -3,7 +3,7 @@ use serde_json::json;
 
 #[test]
 fn mock_provider_basic() {
-    let provider = provider::mock::MockProvider::new();
+    let provider = MockProvider::new();
     assert_eq!(provider.name(), "mock");
     assert_eq!(provider.model(), "mock-model");
     assert!(provider.supports_streaming());
@@ -12,13 +12,13 @@ fn mock_provider_basic() {
 
 #[test]
 fn mock_provider_with_model() {
-    let provider = provider::mock::MockProvider::new().with_model("gpt-4o-mini");
+    let provider = MockProvider::new().with_model("gpt-4o-mini");
     assert_eq!(provider.model(), "gpt-4o-mini");
 }
 
 #[test]
 fn mock_provider_chat() {
-    let provider = provider::mock::MockProvider::new();
+    let provider = MockProvider::new();
     let messages = vec![ChatMessage::user("Hello")];
     let response = tokio_test::block_on(provider.chat(&messages, None)).unwrap();
     assert!(!response.content.is_empty());

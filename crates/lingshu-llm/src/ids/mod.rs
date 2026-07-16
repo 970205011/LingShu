@@ -14,17 +14,22 @@
 
 pub use self::client::{create_provider, create_provider_for_model, create_provider_from_env};
 pub use self::config::LlmConfig;
+pub use self::imagegen::{GeneratedImage, ImageGenData, ImageGenResponse};
 pub use self::model::{
-    ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ResolvedModelSpec,
-    estimate_cost, get_pricing, expensive_model_warning,
+    ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ModelsConfig,
+    ResolvedModelSpec, estimate_cost, get_pricing, expensive_model_warning,
 };
+pub use self::testutils::{FallbackConfig, MockProvider, OpenAiProvider};
 pub use self::types::{
-    ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition, Usage,
+    ChatMessage, CompletionOptions, FunctionCall, ImageData, LLMResponse, MessageRole,
+    StreamChunk, ToolCall, ToolChoice, ToolDefinition, Usage,
 };
 pub use self::traits::LLMProvider;
 
 pub mod client;
 pub mod config;
+pub mod imagegen;
 pub mod model;
+pub mod testutils;
 pub mod types;
 pub mod traits;

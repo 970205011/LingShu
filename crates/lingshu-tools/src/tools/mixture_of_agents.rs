@@ -30,7 +30,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use lingshu_types::{ToolError, ToolSchema};
-use lingshu_llm::types::{ChatMessage, CompletionOptions};
+use lingshu_llm::{ChatMessage, CompletionOptions};
 
 use crate::registry::{ToolContext, ToolHandler};
 use crate::vision_models::parse_provider_model_spec;
