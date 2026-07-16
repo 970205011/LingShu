@@ -3,7 +3,7 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use lingshu_tools::LspServerConfigRef;
+use lingshu_tools::config_ref::LspServerConfigRef;
 
 use crate::error::LspError;
 

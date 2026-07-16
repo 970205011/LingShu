@@ -13,7 +13,7 @@ use lingshu_core::agent::{
     Agent, AgentBuilder, ConversationResult, IsolatedAgentOptions, SessionSnapshot, StreamEvent,
 };
 use lingshu_state::{SessionDb, SessionSearchHit, SessionSummary};
-use lingshu_tools::ToolRegistry;
+use lingshu_tools::registry::ToolRegistry;
 use lingshu_types::{Message, Platform};
 
 use crate::config::SdkConfig;

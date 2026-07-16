@@ -25,10 +25,10 @@ use tokio_util::sync::CancellationToken;
 
 use lingshu_plugins::{discover_plugins, hermes_supports_hook, invoke_hermes_hook};
 use lingshu_state::SessionDb;
-use lingshu_tools::{
-    AppConfigRef, GatewaySender, LspServerConfigRef, ProcessTable, ToolInventoryEntry, ToolRegistry,
-    TodoStore,
-};
+use lingshu_tools::ProcessTable;
+use lingshu_tools::TodoStore;
+use lingshu_tools::config_ref::{AppConfigRef, LspServerConfigRef};
+use lingshu_tools::registry::{GatewaySender, ToolInventoryEntry, ToolRegistry};
 use lingshu_types::{
     AgentError, ApiMode, Cost, Message, OriginChat, Platform, Role, RunOutcome, Usage,
 };
@@ -349,11 +349,11 @@ pub(crate) struct ResolvedToolPolicy {
 }
 
 pub(crate) fn resolve_tool_policy(config: &AgentConfig) -> ResolvedToolPolicy {
-    let expanded_enabled = lingshu_tools::expand_toolset_names(&config.enabled_toolsets);
+    let expanded_enabled = lingshu_tools::toolsets::expand_toolset_names(&config.enabled_toolsets);
     let expanded_disabled =
-        lingshu_tools::expand_toolset_names(&config.disabled_toolsets);
+        lingshu_tools::toolsets::expand_toolset_names(&config.disabled_toolsets);
     let parent_active_toolsets = if config.enabled_toolsets.is_empty()
-        || lingshu_tools::contains_all_sentinel(&config.enabled_toolsets)
+        || lingshu_tools::toolsets::contains_all_sentinel(&config.enabled_toolsets)
         || expanded_enabled.is_empty()
     {
         Vec::new()
@@ -501,7 +501,7 @@ impl AgentConfig {
                 &self.model,
             ),
             local_max_tool_turn_tokens: self.local_max_tool_turn_tokens,
-            web_search: lingshu_tools::WebSearchConfigRef {
+            web_search: lingshu_tools::config_ref::WebSearchConfigRef {
                 primary: self.web_search.primary.clone(),
                 fallbacks: self.web_search.fallbacks.clone(),
                 timeout_secs: self.web_search.timeout_secs,
@@ -512,7 +512,7 @@ impl AgentConfig {
                     .map(|(k, v)| {
                         (
                             k.clone(),
-                            lingshu_tools::WebSearchBackendConfigRef {
+                            lingshu_tools::config_ref::WebSearchBackendConfigRef {
                                 api_key: v.api_key.clone(),
                                 endpoint: v.endpoint.clone(),
                                 rps: v.rps,
@@ -522,7 +522,7 @@ impl AgentConfig {
                     })
                     .collect(),
             },
-            web: lingshu_tools::WebToolsConfigRef {
+            web: lingshu_tools::config_ref::WebToolsConfigRef {
                 search_backend: self.web.search_backend.clone(),
                 extract_backend: self.web.extract_backend.clone(),
                 backend: self.web.backend.clone(),
@@ -1859,7 +1859,7 @@ impl Agent {
         let config = self.config.read().await.clone();
         let tool_policy = resolve_tool_policy(&config);
         let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
-        let ctx = lingshu_tools::ToolContext {
+        let ctx = lingshu_tools::registry::ToolContext {
             task_id: "tool-inventory".into(),
             cwd,
             session_id: config
@@ -2737,7 +2737,7 @@ impl Drop for Agent {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use lingshu_tools::GatewaySender;
+    use lingshu_tools::registry::GatewaySender;
     use lingshu_llm::types::{
         ChatMessage, CompletionOptions, StreamChunk, ToolChoice, ToolDefinition,
     };

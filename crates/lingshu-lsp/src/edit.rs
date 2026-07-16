@@ -1,5 +1,5 @@
 use lingshu_tools::path_utils::jail_read_path;
-use lingshu_tools::ToolContext;
+use lingshu_tools::registry::ToolContext;
 use lingshu_tools::tools::checkpoint::ensure_checkpoint;
 use lsp_types::{DocumentChangeOperation, DocumentChanges, OneOf, TextEdit, Uri, WorkspaceEdit};
 use serde_json::json;

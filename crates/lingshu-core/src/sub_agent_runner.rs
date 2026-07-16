@@ -14,7 +14,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use lingshu_tools::{DelegationEvent, SubAgentRunRequest, ToolRegistry};
+use lingshu_tools::registry::{DelegationEvent, SubAgentRunRequest, ToolRegistry};
 use lingshu_tools::{SubAgentResult, SubAgentRunner};
 use lingshu_types::Platform;
 use lingshu_llm::LLMProvider;

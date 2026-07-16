@@ -5,8 +5,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use lingshu_tools::{LspEditContext, LspGate, ToolContext, ToolDiagnostic};
+use lingshu_tools::lsp_gate::{LspEditContext, LspGate, ToolDiagnostic};
 use lingshu_tools::path_utils::jail_read_path;
+use lingshu_tools::registry::ToolContext;
 use lingshu_tools::tools::backends::BackendKind;
 use lsp_types::request::DocumentDiagnosticRequest;
 use lsp_types::{

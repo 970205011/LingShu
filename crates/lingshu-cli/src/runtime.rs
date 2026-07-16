@@ -12,7 +12,7 @@ use lingshu_plugins::tool_server::client::ToolServerClient;
 use lingshu_plugins::{DiscoveredPlugin, PluginKind, PluginStatus, discover_plugins};
 use lingshu_state::SessionDb;
 use lingshu_tools::ToolRegistry;
-use lingshu_tools::{ToolContext, ToolHandler, normalize_json_schema};
+use lingshu_tools::registry::{ToolContext, ToolHandler, normalize_json_schema};
 use lingshu_types::{Message, ToolError, ToolSchema};
 use lingshu_llm::LLMProvider;
 use serde_json::{Value, json};

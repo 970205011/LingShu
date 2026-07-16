@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use lingshu_tools::{ToolContext, ToolHandler, ToolRegistry};
+use lingshu_tools::registry::{ToolContext, ToolHandler, ToolRegistry};
 use lingshu_types::ToolSchema;
 
 /// Stable SDK wrapper around the internal [`ToolRegistry`].
@@ -99,4 +99,4 @@ impl From<ToolRegistry> for SdkToolRegistry {
 }
 
 // Re-export the ToolHandler trait so SDK users can implement it
-pub use lingshu_tools::{ToolContext as SdkToolContext, ToolHandler as SdkToolHandler};
+pub use lingshu_tools::registry::{ToolContext as SdkToolContext, ToolHandler as SdkToolHandler};
