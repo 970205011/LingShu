@@ -5,15 +5,15 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use tracing::{debug, warn};
 
-use crate::ids::config::{EmbeddingConfig, EmbeddingProviderConfig};
-use crate::ids::error::{EmbeddingError, EmbeddingResult};
-use crate::ids::model::EmbeddingModel;
+use crate::{EmbeddingConfig, EmbeddingProviderConfig, EmbeddingError, EmbeddingModel, EmbeddingResult};
 
+/// HTTP-based embedding provider (works with OpenAI-compatible and Ollama APIs)
 pub struct HttpEmbedding {
     client: Client,
     config: EmbeddingProviderConfig,
 }
 
+/// Request body for OpenAI-style embedding API
 #[derive(Serialize)]
 struct OpenAIEmbeddingRequest {
     model: String,
@@ -22,6 +22,7 @@ struct OpenAIEmbeddingRequest {
     encoding_format: Option<String>,
 }
 
+/// Response from OpenAI-style embedding API
 #[derive(Deserialize)]
 struct OpenAIEmbeddingResponse {
     data: Vec<EmbeddingData>,
@@ -42,19 +43,23 @@ struct UsageInfo {
     total_tokens: usize,
 }
 
+/// Request body for Ollama embedding API
 #[derive(Serialize)]
 struct OllamaEmbedRequest {
     model: String,
     prompt: String,
 }
 
+/// Response from Ollama embedding API
 #[derive(Deserialize)]
 struct OllamaEmbedResponse {
     embedding: Vec<f32>,
 }
 
 impl HttpEmbedding {
+    /// Create a new HTTP embedding provider
     pub fn new(config: &EmbeddingProviderConfig) -> EmbeddingResult<Self> {
+        // Validate configuration
         if config.endpoint.is_empty() {
             return Err(EmbeddingError::Config("Endpoint URL is empty".to_string()));
         }
@@ -63,6 +68,7 @@ impl HttpEmbedding {
             return Err(EmbeddingError::Config("Model name is empty".to_string()));
         }
 
+        // Check API key requirement
         if config.needs_api_key() && config.api_key.is_none() {
             return Err(EmbeddingError::Config(
                 format!("API key required for endpoint: {}", config.endpoint)
@@ -78,13 +84,16 @@ impl HttpEmbedding {
         })
     }
 
+    /// Get authorization header value
     fn get_auth_header(&self) -> Option<String> {
         self.config.api_key.as_ref().and_then(|key| {
+            // Resolve env reference
             let resolved = EmbeddingConfig::resolve_api_key(key);
             resolved.map(|k| format!("Bearer {}", k))
         })
     }
 
+    /// Embed using OpenAI-style API (batch)
     async fn embed_openai_style(&self, texts: &[String]) -> EmbeddingResult<Vec<Vec<f32>>> {
         let request = OpenAIEmbeddingRequest {
             model: self.config.model.clone(),
@@ -124,6 +133,7 @@ impl HttpEmbedding {
             .await
             .map_err(|e| EmbeddingError::CloudApi(format!("Failed to parse response: {}", e)))?;
 
+        // Sort by index to maintain order
         let mut vectors: Vec<(usize, Vec<f32>)> = embedding_response
             .data
             .into_iter()
@@ -133,6 +143,7 @@ impl HttpEmbedding {
 
         let result: Vec<Vec<f32>> = vectors.into_iter().map(|(_, v)| v).collect();
 
+        // Validate dimensions
         for vec in &result {
             if vec.len() != self.config.dimension {
                 return Err(EmbeddingError::DimensionMismatch {
@@ -152,6 +163,7 @@ impl HttpEmbedding {
         Ok(result)
     }
 
+    /// Embed using Ollama-style API (single text at a time)
     async fn embed_ollama_style(&self, texts: &[String]) -> EmbeddingResult<Vec<Vec<f32>>> {
         let mut results = Vec::new();
 
@@ -189,6 +201,7 @@ impl HttpEmbedding {
                 .await
                 .map_err(|e| EmbeddingError::LocalService(format!("Failed to parse response: {}", e)))?;
 
+            // Validate dimension
             if embed_response.embedding.len() != self.config.dimension {
                 return Err(EmbeddingError::DimensionMismatch {
                     expected: self.config.dimension,
@@ -210,6 +223,7 @@ impl EmbeddingModel for HttpEmbedding {
             return Ok(Vec::new());
         }
 
+        // Detect API style and use appropriate method
         if self.config.is_ollama_style() {
             self.embed_ollama_style(texts).await
         } else {
@@ -226,6 +240,7 @@ impl EmbeddingModel for HttpEmbedding {
     }
 
     async fn is_available(&self) -> bool {
+        // Check API key if needed
         if self.config.needs_api_key() {
             self.config.api_key.is_some()
         } else {

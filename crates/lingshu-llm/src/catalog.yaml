@@ -24,7 +24,7 @@ providers:
   # ─── OpenAI ──────────────────────────────────────────────────────
   openai:
     label: "OpenAI"
-    default_model: "gpt-5.4"
+    default_model: "gpt-4o-mini"
     models:
       - model: "gpt-3.5-turbo"
         context: 16000
@@ -54,90 +54,212 @@ providers:
         context: 128000
         tier: fast
         pricing: { input: 0.15, output: 0.60, cache_read: 0.075 }
-      - model: "gpt-5"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.75 }
-      - model: "gpt-5-codex"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.75 }
-      - model: "gpt-5-mini"
-        context: 200000
-        tier: standard
-        pricing: { input: 0.80, output: 3.20, cache_read: 0.20 }
-      - model: "gpt-5-nano"
-        context: 128000
-        tier: fast
-        pricing: { input: 0.15, output: 0.60, cache_read: 0.04 }
-      - model: "gpt-5-pro"
-        context: 200000
+
+  # ─── Anthropic ──────────────────────────────────────────────────
+  anthropic:
+    label: "Anthropic"
+    default_model: "claude-sonnet-5"
+    models:
+      - model: "claude-fable-5"
+        context: 1048576
         tier: reasoning
-        pricing: { input: 10.0, output: 40.0, cache_read: 2.50 }
-      - model: "gpt-5.1"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.75 }
-      - model: "gpt-5.1-codex"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.75 }
-      - model: "gpt-5.1-codex-max"
-        context: 256000
+        pricing: { input: 10.0, output: 50.0 }
+      - model: "claude-opus-4-8"
+        context: 1048576
         tier: reasoning
-        pricing: { input: 10.0, output: 40.0, cache_read: 2.5 }
-      - model: "gpt-5.1-codex-mini"
+        pricing: { input: 5.0, output: 25.0 }
+      - model: "claude-sonnet-5"
+        context: 1048576
+        tier: standard
+        pricing: { input: 3.0, output: 15.0 }
+      - model: "claude-haiku-4.5"
         context: 200000
         tier: fast
-        pricing: { input: 0.80, output: 3.20, cache_read: 0.20 }
-      - model: "gpt-5.2"
+        pricing: { input: 1.0, output: 5.0 }
+      - model: "claude-haiku-4.5-20251001"
         context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.75 }
-      - model: "gpt-5.2-codex"
-        context: 200000
-        tier: standard
-        pricing: { input: 3.0, output: 15.0, cache_read: 0.75 }
-      - model: "gpt-5.2-pro"
-        context: 200000
-        tier: reasoning
-        pricing: { input: 10.0, output: 40.0, cache_read: 2.5 }
-      - model: "gpt-5.4"
-        context: 400000
-        tier: standard
-      - model: "gpt-5.4-mini"
-        context: 400000
         tier: fast
-      - model: "gpt-5.4-pro"
-        context: 400000
+        pricing: { input: 1.0, output: 5.0 }
+
+  # ─── Moonshot AI (Kimi) ────────────────────────────────────────────
+  moonshot:
+    label: "Moonshot AI (Kimi)"
+    default_model: "kimi-k2.6"
+    models:
+      - model: "kimi-k2.7-code"
+        context: 262144
         tier: reasoning
-      - model: "gpt-5.4-nano"
-        context: 400000
+        pricing: { input: 0.95, output: 4.0, cache_read: 0.19 }
+      - model: "kimi-k2.7-code-highspeed"
+        context: 262144
+        tier: reasoning
+      - model: "kimi-k2.6"
+        context: 262144
+        tier: standard
+        pricing: { input: 0.95, output: 4.0, cache_read: 0.16 }
+      - model: "kimi-k2.5"
+        context: 262144
+        tier: standard
+        pricing: { input: 0.60, output: 3.0, cache_read: 0.10 }
+      - model: "moonshot-v1-8k"
+        context: 8192
         tier: fast
-      - model: "o1"
+      - model: "moonshot-v1-32k"
+        context: 32768
+        tier: fast
+      - model: "moonshot-v1-128k"
+        context: 131072
+        tier: standard
+      - model: "moonshot-v1-8k-vision-preview"
+        context: 8192
+        tier: standard
+      - model: "moonshot-v1-32k-vision-preview"
+        context: 32768
+        tier: standard
+      - model: "moonshot-v1-128k-vision-preview"
+        context: 131072
+        tier: standard
+
+  # ─── DeepSeek (深度求索) ──────────────────────────────────────────
+  deepseek:
+    label: "DeepSeek (深度求索)"
+    default_model: "deepseek-v4-flash"
+    models:
+      - model: "deepseek-v4-pro"
+        context: 1048576
+        tier: reasoning
+        pricing: { input: 3.0, output: 6.0 }
+      - model: "deepseek-v4-flash"
+        context: 1048576
+        tier: standard
+        pricing: { input: 1.0, output: 2.0 }
+      - model: "deepseek-chat"
+        context: 128000
+        tier: standard
+        pricing: { input: 2.0, output: 3.0 }
+      - model: "deepseek-reasoner"
         context: 128000
         tier: reasoning
-        pricing: { input: 15.0, output: 60.0, cache_read: 7.5 }
-      - model: "o1-mini"
+        pricing: { input: 2.0, output: 3.0 }
+
+  # ─── Z.AI / GLM (智谱AI) ─────────────────────────────────────────
+  zai:
+    label: "Z.AI Platform (智谱AI)"
+    default_model: "glm-5"
+    models:
+      - model: "glm-5"
         context: 128000
         tier: reasoning
-        pricing: { input: 3.0, output: 12.0, cache_read: 1.5 }
-      - model: "o3"
-        context: 200000
-        tier: reasoning
-        pricing: { input: 10.0, output: 40.0, cache_read: 2.5 }
-      - model: "o3-mini"
+      - model: "glm-5-turbo"
+        context: 128000
+        tier: fast
+      - model: "glm-4.7"
         context: 128000
         tier: reasoning
-        pricing: { input: 1.10, output: 4.40, cache_read: 0.55 }
-      - model: "o3-pro"
-        context: 200000
+        pricing: { input: 0.50, output: 2.0 }
+      - model: "glm-4.7-flash"
+        context: 128000
+        tier: fast
+        pricing: { input: 0.10, output: 0.40 }
+      - model: "glm-4.5"
+        context: 128000
         tier: reasoning
-        pricing: { input: 20.0, output: 80.0, cache_read: 5.0 }
-      - model: "o4-mini"
-        context: 200000
+        pricing: { input: 0.50, output: 2.0 }
+
+  # ─── SiliconFlow (硅基流动) ───────────────────────────────────────
+  siliconflow:
+    label: "SiliconFlow (硅基流动)"
+    default_model: "deepseek-ai/DeepSeek-V4-Flash"
+    models:
+      - model: "deepseek-ai/DeepSeek-V4-Pro"
+        context: 1048576
         tier: reasoning
-        pricing: { input: 1.10, output: 4.40, cache_read: 0.55 }
+        pricing: { input: 1.6, output: 3.14 }
+      - model: "deepseek-ai/DeepSeek-V4-Flash"
+        context: 1048576
+        tier: standard
+        pricing: { input: 1.0, output: 2.0 }
+      - model: "deepseek-ai/DeepSeek-V3.2"
+        context: 128000
+        tier: standard
+      - model: "deepseek-ai/DeepSeek-R1"
+        context: 128000
+        tier: reasoning
+      - model: "moonshotai/Kimi-K2.7-Code"
+        context: 262144
+        tier: reasoning
+        pricing: { input: 0.94, output: 2.95 }
+      - model: "moonshotai/Kimi-K2.6"
+        context: 262144
+        tier: standard
+      - model: "zai-org/GLM-5.2"
+        context: 1048576
+        tier: reasoning
+        pricing: { input: 1.30, output: 4.09 }
+      - model: "Qwen/Qwen3-235B-A22B-Instruct-2507"
+        context: 128000
+        tier: reasoning
+        pricing: { input: 1.25, output: 5.0 }
+      - model: "Qwen/Qwen3-8B"
+        context: 128000
+        tier: fast
+      - model: "THUDM/GLM-4-32B-0414"
+        context: 128000
+        tier: standard
+      - model: "meituan-longcat/LongCat-2.0"
+        context: 1048576
+        tier: reasoning
+        pricing: { input: 0.75, output: 2.95 }
+      - model: "MiniMaxAI/MiniMax-M3"
+        context: 1048576
+        tier: standard
+        pricing: { input: 0.3, output: 1.2 }
+
+  # ─── Alibaba Bailian (阿里云百炼) ─────────────────────────────────
+  bailian:
+    label: "Alibaba Bailian (阿里云百炼)"
+    default_model: "qwen3.7-plus"
+    models:
+      - model: "qwen3.7-max"
+        context: 32768
+        tier: reasoning
+        pricing: { input: 2.4, output: 9.6 }
+      - model: "qwen3.7-plus"
+        context: 131072
+        tier: standard
+        pricing: { input: 0.8, output: 2.0 }
+      - model: "qwen-turbo"
+        context: 1048576
+        tier: fast
+        pricing: { input: 0.3, output: 0.6 }
+      - model: "qwen-long"
+        context: 10485760
+        tier: reasoning
+        pricing: { input: 0.5, output: 2.0 }
+
+  # ─── Volcengine (火山引擎 / 豆包) ──────────────────────────────────
+  volcengine:
+    label: "Volcengine (火山引擎)"
+    default_model: "doubao-seed-2-1-pro-260628"
+    models:
+      - model: "doubao-seed-evolving"
+        context: 262144
+        tier: reasoning
+      - model: "doubao-seed-2-1-pro-260628"
+        context: 262144
+        tier: reasoning
+      - model: "doubao-seed-2-1-turbo-260628"
+        context: 262144
+        tier: standard
+      - model: "doubao-seed-2-0-lite-260428"
+        context: 262144
+        tier: fast
+      - model: "doubao-seed-2-0-mini-260428"
+        context: 262144
+        tier: fast
+      - model: "doubao-seed-2-0-pro-260215"
+        context: 262144
+        tier: standard
 
   # ─── Hugging Face ────────────────────────────────────────────────
   huggingface:
@@ -167,131 +289,6 @@ providers:
         tier: fast
       - model: "moonshotai/Kimi-K2-Thinking"
         context: 262000
-        tier: reasoning
-
-  # ─── Z.AI / GLM (智谱AI) ─────────────────────────────────────────
-  zai:
-    label: "Z.AI Platform (智谱AI)"
-    default_model: "glm-5"
-    models:
-      - model: "glm-5"
-        context: 128000
-        tier: reasoning
-      - model: "glm-5-turbo"
-        context: 128000
-        tier: fast
-      - model: "glm-4.5"
-        context: 128000
-        tier: reasoning
-        pricing: { input: 0.50, output: 2.0 }
-      - model: "glm-4.7"
-        context: 128000
-        tier: reasoning
-        pricing: { input: 0.50, output: 2.0 }
-      - model: "glm-4.7-flash"
-        context: 128000
-        tier: fast
-        pricing: { input: 0.10, output: 0.40 }
-
-  # ─── DeepSeek (深度求索) ──────────────────────────────────────────
-  deepseek:
-    label: "DeepSeek (深度求索)"
-    default_model: "deepseek-chat"
-    models:
-      - model: "deepseek-v3.2"
-        context: 128000
-        tier: standard
-      - model: "deepseek-chat"
-        context: 128000
-        tier: standard
-        pricing: { input: 0.14, output: 0.28 }
-      - model: "deepseek-reasoner"
-        context: 128000
-        tier: standard
-        pricing: { input: 0.55, output: 2.19 }
-
-  # ─── Moonshot AI (Kimi) ────────────────────────────────────────────
-  moonshot:
-    label: "Moonshot AI (Kimi)"
-    default_model: "kimi-k2-5"
-    models:
-      - model: "kimi-k2-5"
-        context: 256000
-        tier: reasoning
-      - model: "kimi-k2-5-reasoning"
-        context: 256000
-        tier: reasoning
-      - model: "kimi-k2-5-32k"
-        context: 32000
-        tier: standard
-      - model: "kimi-k2-5-longcontext"
-        context: 256000
-        tier: standard
-
-  # ─── SiliconFlow (硅基流动) ───────────────────────────────────────
-  siliconflow:
-    label: "SiliconFlow (硅基流动)"
-    default_model: "deepseek-ai/DeepSeek-V3"
-    models:
-      - model: "deepseek-ai/DeepSeek-V3"
-        context: 64000
-        tier: standard
-      - model: "deepseek-ai/DeepSeek-R1"
-        context: 64000
-        tier: reasoning
-      - model: "Qwen/Qwen3-235B-A22B"
-        context: 128000
-        tier: reasoning
-      - model: "Qwen/Qwen3-8B"
-        context: 128000
-        tier: fast
-      - model: "THUDM/GLM-4-32B-0414"
-        context: 128000
-        tier: standard
-
-  # ─── Alibaba Bailian (阿里云百炼) ─────────────────────────────────
-  bailian:
-    label: "Alibaba Bailian (阿里云百炼)"
-    default_model: "qwen-plus"
-    models:
-      - model: "qwen-plus"
-        context: 128000
-        tier: standard
-      - model: "qwen-max"
-        context: 128000
-        tier: reasoning
-      - model: "qwen-turbo"
-        context: 128000
-        tier: fast
-      - model: "qwen-coder-plus"
-        context: 128000
-        tier: standard
-      - model: "deepseek-v3"
-        context: 64000
-        tier: standard
-      - model: "deepseek-r1"
-        context: 64000
-        tier: reasoning
-
-  # ─── Volcengine (火山引擎 / 豆包) ──────────────────────────────────
-  volcengine:
-    label: "Volcengine (火山引擎)"
-    default_model: "doubao-1-5-pro-32k"
-    models:
-      - model: "doubao-1-5-pro-32k"
-        context: 32000
-        tier: standard
-      - model: "doubao-1-5-lite-32k"
-        context: 32000
-        tier: fast
-      - model: "doubao-1-5-vision-pro-32k"
-        context: 32000
-        tier: standard
-      - model: "deepseek-v3-250324"
-        context: 64000
-        tier: standard
-      - model: "deepseek-r1-250120"
-        context: 64000
         tier: reasoning
 
   # ─── Mistral ─────────────────────────────────────────────────────
@@ -350,23 +347,20 @@ providers:
   # ─── OpenRouter ──────────────────────────────────────────────────
   openrouter:
     label: "OpenRouter"
-    default_model: "openai/gpt-5.4"
+    default_model: "openai/gpt-4o-mini"
     models:
-      - model: "openai/gpt-5.4"
-        context: 1000000
+      - model: "openai/gpt-4o"
+        context: 128000
         tier: standard
-      - model: "openai/gpt-5.4-pro"
-        context: 1000000
-        tier: reasoning
-      - model: "openai/gpt-5.4-nano"
-        context: 400000
+      - model: "openai/gpt-4o-mini"
+        context: 128000
         tier: fast
-      - model: "openai/gpt-5.4-mini"
-        context: 400000
-        tier: fast
-      - model: "openai/gpt-5.3-codex"
-        context: 400000
+      - model: "anthropic/claude-sonnet-5"
+        context: 1048576
         tier: standard
+      - model: "anthropic/claude-haiku-4-5"
+        context: 200000
+        tier: fast
       - model: "moonshotai/kimi-k2.5"
         context: 262000
         tier: standard
@@ -436,3 +430,42 @@ providers:
       - model: "default"
         context: 128000
         tier: standard
+
+  # ─── Bedrock (AWS) ───────────────────────────────────────────────
+  bedrock:
+    label: "AWS Bedrock"
+    default_model: "anthropic.claude-sonnet-5"
+    models:
+      - model: "anthropic.claude-sonnet-5"
+        context: 1048576
+        tier: standard
+      - model: "anthropic.claude-haiku-4-5-20251001-v1:0"
+        context: 200000
+        tier: fast
+      - model: "anthropic.claude-opus-4-8"
+        context: 1048576
+        tier: reasoning
+      - model: "anthropic.claude-fable-5"
+        context: 1048576
+        tier: reasoning
+      - model: "amazon.titan-text-lite-v1"
+        context: 4096
+        tier: fast
+      - model: "amazon.titan-text-express-v1"
+        context: 8192
+        tier: standard
+
+  # ─── Copilot (VS Code) ──────────────────────────────────────────
+  copilot:
+    label: "VS Code Copilot"
+    default_model: "claude-haiku-4.5"
+    models:
+      - model: "claude-haiku-4.5"
+        context: 200000
+        tier: fast
+      - model: "claude-sonnet-5"
+        context: 1048576
+        tier: standard
+      - model: "gpt-5-mini"
+        context: 200000
+        tier: fast

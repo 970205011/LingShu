@@ -5,4 +5,4 @@
 //! This module defines the **business contract** for configuration management.
 //! Implementation details live in `app/`.
 
-pub use crate::config::LingshuConfig;
+pub use crate::config::AppConfig;

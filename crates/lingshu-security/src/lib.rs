@@ -67,7 +67,14 @@ pub mod url_safety {
 }
 
 pub mod proxy {
-    pub use crate::app::proxy::resolve_proxy_url;
+    pub use crate::app::proxy::{apply_proxy_to_builder, resolve_proxy_url};
+}
+
+pub mod website_policy {
+    pub use crate::app::website_policy::{
+        invalidate_cache, load_website_blocklist, check_website_access,
+        BlockRule, WebsiteBlockPolicy, WebsiteBlockInfo, WebsitePolicyError,
+    };
 }
 
 pub fn validate_header_value(value: &str) -> Result<(), &'static str> {

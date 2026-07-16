@@ -2741,7 +2741,6 @@ mod tests {
     use lingshu_llm::types::{
         ChatMessage, CompletionOptions, StreamChunk, ToolChoice, ToolDefinition,
     };
-    use futures::StreamExt;
     use tokio::sync::Notify;
 
     struct ReasoningStreamProvider;
@@ -3446,7 +3445,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn restore_session_reuses_persisted_system_prompt() {
-        let tmp = tempfile::tempdir().expect("tempdir");
+        let _tmp = tempfile::tempdir().expect("tempdir");
         let db = Arc::new(SessionDb::open_default().await.expect("db"));
         let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
         let session = lingshu_state::SessionRecord {

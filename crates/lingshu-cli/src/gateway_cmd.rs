@@ -1030,7 +1030,6 @@ fn process_running(pid: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lingshu_core::AppConfig;
 
     #[test]
     fn process_running_false_for_impossible_pid() {

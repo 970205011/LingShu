@@ -42,3 +42,7 @@ pub mod ids;
 pub use ids::*;
 
 pub(crate) mod app;
+
+pub use app::surreal_backend::{
+    ensure_surreal_available, ensure_surreal_running, surreal_status, surreal_stop,
+};

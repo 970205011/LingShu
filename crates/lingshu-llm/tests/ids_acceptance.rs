@@ -14,7 +14,7 @@ fn config_types_are_accessible() {
 #[test]
 fn model_types_are_accessible() {
     let _catalog: ModelCatalog;
-    let _spec: ModelSpec;
+    let _spec: ResolvedModelSpec;
     let _pricing: ModelPricing;
 }
 

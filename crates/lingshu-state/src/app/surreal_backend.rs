@@ -221,58 +221,12 @@ impl Drop for AsyncSafeRuntime {
 /// can share the same backend when they need to access the same database.
 pub struct SurrealBackend {
     db: Arc<Surreal<Client>>,
-    rt: Arc<AsyncSafeRuntime>,
 }
 
 impl SurrealBackend {
-    /// Execute an async future on the internal runtime.
-    ///
-    /// When called from within an existing Tokio runtime (e.g. `#[tokio::test]`),
-    /// spawns a dedicated thread to avoid "Cannot start a runtime from within
-    /// a runtime" panics. The WebSocket connection lives on `self.rt`, so all
-    /// queries must go through this method rather than `self.rt.block_on`
-    /// directly.
-    pub fn block_on_async<F: std::future::Future + Send>(&self, fut: F) -> F::Output
-    where
-        F::Output: Send,
-    {
-        if tokio::runtime::Handle::try_current().is_ok() {
-            let rt = Arc::clone(&self.rt);
-            std::thread::scope(|s| {
-                s.spawn(move || rt.rt.as_ref().expect("runtime should exist").block_on(fut))
-                    .join()
-                    .expect("db thread panicked")
-            })
-        } else {
-            self.rt.rt.as_ref().expect("runtime should exist").block_on(fut)
-        }
-    }
-
     /// Borrow the underlying SurrealDB client.
     pub fn db(&self) -> &Surreal<Client> {
         &self.db
-    }
-
-    /// Connect to a SurrealDB server via WebSocket.
-    pub async fn connect(
-        url: &str,
-        namespace: &str,
-        database: &str,
-        username: &str,
-        password: &str,
-    ) -> Result<Arc<Self>, AgentError> {
-        let db = Self::connect_db(url, namespace, database, username, password).await?;
-        let rt = Arc::new(AsyncSafeRuntime::new(
-            tokio::runtime::Builder::new_multi_thread()
-                .enable_all()
-                .worker_threads(2)
-                .build()
-                .map_err(|e| AgentError::Database(format!("Failed to create runtime: {}", e)))?,
-        ));
-        Ok(Arc::new(Self {
-            db: Arc::new(db),
-            rt,
-        }))
     }
 
     async fn connect_db(
@@ -311,25 +265,6 @@ impl SurrealBackend {
         })?;
 
         Ok(db)
-    }
-
-    /// Connect to local SurrealDB with default settings (database = "sessions").
-    ///
-    /// Environment variables override defaults:
-    /// - SURREAL_URL: WebSocket URL (default: ws://localhost:8000)
-    /// - SURREAL_NAMESPACE: Namespace (default: ec)
-    /// - SURREAL_DATABASE: Database name (default: sessions)
-    /// - SURREAL_USERNAME: Username (default: root)
-    /// - SURREAL_PASSWORD: Password (default: root)
-    pub async fn connect_local() -> Result<Arc<Self>, AgentError> {
-        Self::connect(
-            &env_or_default("SURREAL_URL", DEFAULT_URL),
-            &env_or_default("SURREAL_NAMESPACE", DEFAULT_NAMESPACE),
-            &env_or_default("SURREAL_DATABASE", DEFAULT_DATABASE),
-            &env_or_default("SURREAL_USERNAME", DEFAULT_USERNAME),
-            &env_or_default("SURREAL_PASSWORD", DEFAULT_PASSWORD),
-        )
-        .await
     }
 
     /// Synchronous open with a specific database name.
@@ -386,7 +321,6 @@ impl SurrealBackend {
 
         Ok(Arc::new(Self {
             db: Arc::new(db),
-            rt,
         }))
     }
 

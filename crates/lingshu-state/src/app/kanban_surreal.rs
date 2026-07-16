@@ -9,8 +9,8 @@ use uuid::Uuid;
 use lingshu_types::AgentError;
 
 use crate::ids::kanban::{
-    KanbanDecomposeChild, KanbanEvent, KanbanRun, KanbanStatus,
-    KanbanStore, KanbanTask, DEFAULT_FAILURE_LIMIT,
+    KanbanDecomposeChild, KanbanEvent, KanbanNotifySub, KanbanRun, KanbanStatus,
+    KanbanStore, KanbanTask, DEFAULT_FAILURE_LIMIT, KANBAN_CONFLICT_PREFIX,
 };
 
 const DEFAULT_CLAIM_TTL_SECS: i64 = 15 * 60;
@@ -39,7 +39,7 @@ fn clean_record_id(id_str: &str) -> String {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-struct ParentBlocker {
+pub struct ParentBlocker {
     pub id: String,
     pub title: String,
     pub status: String,
@@ -1553,6 +1553,292 @@ impl KanbanDb {
         self.get_task(task_id)?
             .ok_or_else(|| AgentError::Validation(format!("task '{}' missing after unblock", task_id)))
     }
+
+    pub fn list_notify_subs(&self) -> Result<Vec<KanbanNotifySub>, AgentError> {
+        self.rt.block_on(async {
+            let result: Vec<serde_json::Value> = self.db
+                .query("SELECT * FROM kanban_notify_sub ORDER BY created_at ASC")
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban notify subs: {}", e)))?
+                .take(0)
+                .map_err(|e| AgentError::Database(format!("kanban notify subs parse: {}", e)))?;
+
+            let mut out = Vec::new();
+            for mut v in result {
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
+                }
+                if let Ok(sub) = serde_json::from_value(v) {
+                    out.push(sub);
+                }
+            }
+            Ok(out)
+        })
+    }
+
+    pub fn claim_unseen_events_for_sub(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        terminal_kinds: &[&str],
+    ) -> Result<(i64, i64, Vec<KanbanEvent>), AgentError> {
+        let thread = thread_id.unwrap_or("");
+        let kinds_list = terminal_kinds
+            .iter()
+            .map(|k| format!("'{}'", k.replace('\'', "''")))
+            .collect::<Vec<_>>()
+            .join(", ");
+
+        self.rt.block_on(async {
+            let sub_result: Vec<serde_json::Value> = self.db
+                .query("SELECT last_event_id FROM kanban_notify_sub WHERE task_id = $task_id AND platform = $platform AND chat_id = $chat_id AND thread_id = $thread_id LIMIT 1")
+                .bind(("task_id", task_id.to_string()))
+                .bind(("platform", platform.to_string()))
+                .bind(("chat_id", chat_id.to_string()))
+                .bind(("thread_id", thread.to_string()))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban notify sub lookup: {}", e)))?
+                .take(0)
+                .map_err(|e| AgentError::Database(format!("kanban notify sub lookup parse: {}", e)))?;
+
+            let old_cursor = sub_result.first()
+                .and_then(|v| v.get("last_event_id"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(0);
+
+            let query = format!(
+                "SELECT * FROM kanban_task_event WHERE task_id = $task_id AND kind IN ({}) AND created_at > $since ORDER BY created_at ASC LIMIT 100",
+                kinds_list
+            );
+            let result: Vec<serde_json::Value> = self.db
+                .query(query)
+                .bind(("task_id", task_id.to_string()))
+                .bind(("since", old_cursor))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban unseen events: {}", e)))?
+                .take(0)
+                .map_err(|e| AgentError::Database(format!("kanban unseen events parse: {}", e)))?;
+
+            let mut events: Vec<KanbanEvent> = Vec::new();
+            for mut v in result {
+                if let Some(obj) = v.as_object_mut()
+                    && let Some(id_val) = obj.get("id")
+                {
+                    let id_str = id_val.as_str().unwrap_or("");
+                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
+                }
+                if let Ok(ev) = serde_json::from_value(v) {
+                    events.push(ev);
+                }
+            }
+
+            let cursor = events.last().map(|e| e.created_at).unwrap_or(old_cursor);
+
+            if cursor > old_cursor {
+                self.db
+                    .query("UPDATE kanban_notify_sub SET last_event_id = $cursor WHERE task_id = $task_id AND platform = $platform AND chat_id = $chat_id AND thread_id = $thread_id")
+                    .bind(("cursor", cursor))
+                    .bind(("task_id", task_id.to_string()))
+                    .bind(("platform", platform.to_string()))
+                    .bind(("chat_id", chat_id.to_string()))
+                    .bind(("thread_id", thread.to_string()))
+                    .await
+                    .map_err(|e| AgentError::Database(format!("kanban notify cursor advance: {}", e)))?;
+            }
+
+            Ok((old_cursor, cursor, events))
+        })
+    }
+
+    pub fn rewind_notify_cursor(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        claimed_cursor: i64,
+        old_cursor: i64,
+    ) -> Result<(), AgentError> {
+        let thread = thread_id.unwrap_or("");
+        self.rt.block_on(async {
+            self.db
+                .query("UPDATE kanban_notify_sub SET last_event_id = $old WHERE task_id = $task_id AND platform = $platform AND chat_id = $chat_id AND thread_id = $thread_id AND last_event_id = $claimed")
+                .bind(("old", old_cursor))
+                .bind(("task_id", task_id.to_string()))
+                .bind(("platform", platform.to_string()))
+                .bind(("chat_id", chat_id.to_string()))
+                .bind(("thread_id", thread.to_string()))
+                .bind(("claimed", claimed_cursor))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban rewind cursor: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })
+    }
+
+    pub fn remove_notify_subs_for_task(&self, task_id: &str) -> Result<(), AgentError> {
+        self.rt.block_on(async {
+            self.db
+                .query("DELETE kanban_notify_sub WHERE task_id = $task_id")
+                .bind(("task_id", task_id.to_string()))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban remove subs: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })
+    }
+
+    pub fn add_notify_sub(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        user_id: Option<&str>,
+    ) -> Result<(), AgentError> {
+        let thread = thread_id.unwrap_or("").to_string();
+        let user = user_id.map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
+        let now = now_secs();
+
+        self.rt.block_on(async {
+            let existing: Vec<serde_json::Value> = self.db
+                .query("SELECT * FROM kanban_notify_sub WHERE task_id = $task_id AND platform = $platform AND chat_id = $chat_id AND thread_id = $thread_id LIMIT 1")
+                .bind(("task_id", task_id.to_string()))
+                .bind(("platform", platform.to_string()))
+                .bind(("chat_id", chat_id.to_string()))
+                .bind(("thread_id", thread.clone()))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban sub lookup: {}", e)))?
+                .take(0)
+                .map_err(|e| AgentError::Database(format!("kanban sub lookup parse: {}", e)))?;
+
+            if !existing.is_empty() {
+                return Ok::<(), AgentError>(());
+            }
+
+            self.db
+                .query("CREATE kanban_notify_sub SET task_id = $task_id, platform = $platform, chat_id = $chat_id, thread_id = $thread_id, user_id = $user_id, created_at = $created_at, last_event_id = $last_event_id")
+                .bind(("task_id", task_id.to_string()))
+                .bind(("platform", platform.to_string()))
+                .bind(("chat_id", chat_id.to_string()))
+                .bind(("thread_id", thread))
+                .bind(("user_id", user))
+                .bind(("created_at", now))
+                .bind(("last_event_id", 0i64))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban add sub: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })
+    }
+
+    pub fn set_task_assignee(&self, task_id: &str, assignee: Option<&str>) -> Result<(), AgentError> {
+        if self.get_task(task_id)?.is_none() {
+            return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
+        }
+        let assignee = assignee.map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
+        let now = now_secs();
+        self.rt.block_on(async {
+            self.db
+                .query("UPDATE kanban_task SET assignee = $assignee, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
+                .bind(("assignee", assignee.clone()))
+                .bind(("now", now))
+                .bind(("task_id", task_id.to_string()))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban set assignee: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })?;
+        let payload = serde_json::json!({ "assignee": assignee }).to_string();
+        self.append_event(task_id, "assigned", Some(&payload))?;
+        Ok(())
+    }
+
+    pub fn set_task_priority(&self, task_id: &str, priority: i32) -> Result<(), AgentError> {
+        if self.get_task(task_id)?.is_none() {
+            return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
+        }
+        let now = now_secs();
+        self.rt.block_on(async {
+            self.db
+                .query("UPDATE kanban_task SET priority = $priority, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
+                .bind(("priority", priority))
+                .bind(("now", now))
+                .bind(("task_id", task_id.to_string()))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban set priority: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })?;
+        let payload = serde_json::json!({ "priority": priority }).to_string();
+        self.append_event(task_id, "priority_changed", Some(&payload))?;
+        Ok(())
+    }
+
+    pub fn edit_task(&self, task_id: &str, title: Option<&str>, body: Option<&str>) -> Result<(), AgentError> {
+        if self.get_task(task_id)?.is_none() {
+            return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
+        }
+        let now = now_secs();
+        let mut sets = vec!["updated_at = $now".to_string()];
+        if title.is_some() {
+            sets.push("title = $title".to_string());
+        }
+        if body.is_some() {
+            sets.push("body = $body".to_string());
+        }
+        let set_clause = sets.join(", ");
+        let query = format!(
+            "UPDATE kanban_task SET {} WHERE id = type::record('kanban_task', $task_id)",
+            set_clause
+        );
+        self.rt.block_on(async {
+            self.db
+                .query(query)
+                .bind(("now", now))
+                .bind(("title", title.map(str::to_string)))
+                .bind(("body", body.map(str::to_string)))
+                .bind(("task_id", task_id.to_string()))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban edit task: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })?;
+        self.append_event(task_id, "edited", None)?;
+        Ok(())
+    }
+
+    pub fn set_task_status(&self, task_id: &str, status: &str) -> Result<(), AgentError> {
+        if self.get_task(task_id)?.is_none() {
+            return Err(AgentError::Validation(format!("task '{}' not found", task_id)));
+        }
+
+        if status == "todo" {
+            let blockers = self.parents_blocking_todo(task_id)?;
+            if !blockers.is_empty() {
+                let blockers_json: Vec<serde_json::Value> = blockers
+                    .iter()
+                    .map(|b| serde_json::json!({ "id": b.id, "title": b.title, "status": b.status }))
+                    .collect();
+                let payload = serde_json::json!({ "blockers": blockers_json }).to_string();
+                return Err(AgentError::Validation(format!("{}{}", KANBAN_CONFLICT_PREFIX, payload)));
+            }
+        }
+
+        let now = now_secs();
+        self.rt.block_on(async {
+            self.db
+                .query("UPDATE kanban_task SET status = $status, updated_at = $now WHERE id = type::record('kanban_task', $task_id)")
+                .bind(("status", status.to_string()))
+                .bind(("now", now))
+                .bind(("task_id", task_id.to_string()))
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban set status: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })?;
+        let payload = serde_json::json!({ "status": status }).to_string();
+        self.append_event(task_id, "status_changed", Some(&payload))?;
+        Ok(())
+    }
 }
 
 impl KanbanStore for KanbanDb {
@@ -1666,5 +1952,63 @@ impl KanbanStore for KanbanDb {
 
     fn default_claim_ttl_secs(&self) -> i64 {
         KanbanDb::default_claim_ttl_secs(self)
+    }
+
+    fn list_notify_subs(&self) -> Result<Vec<KanbanNotifySub>, AgentError> {
+        KanbanDb::list_notify_subs(self)
+    }
+
+    fn claim_unseen_events_for_sub(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        terminal_kinds: &[&str],
+    ) -> Result<(i64, i64, Vec<KanbanEvent>), AgentError> {
+        KanbanDb::claim_unseen_events_for_sub(self, task_id, platform, chat_id, thread_id, terminal_kinds)
+    }
+
+    fn rewind_notify_cursor(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        claimed_cursor: i64,
+        old_cursor: i64,
+    ) -> Result<(), AgentError> {
+        KanbanDb::rewind_notify_cursor(self, task_id, platform, chat_id, thread_id, claimed_cursor, old_cursor)
+    }
+
+    fn remove_notify_subs_for_task(&self, task_id: &str) -> Result<(), AgentError> {
+        KanbanDb::remove_notify_subs_for_task(self, task_id)
+    }
+
+    fn add_notify_sub(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        user_id: Option<&str>,
+    ) -> Result<(), AgentError> {
+        KanbanDb::add_notify_sub(self, task_id, platform, chat_id, thread_id, user_id)
+    }
+
+    fn set_task_assignee(&self, task_id: &str, assignee: Option<&str>) -> Result<(), AgentError> {
+        KanbanDb::set_task_assignee(self, task_id, assignee)
+    }
+
+    fn set_task_priority(&self, task_id: &str, priority: i32) -> Result<(), AgentError> {
+        KanbanDb::set_task_priority(self, task_id, priority)
+    }
+
+    fn edit_task(&self, task_id: &str, title: Option<&str>, body: Option<&str>) -> Result<(), AgentError> {
+        KanbanDb::edit_task(self, task_id, title, body)
+    }
+
+    fn set_task_status(&self, task_id: &str, status: &str) -> Result<(), AgentError> {
+        KanbanDb::set_task_status(self, task_id, status)
     }
 }

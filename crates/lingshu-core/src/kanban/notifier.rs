@@ -212,7 +212,7 @@ pub fn rewind_notifier_claim(
             )
             .ok()
         })
-        .unwrap_or(false)
+        .is_some()
 }
 
 /// Remove subscriptions once a task is truly done.

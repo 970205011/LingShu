@@ -137,19 +137,19 @@ impl PlatformRegistry {
 
     pub fn register(descriptor: &'static PlatformDescriptor) {
         let registry = Self::registry();
-        let mut map = registry.write().unwrap();
+        let mut map = registry.write().expect("platform registry lock poisoned");
         map.insert(descriptor.id, descriptor);
     }
 
     pub fn get(id: &str) -> Option<&'static PlatformDescriptor> {
         let registry = Self::registry();
-        let map = registry.read().unwrap();
+        let map = registry.read().expect("platform registry lock poisoned");
         map.get(id).copied()
     }
 
     pub fn get_by_platform(platform: Platform) -> Option<&'static PlatformDescriptor> {
         let registry = Self::registry();
-        let map = registry.read().unwrap();
+        let map = registry.read().expect("platform registry lock poisoned");
         map.values().find(|d| d.platform == platform).copied()
     }
 
@@ -167,7 +167,7 @@ impl PlatformRegistry {
 
     pub fn all() -> Vec<&'static PlatformDescriptor> {
         let registry = Self::registry();
-        let map = registry.read().unwrap();
+        let map = registry.read().expect("platform registry lock poisoned");
         map.values().copied().collect()
     }
 
@@ -175,7 +175,7 @@ impl PlatformRegistry {
         if let Some(d) = Self::get(id) {
             d.delivery_line()
         } else {
-            format!("final-message delivery | text only | platform-native routes | 4000 chars max")
+            "final-message delivery | text only | platform-native routes | 4000 chars max".to_string()
         }
     }
 }

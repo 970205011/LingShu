@@ -113,9 +113,4 @@ async fn find_session_id(
     best_match.map(|(id, _)| id)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
 
-
-}

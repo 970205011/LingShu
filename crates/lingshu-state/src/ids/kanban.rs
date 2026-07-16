@@ -23,6 +23,9 @@ pub const KANBAN_NOTIFY_TERMINAL_KINDS: &[&str] = &[
     "timed_out",
 ];
 
+/// Prefix for structured 409 conflict responses embedded in `AgentError::Validation`.
+pub const KANBAN_CONFLICT_PREFIX: &str = "KANBAN_CONFLICT:";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum KanbanStatus {
@@ -170,6 +173,37 @@ pub trait KanbanStore {
     fn child_ids(&self, task_id: &str) -> Result<Vec<String>, AgentError>;
     fn list_events_after(&self, since_id: i64, limit: usize) -> Result<(i64, Vec<KanbanEvent>), AgentError>;
     fn default_claim_ttl_secs(&self) -> i64;
+    fn list_notify_subs(&self) -> Result<Vec<KanbanNotifySub>, AgentError>;
+    fn claim_unseen_events_for_sub(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        terminal_kinds: &[&str],
+    ) -> Result<(i64, i64, Vec<KanbanEvent>), AgentError>;
+    fn rewind_notify_cursor(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        claimed_cursor: i64,
+        old_cursor: i64,
+    ) -> Result<(), AgentError>;
+    fn remove_notify_subs_for_task(&self, task_id: &str) -> Result<(), AgentError>;
+    fn add_notify_sub(
+        &self,
+        task_id: &str,
+        platform: &str,
+        chat_id: &str,
+        thread_id: Option<&str>,
+        user_id: Option<&str>,
+    ) -> Result<(), AgentError>;
+    fn set_task_assignee(&self, task_id: &str, assignee: Option<&str>) -> Result<(), AgentError>;
+    fn set_task_priority(&self, task_id: &str, priority: i32) -> Result<(), AgentError>;
+    fn edit_task(&self, task_id: &str, title: Option<&str>, body: Option<&str>) -> Result<(), AgentError>;
+    fn set_task_status(&self, task_id: &str, status: &str) -> Result<(), AgentError>;
 }
 
 pub fn kanban_home(home: Option<&Path>) -> PathBuf {

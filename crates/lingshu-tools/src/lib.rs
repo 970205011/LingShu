@@ -32,11 +32,11 @@
 pub mod ids;
 pub mod app;
 
-mod approval_runtime;
+pub mod approval_runtime;
 pub mod artifact_spill;
 mod command_interaction;
 pub mod config_ref;
-mod delegation_state;
+pub mod delegation_state;
 pub mod edit_contract;
 pub mod execution_fs;
 mod execution_tmp;
@@ -58,7 +58,7 @@ pub mod read_tracker;
 pub mod recovery_catalog;
 pub mod registry;
 mod shell_syntax;
-mod skills;
+pub mod skills;
 mod smart_approval;
 mod subagent_ids;
 pub mod tool_call_pipeline;
@@ -123,16 +123,7 @@ pub use tools::web::{
     web_search_is_available, web_search_result_note, web_status_one_liner,
 };
 
-pub use ids::registry::*;
-pub use ids::config_ref::*;
-pub use ids::mutations::*;
-pub use ids::lsp_gate::*;
-pub use ids::process_table::*;
-pub use ids::artifact_spill::*;
-pub use ids::toolsets::*;
-pub use ids::tool_call_pipeline::*;
-pub use ids::tool_argument_pipeline::*;
-pub use ids::tool_name_repair::*;
+
 
 #[cfg(test)]
 pub(crate) mod test_support {

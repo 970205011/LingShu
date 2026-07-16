@@ -101,7 +101,7 @@ pub fn handle_kanban_slash(
                 return "Usage: /kanban claim <task-id> [worker-id]".into();
             };
             let worker = tokens.get(2).copied().unwrap_or("cli");
-            match db.claim_task(id, worker, KanbanDb::default_claim_ttl_secs()) {
+            match db.claim_task(id, worker, db.default_claim_ttl_secs()) {
                 Ok(t) => format!("Claimed {} → doing (worker: {worker})", t.id),
                 Err(e) => format!("Claim failed: {e}"),
             }
@@ -238,7 +238,7 @@ pub fn handle_kanban_slash(
         "dispatch" | "tick" => {
             let cfg = crate::kanban::dispatcher::KanbanDispatchConfig::from_kanban_config(
                 &crate::config::KanbanConfig {
-                    claim_ttl_secs: KanbanDb::default_claim_ttl_secs() as u32,
+                    claim_ttl_secs: db.default_claim_ttl_secs() as u32,
                     max_workers: 3,
                     failure_limit: lingshu_state::DEFAULT_FAILURE_LIMIT,
                     ..Default::default()

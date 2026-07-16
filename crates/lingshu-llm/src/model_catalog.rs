@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{OnceLock, RwLock};
+use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 
@@ -128,7 +129,7 @@ impl ModelsConfig {
     }
 }
 
-const EMBEDDED_CATALOG_YAML: &str = include_str!("model_catalog_default.yaml");
+const EMBEDDED_CATALOG_YAML: &str = include_str!("catalog.yaml");
 
 static CATALOG: OnceLock<RwLock<CatalogData>> = OnceLock::new();
 
@@ -159,6 +160,11 @@ impl ModelCatalog {
                 CatalogData::default()
             });
 
+        if let Ok(remote_data) = Self::fetch_remote_catalog() {
+            merge_catalogs(&mut catalog, &remote_data);
+            tracing::debug!("merged remote model catalog");
+        }
+
         let user_path = user_catalog_path();
         if user_path.exists() {
             match std::fs::read_to_string(&user_path) {
@@ -182,6 +188,113 @@ impl ModelCatalog {
         }
 
         catalog
+    }
+
+    fn fetch_remote_catalog() -> anyhow::Result<CatalogData> {
+        let cache_path = user_catalog_cache_path();
+        let should_fetch = if let Ok(_cached) = std::fs::read_to_string(&cache_path) {
+            if let Ok(meta) = std::fs::metadata(&cache_path) {
+                if let Ok(mtime) = meta.modified() {
+                    let age = SystemTime::now().duration_since(mtime)?;
+                    age > Duration::from_hours(24)
+                } else {
+                    true
+                }
+            } else {
+                true
+            }
+        } else {
+            true
+        };
+
+        if !should_fetch
+            && let Ok(content) = std::fs::read_to_string(&cache_path)
+            && let Ok(data) = serde_yml::from_str(&content)
+        {
+            return Ok(data);
+        }
+
+        let client = reqwest::blocking::Client::builder()
+            .timeout(Duration::from_secs(5))
+            .build()?;
+
+        let response = client
+            .get("https://openrouter.ai/api/v1/models")
+            .send()?
+            .error_for_status()?;
+
+        let data: serde_json::Value = response.json()?;
+        let catalog = Self::parse_openrouter_response(&data);
+
+        if let Some(parent) = cache_path.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        let yaml_content = serde_yml::to_string(&catalog)?;
+        let _ = std::fs::write(&cache_path, yaml_content);
+
+        Ok(catalog)
+    }
+
+    fn parse_openrouter_response(data: &serde_json::Value) -> CatalogData {
+        let mut providers: BTreeMap<String, ProviderEntry> = BTreeMap::new();
+
+        if let Some(models) = data.get("data").and_then(serde_json::Value::as_array) {
+            for model in models {
+                let Some(id) = model.get("id").and_then(serde_json::Value::as_str) else {
+                    continue;
+                };
+                let Some((provider_name, model_name)) = id.split_once('/') else {
+                    continue;
+                };
+
+                let context_length = model
+                    .get("context_length")
+                    .and_then(serde_json::Value::as_u64)
+                    .unwrap_or(128_000);
+
+                let pricing = model.get("pricing").and_then(|p| {
+                    let input = p.get("prompt").and_then(serde_json::Value::as_str)?;
+                let output = p.get("completion").and_then(serde_json::Value::as_str)?;
+                let input_val = input.parse::<f64>().ok()?;
+                let output_val = output.parse::<f64>().ok()?;
+                    Some(PricingPair {
+                        input: input_val * 1_000_000.0,
+                        output: output_val * 1_000_000.0,
+                        cache_read: 0.0,
+                        cache_write: 0.0,
+                    })
+                });
+
+                let tier = if context_length >= 1_000_000 {
+                    ModelTier::Reasoning
+                } else if context_length >= 200_000 {
+                    ModelTier::Standard
+                } else {
+                    ModelTier::Fast
+                };
+
+                let provider_entry = providers.entry(provider_name.to_string()).or_insert_with(|| {
+                    ProviderEntry {
+                        label: provider_name.to_string(),
+                        default_model: None,
+                        models: Vec::new(),
+                    }
+                });
+
+                if provider_entry.default_model.is_none() {
+                    provider_entry.default_model = Some(model_name.to_string());
+                }
+
+                provider_entry.models.push(ModelEntry {
+                    model: model_name.to_string(),
+                    context: context_length,
+                    tier,
+                    pricing,
+                });
+            }
+        }
+
+        CatalogData { providers }
     }
 
     pub fn catalog_provider_id(raw: &str) -> String {
@@ -401,6 +514,12 @@ fn user_catalog_path() -> PathBuf {
     dirs::home_dir()
         .map(|h| h.join(".lingshu").join("models.yaml"))
         .unwrap_or_else(|| PathBuf::from(".lingshu/models.yaml"))
+}
+
+fn user_catalog_cache_path() -> PathBuf {
+    dirs::home_dir()
+        .map(|h| h.join(".lingshu").join("cache").join("remote_catalog.yaml"))
+        .unwrap_or_else(|| PathBuf::from(".lingshu/cache/remote_catalog.yaml"))
 }
 
 #[cfg(test)]

@@ -15,7 +15,7 @@
 pub use self::client::{create_provider, create_provider_for_model, create_provider_from_env};
 pub use self::config::LlmConfig;
 pub use self::model::{
-    ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, 
+    ModelCatalog, ModelCard, ModelEntry, ModelCapabilities, ModelPricing, ResolvedModelSpec,
     estimate_cost, get_pricing, expensive_model_warning,
 };
 pub use self::types::{

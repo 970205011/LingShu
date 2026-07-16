@@ -16,7 +16,7 @@ use lingshu_llm::types::StreamChunk;
 use lingshu_llm::{
     ChatMessage, CompletionOptions, LLMProvider, LLMResponse, ToolChoice, ToolDefinition,
 };
-use futures::StreamExt;
+
 
 struct VerdictProvider {
     content: String,

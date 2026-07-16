@@ -1937,7 +1937,7 @@ mod tests {
         use async_trait::async_trait;
         use lingshu_llm::traits::LLMProvider;
         use lingshu_llm::types::{
-            ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition,
+            ChatMessage, CompletionOptions, LLMResponse, ToolChoice, ToolDefinition,
         };
 
         struct SuccessProvider;
@@ -2036,7 +2036,7 @@ mod tests {
         use async_trait::async_trait;
         use lingshu_llm::traits::LLMProvider;
         use lingshu_llm::types::{
-            ChatMessage, CompletionOptions, LLMResponse, StreamChunk, ToolChoice, ToolDefinition,
+            ChatMessage, CompletionOptions, LLMResponse, ToolChoice, ToolDefinition,
         };
 
         struct SuccessProvider;

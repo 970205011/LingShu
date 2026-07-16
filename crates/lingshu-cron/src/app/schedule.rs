@@ -70,13 +70,15 @@ pub fn parse_duration_minutes(s: &str) -> anyhow::Result<u64> {
     let s = s.trim();
     let re =
         Regex::new(r"(?i)^(\d+)\s*(m|min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days)$")
-            .unwrap();
+            .expect("static regex always valid");
     let caps = re
         .captures(s)
         .with_context(|| format!("invalid duration '{s}': use 30m / 2h / 1d"))?;
-    let value: u64 = caps[1].parse().unwrap();
+    let value: u64 = caps[1]
+        .parse()
+        .with_context(|| format!("invalid number in duration '{s}'"))?;
     let unit = caps[2].to_ascii_lowercase();
-    let multiplier: u64 = match unit.chars().next().unwrap() {
+    let multiplier: u64 = match unit.chars().next().expect("regex guarantees non-empty unit") {
         'm' => 1,
         'h' => 60,
         'd' => 1_440,
@@ -148,7 +150,7 @@ pub fn parse_schedule(input: &str) -> anyhow::Result<Schedule> {
         }
         // Bare date
         if let Ok(d) = NaiveDate::parse_from_str(s, "%Y-%m-%d") {
-            let ndt = d.and_hms_opt(0, 0, 0).unwrap();
+            let ndt = d.and_hms_opt(0, 0, 0).expect("midnight always valid for any date");
             return Ok(Schedule::Once {
                 run_at: naive_local_to_utc(ndt)
                     .with_context(|| format!("invalid local date '{s}'"))?
