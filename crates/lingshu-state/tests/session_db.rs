@@ -6,6 +6,10 @@ fn unique_id(prefix: &str) -> String {
     format!("{}-{}", prefix, Uuid::new_v4().as_simple().to_string())
 }
 
+async fn cleanup_test_session(db: &SessionDb, session_id: &str) {
+    let _ = db.delete_session(session_id).await;
+}
+
 async fn connect_db() -> Option<SessionDb> {
     if let Err(e) = ensure_surreal_running() {
         eprintln!("SKIP: Failed to ensure SurrealDB is running: {}", e);
@@ -52,8 +56,9 @@ async fn session_db_connect_and_create_namespace() {
     let Some(db) = connect_db().await else {
         return;
     };
+    let session_id = unique_id("test-session-connect");
     assert!(db.save_session(&SessionRecord {
-        id: unique_id("test-session-1"),
+        id: session_id.clone(),
         source: "cli".to_string(),
         user_id: None,
         model: Some("openai/gpt-4o-mini".to_string()),
@@ -75,6 +80,7 @@ async fn session_db_connect_and_create_namespace() {
         handoff_platform: None,
         handoff_error: None,
     }).await.is_ok());
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -112,6 +118,7 @@ async fn session_db_save_and_get_session() {
     let retrieved = db.get_session(&session_id).await.expect("get session");
     assert!(retrieved.is_some());
     assert_eq!(retrieved.unwrap().id, session_id);
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -125,6 +132,7 @@ async fn session_db_ensure_session_row() {
     let retrieved = db.get_session(&session_id).await.expect("get session");
     assert!(retrieved.is_some());
     assert_eq!(retrieved.unwrap().source, "cli");
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -148,6 +156,7 @@ async fn session_db_update_title() {
     assert!(db.update_session_title(&session_id, "Updated Title").await.is_ok());
     let retrieved = db.get_session(&session_id).await.expect("get session");
     assert_eq!(retrieved.unwrap().title, Some("Updated Title".to_string()));
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -163,6 +172,7 @@ async fn session_db_end_session() {
     let retrieved = db.get_session(&session_id).await.expect("get session").unwrap();
     assert!(retrieved.ended_at.is_some());
     assert_eq!(retrieved.end_reason, Some("completed".to_string()));
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -187,6 +197,7 @@ async fn session_db_save_and_get_messages() {
     assert_eq!(retrieved.len(), 2);
     assert_eq!(retrieved[0].role, Role::User);
     assert_eq!(retrieved[1].role, Role::Assistant);
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -214,6 +225,7 @@ async fn session_db_search_with_content() {
     
     let results = db.search("rust", 10).await.expect("search for 'rust'");
     assert!(results.len() >= 1);
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -274,6 +286,7 @@ async fn session_db_resolve_session() {
     
     assert_eq!(db.resolve_session(&session_id).await.expect("resolve by id"), Some(session_id.to_string()));
     assert_eq!(db.resolve_session(&title).await.expect("resolve by title"), Some(session_id.to_string()));
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -288,6 +301,7 @@ async fn session_db_goals_set_and_get() {
     let goal = db.goals_active(&session_id).await.expect("get goals");
     assert_eq!(goal.goal_text, Some("Test Goal".to_string()));
     assert!(goal.subgoals.is_empty());
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -305,6 +319,7 @@ async fn session_db_goals_push_subgoal() {
     assert_eq!(goal.subgoals.len(), 2);
     assert_eq!(goal.subgoals[0].text, "Subgoal 1");
     assert_eq!(goal.subgoals[1].text, "Subgoal 2");
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -320,6 +335,7 @@ async fn session_db_record_model_transfer() {
     assert_eq!(transfers.len(), 1);
     assert_eq!(transfers[0].from_model, "gpt-4");
     assert_eq!(transfers[0].to_model, "gpt-4o-mini");
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -369,6 +385,7 @@ async fn session_db_rebind_session_routing() {
     let retrieved = db.get_session(&session_id).await.expect("get session").unwrap();
     assert_eq!(retrieved.source, "feishu");
     assert_eq!(retrieved.user_id, Some("user2".to_string()));
+    cleanup_test_session(&db, &session_id).await;
 }
 
 #[tokio::test]
@@ -395,4 +412,5 @@ async fn session_db_handoff_flow() {
     
     let status = db.get_session_handoff_status(&session_id).await.expect("get status");
     assert_eq!(status.unwrap().state, "completed");
+    cleanup_test_session(&db, &session_id).await;
 }
