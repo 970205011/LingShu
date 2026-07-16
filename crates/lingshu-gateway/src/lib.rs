@@ -48,7 +48,6 @@
 pub mod ids;
 pub use ids::*;
 
-pub use adapters::descriptors::register_all_descriptors;
 pub mod adapters;
 pub mod attachment_cache;
 pub mod auth;
@@ -71,6 +70,8 @@ pub mod session;
 pub mod stream_consumer;
 pub mod voice_delivery;
 pub mod webhook_subscriptions;
+
+pub use adapters::descriptors::register_all_descriptors;
 
 pub mod api_server {
     pub use crate::adapters::api_server::*;
