@@ -4378,6 +4378,7 @@ dependencies = [
  "lingshu-embedding",
  "lingshu-llm",
  "lingshu-lsp",
+ "lingshu-mcp",
  "lingshu-plugins",
  "lingshu-security",
  "lingshu-state",

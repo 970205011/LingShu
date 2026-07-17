@@ -183,3 +183,4 @@ pub use prompt_builder::{
 };
 pub use sub_agent_runner::CoreSubAgentRunner;
 pub use subagent_registry::{interrupt_subagent, register_subagent, unregister_subagent};
+pub use lingshu_mcp::McpHost;
