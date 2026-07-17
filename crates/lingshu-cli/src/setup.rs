@@ -397,13 +397,14 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 // ─── Section-specific Reconfiguration ─────────────────────────────────
 
 fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result<()> {
+    let i18n = I18n::default();
     let label = SETUP_SECTIONS
         .iter()
         .find(|(k, _)| *k == section)
         .map(|(_, l)| *l)
         .unwrap_or(section);
 
-    println!("\n◆ Setup — {label}\n");
+    println!("\n◆ {}\n", i18n.get("setup.section_title"));
 
     let mut current = load_current_config(config_path);
 
@@ -437,28 +438,29 @@ fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result
 
 /// Setup the model & provider section.
 fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
+    let i18n = I18n::default();
     if let Some(ref provider) = config.provider {
-        println!("  Current provider: {provider}");
+        println!("  {}", i18n.get("model.current_provider").replace("{provider}", provider));
     }
     if let Some(ref model) = config.model {
-        println!("  Current model:    {model}");
+        println!("  {}", i18n.get("model.current_model").replace("{model}", model));
     }
     println!();
 
-    let choice = prompt_yes_no("Change provider?", true)?;
+    let choice = prompt_yes_no(i18n.get("model.change_provider"), true)?;
     if choice {
         let provider = choose_provider_interactively()?;
         let model = default_model(&provider);
         config.provider = Some(provider);
         config.model = Some(model);
-        println!("  ✓ Provider updated");
+        println!("  {}", i18n.get("model.provider_updated"));
     }
 
     // Allow changing model even if provider unchanged
-    let change_model = prompt_yes_no("Change default model?", !choice)?;
+    let change_model = prompt_yes_no(i18n.get("model.change_model"), !choice)?;
     if change_model {
         let current = config.model.as_deref().unwrap_or("(none)");
-        let input = prompt_line(&format!("  Enter model name [{current}]: "))?;
+        let input = prompt_line(&format!("  {}", i18n.get("model.enter_model_prompt").replace("{current}", current)))?;
         let trimmed = input.trim();
         if !trimmed.is_empty() {
             config.model = Some(trimmed.to_string());
@@ -467,9 +469,9 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
     // Configure custom base URL for OpenAI-compatible endpoints
     let current_base_url = config.base_url.as_deref().unwrap_or("(default)");
-    let change_base_url = prompt_yes_no(&format!("Configure custom base URL? (current: {current_base_url})"), false)?;
+    let change_base_url = prompt_yes_no(&format!("{} ({})", i18n.get("model.configure_base_url"), current_base_url), false)?;
     if change_base_url {
-        let input = prompt_line("  Base URL [https://api.openai.com/v1]: ")?;
+        let input = prompt_line(&format!("  {}", i18n.get("model.base_url_prompt").replace("{current}", "https://api.openai.com/v1")))?;
         let trimmed = input.trim();
         if !trimmed.is_empty() {
             config.base_url = Some(trimmed.to_string());
@@ -480,9 +482,9 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
     // Configure custom API key environment variable
     let current_api_key_env = config.api_key_env.as_deref().unwrap_or("(default)");
-    let change_api_key_env = prompt_yes_no(&format!("Configure custom API key env var? (current: {current_api_key_env})"), false)?;
+    let change_api_key_env = prompt_yes_no(&format!("{} ({})", i18n.get("model.configure_api_key"), current_api_key_env), false)?;
     if change_api_key_env {
-        let input = prompt_line("  API key env var [OPENAI_API_KEY]: ")?;
+        let input = prompt_line(&format!("  {}", i18n.get("model.api_key_env_prompt2").replace("{current}", "OPENAI_API_KEY")))?;
         let trimmed = input.trim();
         if !trimmed.is_empty() {
             if is_valid_env_var_name(trimmed) {
@@ -503,16 +505,16 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
         (Some(provider), Some(model)) => format!("{provider}/{model}"),
         _ => "auto".to_string(),
     };
-    println!("  Current vision routing: {current_vision}");
-    if prompt_yes_no("Configure vision routing?", false)? {
+    println!("  {}", i18n.get("model.current_vision").replace("{mode}", &current_vision));
+    if prompt_yes_no(i18n.get("model.configure_vision"), false)? {
         configure_vision_backend(config)?;
     }
 
     // Max iterations
-    let change_iter = prompt_yes_no("Change max iterations?", false)?;
+    let change_iter = prompt_yes_no(i18n.get("model.change_max_iterations"), false)?;
     if change_iter {
         let current = config.max_iterations;
-        let input = prompt_line(&format!("  Max iterations [{current}]: "))?;
+        let input = prompt_line(&format!("  {}", i18n.get("model.max_iterations_prompt").replace("{current}", &current.to_string())))?;
         if let Ok(n) = input.trim().parse::<u32>() {
             config.max_iterations = n;
         }
@@ -701,7 +703,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
     println!("  {}", i18n.get("gateway.platform_status"));
     println!("  ────────────────");
     for d in &diagnostics {
-        let platform_name = i18n.get_platform(&d.id);
+        let platform_name = i18n.get_platform(&d.id).to_string();
         println!("    {:<10} {:<20} {}", platform_name, d.state.label(), d.detail);
     }
     println!();
@@ -744,7 +746,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
                     continue;
                 }
                 let is_on = config.gateway_platforms.iter().any(|p| p == d.id);
-                let platform_name = i18n.get_platform(&d.id);
+                let platform_name = i18n.get_platform(&d.id).to_string();
                 let on = prompt_yes_no(&format!("  {}", i18n.get("gateway.enable_platform").replace("{platform}", &platform_name)), is_on)?;
                 if on {
                     enabled.push(d.id.to_string());

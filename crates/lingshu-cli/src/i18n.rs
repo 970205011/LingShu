@@ -61,11 +61,6 @@ impl I18n {
         self.translations.get(key).map(|s| s.as_str()).unwrap_or(key)
     }
 
-    pub fn get_provider<'a>(&'a self, provider: &'a str) -> Cow<'a, str> {
-        let key = format!("providers.{}", provider);
-        self.translations.get(&key).map(|s| Cow::Borrowed(s.as_str())).unwrap_or(Cow::Borrowed(provider))
-    }
-
     pub fn get_toolset<'a>(&'a self, toolset: &'a str) -> Cow<'a, str> {
         let key = format!("toolsets.{}", toolset);
         self.translations.get(&key).map(|s| Cow::Borrowed(s.as_str())).unwrap_or(Cow::Borrowed(toolset))
@@ -74,11 +69,6 @@ impl I18n {
     pub fn get_platform<'a>(&'a self, platform: &'a str) -> Cow<'a, str> {
         let key = format!("platforms.{}", platform);
         self.translations.get(&key).map(|s| Cow::Borrowed(s.as_str())).unwrap_or(Cow::Borrowed(platform))
-    }
-
-    pub fn get_section_label<'a>(&'a self, section: &'a str) -> Cow<'a, str> {
-        let key = format!("setup.section_{}", section);
-        self.translations.get(&key).map(|s| Cow::Borrowed(s.as_str())).unwrap_or(Cow::Borrowed(section))
     }
 }
 
