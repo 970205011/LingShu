@@ -667,11 +667,17 @@ fn normalize_model_keys(root: &mut serde_yml::Value) {
             }
         }
         model_map.remove(&legacy_key);
-    } else if let Some((provider, serde_yml::Value::String(model_name))) = provider.zip(model_map.get(&default_key).cloned())
+    } else if let Some((provider, serde_yml::Value::String(model_name))) = provider.as_ref().zip(model_map.get(&default_key).cloned())
         && !has_explicit_provider_prefix(model_name.trim())
     {
         let normalized = format!("{provider}/{}", model_name.trim());
         model_map.insert(default_key, serde_yml::Value::String(normalized));
+    }
+
+    if let Some(provider) = provider {
+        let provider_key = serde_yml::Value::String("provider".into());
+        model_map.insert(provider_key, serde_yml::Value::String(provider));
+        root_map.remove(&serde_yml::Value::String("provider".into()));
     }
 }
 
@@ -2886,6 +2892,23 @@ model:
         assert_eq!(cfg.model.default_model, "openai/xopglm");
         assert_eq!(cfg.model.base_url, Some("https://maas-coding-api.cn-huabei-1.xf-yun.com/v2".to_string()));
         assert_eq!(cfg.model.api_key_env, "xfyun_API_KEY");
+    }
+
+    #[test]
+    fn parse_compat_nested_model_provider_is_preserved() {
+        let yaml = r#"
+model:
+  default: "openai/gpt-4.1-mini"
+  provider: "openai"
+  max_iterations: 90
+  streaming: true
+"#;
+        let cfg = AppConfig::parse_compat_yaml(yaml, Path::new("/tmp/test-config.yaml"))
+            .expect("parse compat");
+        assert_eq!(cfg.model.default_model, "openai/gpt-4.1-mini");
+        assert_eq!(cfg.model.provider, Some("openai".to_string()));
+        assert_eq!(cfg.model.max_iterations, 90);
+        assert!(cfg.model.streaming);
     }
 
     #[test]

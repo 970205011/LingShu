@@ -839,9 +839,15 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
         .map(String::from);
 
     let provider = raw
-        .get("provider")
+        .get("model")
+        .and_then(|m| m.get("provider"))
         .and_then(|v| v.as_str())
-        .map(String::from);
+        .map(String::from)
+        .or_else(|| {
+            raw.get("provider")
+                .and_then(|v| v.as_str())
+                .map(String::from)
+        });
 
     let base_url = raw
         .get("model")
@@ -1547,10 +1553,9 @@ fn write_config(
 
 model:
   default: "{model}"
+  provider: "{provider}"
   max_iterations: 90
   streaming: true
-
-provider: "{provider}"
 
 tools:
   # Toolset names map to the toolset() label each tool declares.
@@ -1578,7 +1583,9 @@ agent:
   skip_context_files: false
   skip_memory: false
   save_trajectories: false
-"#
+"#,
+        model = model,
+        provider = provider
     );
 
     std::fs::write(config_path, yaml)?;
