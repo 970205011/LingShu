@@ -9,6 +9,8 @@
 #     <provider_id>:
 #       label: "Human Name"
 #       default_model: "model-name"        # optional
+#       api_key_env: "ENV_VAR_NAME"       # optional, defaults to ${PROVIDER}_API_KEY
+#       base_url: "https://api.example.com/v1"  # optional, defaults to OpenAI
 #       models:
 #         - model: "model-name"
 #           context: 200000                 # tokens
@@ -25,6 +27,8 @@ providers:
   openai:
     label: "OpenAI"
     default_model: "gpt-4o-mini"
+    api_key_env: "OPENAI_API_KEY"
+    base_url: "https://api.openai.com/v1"
     models:
       - model: "gpt-3.5-turbo"
         context: 16000
@@ -59,6 +63,8 @@ providers:
   anthropic:
     label: "Anthropic"
     default_model: "claude-sonnet-5"
+    api_key_env: "ANTHROPIC_API_KEY"
+    base_url: "https://api.anthropic.com/v1"
     models:
       - model: "claude-fable-5"
         context: 1048576
@@ -85,6 +91,8 @@ providers:
   moonshot:
     label: "Moonshot AI (Kimi)"
     default_model: "kimi-k2.6"
+    api_key_env: "MOONSHOT_API_KEY"
+    base_url: "https://api.moonshot.cn/v1"
     models:
       - model: "kimi-k2.7-code"
         context: 262144
@@ -124,6 +132,8 @@ providers:
   deepseek:
     label: "DeepSeek (深度求索)"
     default_model: "deepseek-v4-flash"
+    api_key_env: "DEEPSEEK_API_KEY"
+    base_url: "https://api.deepseek.com/v1"
     models:
       - model: "deepseek-v4-pro"
         context: 1048576
@@ -146,6 +156,8 @@ providers:
   zai:
     label: "Z.AI Platform (智谱AI)"
     default_model: "glm-5"
+    api_key_env: "ZAI_API_KEY"
+    base_url: "https://api.z-ai.cn/v1"
     models:
       - model: "glm-5"
         context: 128000
@@ -170,6 +182,8 @@ providers:
   siliconflow:
     label: "SiliconFlow (硅基流动)"
     default_model: "deepseek-ai/DeepSeek-V4-Flash"
+    api_key_env: "SILICONFLOW_API_KEY"
+    base_url: "https://api.siliconflow.cn/v1"
     models:
       - model: "deepseek-ai/DeepSeek-V4-Pro"
         context: 1048576
@@ -219,6 +233,8 @@ providers:
   bailian:
     label: "Alibaba Bailian (阿里云百炼)"
     default_model: "qwen3.7-plus"
+    api_key_env: "BAILIAN_API_KEY"
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
     models:
       - model: "qwen3.7-max"
         context: 32768
@@ -241,6 +257,8 @@ providers:
   volcengine:
     label: "Volcengine (火山引擎)"
     default_model: "doubao-seed-2-1-pro-260628"
+    api_key_env: "VOLCENGINE_API_KEY"
+    base_url: "https://ark.cn-beijing.volces.com/api/v3"
     models:
       - model: "doubao-seed-evolving"
         context: 262144
@@ -265,6 +283,8 @@ providers:
   huggingface:
     label: "Hugging Face"
     default_model: "Qwen/Qwen3.5-397B-A17B"
+    api_key_env: "HUGGING_FACE_HUB_TOKEN"
+    base_url: "https://api-inference.huggingface.co/models"
     models:
       - model: "Qwen/Qwen3.5-397B-A17B"
         context: 1000000
@@ -295,6 +315,8 @@ providers:
   mistral:
     label: "Mistral AI"
     default_model: "mistral-large-latest"
+    api_key_env: "MISTRAL_API_KEY"
+    base_url: "https://api.mistral.ai/v1"
     models:
       - model: "mistral-large-latest"
         context: 128000
@@ -313,6 +335,8 @@ providers:
   nvidia:
     label: "NVIDIA NIM"
     default_model: "nvidia/llama-3.3-nemotron-super-49b-v1"
+    api_key_env: "NVIDIA_API_KEY"
+    base_url: "https://ai.api.nvidia.com/v1"
     models:
       - model: "nvidia/llama-3.3-nemotron-super-49b-v1"
         context: 131072
@@ -334,6 +358,8 @@ providers:
   groq:
     label: "Groq"
     default_model: "llama-3.3-70b-versatile"
+    api_key_env: "GROQ_API_KEY"
+    base_url: "https://api.groq.com/openai/v1"
     models:
       - model: "llama-3.3-70b-versatile"
         context: 131000
@@ -348,6 +374,8 @@ providers:
   openrouter:
     label: "OpenRouter"
     default_model: "openai/gpt-4o-mini"
+    api_key_env: "OPENROUTER_API_KEY"
+    base_url: "https://openrouter.ai/api/v1"
     models:
       - model: "openai/gpt-4o"
         context: 128000
@@ -402,6 +430,8 @@ providers:
   ollama:
     label: "Ollama (local)"
     default_model: "gemma4:latest"
+    api_key_env: ""
+    base_url: "http://localhost:11434/v1"
     models:
       - model: "gemma4:latest"
         context: 128000
@@ -426,6 +456,8 @@ providers:
   lmstudio:
     label: "LM Studio (local)"
     default_model: "default"
+    api_key_env: ""
+    base_url: "http://localhost:1234/v1"
     models:
       - model: "default"
         context: 128000
@@ -435,6 +467,8 @@ providers:
   bedrock:
     label: "AWS Bedrock"
     default_model: "anthropic.claude-sonnet-5"
+    api_key_env: ""
+    base_url: "https://bedrock-runtime.us-east-1.amazonaws.com"
     models:
       - model: "anthropic.claude-sonnet-5"
         context: 1048576
@@ -459,6 +493,8 @@ providers:
   copilot:
     label: "VS Code Copilot"
     default_model: "claude-haiku-4.5"
+    api_key_env: "GITHUB_TOKEN"
+    base_url: "https://api.githubcopilot.com/v1"
     models:
       - model: "claude-haiku-4.5"
         context: 200000

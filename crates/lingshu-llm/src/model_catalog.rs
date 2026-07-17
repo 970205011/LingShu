@@ -74,6 +74,10 @@ pub struct ProviderEntry {
     pub label: String,
     #[serde(default)]
     pub default_model: Option<String>,
+    #[serde(default)]
+    pub api_key_env: Option<String>,
+    #[serde(default)]
+    pub base_url: Option<String>,
     pub models: Vec<ModelEntry>,
 }
 
@@ -360,6 +364,8 @@ impl ModelCatalog {
                     ProviderEntry {
                         label: provider_name.to_string(),
                         default_model: None,
+                        api_key_env: None,
+                        base_url: None,
                         models: Vec::new(),
                     }
                 });
@@ -562,6 +568,38 @@ impl ModelCatalog {
             })
             .unwrap_or_else(|| provider.to_string())
     }
+
+    pub fn provider_api_key_env(provider: &str) -> Option<String> {
+        let cat = Self::get();
+        cat.providers
+            .get(provider)
+            .and_then(|p| p.api_key_env.clone())
+            .filter(|s| !s.is_empty())
+    }
+
+    pub fn provider_base_url(provider: &str) -> Option<String> {
+        let cat = Self::get();
+        cat.providers
+            .get(provider)
+            .and_then(|p| p.base_url.clone())
+            .filter(|s| !s.is_empty())
+    }
+
+}
+
+pub struct ProviderConfig {
+    pub api_key_env: Option<String>,
+    pub base_url: Option<String>,
+}
+
+impl ModelCatalog {
+    pub fn provider_config(provider: &str) -> Option<ProviderConfig> {
+        let cat = Self::get();
+        cat.providers.get(provider).map(|entry| ProviderConfig {
+            api_key_env: entry.api_key_env.clone(),
+            base_url: entry.base_url.clone(),
+        })
+    }
 }
 
 fn merge_catalogs(base: &mut CatalogData, user: &CatalogData) {
@@ -572,6 +610,8 @@ fn merge_catalogs(base: &mut CatalogData, user: &CatalogData) {
             .or_insert_with(|| ProviderEntry {
                 label: String::new(),
                 default_model: None,
+                api_key_env: None,
+                base_url: None,
                 models: Vec::new(),
             });
 
@@ -581,6 +621,14 @@ fn merge_catalogs(base: &mut CatalogData, user: &CatalogData) {
 
         if user_entry.default_model.is_some() {
             base_entry.default_model = user_entry.default_model.clone();
+        }
+
+        if user_entry.api_key_env.is_some() {
+            base_entry.api_key_env = user_entry.api_key_env.clone();
+        }
+
+        if user_entry.base_url.is_some() {
+            base_entry.base_url = user_entry.base_url.clone();
         }
 
         for um in &user_entry.models {

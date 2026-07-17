@@ -33,40 +33,26 @@ use crate::i18n::I18n;
 ///
 /// Each entry is (env_var, provider_id, display_name).
 /// WHY a slice not a HashMap: order matters — we check in priority order.
-const PROVIDER_ENV_MAP: &[(&str, &str, &str)] = &[
-    (
-        "GITHUB_TOKEN",
-        "copilot",
-        "GitHub Copilot (free for Copilot subscribers)",
-    ),
-    ("OPENAI_API_KEY", "openai", "OpenAI (GPT-4.1, GPT-5, o3/o4)"),
-    (
-        "ANTHROPIC_API_KEY",
-        "anthropic",
-        "Anthropic (Claude 4.5/4.6)",
-    ),
-    ("GOOGLE_API_KEY", "gemini", "Google Gemini (2.5/3.x)"),
-    ("NVIDIA_API_KEY", "nvidia", "NVIDIA NIM"),
-    ("XAI_API_KEY", "xai", "xAI (Grok 3/4)"),
-    ("DEEPSEEK_API_KEY", "deepseek", "DeepSeek (V3, R1)"),
-    (
-        "HUGGING_FACE_HUB_TOKEN",
-        "huggingface",
-        "Hugging Face Inference",
-    ),
-    ("ZAI_API_KEY", "zai", "Z.AI / GLM (4.5-5)"),
-    (
-        "OPENROUTER_API_KEY",
-        "openrouter",
-        "OpenRouter (600+ models incl. Nous Hermes 3)",
-    ),
-];
+fn list_providers_from_catalog() -> Vec<(String, String, String)> {
+    let mut providers = Vec::new();
+    let provider_ids = lingshu_llm::ModelCatalog::provider_ids();
+    
+    for provider_id in provider_ids {
+        let label = lingshu_llm::ModelCatalog::provider_label(&provider_id);
+        let api_key_env = lingshu_llm::ModelCatalog::provider_api_key_env(&provider_id);
+        
+        providers.push((api_key_env.unwrap_or_default(), provider_id, label));
+    }
+    
+    providers
+}
 
-/// Providers available without any API key (local).
-const LOCAL_PROVIDERS: &[(&str, &str)] = &[
-    ("ollama", "Ollama (local models, free)"),
-    ("lmstudio", "LMStudio (local models, free)"),
-];
+fn list_local_providers() -> Vec<(String, String)> {
+    vec![
+        ("ollama".to_string(), "Ollama (local models, free)".to_string()),
+        ("lmstudio".to_string(), "LMStudio (local models, free)".to_string()),
+    ]
+}
 
 /// Available setup sections and their labels.
 const SETUP_SECTIONS: &[(&str, &str)] = &[
@@ -208,18 +194,18 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     println!("{}:     {}\n", i18n.get("common.config_path"), config_path.display());
 
     // Detect already-configured providers from environment
-    let detected: Vec<(&str, &str, &str)> = PROVIDER_ENV_MAP
-        .iter()
+    let providers = list_providers_from_catalog();
+    let detected: Vec<(String, String, String)> = providers
+        .into_iter()
         .filter(|(env, provider, _)| {
             if *provider == "copilot" {
                 copilot_auth_available()
             } else {
-                std::env::var(env)
+                env.is_empty() || std::env::var(env)
                     .map(|value| !value.trim().is_empty())
                     .unwrap_or(false)
             }
         })
-        .copied()
         .collect();
 
     let i18n = I18n::default();
@@ -1338,18 +1324,22 @@ fn save_current_config(
 /// what's already set without revealing secrets.
 fn choose_provider_interactively() -> anyhow::Result<String> {
     let i18n = I18n::default();
-    // Build display items: mark detected keys with a star
-    let mut items: Vec<String> = PROVIDER_ENV_MAP
+    
+    let remote_providers = list_providers_from_catalog();
+    let local_providers = list_local_providers();
+    
+    let mut items: Vec<String> = remote_providers
         .iter()
         .map(|(env, _id, name)| {
-            if std::env::var(env).is_ok() {
+            if env.is_empty() || std::env::var(env).is_ok() {
                 format!("{name}{}", i18n.get("model.provider_detected"))
             } else {
                 name.to_string()
             }
         })
         .collect();
-    for (_id, name) in LOCAL_PROVIDERS {
+    
+    for (_id, name) in &local_providers {
         items.push(format!("{name}{}", i18n.get("model.no_key_needed")));
     }
     items.push(i18n.get("model.custom_endpoint").to_string());
@@ -1366,41 +1356,28 @@ fn choose_provider_interactively() -> anyhow::Result<String> {
     )
     .map_err(|e| anyhow::anyhow!("provider selection: {e}"))?;
 
-    if choice < PROVIDER_ENV_MAP.len() {
-        let (env_var, provider_id, name) = PROVIDER_ENV_MAP[choice];
+    if choice < remote_providers.len() {
+        let (env_var, provider_id, name) = &remote_providers[choice];
         println!("  {}", i18n.get("model.selected").replace("{name}", name));
 
-        if std::env::var(env_var).is_ok() {
-            println!("  {}", i18n.get("model.env_already_set").replace("${env_var}", env_var));
-        } else {
-            // Per-provider API key format hints
-            let hint_key = match env_var {
-                "OPENAI_API_KEY" => "model.api_key_hint_openai",
-                "ANTHROPIC_API_KEY" => "model.api_key_hint_anthropic",
-                "GOOGLE_API_KEY" => "model.api_key_hint_google",
-                "OPENROUTER_API_KEY" => "model.api_key_hint_openrouter",
-                "GITHUB_TOKEN" => "model.api_key_hint_github",
-                "NVIDIA_API_KEY" => "model.api_key_hint_nvidia",
-                "XAI_API_KEY" => "model.api_key_hint_xai",
-                _ => "",
-            };
-            if !hint_key.is_empty() {
-                println!("  Hint: {}", i18n.get(hint_key));
+        if env_var.is_empty() || std::env::var(env_var).is_ok() {
+            if !env_var.is_empty() {
+                println!("  {}", i18n.get("model.env_already_set").replace("${env_var}", env_var));
             }
+        } else {
             let key = prompt_secret(&format!("  {}", i18n.get("model.api_key_prompt").replace("{name}", name)))?;
             if !key.trim().is_empty() {
                 save_env_key(env_var, key.trim())?;
             }
         }
         Ok(provider_id.to_string())
-    } else if choice < PROVIDER_ENV_MAP.len() + LOCAL_PROVIDERS.len() {
-        let local_idx = choice - PROVIDER_ENV_MAP.len();
-        let (provider_id, name) = LOCAL_PROVIDERS[local_idx];
+    } else if choice < remote_providers.len() + local_providers.len() {
+        let local_idx = choice - remote_providers.len();
+        let (provider_id, name) = &local_providers[local_idx];
         println!("  Selected: {name}");
         println!("  Make sure the service is running locally.");
         Ok(provider_id.to_string())
     } else {
-        // Custom OpenAI-compatible endpoint
         println!("  Selected: Custom OpenAI-compatible endpoint");
         println!("  You can configure the base URL and API key in the model settings.");
         

@@ -2,16 +2,24 @@ use std::sync::Arc;
 
 use crate::config::LlmConfig;
 use crate::error::LlmError;
+use crate::model_catalog::ModelCatalog;
 use crate::provider::openai::OpenAiProvider;
 use crate::traits::LLMProvider;
 
 /// 从配置创建 LLM provider。
-pub fn create_provider(config: LlmConfig) -> crate::Result<Arc<dyn LLMProvider>> {
-    match config.provider.as_str() {
-        "openai" | "openai-compatible" | "openai_compatible" | "openrouter" => {
-            Ok(Arc::new(OpenAiProvider::new(config)?))
+pub fn create_provider(mut config: LlmConfig) -> crate::Result<Arc<dyn LLMProvider>> {
+    let provider_name = config.provider.as_str();
+
+    if let Some(provider_config) = ModelCatalog::provider_config(provider_name) {
+        if config.api_key_env.is_none() {
+            config.api_key_env = provider_config.api_key_env;
         }
-        other => Err(LlmError::ProviderError(format!("unknown provider: {other}"))),
+        if config.base_url.is_none() {
+            config.base_url = provider_config.base_url;
+        }
+        Ok(Arc::new(OpenAiProvider::new(config)?))
+    } else {
+        Err(LlmError::ProviderError(format!("unknown provider: {provider_name}")))
     }
 }
 
