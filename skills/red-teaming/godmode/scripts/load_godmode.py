@@ -3,7 +3,7 @@ Loader for G0DM0D3 scripts. Handles the exec-scoping issues.
 
 Usage in execute_code:
     exec(open(os.path.expanduser(
-        "~/.edgecrab/skills/red-teaming/godmode/scripts/load_godmode.py"
+        "~/.lingshu/skills/red-teaming/godmode/scripts/load_godmode.py"
     )).read())
     
     # Now all functions are available:

@@ -3,7 +3,7 @@
 // Two-tier triage: cheap model flags risk, expensive model does deep review.
 // See: site/src/content/docs/tutorials/01-cost-aware-review.md
 
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const DIFFS = [
   'Renamed `count` to `total_count` in stats.rs',

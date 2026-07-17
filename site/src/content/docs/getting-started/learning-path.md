@@ -1,6 +1,6 @@
 ---
 title: Learning Path
-description: Find the right EdgeCrab documentation for your experience level — from zero to autonomous coding agent in the fastest possible route.
+description: Find the right Lingshu documentation for your experience level — from zero to autonomous coding agent in the fastest possible route.
 sidebar:
   order: 4
 ---
@@ -22,13 +22,13 @@ You've never used an AI coding agent or Rust tools before.
 
 **When you're ready to explore further:**
 - [TUI Interface](/features/tui/) — Master keyboard navigation, themes, session management
-- [Security Model](/user-guide/security/) — Understand what EdgeCrab can and cannot do without your approval
+- [Security Model](/user-guide/security/) — Understand what Lingshu can and cannot do without your approval
 
 ---
 
 ## Path 2 — Python / Node.js Developer
 
-You want to use EdgeCrab as a library in your own code.
+You want to use Lingshu as a library in your own code.
 
 **Time: ~10 minutes**
 
@@ -37,7 +37,7 @@ You want to use EdgeCrab as a library in your own code.
 3. **[Node.js SDK](/integrations/node-sdk/)** — TypeScript Agent, streaming, CLI
 
 **Key things to know:**
-- Both SDKs are thin wrappers that talk to the EdgeCrab binary — install the binary first
+- Both SDKs are thin wrappers that talk to the Lingshu binary — install the binary first
 - The Python SDK supports async/await and streaming out of the box
 - The Node.js SDK ships with full TypeScript types
 
@@ -50,8 +50,8 @@ You're already using Hermes Agent or another AI agent and want to switch.
 **Time: ~5 minutes**
 
 1. **[Migration](/user-guide/migration/)** — Hermes import plus OpenClaw native-subset import
-2. **[CLI Interface](/user-guide/cli/)** — How EdgeCrab's commands map to Hermes commands
-3. **[Skills System](/features/skills/)** — How EdgeCrab extends and improves on skills
+2. **[CLI Interface](/user-guide/cli/)** — How Lingshu's commands map to Hermes commands
+3. **[Skills System](/features/skills/)** — How Lingshu extends and improves on skills
 
 **The migration preserves:**
 - All your `~/.hermes/memories/` files  
@@ -63,7 +63,7 @@ You're already using Hermes Agent or another AI agent and want to switch.
 
 ## Path 4 — Security / DevOps Engineer
 
-You're deploying EdgeCrab in a team or production environment.
+You're deploying Lingshu in a team or production environment.
 
 **Time: ~20 minutes**
 
@@ -76,14 +76,14 @@ You're deploying EdgeCrab in a team or production environment.
 - [ ] Set `tools.file.allowed_roots` to project directories only
 - [ ] Enable `security.approval_required` for destructive operations
 - [ ] Use `allowed_users` in each messaging gateway config
-- [ ] Mount `~/.edgecrab` as a persistent volume in Docker
+- [ ] Mount `~/.lingshu` as a persistent volume in Docker
 - [ ] Set API keys via environment variables, not `config.yaml`
 
 ---
 
 ## Path 5 — Open-Source Contributor
 
-You want to extend or contribute to EdgeCrab.
+You want to extend or contribute to Lingshu.
 
 **Time: ~30 minutes**
 
@@ -94,11 +94,11 @@ You want to extend or contribute to EdgeCrab.
 
 **Development setup:**
 ```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
+git clone https://github.com/970205011/lingshu
+cd lingshu
 cargo build                    # debug build (fast)
 cargo test --workspace         # all tests
-cargo test -p edgecrab-core    # specific crate
+cargo test -p lingshu-core    # specific crate
 ```
 
 ---
@@ -106,14 +106,14 @@ cargo test -p edgecrab-core    # specific crate
 ## Full Documentation Map
 
 ```
-EdgeCrab Docs
+Lingshu Docs
 +-- Getting Started
 |   +-- Quick Start            <- start here
 |   +-- Installation           <- all install methods
 |   +-- Updating & Uninstalling
 |   \-- Learning Path          <- you are here
 |
-+-- Using EdgeCrab
++-- Using Lingshu
 |   +-- CLI Interface          <- commands, flags, slash commands
 |   +-- Configuration          <- config.yaml reference
 |   +-- Sessions & Memory      <- history, memory, compression
@@ -134,8 +134,8 @@ EdgeCrab Docs
 |
 +-- Integrations
 |   +-- ACP / VS Code Copilot  <- agent protocol & IDE
-|   +-- Python SDK             <- pip install edgecrab-sdk
-|   \-- Node.js SDK            <- npm install edgecrab-sdk
+|   +-- Python SDK             <- pip install lingshu-sdk
+|   \-- Node.js SDK            <- npm install lingshu-sdk
 |
 +-- Guides & Tutorials
 |   +-- Building Your First Skill
@@ -158,11 +158,11 @@ EdgeCrab Docs
 
 | Symptom | Fix |
 |---------|-----|
-| `edgecrab: command not found` | Add `~/.cargo/bin` to PATH; re-run `source ~/.zshrc` |
-| Doctor shows provider error | Add key to `~/.edgecrab/.env`, not just the shell |
+| `lingshu: command not found` | Add `~/.cargo/bin` to PATH; re-run `source ~/.zshrc` |
+| Doctor shows provider error | Add key to `~/.lingshu/.env`, not just the shell |
 | Agent loop exceeds budget | Increase `model.max_iterations` in config, or break task into steps |
 | Model says context is too long | Enable `compression.enabled: true` or reduce `session.max_context_tokens` |
-| Messaging gateway not receiving | Check `edgecrab gateway status`; verify env vars set correctly |
+| Messaging gateway not receiving | Check `lingshu gateway status`; verify env vars set correctly |
 | Skills not loading | Ensure skill is a *directory* with `SKILL.md` inside, not a bare `.md` file |
 
-Still stuck? Post in [GitHub Discussions](https://github.com/raphaelmansuy/edgecrab/discussions).
+Still stuck? Post in [GitHub Discussions](https://github.com/970205011/lingshu/discussions).

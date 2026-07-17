@@ -1,0 +1,25 @@
+[package]
+name = "lingshu-sdk-core"
+description = "Stable facade for Lingshu agent runtime — used by Rust, Python, and Node.js SDKs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+lingshu-types = { workspace = true }
+lingshu-core = { workspace = true }
+lingshu-tools = { workspace = true }
+lingshu-state = { workspace = true }
+lingshu-security = { workspace = true }
+lingshu-llm = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+async-trait = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+tempfile = { workspace = true }

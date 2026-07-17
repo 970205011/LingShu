@@ -9,7 +9,7 @@ sidebar:
 
 > **Problem:** Your support bot forgets the user's prior tickets. Users retype everything. Agents can't learn from past resolutions. You're re-inventing the wheel every conversation.
 
-> **Outcome:** Use EdgeCrab's built-in SQLite + FTS5 session store to find semantically relevant prior conversations in **<10ms**, inject them as context, and let the bot resolve faster using organizational memory.
+> **Outcome:** Use Lingshu's built-in SQLite + FTS5 session store to find semantically relevant prior conversations in **<10ms**, inject them as context, and let the bot resolve faster using organizational memory.
 
 ## Architecture
 
@@ -46,18 +46,18 @@ sidebar:
           └───────────────────────────┘
 ```
 
-**Why FTS5?** SQLite's FTS5 extension gives full-text search with BM25 scoring at zero operational cost. No Elasticsearch, no pgvector, no infra. The database file lives at `~/.edgecrab/sessions.db`.
+**Why FTS5?** SQLite's FTS5 extension gives full-text search with BM25 scoring at zero operational cost. No Elasticsearch, no pgvector, no infra. The database file lives at `~/.lingshu/sessions.db`.
 
 ## Python Implementation
 
 ```python
 # examples/session_aware_support.py
 import asyncio
-from edgecrab import Agent, Session
+from lingshu import Agent, Session
 
 async def resolve_ticket(user_message: str):
     # ── 1. Search prior sessions for similar issues ─────────────────
-    db = Session()  # opens ~/.edgecrab/sessions.db
+    db = Session()  # opens ~/.lingshu/sessions.db
     hits = db.search(user_message, limit=3)
 
     prior_context = ""
@@ -98,7 +98,7 @@ if __name__ == "__main__":
 
 ```rust
 //! examples/session_aware_support.rs
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
@@ -149,7 +149,7 @@ async fn main() -> Result<(), SdkError> {
 
 ```typescript
 // examples/session_aware_support.mjs
-import { Agent, Session } from 'edgecrab';
+import { Agent, Session } from 'lingshu';
 
 const userMessage = 'My K8s pods keep OOMKilling under load.';
 
@@ -226,15 +226,15 @@ On a seeded DB with **5,000 historical support tickets** (synthetic):
 ## When NOT to Use This
 
 - **Cold-start.** If you have <100 sessions, there's nothing to retrieve — just run the agent directly.
-- **Privacy-sensitive multi-tenant.** Sessions from user A shouldn't bleed into user B's search results. Filter by `source=` / per-user DB files, OR use EdgeCrab **profiles**.
+- **Privacy-sensitive multi-tenant.** Sessions from user A shouldn't bleed into user B's search results. Filter by `source=` / per-user DB files, OR use Lingshu **profiles**.
 - **Structured knowledge bases.** If your answers live in a CRM, use a custom tool ([Tutorial 5](../05-custom-tool-safe-sql/)). FTS5 is for *conversation history*.
 
 ## Verification
 
 ```bash
 # First, seed the DB by running a few conversations:
-edgecrab chat "How do I fix K8s OOM errors?"
-edgecrab chat "How do I tune JVM heap in K8s?"
+lingshu chat "How do I fix K8s OOM errors?"
+lingshu chat "How do I tune JVM heap in K8s?"
 
 # Then run the tutorial:
 python examples/session_aware_support.py

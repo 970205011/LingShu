@@ -1,11 +1,11 @@
 ---
 title: SDK Overview
-description: EdgeCrab SDKs — Rust, Python, Node.js, and WASM libraries for building autonomous AI agents programmatically.
+description: Lingshu SDKs — Rust, Python, Node.js, and WASM libraries for building autonomous AI agents programmatically.
 sidebar:
   order: 1
 ---
 
-EdgeCrab provides first-class SDKs for embedding autonomous AI agents into your
+Lingshu provides first-class SDKs for embedding autonomous AI agents into your
 applications. The SDK family shares the same battle-tested agent runtime that powers
 the CLI.
 
@@ -15,10 +15,10 @@ the CLI.
 
 | SDK | Language | Crate / Package | Status |
 |-----|----------|-----------------|--------|
-| **Rust SDK** | Rust | `edgecrab-sdk` | ✅ Stable |
-| **Python SDK** | Python 3.10+ | `edgecrab` (PyPI) | ✅ Stable |
-| **Node.js SDK** | Node.js 18+ | `edgecrab` (npm) | ✅ Stable |
-| **WASM SDK** | Browser / bundlers | `@edgecrab/wasm` | ✅ Stable |
+| **Rust SDK** | Rust | `lingshu-sdk` | ✅ Stable |
+| **Python SDK** | Python 3.10+ | `lingshu` (PyPI) | ✅ Stable |
+| **Node.js SDK** | Node.js 18+ | `lingshu` (npm) | ✅ Stable |
+| **WASM SDK** | Browser / bundlers | `@lingshu/wasm` | ✅ Stable |
 
 All SDKs share the same core engine and provide aligned capabilities:
 
@@ -27,26 +27,26 @@ All SDKs share the same core engine and provide aligned capabilities:
 - **Full conversations** — get detailed results with usage/cost metrics
 - **Custom tools** — register your own tools via macros (Rust) or decorators (Python)
 - **Session management** — list, search, and restore conversation sessions
-- **Configuration** — load from `~/.edgecrab/config.yaml` or configure programmatically
+- **Configuration** — load from `~/.lingshu/config.yaml` or configure programmatically
 - **Model catalog** — discover available models and providers
 
 ## Architecture
 
 ```
 ┌─────────────────────┐     ┌──────────────────────┐
-│   edgecrab-sdk      │     │   edgecrab (Python)  │
+│   lingshu-sdk      │     │   lingshu (Python)  │
 │   (Rust prelude)    │     │   (PyO3 bindings)    │
 └────────┬────────────┘     └────────┬─────────────┘
          │                           │
          ▼                           ▼
 ┌──────────────────────────────────────────────────┐
-│              edgecrab-sdk-core                   │
+│              lingshu-sdk-core                   │
 │  SdkAgent · SdkConfig · SdkToolRegistry · types │
 └────────────────────┬─────────────────────────────┘
                      │
                      ▼
 ┌──────────────────────────────────────────────────┐
-│              edgecrab-core                       │
+│              lingshu-core                       │
 │  Agent loop · LLM providers · Context engine     │
 └──────────────────────────────────────────────────┘
 ```
@@ -61,12 +61,12 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 ```toml
 # Cargo.toml
 [dependencies]
-edgecrab-sdk = "0.6"
+lingshu-sdk = "0.6"
 tokio = { version = "1", features = ["full"] }
 ```
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
@@ -81,11 +81,11 @@ async fn main() -> Result<(), SdkError> {
 <TabItem label="Python">
 
 ```bash
-pip install edgecrab
+pip install lingshu
 ```
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent("copilot/gpt-5-mini")
 reply = agent.chat_sync("Hello!")

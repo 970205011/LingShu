@@ -2,10 +2,10 @@
 //!
 //! No API key needed — runs entirely against the built-in catalog.
 
-use edgecrab_sdk::types::SdkModelCatalog;
+use lingshu_sdk::types::SdkModelCatalog;
 
 fn main() {
-    println!("=== EdgeCrab Model Catalog ===\n");
+    println!("=== Lingshu Model Catalog ===\n");
 
     // List providers
     let providers = SdkModelCatalog::provider_ids();

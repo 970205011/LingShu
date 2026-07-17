@@ -1,11 +1,11 @@
 ---
 title: TUI Interface
-description: Full guide to the EdgeCrab ratatui terminal interface — layout, status bar, all keyboard shortcuts, slash commands, themes, and background sessions. Grounded in crates/edgecrab-cli/src/commands.rs and app.rs.
+description: Full guide to the Lingshu ratatui terminal interface — layout, status bar, all keyboard shortcuts, slash commands, themes, and background sessions. Grounded in crates/lingshu-cli/src/commands.rs and app.rs.
 sidebar:
   order: 3
 ---
 
-EdgeCrab's TUI is built with [ratatui](https://ratatui.rs) — a Rust-native
+Lingshu's TUI is built with [ratatui](https://ratatui.rs) — a Rust-native
 TUI framework with double-buffered rendering. It features streaming token
 output, slash-command autocomplete, and a live status bar.
 
@@ -14,12 +14,12 @@ output, slash-command autocomplete, and a live status bar.
 ## Interface Layout
 
 ```
- EdgeCrab  -  openai/gpt-4o  -  ~/my-project
+ Lingshu  -  openai/gpt-4o  -  ~/my-project
 --------------------------------------------------------------
                                                               
   You: explain the ReAct loop                                 
                                                               
-  EdgeCrab: The ReAct loop alternates between Reasoning       
+  Lingshu: The ReAct loop alternates between Reasoning       
   and Acting -- the agent first thinks about which tool to    
   call, calls it, then observes the result...                 
                                                               
@@ -94,7 +94,7 @@ Cycle verbosity with `/verbose`:
 ## Keyboard Shortcuts
 
 All shortcuts sourced from the `/help` output in
-`crates/edgecrab-cli/src/commands.rs`.
+`crates/lingshu-cli/src/commands.rs`.
 
 ### Scrolling Output
 
@@ -184,7 +184,7 @@ Run a task concurrently while continuing to use the TUI:
 /background Analyze all Python files in this repo for security issues
 ```
 
-EdgeCrab confirms immediately:
+Lingshu confirms immediately:
 
 ```
 Background task #1 started: "Analyze all Python files..."
@@ -194,7 +194,7 @@ Background task #1 started: "Analyze all Python files..."
 When finished, the result appears inline:
 
 ```
-EdgeCrab (background #1)
+Lingshu (background #1)
 Found 3 potential issues:
 1. SQL injection risk in db.py line 42
 2. Hardcoded secret in config.py line 8
@@ -208,7 +208,7 @@ but have no access to the foreground session's history.
 
 ## Theming
 
-The skin file lives at `~/.edgecrab/skin.yaml`. Reload without
+The skin file lives at `~/.lingshu/skin.yaml`. Reload without
 restarting with `/skin` or `/skin reload`.
 
 ### SkinConfig Fields (from `theme.rs`)
@@ -222,7 +222,7 @@ restarting with `/skin` or `/skin reload`.
 | `system_color` | `"dim"` | System message color |
 | `prompt_symbol` | `"> "` | Input prompt symbol |
 | `tool_prefix` | `"| "` | Prefix for tool execution lines |
-| `agent_name` | `"EdgeCrab"` | Name displayed in the UI |
+| `agent_name` | `"Lingshu"` | Name displayed in the UI |
 | `welcome_msg` | (auto) | Custom welcome message |
 | `goodbye_msg` | (auto) | Custom goodbye message |
 | `thinking_verbs` | (list) | Words used in thinking animation |
@@ -284,14 +284,14 @@ Full preset list: `helpful`, `concise`, `technical`, `kawaii`, `pirate`,
 
 **Learn the 5 essential shortcuts.** With just `Enter`, `Ctrl+C`, `Ctrl+L`, `Alt+Up/Down`, and `/help` you can handle 90% of interactions. Everything else can be discovered via `/help`.
 
-**Use `/model` to switch mid-session.** Don't restart EdgeCrab to try a different model. Jump to GPT-4o for a complex synthesis task, then back to a cheaper model for routine edits:
+**Use `/model` to switch mid-session.** Don't restart Lingshu to try a different model. Jump to GPT-4o for a complex synthesis task, then back to a cheaper model for routine edits:
 ```
 /model openai/gpt-4o
 ```
 
 **Set a custom skin for each profile.** Working on multiple projects? Each profile's `skin.yaml` can have a different `agent_name` and `assistant_color` — instant visual context when you have multiple terminals open.
 
-**Record sessions for onboarding.** The TUI's streaming output is human-readable. For team onboarding, create a script that runs EdgeCrab in headless mode (`--quiet`) and captures the output for documentation.
+**Record sessions for onboarding.** The TUI's streaming output is human-readable. For team onboarding, create a script that runs Lingshu in headless mode (`--quiet`) and captures the output for documentation.
 
 ---
 
@@ -299,7 +299,7 @@ Full preset list: `helpful`, `concise`, `technical`, `kawaii`, `pirate`,
 
 **Q: The TUI looks broken / garbled in my terminal.**
 
-EdgeCrab uses ratatui with crossterm. Ensure:
+Lingshu uses ratatui with crossterm. Ensure:
 1. `TERM=xterm-256color` or better
 2. Your terminal supports 256-color or true color
 3. Unicode is supported (use UTF-8 locale: `export LANG=en_US.UTF-8`)
@@ -312,15 +312,15 @@ This is a font issue: your terminal's font doesn't include those Unicode charact
 
 **Q: How do I increase the font size in the TUI?**
 
-EdgeCrab doesn't control font size — that's your terminal emulator's setting. Use `Cmd+` on macOS Terminal/iTerm2, or your terminal's preferences.
+Lingshu doesn't control font size — that's your terminal emulator's setting. Use `Cmd+` on macOS Terminal/iTerm2, or your terminal's preferences.
 
-**Q: Can I use EdgeCrab in VS Code's integrated terminal?**
+**Q: Can I use Lingshu in VS Code's integrated terminal?**
 
-Yes. The VS Code integrated terminal fully supports EdgeCrab's TUI. For the best experience, use VS Code's built-in terminal with a Nerd Font configured.
+Yes. The VS Code integrated terminal fully supports Lingshu's TUI. For the best experience, use VS Code's built-in terminal with a Nerd Font configured.
 
 **Q: The output is too wide and wraps badly.**
 
-Resize your terminal window or use `display.compact: true`. EdgeCrab follows your terminal's column width automatically.
+Resize your terminal window or use `display.compact: true`. Lingshu follows your terminal's column width automatically.
 
 **Q: How do I copy text from the TUI?**
 

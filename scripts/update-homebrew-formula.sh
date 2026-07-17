@@ -6,8 +6,8 @@ usage() {
 Usage:
   ./scripts/update-homebrew-formula.sh <formula-path> <version> <arm64-sha256> <x86_64-sha256>
 
-Updates raphaelmansuy/homebrew-tap Formula/edgecrab.rb to point at the given
-EdgeCrab release and macOS checksums.
+Updates raphaelmansuy/homebrew-tap Formula/lingshu.rb to point at the given
+Lingshu release and macOS checksums.
 EOF
 }
 
@@ -32,9 +32,9 @@ X86_SHA="${4:-}"
 [[ "$X86_SHA" =~ ^[0-9a-f]{64}$ ]] || die "invalid x86_64 sha256: $X86_SHA"
 
 perl -0pi -e 's/version "[^"]+"/version "'"$VERSION"'"/' "$FORMULA_PATH"
-perl -0pi -e 's#(edgecrab/releases/download/v)[^/]+(/edgecrab-aarch64-apple-darwin\.tar\.gz")#${1}'"$VERSION"'${2}#g' "$FORMULA_PATH"
-perl -0pi -e 's#(edgecrab/releases/download/v)[^/]+(/edgecrab-x86_64-apple-darwin\.tar\.gz")#${1}'"$VERSION"'${2}#g' "$FORMULA_PATH"
-perl -0pi -e 's#(edgecrab-aarch64-apple-darwin\.tar\.gz"\n\s+sha256 ")[^"]+#${1}'"$ARM_SHA"'#' "$FORMULA_PATH"
-perl -0pi -e 's#(edgecrab-x86_64-apple-darwin\.tar\.gz"\n\s+sha256 ")[^"]+#${1}'"$X86_SHA"'#' "$FORMULA_PATH"
+perl -0pi -e 's#(lingshu/releases/download/v)[^/]+(/lingshu-aarch64-apple-darwin\.tar\.gz")#${1}'"$VERSION"'${2}#g' "$FORMULA_PATH"
+perl -0pi -e 's#(lingshu/releases/download/v)[^/]+(/lingshu-x86_64-apple-darwin\.tar\.gz")#${1}'"$VERSION"'${2}#g' "$FORMULA_PATH"
+perl -0pi -e 's#(lingshu-aarch64-apple-darwin\.tar\.gz"\n\s+sha256 ")[^"]+#${1}'"$ARM_SHA"'#' "$FORMULA_PATH"
+perl -0pi -e 's#(lingshu-x86_64-apple-darwin\.tar\.gz"\n\s+sha256 ")[^"]+#${1}'"$X86_SHA"'#' "$FORMULA_PATH"
 
-echo "Updated $FORMULA_PATH to EdgeCrab $VERSION"
+echo "Updated $FORMULA_PATH to Lingshu $VERSION"

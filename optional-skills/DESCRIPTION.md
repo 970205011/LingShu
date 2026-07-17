@@ -3,13 +3,13 @@
 Official skills maintained by Nous Research that are **not activated by default**.
 
 These skills ship with the hermes-agent repository but are not copied to
-`~/.edgecrab/skills/` during setup. They are discoverable via the Skills Hub:
+`~/.lingshu/skills/` during setup. They are discoverable via the Skills Hub:
 
 ```bash
-edgecrab skills browse               # browse all skills, official shown first
-edgecrab skills browse --source official  # browse only official optional skills
+lingshu skills browse               # browse all skills, official shown first
+lingshu skills browse --source official  # browse only official optional skills
 hermes skills search <query>       # finds optional skills labeled "official"
-edgecrab skills install <identifier> # copies to ~/.edgecrab/skills/ and activates
+lingshu skills install <identifier> # copies to ~/.lingshu/skills/ and activates
 ```
 
 ## Why optional?

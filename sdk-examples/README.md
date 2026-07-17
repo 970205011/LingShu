@@ -1,4 +1,4 @@
-# EdgeCrab SDK Examples
+# Lingshu SDK Examples
 
 This directory contains example code for both the **Rust** and **Python** SDKs.
 
@@ -8,7 +8,7 @@ This directory contains example code for both the **Rust** and **Python** SDKs.
 |---------|-------------|
 | [hello.rs](rust/hello.rs) | Minimal "Hello World" — send one message |
 | [streaming.rs](rust/streaming.rs) | Stream tokens in real-time |
-| [custom_tool.rs](rust/custom_tool.rs) | Register a custom tool with `#[edgecrab_tool]` |
+| [custom_tool.rs](rust/custom_tool.rs) | Register a custom tool with `#[lingshu_tool]` |
 | [builder.rs](rust/builder.rs) | Configure the agent with the builder API |
 
 ### Running Rust Examples
@@ -22,7 +22,7 @@ cargo run --example builder
 ```
 
 > **Note:** Examples require a valid LLM provider API key configured in
-> `~/.edgecrab/config.yaml`.
+> `~/.lingshu/config.yaml`.
 
 ## Python Examples
 

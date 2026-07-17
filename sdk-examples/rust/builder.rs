@@ -4,7 +4,7 @@
 //! cargo run --example builder
 //! ```
 
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {

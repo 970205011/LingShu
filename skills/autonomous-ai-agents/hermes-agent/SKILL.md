@@ -2,7 +2,7 @@
 name: hermes-agent-spawning
 description: Spawn additional Hermes Agent instances as autonomous subprocesses for independent long-running tasks. Supports non-interactive one-shot mode (-q) and interactive PTY mode for multi-turn collaboration. Different from delegate_task — this runs a full separate hermes process.
 version: 1.1.0
-author: EdgeCrab
+author: Lingshu
 license: MIT
 metadata:
   hermes:
@@ -30,7 +30,7 @@ Run additional Hermes Agent processes as autonomous subprocesses. Unlike `delega
 ## Prerequisites
 
 - `hermes` CLI installed and on PATH
-- API key configured in `~/.edgecrab/.env`
+- API key configured in `~/.lingshu/.env`
 
 ### Installation
 

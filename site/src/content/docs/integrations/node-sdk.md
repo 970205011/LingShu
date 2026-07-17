@@ -1,25 +1,25 @@
 ---
 title: Node.js SDK
-description: Integrate EdgeCrab into Node.js and TypeScript applications with the edgecrab-sdk. Agent abstraction, streaming, tool customization, and CLI.
+description: Integrate Lingshu into Node.js and TypeScript applications with the lingshu-sdk. Agent abstraction, streaming, tool customization, and CLI.
 sidebar:
   order: 3
 ---
 
-The EdgeCrab Node.js SDK (`edgecrab-sdk`) is a TypeScript-first HTTP client package with streaming support, tool customization, and a built-in CLI. Compatible with Node.js 18+.
+The Lingshu Node.js SDK (`lingshu-sdk`) is a TypeScript-first HTTP client package with streaming support, tool customization, and a built-in CLI. Compatible with Node.js 18+.
 
 > **Looking for the native embedded SDK?** See the [Node.js Native SDK](/developer/sdk-nodejs/) page
-> for `edgecrab` — the napi-rs package that runs the full agent runtime in-process (no server required).
+> for `lingshu` — the napi-rs package that runs the full agent runtime in-process (no server required).
 
 ---
 
 ## Installation
 
 ```bash
-npm install edgecrab-sdk
+npm install lingshu-sdk
 # or
-pnpm add edgecrab-sdk
+pnpm add lingshu-sdk
 # or
-yarn add edgecrab-sdk
+yarn add lingshu-sdk
 ```
 
 ---
@@ -27,7 +27,7 @@ yarn add edgecrab-sdk
 ## Quick Start
 
 ```typescript
-import { Agent } from 'edgecrab-sdk';
+import { Agent } from 'lingshu-sdk';
 
 const agent = new Agent({
   model: 'openai/gpt-4o',
@@ -42,7 +42,7 @@ console.log(reply);
 ## Agent Options
 
 ```typescript
-import { Agent } from 'edgecrab-sdk';
+import { Agent } from 'lingshu-sdk';
 
 const agent = new Agent({
   model: 'openai/gpt-4o',                    // provider/model string
@@ -60,7 +60,7 @@ const agent = new Agent({
 ## Multi-Turn Conversations
 
 ```typescript
-import { Agent } from 'edgecrab-sdk';
+import { Agent } from 'lingshu-sdk';
 
 const agent = new Agent({ model: 'openai/gpt-4o' });
 
@@ -74,7 +74,7 @@ await agent.chat('Now add robust error handling to it');
 ## Streaming
 
 ```typescript
-import { Agent } from 'edgecrab-sdk';
+import { Agent } from 'lingshu-sdk';
 
 const agent = new Agent({ model: 'copilot/gpt-5-mini' });
 
@@ -89,7 +89,7 @@ console.log();
 ## Tool Events
 
 ```typescript
-import { Agent, ToolCallEvent, ToolResultEvent, TextChunkEvent } from 'edgecrab-sdk';
+import { Agent, ToolCallEvent, ToolResultEvent, TextChunkEvent } from 'lingshu-sdk';
 
 const agent = new Agent({ model: 'openai/gpt-4o' });
 
@@ -111,7 +111,7 @@ for await (const event of agent.streamEvents('Fix the failing tests in src/')) {
 Register JavaScript/TypeScript functions as tools:
 
 ```typescript
-import { Agent, defineTool } from 'edgecrab-sdk';
+import { Agent, defineTool } from 'lingshu-sdk';
 import { z } from 'zod';
 
 const getCurrentTime = defineTool({
@@ -142,9 +142,9 @@ const agent = new Agent({
 ## Session Persistence
 
 ```typescript
-import { Agent } from 'edgecrab-sdk';
+import { Agent } from 'lingshu-sdk';
 
-// Named session — history is persisted in ~/.edgecrab/state.db
+// Named session — history is persisted in ~/.lingshu/state.db
 const agent = new Agent({
   model: 'openai/gpt-4o',
   sessionName: 'my-project',
@@ -164,23 +164,23 @@ await agent2.chat('Now add authentication'); // Has full previous context
 
 ## Built-in CLI
 
-Use EdgeCrab via npx without a full installation:
+Use Lingshu via npx without a full installation:
 
 ```bash
 # Interactive chat
-npx edgecrab-sdk chat
+npx lingshu-sdk chat
 
 # Single prompt
-npx edgecrab-sdk chat "Summarize the last 10 git commits"
+npx lingshu-sdk chat "Summarize the last 10 git commits"
 
 # Specific model
-npx edgecrab-sdk chat --model openai/gpt-5 "Explain this codebase"
+npx lingshu-sdk chat --model openai/gpt-5 "Explain this codebase"
 
 # List available models
-npx edgecrab-sdk models
+npx lingshu-sdk models
 
 # Check server health
-npx edgecrab-sdk health
+npx lingshu-sdk health
 ```
 
 ---
@@ -196,10 +196,10 @@ import type {
   ToolCallEvent,
   ToolResultEvent,
   TextChunkEvent,
-  EdgeCrabError,
+  LingshuError,
   ProviderError,
   ToolError,
-} from 'edgecrab-sdk';
+} from 'lingshu-sdk';
 ```
 
 All types are exported from the main package and include full JSDoc documentation.
@@ -209,7 +209,7 @@ All types are exported from the main package and include full JSDoc documentatio
 ## Error Handling
 
 ```typescript
-import { Agent, EdgeCrabError, ProviderError, ToolError } from 'edgecrab-sdk';
+import { Agent, LingshuError, ProviderError, ToolError } from 'lingshu-sdk';
 
 const agent = new Agent({ model: 'openai/gpt-4o' });
 
@@ -221,8 +221,8 @@ try {
     console.error('Tool failed (likely security):', e.message);
   } else if (e instanceof ProviderError) {
     console.error('LLM provider error:', e.message, 'status:', e.status);
-  } else if (e instanceof EdgeCrabError) {
-    console.error('EdgeCrab error:', e.message);
+  } else if (e instanceof LingshuError) {
+    console.error('Lingshu error:', e.message);
   } else {
     throw e;
   }
@@ -237,7 +237,7 @@ The SDK ships dual CJS/ESM builds:
 
 ```javascript
 // CommonJS
-const { Agent } = require('edgecrab-sdk');
+const { Agent } = require('lingshu-sdk');
 const agent = new Agent({ model: 'openai/gpt-4o' });
 
 agent.chat('Hello').then(console.log);
@@ -247,7 +247,7 @@ agent.chat('Hello').then(console.log);
 
 ## Full SDK Docs
 
-See [sdks/nodejs-native/README.md](https://github.com/raphaelmansuy/edgecrab/blob/main/sdks/nodejs-native/README.md) for the complete TypeScript API reference.
+See [sdks/nodejs-native/README.md](https://github.com/970205011/lingshu/blob/main/sdks/nodejs-native/README.md) for the complete TypeScript API reference.
 
 ---
 
@@ -257,22 +257,22 @@ See [sdks/nodejs-native/README.md](https://github.com/raphaelmansuy/edgecrab/blo
 - **Named sessions persist across Node.js restarts**: Use `sessionName` to resume a long-running automation pipeline across multiple script invocations.
 - **Use `z.object({})` for no-parameter tools**: The Zod schema is required even for tools with no arguments.
 - **`baseUrl` supports any OpenAI-compatible server**: Point at a self-hosted gateway, LM Studio, or Ollama without changing any other SDK config.
-- **The SDK is ESM-first but ships CJS too**: If you're in a CommonJS project, use `require('edgecrab-sdk')`. For ESM, use `import { Agent } from 'edgecrab-sdk'`.
+- **The SDK is ESM-first but ships CJS too**: If you're in a CommonJS project, use `require('lingshu-sdk')`. For ESM, use `import { Agent } from 'lingshu-sdk'`.
 
 ---
 
 ## FAQ
 
-**Does the SDK require a running EdgeCrab server?**
+**Does the SDK require a running Lingshu server?**
 No. The SDK calls the LLM provider directly, same as the CLI. No local server needed.
 
 **Can I use the SDK in a browser?**
-No. The SDK relies on Node.js APIs (filesystem, subprocess) that are not available in browsers. For browser use, proxy through an EdgeCrab gateway.
+No. The SDK relies on Node.js APIs (filesystem, subprocess) that are not available in browsers. For browser use, proxy through an Lingshu gateway.
 
 **Is Deno supported?**
 Not officially. The package ships CJS and ESM for Node.js. Deno's Node compatibility layer may work but is untested.
 
-**Does the SDK respect `~/.edgecrab/config.yaml`?**
+**Does the SDK respect `~/.lingshu/config.yaml`?**
 Yes. Config is loaded from the standard path unless overridden by constructor options. Set `LINGSHU_HOME` to change the config directory.
 
 **Can I use this from a Next.js API route or a serverless function?**
@@ -283,5 +283,5 @@ Yes, but disable file system tools: pass `toolsets: []` or `toolsets: ['web']` t
 ## See Also
 
 - [Python SDK](/integrations/python-sdk/) — async-first Python equivalent
-- [ACP / VS Code](/integrations/acp/) — use EdgeCrab as a VS Code Copilot agent
+- [ACP / VS Code](/integrations/acp/) — use Lingshu as a VS Code Copilot agent
 - [Self-Hosting](/guides/self-hosting/) — run a shared gateway for your team

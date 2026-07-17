@@ -6,7 +6,7 @@ See: site/src/content/docs/tutorials/02-parallel-research.md
 from __future__ import annotations
 import asyncio
 import time
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 QUERIES = [
     "Summarize the Rust borrow checker in one sentence.",

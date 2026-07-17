@@ -1,10 +1,10 @@
 name: Release — Node.js (npm)
 
-# Publishes sdks/node (edgecrab-sdk) to npm via OIDC trusted publishing — no
+# Publishes sdks/node (lingshu-sdk) to npm via OIDC trusted publishing — no
 # long-lived NPM_TOKEN. The "npm" environment must have a trusted publisher on
 # npmjs.com for this workflow file (environment: npm). Requires npm CLI ≥ 11.5.1
-# npmjs.com → package edgecrab-sdk → Trusted publishers → GitHub Actions:
-#   Owner: raphaelmansuy  Repo: edgecrab  Workflow: release-node.yml  Env: npm
+# npmjs.com → package lingshu-sdk → Trusted publishers → GitHub Actions:
+#   Owner: raphaelmansuy  Repo: lingshu  Workflow: release-node.yml  Env: npm
 
 on:
   push:
@@ -52,7 +52,7 @@ jobs:
           VERSION="${TAG_NAME#v}"
           ./scripts/release-version.sh set "$VERSION"
           ./scripts/release-version.sh check
-          echo "Publishing edgecrab-sdk@$VERSION"
+          echo "Publishing lingshu-sdk@$VERSION"
 
       - run: |
           cd sdks/node
@@ -93,7 +93,7 @@ jobs:
           OUTPUT=$(npm publish --access public 2>&1) && echo "$OUTPUT" || {
             echo "$OUTPUT"
             if echo "$OUTPUT" | grep -Eq "cannot publish over the previously published versions|You cannot publish over the previously published version"; then
-              echo "edgecrab-sdk already published at this version — skipping."
+              echo "lingshu-sdk already published at this version — skipping."
             else
               exit 1
             fi
@@ -107,4 +107,4 @@ jobs:
         run: |
           TAG_NAME="${INPUT_TAG_NAME:-$GITHUB_REF_NAME}"
           VERSION="${TAG_NAME#v}"
-          ./scripts/release-verify.sh npm edgecrab-sdk "$VERSION"
+          ./scripts/release-verify.sh npm lingshu-sdk "$VERSION"

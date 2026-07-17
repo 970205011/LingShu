@@ -1,26 +1,26 @@
 ---
 title: Node.js SDK (Native)
-description: Complete guide to the EdgeCrab Node.js native SDK — Agent class, streaming, tool definitions, session management, and TypeScript types.
+description: Complete guide to the Lingshu Node.js native SDK — Agent class, streaming, tool definitions, session management, and TypeScript types.
 sidebar:
   order: 4
 ---
 
-The native Node.js SDK (`edgecrab`) embeds the full EdgeCrab agent runtime
+The native Node.js SDK (`lingshu`) embeds the full Lingshu agent runtime
 directly in your Node.js process via [napi-rs](https://napi.rs/).
 No server required — every tool, model router, and session feature works
 out of the box.
 
-> For the HTTP-client SDK (`edgecrab-sdk`) that connects to a running
-> EdgeCrab server, see the [Node.js HTTP SDK](/integrations/node-sdk/) page.
+> For the HTTP-client SDK (`lingshu-sdk`) that connects to a running
+> Lingshu server, see the [Node.js HTTP SDK](/integrations/node-sdk/) page.
 
 ## Installation
 
 ```bash
-npm install edgecrab
+npm install lingshu
 # or
-pnpm add edgecrab
+pnpm add lingshu
 # or
-yarn add edgecrab
+yarn add lingshu
 ```
 
 Prebuilt binaries are shipped for:
@@ -35,7 +35,7 @@ Prebuilt binaries are shipped for:
 ## Quick Start
 
 ```typescript
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const agent = new Agent({ model: 'openai/gpt-4o' });
 
@@ -48,7 +48,7 @@ console.log(reply);
 ### Minimal
 
 ```typescript
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const agent = new Agent(); // uses your configured default model
 ```
@@ -221,7 +221,7 @@ const summary = await agent.toolsetSummary();
 Define JavaScript/TypeScript tools for the agent:
 
 ```typescript
-import { Tool } from 'edgecrab';
+import { Tool } from 'lingshu';
 
 const weatherTool = Tool.create({
   name: 'get_weather',
@@ -245,7 +245,7 @@ console.log(weatherTool.toSchema()); // OpenAI-compatible function schema
 ## Message & Role Helpers
 
 ```typescript
-import { Message, Role } from 'edgecrab';
+import { Message, Role } from 'lingshu';
 
 const msg = Message.user('Hello!');
 console.log(msg.role);    // "user"
@@ -258,7 +258,7 @@ const ast = Message.assistant('Sure, I can help.');
 ## Model Catalog
 
 ```typescript
-import { ModelCatalog } from 'edgecrab';
+import { ModelCatalog } from 'lingshu';
 
 const catalog = new ModelCatalog();
 console.log(catalog.providerIds());
@@ -274,9 +274,9 @@ console.log(ctx); // 200000
 ## Utilities
 
 ```typescript
-import { edgecrabHome, ensureEdgecrabHome } from 'edgecrab';
+import { lingshuHome, ensureEdgecrabHome } from 'lingshu';
 
-console.log(edgecrabHome());        // "/Users/you/.edgecrab"
+console.log(lingshuHome());        // "/Users/you/.lingshu"
 console.log(ensureEdgecrabHome());   // creates dir if needed
 ```
 
@@ -300,14 +300,14 @@ import type {
   SessionSummary,
   SessionSearchHit,
   ToolDefinition,
-} from 'edgecrab';
+} from 'lingshu';
 ```
 
 ## Two SDK Modes
 
-| Feature          | Native (`edgecrab`)      | HTTP Client (`edgecrab-sdk`) |
+| Feature          | Native (`lingshu`)      | HTTP Client (`lingshu-sdk`) |
 | ---------------- | ----------------------- | --------------------------- |
-| Runtime          | Embedded (napi-rs)      | HTTP to EdgeCrab server     |
+| Runtime          | Embedded (napi-rs)      | HTTP to Lingshu server     |
 | Performance      | Direct function calls   | Network round-trips         |
 | Server required  | No                      | Yes                         |
 | All tools        | Yes                     | Server-configured           |
@@ -315,4 +315,4 @@ import type {
 | Package size     | ~30 MB (native binary)  | ~50 KB                      |
 
 Choose **native** for scripts, CLIs, and standalone apps.
-Choose **HTTP client** when connecting to a shared EdgeCrab server.
+Choose **HTTP client** when connecting to a shared Lingshu server.

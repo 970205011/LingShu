@@ -4,7 +4,7 @@ Usage:
     python streaming.py
 """
 
-from edgecrab import Agent
+from lingshu import Agent
 
 
 def main():

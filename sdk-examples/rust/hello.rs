@@ -1,4 +1,4 @@
-//! # Hello World — Minimal EdgeCrab SDK Example
+//! # Hello World — Minimal Lingshu SDK Example
 //!
 //! Send a single message and print the reply.
 //!
@@ -6,7 +6,7 @@
 //! cargo run --example hello
 //! ```
 
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
@@ -14,7 +14,7 @@ async fn main() -> Result<(), SdkError> {
     let agent = SdkAgent::new("anthropic/claude-sonnet-4")?;
 
     // Send a message
-    let reply = agent.chat("What is EdgeCrab? Answer in one sentence.").await?;
+    let reply = agent.chat("What is Lingshu? Answer in one sentence.").await?;
     println!("Agent: {reply}");
 
     Ok(())

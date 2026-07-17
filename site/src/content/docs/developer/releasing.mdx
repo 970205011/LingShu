@@ -1,6 +1,6 @@
 ---
 title: Releasing
-description: EdgeCrab release process, version authority, registry verification, Homebrew tap sync, and site publication checks.
+description: Lingshu release process, version authority, registry verification, Homebrew tap sync, and site publication checks.
 sidebar:
   order: 3
 ---
@@ -74,33 +74,33 @@ It keeps an intentional propagation delay, probes the specific crate version wit
 Run these after a release:
 
 ```bash
-cargo search edgecrab-cli --limit 1
-npm view edgecrab-cli version
-python -m pip index versions edgecrab-cli
-docker run --rm --entrypoint /bin/sh ghcr.io/raphaelmansuy/edgecrab:latest -lc 'which edgecrab && edgecrab --version'
+cargo search lingshu-cli --limit 1
+npm view lingshu-cli version
+python -m pip index versions lingshu-cli
+docker run --rm --entrypoint /bin/sh ghcr.io/raphaelmansuy/lingshu:latest -lc 'which lingshu && lingshu --version'
 ```
 
 Then test fresh installs:
 
 ```bash
-npm install -g edgecrab-cli
-which edgecrab
-edgecrab --version
+npm install -g lingshu-cli
+which lingshu
+lingshu --version
 
-python -m pip install --upgrade edgecrab-cli
-which edgecrab
-edgecrab --version
+python -m pip install --upgrade lingshu-cli
+which lingshu
+lingshu --version
 
-cargo install edgecrab-cli --locked --force
-which edgecrab
-edgecrab --version
+cargo install lingshu-cli --locked --force
+which lingshu
+lingshu --version
 ```
 
 Also verify the docs site and Homebrew tap:
 
 ```bash
-curl -I https://www.edgecrab.com
-brew info raphaelmansuy/tap/edgecrab
+curl -I https://www.lingshu.com
+brew info raphaelmansuy/tap/lingshu
 ```
 
 ---
@@ -113,7 +113,7 @@ This repository now includes:
 - `scripts/update-homebrew-formula.sh`
 - `.github/workflows/release-homebrew-tap.yml`
 
-The workflow downloads `edgecrab-checksums.txt` from the GitHub Release, updates `Formula/edgecrab.rb`, and pushes the tap update with `HOMEBREW_TAP_PUSH_TOKEN`.
+The workflow downloads `lingshu-checksums.txt` from the GitHub Release, updates `Formula/lingshu.rb`, and pushes the tap update with `HOMEBREW_TAP_PUSH_TOKEN`.
 
 If the tap is behind, Homebrew users will keep seeing the old version even when npm, PyPI, crates.io, and Docker are already current.
 
@@ -138,4 +138,4 @@ pnpm install
 pnpm build
 ```
 
-Make sure `https://www.edgecrab.com` is updated after the deploy workflow completes.
+Make sure `https://www.lingshu.com` is updated after the deploy workflow completes.

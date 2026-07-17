@@ -60,7 +60,7 @@ Brutal truth: you just spent **$15 to rename a variable** across 100 diffs.
 
 ```rust
 //! examples/cost_aware_review.rs
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
@@ -140,7 +140,7 @@ cargo run --example cost_aware_review
 ```python
 # examples/cost_aware_review.py
 import asyncio, re
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 DIFFS = [
     "Renamed `count` to `total_count` in stats.rs",
@@ -203,7 +203,7 @@ if __name__ == "__main__":
 
 ```typescript
 // examples/cost_aware_review.mjs
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const DIFFS = [
   'Renamed `count` to `total_count` in stats.rs',

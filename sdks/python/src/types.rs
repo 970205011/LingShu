@@ -1,6 +1,7 @@
 //! Python type bindings for SDK types.
 
 use pyo3::prelude::*;
+use tokio::runtime::Runtime;
 
 /// Result of a full conversation run.
 #[pyclass(name = "ConversationResult")]
@@ -45,8 +46,8 @@ impl PyConversationResult {
     }
 }
 
-impl From<edgecrab_sdk_core::ConversationResult> for PyConversationResult {
-    fn from(r: edgecrab_sdk_core::ConversationResult) -> Self {
+impl From<lingshu_sdk_core::ConversationResult> for PyConversationResult {
+    fn from(r: lingshu_sdk_core::ConversationResult) -> Self {
         Self {
             response: r.final_response,
             session_id: r.session_id,
@@ -84,24 +85,24 @@ impl PyStreamEvent {
     }
 }
 
-impl From<edgecrab_sdk_core::StreamEvent> for PyStreamEvent {
-    fn from(e: edgecrab_sdk_core::StreamEvent) -> Self {
+impl From<lingshu_sdk_core::StreamEvent> for PyStreamEvent {
+    fn from(e: lingshu_sdk_core::StreamEvent) -> Self {
         match e {
-            edgecrab_sdk_core::StreamEvent::Token(text) => Self {
+            lingshu_sdk_core::StreamEvent::Token(text) => Self {
                 event_type: "token".into(),
                 data: text,
             },
-            edgecrab_sdk_core::StreamEvent::Reasoning(text) => Self {
+            lingshu_sdk_core::StreamEvent::Reasoning(text) => Self {
                 event_type: "reasoning".into(),
                 data: text,
             },
-            edgecrab_sdk_core::StreamEvent::ToolExec {
+            lingshu_sdk_core::StreamEvent::ToolExec {
                 name, args_json, ..
             } => Self {
                 event_type: "tool_exec".into(),
                 data: format!("{name}: {args_json}"),
             },
-            edgecrab_sdk_core::StreamEvent::ToolDone {
+            lingshu_sdk_core::StreamEvent::ToolDone {
                 name,
                 result_preview,
                 ..
@@ -109,21 +110,21 @@ impl From<edgecrab_sdk_core::StreamEvent> for PyStreamEvent {
                 event_type: "tool_result".into(),
                 data: format!("{name}: {}", result_preview.unwrap_or_default()),
             },
-            edgecrab_sdk_core::StreamEvent::ToolProgress { name, message, .. } => Self {
+            lingshu_sdk_core::StreamEvent::ToolProgress { name, message, .. } => Self {
                 event_type: "tool_progress".into(),
                 data: format!("{name}: {message}"),
             },
-            edgecrab_sdk_core::StreamEvent::ToolGenerating {
+            lingshu_sdk_core::StreamEvent::ToolGenerating {
                 name, partial_args, ..
             } => Self {
                 event_type: "tool_generating".into(),
                 data: format!("{name}: {partial_args}"),
             },
-            edgecrab_sdk_core::StreamEvent::ActivityNotice(text) => Self {
+            lingshu_sdk_core::StreamEvent::ActivityNotice(text) => Self {
                 event_type: "activity_notice".into(),
                 data: text,
             },
-            edgecrab_sdk_core::StreamEvent::LlmWaitProgress {
+            lingshu_sdk_core::StreamEvent::LlmWaitProgress {
                 provider,
                 elapsed_secs,
                 has_tools,
@@ -136,7 +137,7 @@ impl From<edgecrab_sdk_core::StreamEvent> for PyStreamEvent {
                     "{provider}:{elapsed_secs}:tools={has_tools}:prompt={prompt_tokens_estimated:?}:ctx={context_length:?}:prefill={prefill_pct:?}"
                 ),
             },
-            edgecrab_sdk_core::StreamEvent::BackgroundProcessTail {
+            lingshu_sdk_core::StreamEvent::BackgroundProcessTail {
                 process_id,
                 command_preview,
                 tail,
@@ -144,26 +145,26 @@ impl From<edgecrab_sdk_core::StreamEvent> for PyStreamEvent {
                 event_type: "background_process_tail".into(),
                 data: format!("{process_id} · {command_preview}\n{tail}"),
             },
-            edgecrab_sdk_core::StreamEvent::BackgroundProcessFinished {
+            lingshu_sdk_core::StreamEvent::BackgroundProcessFinished {
                 process_id,
                 exit_code,
             } => Self {
                 event_type: "background_process_finished".into(),
                 data: format!("{process_id}: exit={exit_code:?}"),
             },
-            edgecrab_sdk_core::StreamEvent::SteerPending { count } => Self {
+            lingshu_sdk_core::StreamEvent::SteerPending { count } => Self {
                 event_type: "steer_pending".into(),
                 data: count.to_string(),
             },
-            edgecrab_sdk_core::StreamEvent::SteerApplied { message } => Self {
+            lingshu_sdk_core::StreamEvent::SteerApplied { message } => Self {
                 event_type: "steer_applied".into(),
                 data: message,
             },
-            edgecrab_sdk_core::StreamEvent::Done => Self {
+            lingshu_sdk_core::StreamEvent::Done => Self {
                 event_type: "done".into(),
                 data: String::new(),
             },
-            edgecrab_sdk_core::StreamEvent::Error(msg) => Self {
+            lingshu_sdk_core::StreamEvent::Error(msg) => Self {
                 event_type: "error".into(),
                 data: msg,
             },
@@ -189,33 +190,33 @@ impl PyModelCatalog {
 
     /// List all provider IDs.
     fn provider_ids(&self) -> Vec<String> {
-        edgecrab_sdk_core::types::SdkModelCatalog::provider_ids()
+        lingshu_sdk_core::types::SdkModelCatalog::provider_ids()
     }
 
     /// List model IDs for a given provider. Returns list of (model_id, display_name).
     fn models_for_provider(&self, provider: &str) -> Vec<(String, String)> {
-        edgecrab_sdk_core::types::SdkModelCatalog::models_for_provider(provider)
+        lingshu_sdk_core::types::SdkModelCatalog::models_for_provider(provider)
     }
 
     /// Get the context window size for a model.
     fn context_window(&self, provider: &str, model: &str) -> Option<u64> {
-        edgecrab_sdk_core::types::SdkModelCatalog::context_window(provider, model)
+        lingshu_sdk_core::types::SdkModelCatalog::context_window(provider, model)
     }
 
     /// Get pricing for a provider/model pair as (input_cost, output_cost) per 1M tokens.
     fn pricing(&self, provider: &str, model: &str) -> Option<(f64, f64)> {
-        edgecrab_sdk_core::types::SdkModelCatalog::pricing(provider, model)
+        lingshu_sdk_core::types::SdkModelCatalog::pricing(provider, model)
             .map(|p| (p.input, p.output))
     }
 
     /// Flat list of all models: [(provider, model_id, display_name), ...].
     fn flat_catalog(&self) -> Vec<(String, String, String)> {
-        edgecrab_sdk_core::types::SdkModelCatalog::flat_catalog()
+        lingshu_sdk_core::types::SdkModelCatalog::flat_catalog()
     }
 
     /// Get the default model for a provider.
     fn default_model_for(&self, provider: &str) -> Option<String> {
-        edgecrab_sdk_core::types::SdkModelCatalog::default_model_for(provider)
+        lingshu_sdk_core::types::SdkModelCatalog::default_model_for(provider)
     }
 
     /// Estimate cost (USD) for a given token count. Returns (input_cost, output_cost, total).
@@ -226,7 +227,7 @@ impl PyModelCatalog {
         input_tokens: u64,
         output_tokens: u64,
     ) -> Option<(f64, f64, f64)> {
-        edgecrab_sdk_core::types::SdkModelCatalog::estimate_cost(
+        lingshu_sdk_core::types::SdkModelCatalog::estimate_cost(
             provider,
             model,
             input_tokens,
@@ -235,7 +236,7 @@ impl PyModelCatalog {
     }
 
     fn __repr__(&self) -> String {
-        let providers = edgecrab_sdk_core::types::SdkModelCatalog::provider_ids();
+        let providers = lingshu_sdk_core::types::SdkModelCatalog::provider_ids();
         format!("ModelCatalog(providers={})", providers.len())
     }
 }
@@ -270,8 +271,8 @@ impl PySessionSummary {
     }
 }
 
-impl From<edgecrab_sdk_core::SessionSummary> for PySessionSummary {
-    fn from(s: edgecrab_sdk_core::SessionSummary) -> Self {
+impl From<lingshu_sdk_core::SessionSummary> for PySessionSummary {
+    fn from(s: lingshu_sdk_core::SessionSummary) -> Self {
         Self {
             session_id: s.id,
             source: s.source,
@@ -308,8 +309,8 @@ impl PySessionSearchHit {
     }
 }
 
-impl From<edgecrab_sdk_core::SessionSearchHit> for PySessionSearchHit {
-    fn from(h: edgecrab_sdk_core::SessionSearchHit) -> Self {
+impl From<lingshu_sdk_core::SessionSearchHit> for PySessionSearchHit {
+    fn from(h: lingshu_sdk_core::SessionSearchHit) -> Self {
         Self {
             session_id: h.session.id,
             role: h.role,
@@ -326,7 +327,8 @@ impl From<edgecrab_sdk_core::SessionSearchHit> for PySessionSearchHit {
 ///     sessions = session.list_sessions()
 #[pyclass(name = "Session")]
 pub struct PySession {
-    inner: edgecrab_sdk_core::SdkSession,
+    inner: lingshu_sdk_core::SdkSession,
+    rt: Runtime,
 }
 
 #[pymethods]
@@ -335,48 +337,52 @@ impl PySession {
     #[new]
     #[pyo3(signature = (path=None))]
     fn new(path: Option<&str>) -> PyResult<Self> {
-        let db_path = match path {
-            Some(p) => std::path::PathBuf::from(p),
-            None => edgecrab_sdk_core::edgecrab_home().join("sessions.db"),
-        };
-        let inner = edgecrab_sdk_core::SdkSession::open(&db_path).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let _ = path;
+        let rt = tokio::runtime::Runtime::new().map_err(|e| {
+            pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to create tokio runtime: {}", e))
+        })?;
+        let inner = rt.block_on(lingshu_sdk_core::SdkSession::open_default()).map_err(
+            |e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             },
         )?;
-        Ok(Self { inner })
+        Ok(Self { inner, rt })
     }
 
     /// List recent sessions.
     #[pyo3(signature = (limit=20))]
     fn list_sessions(&self, limit: usize) -> PyResult<Vec<PySessionSummary>> {
-        let sessions =
-            self.inner
-                .list_sessions(limit)
-                .map_err(|e: edgecrab_sdk_core::error::SdkError| {
-                    pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-                })?;
+        let sessions = self
+            .rt
+            .block_on(async move { self.inner.list_sessions(limit).await })
+            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+                pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
+            })?;
         Ok(sessions.into_iter().map(PySessionSummary::from).collect())
     }
 
     /// Search sessions by text.
     #[pyo3(signature = (query, limit=10))]
     fn search_sessions(&self, query: &str, limit: usize) -> PyResult<Vec<PySessionSearchHit>> {
-        let hits = self.inner.search_sessions(query, limit).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let query_str = query.to_string();
+        let hits = self
+            .rt
+            .block_on(async move { self.inner.search_sessions(&query_str, limit).await })
+            .map_err(|e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )?;
+            })?;
         Ok(hits.into_iter().map(PySessionSearchHit::from).collect())
     }
 
     /// Get all messages for a session as a list of dicts.
     fn get_messages(&self, session_id: &str) -> PyResult<Vec<PyObject>> {
-        let messages = self.inner.get_messages(session_id).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let session_id_str = session_id.to_string();
+        let messages = self
+            .rt
+            .block_on(async move { self.inner.get_messages(&session_id_str).await })
+            .map_err(|e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )?;
+            })?;
         Python::with_gil(|py| {
             messages
                 .into_iter()
@@ -385,14 +391,14 @@ impl PySession {
                     dict.set_item("role", format!("{:?}", m.role))?;
                     if let Some(ref content) = m.content {
                         match content {
-                            edgecrab_sdk_core::Content::Text(text) => {
+                            lingshu_sdk_core::Content::Text(text) => {
                                 dict.set_item("content", text)?;
                             }
-                            edgecrab_sdk_core::Content::Parts(parts) => {
+                            lingshu_sdk_core::Content::Parts(parts) => {
                                 let texts: Vec<&str> = parts
                                     .iter()
                                     .filter_map(|p| match p {
-                                        edgecrab_sdk_core::ContentPart::Text { text } => {
+                                        lingshu_sdk_core::ContentPart::Text { text } => {
                                             Some(text.as_str())
                                         }
                                         _ => None,
@@ -410,39 +416,43 @@ impl PySession {
 
     /// Delete a session by ID.
     fn delete_session(&self, session_id: &str) -> PyResult<()> {
-        self.inner
-            .delete_session(session_id)
-            .map_err(|e: edgecrab_sdk_core::error::SdkError| {
+        let session_id_str = session_id.to_string();
+        self.rt
+            .block_on(async move { self.inner.delete_session(&session_id_str).await })
+            .map_err(|e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })
     }
 
     /// Rename a session (set its title).
     fn rename_session(&self, session_id: &str, title: &str) -> PyResult<()> {
-        self.inner.rename_session(session_id, title).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let session_id_str = session_id.to_string();
+        let title_str = title.to_string();
+        self.rt
+            .block_on(async move { self.inner.rename_session(&session_id_str, &title_str).await })
+            .map_err(|e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )
+            })
     }
 
     /// Prune sessions older than the given number of days.
     /// Optionally filter by source. Returns number of deleted sessions.
     #[pyo3(signature = (older_than_days, source=None))]
     fn prune_sessions(&self, older_than_days: u32, source: Option<&str>) -> PyResult<usize> {
-        self.inner.prune_sessions(older_than_days, source).map_err(
-            |e: edgecrab_sdk_core::error::SdkError| {
+        let source_str = source.map(|s| s.to_string());
+        self.rt
+            .block_on(async move { self.inner.prune_sessions(older_than_days, source_str.as_deref()).await })
+            .map_err(|e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
-            },
-        )
+            })
     }
 
     /// Get aggregate statistics about the session store.
     fn stats(&self) -> PyResult<PySessionStats> {
         let s = self
-            .inner
-            .stats()
-            .map_err(|e: edgecrab_sdk_core::error::SdkError| {
+            .rt
+            .block_on(async move { self.inner.stats().await })
+            .map_err(|e: lingshu_sdk_core::error::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })?;
         Ok(PySessionStats {

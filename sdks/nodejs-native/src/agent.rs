@@ -4,20 +4,20 @@ use std::sync::Arc;
 
 use napi::Result;
 
-use edgecrab_sdk_core::{MemoryManager, SdkAgent};
+use lingshu_sdk_core::{MemoryManager, SdkAgent};
 
 use crate::config::JsConfig;
 use crate::types::{JsConversationResult, JsSessionSearchHit, JsSessionSummary, JsStreamEvent};
 
 /// Extract text content from a Message's content field.
-fn content_to_string(content: &Option<edgecrab_sdk_core::Content>) -> Option<String> {
+fn content_to_string(content: &Option<lingshu_sdk_core::Content>) -> Option<String> {
     match content {
-        Some(edgecrab_sdk_core::Content::Text(s)) => Some(s.clone()),
-        Some(edgecrab_sdk_core::Content::Parts(parts)) => {
+        Some(lingshu_sdk_core::Content::Text(s)) => Some(s.clone()),
+        Some(lingshu_sdk_core::Content::Parts(parts)) => {
             let texts: Vec<&str> = parts
                 .iter()
                 .filter_map(|p| match p {
-                    edgecrab_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
+                    lingshu_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
                     _ => None,
                 })
                 .collect();
@@ -64,10 +64,10 @@ pub struct AgentOptions {
     pub skip_memory: Option<bool>,
 }
 
-/// The EdgeCrab Agent — build and interact with autonomous AI agents.
+/// The Lingshu Agent — build and interact with autonomous AI agents.
 ///
 /// ```js
-/// const { Agent } = require('edgecrab');
+/// const { Agent } = require('lingshu');
 /// const agent = new Agent({ model: 'anthropic/claude-sonnet-4' });
 /// const reply = await agent.chat('Hello!');
 /// ```
@@ -185,7 +185,7 @@ impl JsAgent {
         let agent = Arc::clone(&self.inner);
         let hist = history.map(|msgs| {
             msgs.into_iter()
-                .map(|text| edgecrab_sdk_core::Message::user(&text))
+                .map(|text| lingshu_sdk_core::Message::user(&text))
                 .collect::<Vec<_>>()
         });
         let result = agent
@@ -317,21 +317,21 @@ impl JsAgent {
 
     /// List recent sessions.
     #[napi]
-    pub fn list_sessions(&self, limit: Option<u32>) -> Result<Vec<JsSessionSummary>> {
+    pub async fn list_sessions(&self, limit: Option<u32>) -> Result<Vec<JsSessionSummary>> {
         let lim = limit.unwrap_or(20) as usize;
-        let sessions = self.inner.list_sessions(lim).map_err(sdk_err)?;
+        let sessions = self.inner.list_sessions(lim).await.map_err(sdk_err)?;
         Ok(sessions.into_iter().map(JsSessionSummary::from).collect())
     }
 
     /// Search sessions by text.
     #[napi]
-    pub fn search_sessions(
+    pub async fn search_sessions(
         &self,
         query: String,
         limit: Option<u32>,
     ) -> Result<Vec<JsSessionSearchHit>> {
         let lim = limit.unwrap_or(10) as usize;
-        let hits = self.inner.search_sessions(&query, lim).map_err(sdk_err)?;
+        let hits = self.inner.search_sessions(&query, lim).await.map_err(sdk_err)?;
         Ok(hits.into_iter().map(JsSessionSearchHit::from).collect())
     }
 

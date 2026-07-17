@@ -1,6 +1,6 @@
 ---
 title: Signal
-description: Connect EdgeCrab to Signal via signal-cli HTTP daemon. Grounded in crates/edgecrab-gateway/src/signal.rs.
+description: Connect Lingshu to Signal via signal-cli HTTP daemon. Grounded in crates/lingshu-gateway/src/signal.rs.
 sidebar:
   order: 4
 ---
@@ -31,7 +31,7 @@ signal-cli -u +1234567890 daemon --http 127.0.0.1:8090
 ```bash
 export SIGNAL_HTTP_URL=http://127.0.0.1:8090
 export SIGNAL_ACCOUNT=+1234567890
-edgecrab gateway start
+lingshu gateway start
 ```
 
 Both `SIGNAL_HTTP_URL` and `SIGNAL_ACCOUNT` must be set to auto-enable Signal.
@@ -53,7 +53,7 @@ gateway:
 
 Send a message to the registered Signal number from any Signal client to start a session. Each sender gets their own agent session.
 
-Signal provides end-to-end encryption — wire traffic between the Signal network and your device is encrypted. The plaintext is only visible to signal-cli and EdgeCrab on your server.
+Signal provides end-to-end encryption — wire traffic between the Signal network and your device is encrypted. The plaintext is only visible to signal-cli and Lingshu on your server.
 
 **Gateway slash commands** (send as regular Signal messages):
 
@@ -72,15 +72,15 @@ Signal provides end-to-end encryption — wire traffic between the Signal networ
 
 ## Pro Tips
 
-- **Keep signal-cli as a systemd service** so it stays running across reboots. EdgeCrab auto-reconnects if the HTTP daemon restarts, but you need signal-cli up first.
+- **Keep signal-cli as a systemd service** so it stays running across reboots. Lingshu auto-reconnects if the HTTP daemon restarts, but you need signal-cli up first.
 - **Use a dedicated phone number** (e.g., a VoIP number from Google Voice or MySudo) instead of your personal number. If the bot number is compromised, your personal number is unaffected.
-- **Verify `signal-cli` is healthy** before starting EdgeCrab:
+- **Verify `signal-cli` is healthy** before starting Lingshu:
   ```bash
   curl http://127.0.0.1:8090/v1/health
   # Should return: {"status": "ok"}
   ```
-- **Restrict `allowed_users`** using E.164-format phone numbers (e.g., `+14155551234`). Without this, anyone with your bot's number can interact with EdgeCrab.
-- **Signal groups:** To use EdgeCrab in a Signal group, add the bot number as a group member. Messages from the group are dispatched to EdgeCrab under the group's ID as the session key.
+- **Restrict `allowed_users`** using E.164-format phone numbers (e.g., `+14155551234`). Without this, anyone with your bot's number can interact with Lingshu.
+- **Signal groups:** To use Lingshu in a Signal group, add the bot number as a group member. Messages from the group are dispatched to Lingshu under the group's ID as the session key.
 
 ---
 
@@ -102,14 +102,14 @@ signal-cli -u +1234567890 register --captcha "your-captcha-token"
 ```
 Get the token from https://signalcaptchas.org/registration/generate.html
 
-**No response from EdgeCrab:**  
+**No response from Lingshu:**  
 Verify signal-cli is receiving messages:
 ```bash
 curl http://127.0.0.1:8090/v1/receive/+1234567890
 ```
 This manually polls for pending messages. If results appear, signal-cli is working correctly.
 
-**Messages received but EdgeCrab doesn't reply:**  
+**Messages received but Lingshu doesn't reply:**  
 Check `SIGNAL_ACCOUNT` matches the registered number exactly (E.164 format: `+1234567890`).
 
 ---
@@ -119,11 +119,11 @@ Check `SIGNAL_ACCOUNT` matches the registered number exactly (E.164 format: `+12
 **Q: Do I need a real SIM card to use Signal?**  
 Signal requires a phone number for registration, but it can be a VoIP number (Google Voice, Twilio, MySudo). Some VoIP providers are blocked by Signal \u2014 Twilio Verify numbers work reliably.
 
-**Q: Can EdgeCrab use Signal without a phone running?**  
+**Q: Can Lingshu use Signal without a phone running?**  
 Yes \u2014 signal-cli is a standalone Java program. You only need signal-cli running as a daemon on your server; no phone app is required after initial registration.
 
 **Q: Is this as secure as a normal Signal conversation?**  
-The Signal transport is E2E encrypted, but EdgeCrab runs on your server and sees plaintext messages. Security depends on your server security, not Signal's encryption.
+The Signal transport is E2E encrypted, but Lingshu runs on your server and sees plaintext messages. Security depends on your server security, not Signal's encryption.
 
 **Q: How do I reset Signal registration if I lose the keys?**  
 ```bash
@@ -141,5 +141,5 @@ Yes: `docker pull bbernhard/signal-cli-rest-api` provides a pre-configured Docke
 
 - [Messaging Gateway Overview](/user-guide/messaging/) \u2014 Multi-platform setup
 - [Security Model](/user-guide/security/) \u2014 Approval workflow and access control
-- [Self-Hosting Guide](/guides/self-hosting/) \u2014 Running signal-cli + EdgeCrab together
+- [Self-Hosting Guide](/guides/self-hosting/) \u2014 Running signal-cli + Lingshu together
 - [Docker Guide](/user-guide/docker/) \u2014 Container-based deployment

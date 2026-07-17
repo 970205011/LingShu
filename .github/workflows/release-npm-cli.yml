@@ -1,17 +1,17 @@
-name: Release — npm CLI (edgecrab-cli)
+name: Release — npm CLI (lingshu-cli)
 
 # Publishes the sdks/npm-cli package (a thin Node.js wrapper that downloads the
 # native binary from GitHub Releases at postinstall time) to the npm registry.
 #
 # Requires the GitHub Release binaries to be available BEFORE end-users run
-# `npm install edgecrab-cli`, so this workflow is gated on the GitHub Release
+# `npm install lingshu-cli`, so this workflow is gated on the GitHub Release
 # being published.
 #
 # Uses OIDC trusted publishing — no long-lived NPM_TOKEN. The "npm" environment
 # must have a trusted publisher on npmjs.com for this workflow file.
 #
-# npmjs.com → package edgecrab-cli → Trusted publishers → GitHub Actions:
-#   Owner: raphaelmansuy  Repo: edgecrab  Workflow: release-npm-cli.yml  Env: npm
+# npmjs.com → package lingshu-cli → Trusted publishers → GitHub Actions:
+#   Owner: raphaelmansuy  Repo: lingshu  Workflow: release-npm-cli.yml  Env: npm
 
 on:
   workflow_run:
@@ -35,7 +35,7 @@ concurrency:
 jobs:
   publish-npm-cli:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    name: Publish edgecrab-cli to npm
+    name: Publish lingshu-cli to npm
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: npm
@@ -70,7 +70,7 @@ jobs:
         run: |
           ./scripts/release-version.sh set "${{ steps.version.outputs.version }}"
           ./scripts/release-version.sh check
-          echo "Publishing edgecrab-cli@${{ steps.version.outputs.version }}"
+          echo "Publishing lingshu-cli@${{ steps.version.outputs.version }}"
 
       - name: Pack tarball (for GH Release attachment)
         run: |
@@ -86,7 +86,7 @@ jobs:
           gh release view "$TAG" --repo "${{ github.repository }}" \
           || gh release create "$TAG" \
                --repo "${{ github.repository }}" \
-               --title "EdgeCrab $TAG" \
+               --title "Lingshu $TAG" \
                --draft \
                --generate-notes
 
@@ -105,7 +105,7 @@ jobs:
           OUTPUT=$(npm publish --access public 2>&1) && echo "$OUTPUT" || {
             echo "$OUTPUT"
             if echo "$OUTPUT" | grep -Eq "cannot publish over the previously published versions|You cannot publish over the previously published version"; then
-              echo "edgecrab-cli already published at this version — skipping."
+              echo "lingshu-cli already published at this version — skipping."
             else
               exit 1
             fi
@@ -116,4 +116,4 @@ jobs:
           VERIFY_ATTEMPTS: 20
           VERIFY_SLEEP_SECS: 15
         run: |
-          ./scripts/release-verify.sh npm edgecrab-cli "${{ steps.version.outputs.version }}"
+          ./scripts/release-verify.sh npm lingshu-cli "${{ steps.version.outputs.version }}"

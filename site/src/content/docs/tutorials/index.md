@@ -1,6 +1,6 @@
 ---
 title: SDK Tutorials
-description: Production-grade, business-value tutorials for the EdgeCrab SDK. Each tutorial solves a real problem with measurable outcomes in Rust, Python, Node.js, and WASM.
+description: Production-grade, business-value tutorials for the Lingshu SDK. Each tutorial solves a real problem with measurable outcomes in Rust, Python, Node.js, and WASM.
 sidebar:
   order: 0
 ---
@@ -59,11 +59,11 @@ If any of these apply, read on:
 
 ## Architecture at a Glance
 
-The three EdgeCrab SDKs are **thin language wrappers around one Rust engine** — the same engine that powers the CLI. No REST, no IPC, no Python-subprocess-spawns-Rust hacks.
+The three Lingshu SDKs are **thin language wrappers around one Rust engine** — the same engine that powers the CLI. No REST, no IPC, no Python-subprocess-spawns-Rust hacks.
 
 ```text
                 ┌─────────────────────────────────┐
-                │    edgecrab-sdk-core (Rust)     │
+                │    lingshu-sdk-core (Rust)     │
                 │  SdkAgent │ ToolRegistry │ DB   │
                 │     ReAct loop │ streaming      │
                 └──┬────────────┬────────────┬────┘
@@ -72,7 +72,7 @@ The three EdgeCrab SDKs are **thin language wrappers around one Rust engine** �
          │                      │                      │
     ┌────┴─────┐         ┌──────┴─────┐         ┌──────┴─────┐
     │   Rust   │         │   Python   │         │  Node.js   │
-    │ edgecrab │         │  edgecrab  │         │  edgecrab  │
+    │ lingshu │         │  lingshu  │         │  lingshu  │
     │   -sdk   │         │  (PyO3)    │         │  (napi-rs) │
     └──────────┘         └────────────┘         └────────────┘
          │                      │                      │
@@ -88,7 +88,7 @@ This matters because:
 
 ## Conventions Used
 
-- All code samples are **tested and known-working** on EdgeCrab SDK v0.6+.
+- All code samples are **tested and known-working** on Lingshu SDK v0.6+.
 - Every tutorial has a **verification block** you can paste into a terminal.
 - Every tutorial has a **cost/latency table** showing the win.
 - We recommend starting with [Cost-Aware Code Review](./01-cost-aware-review/) — it sets up patterns used throughout.
@@ -96,15 +96,15 @@ This matters because:
 ## Prerequisites
 
 ```bash
-# 1. Install EdgeCrab (any SDK)
+# 1. Install Lingshu (any SDK)
 # Rust:
-cargo add edgecrab-sdk tokio --features tokio/full
+cargo add lingshu-sdk tokio --features tokio/full
 
 # Python:
-pip install edgecrab
+pip install lingshu
 
 # Node.js:
-npm install edgecrab
+npm install lingshu
 
 # 2. Set one of these API keys in your shell
 export OPENAI_API_KEY=sk-...           # OpenAI

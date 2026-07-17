@@ -1,13 +1,13 @@
 ---
 title: Profiles
-description: Named EdgeCrab profiles with isolated config, SOUL.md, memories, skills, sessions, and live TUI switching. Grounded in crates/edgecrab-cli/src/profile.rs and app.rs.
+description: Named Lingshu profiles with isolated config, SOUL.md, memories, skills, sessions, and live TUI switching. Grounded in crates/lingshu-cli/src/profile.rs and app.rs.
 sidebar:
   order: 9
 ---
 
-Profiles give EdgeCrab isolated runtime homes under `~/.edgecrab/profiles/<name>/`. Each profile has its own config, personality, memory, skills, session database, plugins, hooks, and state. The default profile is still `~/.edgecrab/`.
+Profiles give Lingshu isolated runtime homes under `~/.lingshu/profiles/<name>/`. Each profile has its own config, personality, memory, skills, session database, plugins, hooks, and state. The default profile is still `~/.lingshu/`.
 
-EdgeCrab now ships starter profiles and seeds them automatically on normal startup and profile commands:
+Lingshu now ships starter profiles and seeds them automatically on normal startup and profile commands:
 
 - `work` for production engineering and code review
 - `research` for evidence-heavy synthesis and comparison work
@@ -16,7 +16,7 @@ EdgeCrab now ships starter profiles and seeds them automatically on normal start
 ## What A Profile Contains
 
 ```text
-~/.edgecrab/profiles/work/
+~/.lingshu/profiles/work/
 ├── config.yaml
 ├── .env
 ├── SOUL.md
@@ -31,7 +31,7 @@ EdgeCrab now ships starter profiles and seeds them automatically on normal start
 └── ...
 ```
 
-The active sticky profile is stored in `~/.edgecrab/.active_profile`.
+The active sticky profile is stored in `~/.lingshu/.active_profile`.
 
 ## Bundled Starter Profiles
 
@@ -105,7 +105,7 @@ reasoning_effort: "medium"
 
 ## YAML Format
 
-A profile is not a special schema. It is just a normal EdgeCrab home rooted at `~/.edgecrab/profiles/<name>/`, and its `config.yaml` uses the same `AppConfig` structure as the default profile.
+A profile is not a special schema. It is just a normal Lingshu home rooted at `~/.lingshu/profiles/<name>/`, and its `config.yaml` uses the same `AppConfig` structure as the default profile.
 
 Minimal example:
 
@@ -132,25 +132,25 @@ Typical profile-local files:
 Use the binary subcommands for lifecycle operations:
 
 ```bash
-edgecrab profile list
-edgecrab profile show
-edgecrab profile show work
-edgecrab profile use work
-edgecrab profile create client-acme
-edgecrab profile create lab-copy --clone
-edgecrab profile create audit-sandbox --clone-all --clone-from work
-edgecrab profile alias work --name w
-edgecrab profile rename client-acme client-acme-2026
-edgecrab profile export work -o ./work-backup.tar.gz
-edgecrab profile import ./work-backup.tar.gz --name work-restored
-edgecrab profile delete work-restored --yes
+lingshu profile list
+lingshu profile show
+lingshu profile show work
+lingshu profile use work
+lingshu profile create client-acme
+lingshu profile create lab-copy --clone
+lingshu profile create audit-sandbox --clone-all --clone-from work
+lingshu profile alias work --name w
+lingshu profile rename client-acme client-acme-2026
+lingshu profile export work -o ./work-backup.tar.gz
+lingshu profile import ./work-backup.tar.gz --name work-restored
+lingshu profile delete work-restored --yes
 ```
 
 Use `-p` or `--profile` to run under a profile without changing the sticky default:
 
 ```bash
-edgecrab -p research "compare these two APIs"
-edgecrab -p homelab "check the Home Assistant automations"
+lingshu -p research "compare these two APIs"
+lingshu -p homelab "check the Home Assistant automations"
 ```
 
 ## TUI Commands
@@ -204,8 +204,8 @@ These are isolated per profile:
 
 These remain outside profile isolation:
 
-- the `edgecrab` binary itself
-- global sticky-profile marker `~/.edgecrab/.active_profile`
+- the `lingshu` binary itself
+- global sticky-profile marker `~/.lingshu/.active_profile`
 - shared shell alias directory `~/.local/bin/`
 - repo-local context files such as `AGENTS.md`
 
@@ -232,7 +232,7 @@ You are operating in a client-specific profile.
 
 ## See Also
 
-- [CLI Commands](/reference/cli-commands/) for `edgecrab profile`
+- [CLI Commands](/reference/cli-commands/) for `lingshu profile`
 - [Slash Commands](/reference/slash-commands/) for `/profile` and `/profiles`
 - [Configuration](/user-guide/configuration/) for the full YAML schema
 - [Memory](/features/memory/) for profile-local memory behavior

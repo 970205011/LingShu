@@ -1,168 +1,135 @@
-# EdgeCrab 🦀
+# Lingshu 灵枢🧠
 
-> **"Your SuperAgent — built in Rust."**
+> **"你的超级代理 — 用 Rust 构建。"**
 
 [![License](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-1.86%2B-orange.svg)](https://www.rust-lang.org/)
-[![crates.io](https://img.shields.io/crates/v/edgecrab-cli.svg)](https://crates.io/crates/edgecrab-cli)
-[![PyPI](https://img.shields.io/pypi/v/edgecrab-cli.svg)](https://pypi.org/project/edgecrab-cli/)
-[![npm](https://img.shields.io/npm/v/edgecrab-cli.svg)](https://www.npmjs.com/package/edgecrab-cli)
-[![CI](https://github.com/raphaelmansuy/edgecrab/actions/workflows/ci.yml/badge.svg)](https://github.com/raphaelmansuy/edgecrab/actions/workflows/ci.yml)
-[![Website](https://img.shields.io/badge/Website-edgecrab.com-orange.svg)](https://www.edgecrab.com)
-
+[![Rust](https://img.shields.io/badge/Rust-1.95%2B-orange.svg)](https://www.rust-lang.org/)
 [![Changelog](https://img.shields.io/badge/Changelog-CHANGELOG.md-blue.svg)](CHANGELOG.md)
 
-EdgeCrab is a **SuperAgent** — a personal assistant and coding agent forged in Rust. It carries the soul of **Nous Hermes Agent** (autonomous reasoning, persistent memory, user-first alignment) and the always-on presence of **OpenClaw** (17 messaging gateways, smart-home integration), packaged as a stripped native release binary of about **49 MB** on current macOS arm64 builds, with zero Python or Node.js runtime dependencies. Runs on Linux, macOS, and Android (Termux).
-
-> **Latest release: v0.10.0** — Hermes-parity **terminal UX**: live activity shelf with tool-progress tails, `/agents` delegation dashboard (kill · replay · Gantt · spawn pause), queued-message composer, `/model` instant hot-swap, and modular TUI overlay stack. Plus Ralph loop goals, LSP diagnostics, native web search, OpenAI proxy, and subscription OAuth.
-
-
-## Architecture
-
-![Architecture](./assets/edgecrab-archi.jpg)
-
-```
-hermes-agent soul  +  OpenClaw vision  =  EdgeCrab
-   (reasoning)          (presence)        (Rust)
-```
-
-| Metric              | EdgeCrab 🦀                     | hermes-agent ☤   |
-| ------------------- | ------------------------------ | ---------------- |
-| Binary              | ~49 MB stripped release build  | Python venv + uv |
-| Runtime bootstrap   | None                           | Python + uv      |
-| Memory              | Workload-dependent native process | ~80–150 MB    |
-| LLM providers       | 16 built-in                    | varies           |
-| Messaging platforms | 17 gateways                    | 7 platforms      |
-| Tests               | 1629 passing (Rust)            | —                |
-| Migrate from hermes | `edgecrab migrate`             | N/A              |
-
-![EdgeCrab — The Clash of the Crustaceans](assets/edgecrab-hero.jpeg)
-
+Lingshu 是一个**超级代理** — 一个用 Rust 打造的个人助手和编码代理。它基于 **EdgeCrab** 衍生(edgecrab 是基于 **Nous Hermes Agent** 的一个rust实现)，承袭了其功能，对架构进行了大幅度的优化，并删除了海外平台以缩小项目体积和方便部署，于此同时添加了一些新的功能，零 Python 或 Node.js 运行时依赖。可在 Linux、macOS 和 Android（Termux）上运行。
 ---
 
-## Table of Contents
+## 目录
 
-- [EdgeCrab 🦀](#edgecrab-)
-  - [Architecture](#architecture)
-  - [Table of Contents](#table-of-contents)
-  - [Why EdgeCrab?](#why-edgecrab)
-  - [Quick Start (90 seconds)](#quick-start-90-seconds)
-    - [Option A — npm (no Rust required)](#option-a--npm-no-rust-required)
-    - [Option B — pip (no Rust required)](#option-b--pip-no-rust-required)
-    - [Option C — cargo](#option-c--cargo)
-    - [Option D — build from source](#option-d--build-from-source)
-    - [Guided Setup Output](#guided-setup-output)
-    - [First Prompts](#first-prompts)
-  - [What EdgeCrab Can Do](#what-edgecrab-can-do)
-    - [ReAct Tool Loop](#react-tool-loop)
-    - [Built-in Tools](#built-in-tools)
-    - [Semantic Code Intelligence (LSP)](#semantic-code-intelligence-lsp)
-      - [File Tools (`file` toolset)](#file-tools-file-toolset)
-      - [Terminal Tools (`terminal` toolset)](#terminal-tools-terminal-toolset)
-      - [Web Tools (`web` toolset)](#web-tools-web-toolset)
-      - [Browser Tools (`browser` toolset)](#browser-tools-browser-toolset)
-      - [Memory \& Honcho Tools (`memory` + `honcho` toolsets)](#memory--honcho-tools-memory--honcho-toolsets)
-      - [Skills Tools (`skills` toolset)](#skills-tools-skills-toolset)
-      - [Session \& Search (`session` toolset)](#session--search-session-toolset)
-      - [Delegation \& MoA (`delegation` + `moa` toolsets)](#delegation--moa-delegation--moa-toolsets)
-      - [Code Execution (`code_execution` toolset)](#code-execution-code_execution-toolset)
-      - [MCP Tools (`mcp` toolset)](#mcp-tools-mcp-toolset)
-      - [Media Tools (`vision` / `tts` / `transcribe` toolsets)](#media-tools-vision--tts--transcribe-toolsets)
-      - [Automation Tools](#automation-tools)
-    - [Sub-agent Delegation](#sub-agent-delegation)
-    - [Sandboxed Code Execution](#sandboxed-code-execution)
-    - [Browser Automation](#browser-automation)
-    - [17 Messaging Gateways](#17-messaging-gateways)
-    - [Persistent Memory \& Learning](#persistent-memory--learning)
-    - [Skills Library](#skills-library)
-    - [Skills Vs Plugins](#skills-vs-plugins)
-    - [Plugin System](#plugin-system)
-    - [Cron Scheduling](#cron-scheduling)
-    - [Checkpoints \& Rollback](#checkpoints--rollback)
-    - [Profiles \& Worktrees](#profiles--worktrees)
-    - [Vision, TTS \& Transcription](#vision-tts--transcription)
-  - [16 LLM Providers](#16-llm-providers)
-  - [6 Terminal Backends](#6-terminal-backends)
-  - [MCP Server Integration](#mcp-server-integration)
-  - [ACP / VS Code Copilot Integration](#acp--vs-code-copilot-integration)
+- [Lingshu 灵枢🧠](#lingshu-灵枢)
+  - [架构](#架构)
+  - [目录](#目录)
+  - [为什么选择 Lingshu？](#为什么选择-lingshu)
+  - [快速开始（90秒）](#快速开始-90秒)
+    - [选项 A — npm（无需 Rust）](#选项-a-npm无需-rust)
+    - [选项 B — pip（无需 Rust）](#选项-b-pip无需-rust)
+    - [选项 C — cargo](#选项-c-cargo)
+    - [选项 D — 从源码构建](#选项-d-从源码构建)
+    - [引导设置输出](#引导设置输出)
+    - [首次提示](#首次提示)
+  - [Lingshu 能做什么](#lingshu-能做什么)
+    - [ReAct 工具循环](#react-工具循环)
+    - [内置工具](#内置工具)
+    - [语义代码智能（LSP）](#语义代码智能-lsp)
+      - [文件工具（`file` 工具集）](#文件工具-file-工具集)
+      - [终端工具（`terminal` 工具集）](#终端工具-terminal-工具集)
+      - [网络工具（`web` 工具集）](#网络工具-web-工具集)
+      - [浏览器工具（`browser` 工具集）](#浏览器工具-browser-工具集)
+      - [内存与 Honcho 工具（`memory` + `honcho` 工具集）](#内存与-honcho-工具-memory--honcho-工具集)
+      - [技能工具（`skills` 工具集）](#技能工具-skills-工具集)
+      - [会话与搜索（`session` 工具集）](#会话与搜索-session-工具集)
+      - [委派与 MoA（`delegation` + `moa` 工具集）](#委派与-moa-delegation--moa-工具集)
+      - [代码执行（`code_execution` 工具集）](#代码执行-code_execution-工具集)
+      - [MCP 工具（`mcp` 工具集）](#mcp-工具-mcp-工具集)
+      - [媒体工具（`vision` / `tts` / `transcribe` 工具集）](#媒体工具-vision--tts--transcribe-工具集)
+      - [自动化工具](#自动化工具)
+    - [子代理委派](#子代理委派)
+    - [沙箱代码执行](#沙箱代码执行)
+    - [浏览器自动化](#浏览器自动化)
+    - [17 个消息网关](#17-个消息网关)
+    - [持久化记忆与学习](#持久化记忆与学习)
+    - [技能库](#技能库)
+    - [技能与插件](#技能与插件)
+    - [插件系统](#插件系统)
+    - [Cron 调度](#cron-调度)
+    - [检查点与回滚](#检查点与回滚)
+    - [配置文件与工作树](#配置文件与工作树)
+    - [视觉、TTS 与转录](#视觉-tts-与转录)
+  - [16 个 LLM 提供商](#16-个-llm-提供商)
+  - [6 个终端后端](#6-个终端后端)
+  - [MCP 服务器集成](#mcp-服务器集成)
+  - [ACP / VS Code Copilot 集成](#acp--vs-code-copilot-集成)
   - [ratatui TUI](#ratatui-tui)
-  - [All CLI Commands](#all-cli-commands)
-  - [All Slash Commands](#all-slash-commands)
-  - [Security Model](#security-model)
-  - [Architecture](#architecture-1)
-  - [Configuration](#configuration)
-  - [SDKs](#sdks-one-edgecrab-experience)
-    - [Python SDK (`edgecrab`)](#python-sdk-edgecrab)
-    - [Node.js SDK (`edgecrab`)](#nodejs-sdk-edgecrab)
+  - [所有 CLI 命令](#所有-cli-命令)
+  - [所有斜杠命令](#所有斜杠命令)
+  - [安全模型](#安全模型)
+  - [配置](#配置)
+  - [SDKs](#sdks-one-lingshu-experience)
+    - [Python SDK（`lingshu`）](#python-sdk-lingshu)
+    - [Node.js SDK（`lingshu`）](#nodejs-sdk-lingshu)
   - [Docker](#docker)
-  - [Migrating from hermes-agent](#migrating-from-hermes-agent)
-  - [Testing](#testing)
-  - [Project Structure](#project-structure)
-  - [Requirements \& Build](#requirements--build)
-  - [Contributing](#contributing)
-  - [Release Channels](#release-channels)
-  - [License](#license)
+  - [测试](#测试)
+  - [项目结构](#项目结构)
+  - [要求与构建](#要求与构建)
+  - [贡献](#贡献)
+  - [发布渠道](#发布渠道)
+  - [许可证](#许可证)
 
 ---
 
-## Why EdgeCrab?
+## 为什么选择 Lingshu？
 
-Most AI agents are either too constrained (coding agents that forget you exist after the session) or too heavy (Python runtimes, Node daemons, GBs of RAM). EdgeCrab is different.
+大多数 AI 代理要么过于受限（会话结束后就忘记你的编码代理），要么过于沉重（Python 运行时、Node 守护进程、GB 级内存）。Lingshu 与众不同。
 
-**It learns.** Like Nous Hermes Agent, EdgeCrab maintains persistent memory across sessions, auto-generates reusable skills, and builds a cross-session Honcho user model that gets smarter over time.
+**它会学习。** 像 Nous Hermes Agent 一样，Lingshu 在会话之间保持持久化记忆，自动生成可复用技能，并构建一个跨会话的 Honcho 用户模型，随着时间推移变得更智能。
 
-**It's everywhere.** Like OpenClaw, EdgeCrab lives in your channels — Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Mattermost, DingTalk, SMS, Email, Home Assistant, and more. Send it a voice memo on WhatsApp and get a PR back.
+**它无处不在。** 像 OpenClaw 一样，Lingshu 生活在你的频道中 — Telegram、Discord、Slack、WhatsApp、Signal、Matrix、Mattermost、钉钉、SMS、Email、Home Assistant 等等。在 WhatsApp 上发送语音备忘录，得到一个 PR 回报。
 
-**It's fast and lean.** Unlike Python agents, EdgeCrab ships as a native Rust binary instead of a Python or Node.js runtime stack. Current stripped macOS arm64 release builds land around 49 MB, and security is compiled in — path jails, SSRF guards, command scanners — not runtime patches.
+**它快速且精简。** 与 Python 代理不同，Lingshu 作为原生 Rust 二进制文件交付，而不是 Python 或 Node.js 运行时堆栈。当前精简的 macOS arm64 发布构建约 49 MB，安全性是编译在内的 — 路径监狱、SSRF 防护、命令扫描器 — 不是运行时补丁。
 
-**It's extensible.** MCP servers, custom Rust tools, Python/JS sandboxes, sub-agents, Mixture-of-Agents consensus — the full toolkit for heavy-duty automation.
+**它可扩展。** MCP 服务器、自定义 Rust 工具、Python/JS 沙箱、子代理、混合代理共识 — 全套重型自动化工具包。
 
-**It's now plugin-native.** Skill plugins inject prompt expertise, tool-server plugins expose external JSON-RPC tools, and script plugins run safe Rhai logic, all from `~/.edgecrab/plugins/` with persisted enable/disable policy.
+**它现在是插件原生的。** 技能插件注入提示专业知识，工具服务器插件暴露外部 JSON-RPC 工具，脚本插件运行安全的 Rhai 逻辑，所有这些都来自 `~/.lingshu/plugins/`，具有持久化的启用/禁用策略。
 
 ---
 
-## Quick Start (90 seconds)
+## 快速开始（90秒）
 
-### Option A — npm (no Rust required)
-
-```bash
-npm install -g edgecrab-cli
-edgecrab update              # channel-aware updater
-edgecrab setup               # interactive wizard — detects API keys, writes config
-edgecrab doctor              # verify health
-edgecrab                     # launch TUI
-```
-
-### Option B — pip (no Rust required)
+### 选项 A — npm（无需 Rust）
 
 ```bash
-pip install edgecrab-cli
-# OR: pipx install edgecrab-cli  (isolated install)
-edgecrab update
-edgecrab setup && edgecrab doctor && edgecrab
+npm install -g lingshu-cli
+lingshu update              # 通道感知更新器
+lingshu setup               # 交互式向导 — 检测 API 密钥，写入配置
+lingshu doctor              # 验证健康状态
+lingshu                     # 启动 TUI
 ```
 
-### Option C — cargo
+### 选项 B — pip（无需 Rust）
 
 ```bash
-cargo install edgecrab-cli
-edgecrab update --check
-edgecrab setup && edgecrab doctor && edgecrab
+pip install lingshu-cli
+# 或：pipx install lingshu-cli （隔离安装）
+lingshu update
+lingshu setup && lingshu doctor && lingshu
 ```
 
-### Option D — build from source
+### 选项 C — cargo
 
 ```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
-cargo build --workspace --release         # ~30 s first build
-./target/release/edgecrab setup
+cargo install lingshu-cli
+lingshu update --check
+lingshu setup && lingshu doctor && lingshu
 ```
 
-### Guided Setup Output
+### 选项 D — 从源码构建
+
+```bash
+git clone https://github.com/970205011/lingshu
+cd lingshu
+cargo build --workspace --release         # 首次构建约 15 分钟
+./target/release/lingshu setup
+```
+
+### 引导设置输出
 
 ```
-EdgeCrab Setup Wizard
+Lingshu Setup Wizard
 ──────────────────────────────────────────────────────────────
 ✓ Detected GitHub Copilot (GITHUB_TOKEN)
 ✓ Detected OpenAI (OPENAI_API_KEY)
@@ -175,44 +142,42 @@ Choose LLM provider:
   ...
 Provider [1]: 1
 
-✓ Config written to ~/.edgecrab/config.yaml
-✓ Created ~/.edgecrab/memories/
-✓ Created ~/.edgecrab/skills/
+✓ Config written to ~/.lingshu/config.yaml
+✓ Created ~/.lingshu/memories/
+✓ Created ~/.lingshu/skills/
 
-Run `edgecrab` to start chatting!
+Run `lingshu` to start chatting!
 ```
 
-### First Prompts
+### 首次提示
 
 ```bash
-edgecrab "summarise the git log for today and open PRs"
-edgecrab --model openai/gpt-5 "review this codebase for security issues"
-edgecrab --model ollama/llama3.3 "explain this code offline"
-edgecrab --quiet "count lines in src/**/*.rs"   # pipe-safe, no banner
-edgecrab -C "continue-my-refactor"              # resume named session
-edgecrab -w "explore that perf idea"            # isolated git worktree
+lingshu "summarise the git log for today and open PRs"
+lingshu --model openai/gpt-5 "review this codebase for security issues"
+lingshu --model ollama/llama3.3 "explain this code offline"
+lingshu --quiet "count lines in src/**/*.rs"   # 管道安全，无横幅
+lingshu -C "continue-my-refactor"              # 恢复命名会话
+lingshu -w "explore that perf idea"            # 隔离的 git 工作树
 ```
 
-### OpenAI-compatible proxy (Aider, Cline, OpenAI SDK)
+### OpenAI 兼容代理（Aider、Cline、OpenAI SDK）
 
-Expose EdgeCrab-configured LLM providers to third-party clients — **not** the full agent API
-(distinct from the gateway `api_server` platform):
+将 Lingshu 配置的 LLM 提供商暴露给第三方客户端 — **不是**完整的代理 API（与网关 `api_server` 平台不同）：
 
 ```bash
-# Grok / xAI OAuth (recommended path)
-edgecrab proxy setup grok             # writes config + token + client snippet
-edgecrab proxy doctor
-edgecrab proxy start --provider xai
+# Grok / xAI OAuth（推荐路径）
+lingshu proxy setup grok             # 写入配置 + 令牌 + 客户端代码片段
+lingshu proxy doctor
+lingshu proxy start --provider xai
 
-# Or step by step
-edgecrab proxy enable grok
-edgecrab proxy token set
-edgecrab proxy client                 # print OPENAI_API_BASE / Aider vars
-edgecrab proxy start --provider xai
+# 或分步进行
+lingshu proxy enable grok
+lingshu proxy token set
+lingshu proxy client                 # 打印 OPENAI_API_BASE / Aider 变量
+lingshu proxy start --provider xai
 ```
 
-Point any OpenAI client at `http://127.0.0.1:11434/v1` with `Authorization: Bearer <proxy-token>`.
-Map friendly names in `~/.edgecrab/config.yaml`:
+将任何 OpenAI 客户端指向 `http://127.0.0.1:11434/v1`，使用 `Authorization: Bearer <proxy-token>`。在 `~/.lingshu/config.yaml` 中映射友好名称：
 
 ```yaml
 proxy:
@@ -220,425 +185,422 @@ proxy:
   model_aliases:
     claude-sonnet: anthropic/claude-sonnet-4-20250514
     gpt-4o: openai/gpt-4o
-    nous-portal: forward:nous          # Mode A — credential forwarder
+    nous-portal: forward:nous          # 模式 A — 凭证转发器
   forward_upstreams:
     nous:
-      adapter: nous_portal          # OAuth refresh + invoke JWT (Hermes NousPortalAdapter)
+      adapter: nous_portal          # OAuth 刷新 + 调用 JWT（Hermes NousPortalAdapter）
       auth_provider: nous
       base_url: https://inference-api.nousresearch.com/v1
-      # Or read-only: adapter: hermes_auth
-      # Or static bearer: bearer_env: NOUS_API_KEY
+      # 或只读：adapter: hermes_auth
+      # 或静态 bearer: bearer_env: NOUS_API_KEY
     xai:
       adapter: xai_oauth
       auth_provider: xai-oauth
       base_url: https://api.x.ai/v1
-  default_forward_upstream: nous   # optional: GET /v1/models → upstream (Hermes-style)
-  cors_allow_origins: []           # e.g. ["http://localhost:3000"] for browser clients
+  default_forward_upstream: nous   # 可选：GET /v1/models → 上游（Hermes 风格）
+  cors_allow_origins: []           # 例如 ["http://localhost:3000"] 用于浏览器客户端
 ```
 
-**Aider** (`~/.aider.conf.yml`):
+**Aider**（`~/.aider.conf.yml`）：
 
 ```yaml
 openai-api-base: http://127.0.0.1:11434/v1
 openai-api-key: <your-proxy-token>
 ```
 
-Default bind is loopback-only; use `--allow-public` only with a strong token.
+默认绑定仅回环；仅在使用强令牌时使用 `--allow-public`。
 
 ---
 
-## What EdgeCrab Can Do
+## Lingshu 能做什么
 
-EdgeCrab is an autonomous agent. Give it a goal in natural language; it reasons, calls tools, observes results, and loops until the task is done. Here's what it can actually reach.
+Lingshu 是一个自主代理。用自然语言给它一个目标；它推理、调用工具、观察结果，并循环直到任务完成。以下是它实际能做的事情。
 
-### ReAct Tool Loop
+### ReAct 工具循环
 
-EdgeCrab uses a **Reason → Act → Observe** loop (ReAct pattern) implemented in `crates/edgecrab-core/src/conversation.rs`. Each turn:
+Lingshu 使用 **Reason → Act → Observe** 循环（ReAct 模式），在 `crates/lingshu-core/src/conversation.rs` 中实现。每轮：
 
-1. **System prompt built once** per session (SOUL.md, AGENTS.md, memories, skills, date/time, cwd) — cached for Anthropic prompt cache hits
-2. **LLM decides** what to do next (including parallel tool calls)
-3. **Security check** runs before every tool execution (path jail, SSRF guard, command scan)
-4. **Tool executes** — file I/O, shell, web, code, sub-agents, browser, etc.
-5. **Result injected** back into context
-6. **Loop** until no more tool calls (task done), `Ctrl-C`, or 90-iteration budget exhausted
-7. **Context compression** fires at 50% of context window — prunes old tool outputs, then LLM-summarizes
-8. **Learning reflection** auto-fires after ≥5 tool calls — agent can save new skills and update memory
+1. **系统提示词每个会话构建一次**（SOUL.md、AGENTS.md、记忆、技能、日期/时间、cwd）— 缓存用于 Anthropic 提示词缓存命中
+2. **LLM 决定**下一步做什么（包括并行工具调用）
+3. **安全检查**在每次工具执行前运行（路径监狱、SSRF 防护、命令扫描）
+4. **工具执行** — 文件 I/O、shell、网络、代码、子代理、浏览器等
+5. **结果注入**回到上下文中
+6. **循环**直到没有更多工具调用（任务完成）、`Ctrl-C` 或 90 次迭代预算耗尽
+7. **上下文压缩**在上下文窗口的 50% 触发 — 修剪旧工具输出，然后 LLM 总结
+8. **学习反思**在 ≥5 次工具调用后自动触发 — 代理可以保存新技能并更新记忆
 
-The budget default is **90 iterations** (`max_iterations` in config). Increase it for long autonomous tasks.
+预算默认为 **90 次迭代**（配置中的 `max_iterations`）。对于长自主任务，增加它。
 
-### Built-in Tools
+### 内置工具
 
-Tools are registered at compile time via the `inventory` crate — zero startup cost. The `ToolRegistry` dispatches by exact name with fuzzy (Levenshtein ≤3) fallback suggestions.
+工具通过 `inventory` crate 在编译时注册 — 零启动成本。`ToolRegistry` 按确切名称调度，带有模糊（Levenshtein ≤3）回退建议。
 
-### Semantic Code Intelligence (LSP)
+### 语义代码智能（LSP）
 
-EdgeCrab now exposes a dedicated LSP subsystem through the `lsp` toolset. When a language server is configured, the agent can prefer semantic operations over grep-style guesses:
+Lingshu 现在通过 `lsp` 工具集公开专用的 LSP 子系统。当配置了语言服务器时，代理可以优先使用语义操作而不是 grep 风格的猜测：
 
-- Claude-parity navigation: `lsp_goto_definition`, `lsp_find_references`, `lsp_hover`, `lsp_document_symbols`, `lsp_workspace_symbols`, `lsp_goto_implementation`, `lsp_call_hierarchy_prepare`, `lsp_incoming_calls`, `lsp_outgoing_calls`
-- EdgeCrab-only semantic edits: `lsp_code_actions`, `lsp_apply_code_action`, `lsp_rename`, `lsp_format_document`, `lsp_format_range`
-- Deep analysis: `lsp_inlay_hints`, `lsp_semantic_tokens`, `lsp_signature_help`, `lsp_type_hierarchy_prepare`, `lsp_supertypes`, `lsp_subtypes`
-- Diagnostics: `lsp_diagnostics_pull`, `lsp_linked_editing_range`, `lsp_enrich_diagnostics`, `lsp_select_and_apply_action`, `lsp_workspace_type_errors`
+- Claude 兼容导航：`lsp_goto_definition`、`lsp_find_references`、`lsp_hover`、`lsp_document_symbols`、`lsp_workspace_symbols`、`lsp_goto_implementation`、`lsp_call_hierarchy_prepare`、`lsp_incoming_calls`、`lsp_outgoing_calls`
+- Lingshu 独有的语义编辑：`lsp_code_actions`、`lsp_apply_code_action`、`lsp_rename`、`lsp_format_document`、`lsp_format_range`
+- 深度分析：`lsp_inlay_hints`、`lsp_semantic_tokens`、`lsp_signature_help`、`lsp_type_hierarchy_prepare`、`lsp_supertypes`、`lsp_subtypes`
+- 诊断：`lsp_diagnostics_pull`、`lsp_linked_editing_range`、`lsp_enrich_diagnostics`、`lsp_select_and_apply_action`、`lsp_workspace_type_errors`
 
-Built-in default server definitions now cover Rust, TypeScript, JavaScript, Python, Go, C, C++, Java, C#, PHP, Ruby, Bash, HTML, CSS, and JSON.
+内置默认服务器定义现在覆盖 Rust、TypeScript、JavaScript、Python、Go、C、C++、Java、C#、PHP、Ruby、Bash、HTML、CSS 和 JSON。
 
-#### File Tools (`file` toolset)
-| Tool           | What it does                                                                 |
-| -------------- | ---------------------------------------------------------------------------- |
-| `read_file`    | Read file with optional `start_line`/`end_line` — path-jailed, canonicalized |
-| `write_file`   | Write or create file (parent dirs auto-created)                              |
-| `patch_file`   | Search-and-replace patch — exact string match, atomic write                  |
-| `search_files` | Regex + glob search across a directory tree                                  |
+#### 文件工具（`file` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `read_file` | 读取文件，可选 `start_line`/`end_line` — 路径监狱，规范化 |
+| `write_file` | 写入或创建文件（父目录自动创建） |
+| `patch_file` | 搜索替换补丁 — 精确字符串匹配，原子写入 |
+| `search_files` | 目录树中的正则表达式 + glob 搜索 |
 
-#### Terminal Tools (`terminal` toolset)
-| Tool             | What it does                                                         |
-| ---------------- | -------------------------------------------------------------------- |
-| `terminal`       | Execute shell command — persistent shell per task, env-var blocklist |
-| `manage_process` | Start/stop/list/kill/read background processes                       |
+#### 终端工具（`terminal` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `terminal` | 执行 shell 命令 — 每个任务的持久化 shell，环境变量阻止列表 |
+| `manage_process` | 启动/停止/列出/杀死/读取后台进程 |
 
-#### Web Tools (`web` toolset)
-| Tool          | What it does                                                             |
-| ------------- | ------------------------------------------------------------------------ |
-| `web_search`  | Web search via Firecrawl → Tavily → Brave → DuckDuckGo fallback chain    |
-| `web_extract` | Full-page extraction — HTML strip + PDF parse (EdgeParse) — SSRF-guarded |
+#### 网络工具（`web` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `web_search` | 通过 Firecrawl → Tavily → Brave → DuckDuckGo 回退链进行网络搜索 |
+| `web_extract` | 全页面提取 — HTML 剥离 + PDF 解析（EdgeParse）— SSRF 防护 |
 
-#### Browser Tools (`browser` toolset)
-| Tool                 | What it does                                  |
-| -------------------- | --------------------------------------------- |
-| `browser_navigate`   | Navigate Chrome via CDP                       |
-| `browser_snapshot`   | Accessibility tree snapshot (text, not pixel) |
-| `browser_click`      | Click element by `@eN` ref ID from snapshot   |
-| `browser_type`       | Type text into focused input                  |
-| `browser_screenshot` | Annotated screenshot with numbered elements   |
-| `browser_console`    | Capture/clear browser console log             |
+#### 浏览器工具（`browser` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `browser_navigate` | 通过 CDP 导航 Chrome |
+| `browser_snapshot` | 可访问性树快照（文本，非像素） |
+| `browser_click` | 按快照中的 `@eN` ref ID 点击元素 |
+| `browser_type` | 在聚焦输入中输入文本 |
+| `browser_screenshot` | 带编号元素覆盖的注释截图 |
+| `browser_console` | 捕获/清除浏览器控制台日志 |
 
-#### Memory & Honcho Tools (`memory` + `honcho` toolsets)
-| Tool             | What it does                                                    |
-| ---------------- | --------------------------------------------------------------- |
-| `memory_read`    | Read `MEMORY.md` and `USER.md` from `~/.edgecrab/memories/`     |
-| `memory_write`   | Write/append to memory files (prompt-injection scanned)         |
-| `honcho_profile` | Get/set user profile facts via Honcho cross-session model       |
-| `honcho_context` | Retrieve contextually relevant Honcho memories for current task |
+#### 内存与 Honcho 工具（`memory` + `honcho` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `memory_read` | 从 `~/.lingshu/memories/` 读取 `MEMORY.md` 和 `USER.md` |
+| `memory_write` | 写入/追加到内存文件（提示注入扫描） |
+| `honcho_profile` | 通过 Honcho 跨会话模型获取/设置用户配置文件事实 |
+| `honcho_context` | 为当前任务检索上下文相关的 Honcho 记忆 |
 
-#### Skills Tools (`skills` toolset)
-| Tool           | What it does                             |
-| -------------- | ---------------------------------------- |
-| `skill_manage` | Create, view, patch, delete, list skills |
+#### 技能工具（`skills` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `skill_manage` | 创建、查看、补丁、删除、列出技能 |
 
-#### Session & Search (`session` toolset)
-| Tool             | What it does                                          |
-| ---------------- | ----------------------------------------------------- |
-| `session_search` | SQLite FTS5 full-text search across all past sessions |
+#### 会话与搜索（`session` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `session_search` | SQLite FTS5 全文搜索所有过去的会话 |
 
-#### Delegation & MoA (`delegation` + `moa` toolsets)
-| Tool                | What it does                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------- |
-| `delegate_task`     | Fork a sub-agent — single task or batch of up to 3 in parallel                                           |
-| `mixture_of_agents` | Run task through Claude Opus 4.6, Gemini 2.5 Pro, GPT-4.1, DeepSeek R1 in parallel; synthesize consensus |
+#### 委派与 MoA（`delegation` + `moa` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `delegate_task` | Fork 子代理 — 单个任务或最多 3 个并行批处理 |
+| `mixture_of_agents` | 通过 Claude Opus 4.6、Gemini 2.5 Pro、GPT-4.1、DeepSeek R1 并行运行任务；综合共识 |
 
-#### Code Execution (`code_execution` toolset)
-| Tool           | What it does                                                              |
-| -------------- | ------------------------------------------------------------------------- |
-| `execute_code` | Sandboxed Python / JS / Bash / Ruby / Perl / Rust execution with tool RPC |
+#### 代码执行（`code_execution` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `execute_code` | 沙箱 Python / JS / Bash / Ruby / Perl / Rust 执行，带工具 RPC |
 
-#### MCP Tools (`mcp` toolset)
-| Tool             | What it does                                    |
-| ---------------- | ----------------------------------------------- |
-| `mcp_list_tools` | List tools exposed by all connected MCP servers |
-| `mcp_call_tool`  | Call a named tool on any connected MCP server   |
+#### MCP 工具（`mcp` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `mcp_list_tools` | 列出所有连接的 MCP 服务器公开的工具 |
+| `mcp_call_tool` | 调用任何连接的 MCP 服务器上的命名工具 |
 
-#### Media Tools (`vision` / `tts` / `transcribe` toolsets)
-| Tool               | What it does                                                 |
-| ------------------ | ------------------------------------------------------------ |
-| `vision_analyze`   | Analyze image via multimodal model (URL or local path)       |
-| `text_to_speech`   | Generate audio from text (OpenAI TTS or configured provider) |
-| `transcribe_audio` | Transcribe audio file (Whisper or Groq/OpenAI)               |
+#### 媒体工具（`vision` / `tts` / `transcribe` 工具集）
+| 工具 | 功能 |
+|------|------|
+| `vision_analyze` | 通过多模态模型分析图像（URL 或本地路径） |
+| `text_to_speech` | 从文本生成音频（OpenAI TTS 或配置的提供商） |
+| `transcribe_audio` | 转录音频文件（Whisper 或 Groq/OpenAI） |
 
-#### Automation Tools
-| Tool                    | What it does                                                   |
-| ----------------------- | -------------------------------------------------------------- |
-| `manage_todo_list`      | Structured checklist — create, update, complete, delete items  |
-| `manage_cron_jobs`      | Schedule recurring and one-shot cron jobs                      |
-| `checkpoint`            | Filesystem snapshot for rollback (create, list, restore, diff) |
-| `clarify`               | Ask user a clarifying question (with optional choices)         |
-| `send_message`          | Send message via gateway to any connected platform             |
-| `ha_get_states`         | Fetch Home Assistant entity states                             |
-| `ha_call_service`       | Call HA service (e.g. `light.turn_on`)                         |
-| `ha_trigger_automation` | Trigger HA automation                                          |
-| `ha_get_history`        | Fetch HA entity history                                        |
+#### 自动化工具
+| 工具 | 功能 |
+|------|------|
+| `manage_todo_list` | 结构化清单 — 创建、更新、完成、删除项目 |
+| `manage_cron_jobs` | 调度定期和一次性 cron 任务 |
+| `checkpoint` | 文件系统快照用于回滚（创建、列出、恢复、差异） |
+| `clarify` | 向用户提出澄清问题（带可选选项） |
+| `send_message` | 通过网关向任何连接的平台发送消息 |
+| `ha_get_states` | 获取 Home Assistant 实体状态 |
+| `ha_call_service` | 调用 HA 服务（例如 `light.turn_on`） |
+| `ha_trigger_automation` | 触发 HA 自动化 |
+| `ha_get_history` | 获取 HA 实体历史 |
 
-**Control which toolsets are active:**
+**控制激活哪些工具集：**
 ```bash
-edgecrab --toolset file,terminal "add tests"        # minimal dev
-edgecrab --toolset all "go wild"                    # full capability
-edgecrab --toolset coding "refactor this module"    # file+terminal+search+exec+lsp
-edgecrab --toolset research "investigate this bug"  # web+browser+vision
+lingshu --toolset file,terminal "add tests"        # 最小开发
+lingshu --toolset all "go wild"                    # 完整功能
+lingshu --toolset coding "refactor this module"    # file+terminal+search+exec+lsp
+lingshu --toolset research "investigate this bug"  # web+browser+vision
 ```
 
 ---
 
-### Sub-agent Delegation
+### 子代理委派
 
-EdgeCrab can spawn sub-agents that run the full ReAct loop with their own session state. This enables parallelism for complex tasks.
+Lingshu 可以生成运行完整 ReAct 循环的子代理，每个代理有自己的会话状态。这实现了复杂任务的并行处理。
 
 ```
-# Example: agent delegates 3 subtasks in parallel
+# 示例：代理并行委派 3 个子任务
 delegate_task([
   { task: "Review auth module for security issues" },
   { task: "Write unit tests for the payment service" },
   { task: "Update API documentation" }
 ])
-# → 3 sub-agents run concurrently, results aggregated
+# → 3 个子代理并发运行，结果聚合
 ```
 
-**How it works** (`crates/edgecrab-tools/src/tools/delegate_task.rs`):
-- Sub-agents share LLM provider Arc + tool registry Arc
-- Each child gets its own `SessionState`, `ProcessTable`, `TodoStore`, `IterationBudget`
-- Max concurrent: **3 sub-agents in parallel** (configurable via `delegation.max_subagents`)
-- Max depth: **2 levels** (parent → child → grandchild blocked)
-- Children cannot use `delegation`, `clarify`, `memory`, `code_execution`, or `messaging` toolsets
+**工作原理**（`crates/lingshu-tools/src/tools/delegate_task.rs`）：
+- 子代理共享 LLM 提供商 Arc + 工具注册表 Arc
+- 每个子代理获得自己的 `SessionState`、`ProcessTable`、`TodoStore`、`IterationBudget`
+- 最大并发：**3 个子代理并行**（可通过 `delegation.max_subagents` 配置）
+- 最大深度：**2 级**（父 → 子 → 孙被阻止）
+- 子代理不能使用 `delegation`、`clarify`、`memory`、`code_execution` 或 `messaging` 工具集
 
-Configure delegation:
+配置委派：
 ```yaml
 delegation:
   enabled: true
-  model: "openai/gpt-4o"   # use a capable shared model for sub-agents
+  model: "openai/gpt-4o"   # 为子代理使用一个功能强大的共享模型
   max_subagents: 3
   max_iterations: 50
 ```
 
 ---
 
-### Sandboxed Code Execution
+### 沙箱代码执行
 
-The `execute_code` tool runs code in an isolated subprocess with strict resource limits:
+`execute_code` 工具在具有严格资源限制的隔离子进程中运行代码：
 
-- **Languages**: Python, JavaScript, Bash, Ruby, Perl, Rust
-- **Tool RPC**: Scripts can call 7 tools via Unix domain socket — `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `terminal`, `session_search`
-- **Limits**: 50-tool call limit, 5-minute timeout, 50 KB stdout cap, 10 KB stderr cap
-- **Security**: API keys/tokens stripped from child environment before execution
+- **语言**：Python、JavaScript、Bash、Ruby、Perl、Rust
+- **工具 RPC**：脚本可以通过 Unix 域套接字调用 7 个工具 — `web_search`、`web_extract`、`read_file`、`write_file`、`search_files`、`terminal`、`session_search`
+- **限制**：50 次工具调用限制、5 分钟超时、50 KB stdout 上限、10 KB stderr 上限
+- **安全**：执行前从子环境中剥离 API 密钥/令牌
 
 ```python
-# Example: agent writes and executes this in a sandbox
+# 示例：代理在沙箱中编写并执行此代码
 import subprocess
-result = subprocess.run(['cargo', 'test', '-p', 'edgecrab-core'], capture_output=True)
+result = subprocess.run(['cargo', 'test', '-p', 'lingshu-core'], capture_output=True)
 print(result.stdout.decode())
 ```
 
 ---
 
-### Browser Automation
+### 浏览器自动化
 
-Chrome DevTools Protocol-based browser automation — no Selenium, no Playwright dependency. ElementCrab connects directly to a CDP endpoint.
+基于 Chrome DevTools Protocol 的浏览器自动化 — 无需 Selenium，无需 Playwright 依赖。ElementCrab 直接连接到 CDP 端点。
 
 ```
 Requirements: Chrome/Chromium binary, or set CDP_URL to an existing instance
-Check:         edgecrab doctor  (reports browser availability)
+Check:         lingshu doctor  (reports browser availability)
 ```
 
-The `browser_snapshot` tool returns an accessibility tree — not pixels — so the LLM can reason about page structure without vision costs. `browser_screenshot` adds numbered element overlays for precise clicking.
+`browser_snapshot` 工具返回可访问性树 — 不是像素 — 因此 LLM 可以在没有视觉成本的情况下推理页面结构。`browser_screenshot` 添加编号元素覆盖用于精确点击。
 
 ---
 
-### 17 Messaging Gateways
+### 17 个消息网关
 
-Start the gateway server and EdgeCrab becomes an always-on assistant in 17 messaging platforms simultaneously:
+启动网关服务器，Lingshu 同时在 17 个消息平台中成为始终在线的助手：
 
 ```bash
-edgecrab gateway start           # runs in background
-edgecrab gateway start --foreground   # keep in foreground
-edgecrab gateway status          # check which platforms are live
-edgecrab gateway stop
+lingshu gateway start           # 在后台运行
+lingshu gateway start --foreground   # 保持在前台
+lingshu gateway status          # 检查哪些平台在线
+lingshu gateway stop
 ```
 
-| Platform           | Transport                               | Auth                                              |
-| ------------------ | --------------------------------------- | ------------------------------------------------- |
-| **Telegram**       | Long-poll REST                          | `TELEGRAM_BOT_TOKEN`                              |
-| **Discord**        | WebSocket gateway                       | `DISCORD_BOT_TOKEN`                               |
-| **Slack**          | Socket Mode WebSocket                   | `SLACK_BOT_TOKEN` + `SLACK_APP_TOKEN`             |
-| **WhatsApp**       | Baileys bridge (local Node subprocess)  | `edgecrab whatsapp` QR pairing                    |
-| **Signal**         | signal-cli HTTP + SSE                   | `SIGNAL_HTTP_URL` + `SIGNAL_ACCOUNT`              |
-| **Matrix**         | Client-Server REST + long-poll sync     | `MATRIX_HOMESERVER` + `MATRIX_ACCESS_TOKEN`       |
-| **Mattermost**     | REST v4 + WebSocket                     | `MATTERMOST_URL` + `MATTERMOST_TOKEN`             |
-| **DingTalk**       | Stream SDK (no public webhook)          | `DINGTALK_APP_KEY` + `DINGTALK_APP_SECRET`        |
-| **SMS**            | Twilio REST v2010                       | `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN`        |
-| **Email**          | SMTP (lettre, rustls) + inbound webhook | `EMAIL_PROVIDER` + `EMAIL_FROM` + `EMAIL_API_KEY` |
-| **Home Assistant** | WebSocket + REST                        | `HASS_URL` + `HASS_TOKEN`                         |
-| **Webhook**        | axum HTTP POST                          | any HTTP caller                                   |
-| **API Server**     | axum OpenAI-compatible HTTP             | `API_SERVER_PORT` (optional)                      |
-| **Feishu/Lark**    | REST                                    | `FEISHU_APP_ID` + `FEISHU_APP_SECRET`             |
-| **WeCom**          | WebSocket + REST + heartbeat            | `WECOM_BOT_ID` + `WECOM_SECRET`                   |
-| **iMessage**       | BlueBubbles REST + webhook + attachments| `BLUEBUBBLES_SERVER_URL` + `BLUEBUBBLES_PASSWORD` |
-| **WeChat**         | iLink Bot API POST-poll + AES CDN media | `WEIXIN_TOKEN` + `WEIXIN_ACCOUNT_ID`              |
+| 平台 | 传输 | 认证 |
+|------|------|------|
+| **Telegram** | 长轮询 REST | `TELEGRAM_BOT_TOKEN` |
+| **Discord** | WebSocket 网关 | `DISCORD_BOT_TOKEN` |
+| **Slack** | Socket Mode WebSocket | `SLACK_BOT_TOKEN` + `SLACK_APP_TOKEN` |
+| **WhatsApp** | Baileys 桥接（本地 Node 子进程） | `lingshu whatsapp` QR 配对 |
+| **Signal** | signal-cli HTTP + SSE | `SIGNAL_HTTP_URL` + `SIGNAL_ACCOUNT` |
+| **Matrix** | 客户端-服务器 REST + 长轮询同步 | `MATRIX_HOMESERVER` + `MATRIX_ACCESS_TOKEN` |
+| **Mattermost** | REST v4 + WebSocket | `MATTERMOST_URL` + `MATTERMOST_TOKEN` |
+| **钉钉** | Stream SDK（无公开 webhook） | `DINGTALK_APP_KEY` + `DINGTALK_APP_SECRET` |
+| **SMS** | Twilio REST v2010 | `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN` |
+| **Email** | SMTP（lettre, rustls）+ 入站 webhook | `EMAIL_PROVIDER` + `EMAIL_FROM` + `EMAIL_API_KEY` |
+| **Home Assistant** | WebSocket + REST | `HASS_URL` + `HASS_TOKEN` |
+| **Webhook** | axum HTTP POST | 任何 HTTP 调用者 |
+| **API Server** | axum OpenAI 兼容 HTTP | `API_SERVER_PORT`（可选） |
+| **飞书/Lark** | REST | `FEISHU_APP_ID` + `FEISHU_APP_SECRET` |
+| **企业微信** | WebSocket + REST + 心跳 | `WECOM_BOT_ID` + `WECOM_SECRET` |
+| **iMessage** | BlueBubbles REST + webhook + 附件 | `BLUEBUBBLES_SERVER_URL` + `BLUEBUBBLES_PASSWORD` |
+| **微信** | iLink Bot API POST-poll + AES CDN 媒体 | `WEIXIN_TOKEN` + `WEIXIN_ACCOUNT_ID` |
 
-**Streaming delivery**: Edit-mode platforms (Telegram, Discord, Slack) receive live token streaming with 300ms edit intervals. Batch-mode platforms (WhatsApp, Signal, SMS, Email) accumulate the full response and send once.
+**流式传输交付**：编辑模式平台（Telegram、Discord、Slack）接收实时 token 流，编辑间隔为 300ms。批处理模式平台（WhatsApp、Signal、SMS、Email）累积完整响应并一次发送。
 
-**Built-in gateway slash commands** (send via chat):
+**内置网关斜杠命令**（通过聊天发送）：
 ```
 /help      /new       /reset     /stop      /retry
 /status    /usage     /background  /approve   /deny
 ```
 
-**Setup WhatsApp** (one-time QR pairing):
+**设置 WhatsApp**（一次性 QR 配对）：
 ```bash
-edgecrab whatsapp      # launches QR code scanner wizard
-# Scan with your phone — session persists across restarts
-edgecrab gateway start
+lingshu whatsapp      # 启动 QR 码扫描向导
+# 用手机扫描 — 会话跨重启持久化
+lingshu gateway start
 ```
 
-**Cron-triggered messages**: Schedule the agent to proactively message you:
+**Cron 触发消息**：安排代理主动向您发送消息：
 ```yaml
-# ~/.edgecrab/cron/daily-standup.json
-schedule: "0 9 * * 1-5"     # every weekday at 9am
+# ~/.lingshu/cron/daily-standup.json
+schedule: "0 9 * * 1-5"     # 每个工作日上午 9 点
 task: "Summarize open PRs and blockers for today's standup"
-target: telegram             # deliver to your Telegram
+target: telegram             # 发送到您的 Telegram
 ```
 
 ---
 
-### Persistent Memory & Learning
+### 持久化记忆与学习
 
-EdgeCrab has a three-layer memory system:
+Lingshu 有三层记忆系统：
 
-**Layer 1 — MEMORY.md** (`~/.edgecrab/memories/MEMORY.md`): Free-form notes. The agent reads this at session start and can update it. You can also edit it directly.
+**第一层 — MEMORY.md**（`~/.lingshu/memories/MEMORY.md`）：自由格式笔记。代理在会话开始时读取此文件，并可以更新它。您也可以直接编辑它。
 
-**Layer 2 — SQLite session history** (`~/.edgecrab/state.db`): Every conversation stored in WAL-mode SQLite with FTS5 full-text search. Browse, search, and export sessions:
+**第二层 — SQLite 会话历史**（`~/.lingshu/state.db`）：每个会话都存储在 WAL 模式 SQLite 中，带 FTS5 全文搜索。浏览、搜索和导出会话：
 ```bash
-edgecrab sessions list                           # list recent sessions
-edgecrab sessions search "auth bug from last week"  # FTS5 search
-edgecrab sessions export <id> --format jsonl     # export session
-edgecrab sessions browse                         # interactive browser
+lingshu sessions list                           # 列出最近会话
+lingshu sessions search "auth bug from last week"  # FTS5 搜索
+lingshu sessions export <id> --format jsonl     # 导出会话
+lingshu sessions browse                         # 交互式浏览器
 ```
 
-**Layer 3 — Honcho cross-session user model**: EdgeCrab builds a semantic model of you — your preferences, projects, working style — via the Honcho API. This context is injected at the start of new sessions to provide continuity.
+**第三层 — Honcho 跨会话用户模型**：Lingshu 通过 Honcho API 构建您的语义模型 — 您的偏好、项目、工作风格。此上下文在新会话开始时注入以提供连续性。
 
-**Auto-learning**: After ≥5 tool calls in a session, a learning reflection fires automatically. The agent can save new skills, update MEMORY.md, and record useful patterns without being asked.
+**自动学习**：在会话中进行 ≥5 次工具调用后，学习反思会自动触发。代理可以保存新技能、更新 MEMORY.md，并记录有用模式而无需被询问。
 
 ---
 
-### Skills Library
+### 技能库
 
-Skills are reusable agent procedures — markdown files that define prompts, steps, and best practices for recurring tasks. Think recipe cards for your agent.
+技能是可复用的代理程序 — Markdown 文件，定义了重复任务的提示词、步骤和最佳实践。把它想象成您代理的食谱卡。
 
 ```bash
-# Create a skill
-edgecrab skills list                    # browse installed skills
-edgecrab skills view git-workflow       # read a skill
-edgecrab skills install my-skill.md    # install from file
-edgecrab skills search "diagram"       # search remote skill sources
-edgecrab skills install edgecrab:diagramming/ascii-diagram-master
-edgecrab skills install hermes-agent:research/ml-paper-writing
-edgecrab skills install raphaelmansuy/edgecrab/skills/research/ml-paper-writing
-edgecrab skills update                 # refresh all remote-installed skills
-edgecrab skills update ml-paper-writing
+# 创建技能
+lingshu skills list                    # 浏览已安装技能
+lingshu skills view git-workflow       # 读取技能
+lingshu skills install my-skill.md    # 从文件安装
+lingshu skills search "diagram"       # 搜索远程技能源
+lingshu skills install lingshu:diagramming/ascii-diagram-master
+lingshu skills install hermes-agent:research/ml-paper-writing
+lingshu skills install raphaelmansuy/lingshu/skills/research/ml-paper-writing
+lingshu skills update                 # 刷新所有远程安装的技能
+lingshu skills update ml-paper-writing
 
-# Use a skill in a session
-edgecrab -S git-workflow "review this branch for prod readiness"
-edgecrab -S security,refactor          # load multiple skills
+# 在会话中使用技能
+lingshu -S git-workflow "review this branch for prod readiness"
+lingshu -S security,refactor          # 加载多个技能
 ```
 
-Inside TUI: `/skills` opens the installed-skill browser, and `/skills search [query]` opens the remote-skill browser with live search, source notes, and install/update actions.
+在 TUI 内部：`/skills` 打开已安装技能浏览器，`/skills search [query]` 打开远程技能浏览器，带实时搜索、源注释和安装/更新操作。
 
-Skills are saved to `~/.edgecrab/skills/` and loaded on demand. The agent can also create new skills mid-session during learning reflection.
+技能保存到 `~/.lingshu/skills/` 并按需加载。代理也可以在学习反思期间在会话中创建新技能。
 
-Claude-style skill bundles with helper scripts are supported in the standalone skills runtime:
+独立技能运行时支持带辅助脚本的 Claude 风格技能包：
 
-- bundled helper files under `references/`, `templates/`, `scripts/`, and `assets/`
-- `${CLAUDE_SKILL_DIR}` substitution to the concrete skill directory
-- `${CLAUDE_SESSION_ID}` substitution to the active EdgeCrab session id
-- the same bundle rendering for `skill_view` and preloaded `--skill` / `skills.preloaded` flows
-- parsing and display of `when_to_use`, `arguments`, `argument-hint`, `allowed-tools`,
-  `user-invocable`, `disable-model-invocation`, `context`, and `shell`
+- 在 `references/`、`templates/`、`scripts/` 和 `assets/` 下的捆绑辅助文件
+- `${CLAUDE_SKILL_DIR}` 替换为具体技能目录
+- `${CLAUDE_SESSION_ID}` 替换为活动的 Lingshu 会话 ID
+- `skill_view` 和预加载的 `--skill` / `skills.preloaded` 流程使用相同的包渲染
+- 解析和显示 `when_to_use`、`arguments`、`argument-hint`、`allowed-tools`、
+  `user-invocable`、`disable-model-invocation`、`context` 和 `shell`
 
-Current boundary: EdgeCrab does not auto-execute Claude inline prompt-shell
-blocks and does not auto-fork a dedicated skill sub-agent from those metadata
-fields alone.
+当前边界：Lingshu 不会自动执行 Claude 内联提示-shell
+块，也不会仅从这些元数据字段自动 fork 专用技能子代理。
 
-### Skills Vs Plugins
+### 技能与插件
 
-First principles:
+基本原则：
 
-- A `skill` is reusable guidance for the model.
-- A `plugin` is an installable runtime unit that EdgeCrab discovers, enables, disables, updates, and audits.
+- `skill` 是模型的可复用指导。
+- `plugin` 是 Lingshu 发现、启用、禁用、更新和审计的可安装运行时单元。
 
-That leads to a clean operational split:
+这导致了清晰的操作分离：
 
-- Use `skills` when the extension is instructions-first: procedures, examples, checklists, workflow scaffolding, or bundled helper files/scripts that the agent uses through normal tools.
-- Use `plugins` when the extension needs executable code, tool registration, hooks, readiness checks, trust metadata, or install lifecycle management.
-- A plain skill changes prompt behavior. It can bundle helper files such as `scripts/`, `references/`, `templates/`, and `assets/`, but it still does not register a new runtime service or plugin lifecycle on its own.
-- A plugin may bundle a `SKILL.md`, but that bundled skill is still part of a plugin-managed runtime bundle.
+- 当扩展是以指令为先时使用 `skills`：程序、示例、清单、工作流脚手架，或代理通过普通工具使用的捆绑辅助文件/脚本。
+- 当扩展需要可执行代码、工具注册、钩子、就绪检查、信任元数据或安装生命周期管理时使用 `plugins`。
+- 普通技能改变提示行为。它可以捆绑辅助文件，如 `scripts/`、`references/`、`templates/` 和 `assets/`，但它仍然不注册新的运行时服务或插件生命周期本身。
+- 插件可以捆绑 `SKILL.md`，但该捆绑技能仍然是插件管理的运行时包的一部分。
 
-Concrete examples:
+具体示例：
 
-- `~/.edgecrab/skills/security-review/SKILL.md` is a standalone skill.
-- `~/.edgecrab/skills/security-review/scripts/check.py` can be bundled with that skill and referenced from `SKILL.md`.
-- `~/.edgecrab/plugins/github-tools/plugin.toml` is a plugin.
-- `~/.edgecrab/plugins/calculator/plugin.yaml` plus `__init__.py` is a Hermes plugin.
-- A plugin of kind `skill` is still managed through `edgecrab plugins ...`, not `edgecrab skills ...`.
+- `~/.lingshu/skills/security-review/SKILL.md` 是独立技能。
+- `~/.lingshu/skills/security-review/scripts/check.py` 可以与该技能捆绑，并从 `SKILL.md` 引用。
+- `~/.lingshu/plugins/github-tools/plugin.toml` 是插件。
+- `~/.lingshu/plugins/calculator/plugin.yaml` 加上 `__init__.py` 是 Hermes 插件。
+- 类型为 `skill` 的插件仍然通过 `lingshu plugins ...` 管理，而不是 `lingshu skills ...`。
 
 ---
 
-### Plugin System
+### 插件系统
 
-Plugins extend EdgeCrab beyond the built-in tool inventory without forking the repo.
+插件扩展 Lingshu 超出内置工具清单，无需分叉仓库。
 
 ```bash
-edgecrab plugins list
-edgecrab plugins info github-tools
-edgecrab plugins status
-edgecrab plugins install github:edgecrab/plugins/github-tools
-edgecrab plugins install hub:community/github-tools
-edgecrab plugins install https://example.com/github-tools.zip
-edgecrab plugins install ./plugins/github-tools
-edgecrab plugins enable github-tools
-edgecrab plugins disable github-tools
-edgecrab plugins toggle [github-tools]
-edgecrab plugins audit --lines 20
-edgecrab plugins search github
-edgecrab plugins search --source hermes weather
-edgecrab plugins search --source hermes-evey telemetry
-edgecrab plugins browse
-edgecrab plugins update
-edgecrab plugins remove github-tools
+lingshu plugins list
+lingshu plugins info github-tools
+lingshu plugins status
+lingshu plugins install github:lingshu/plugins/github-tools
+lingshu plugins install hub:community/github-tools
+lingshu plugins install https://example.com/github-tools.zip
+lingshu plugins install ./plugins/github-tools
+lingshu plugins enable github-tools
+lingshu plugins disable github-tools
+lingshu plugins toggle [github-tools]
+lingshu plugins audit --lines 20
+lingshu plugins search github
+lingshu plugins search --source hermes weather
+lingshu plugins search --source hermes-evey telemetry
+lingshu plugins browse
+lingshu plugins update
+lingshu plugins remove github-tools
 ```
 
-Inside the TUI, `/plugins search ...` and `/plugins browse` now open the same
-kind of async remote browser EdgeCrab already uses for skills and MCP:
-fuzzy filtering, background search, split-detail view, and one-key install or
-replace from official registries.
+在 TUI 内部，`/plugins search ...` 和 `/plugins browse` 现在打开与 Lingshu 已经用于技能和 MCP 的相同类型的异步远程浏览器：
+模糊过滤、后台搜索、分割详情视图，以及一键安装或从官方注册表替换。
 
-EdgeCrab now supports four plugin kinds:
+Lingshu 现在支持四种插件类型：
 
-- `skill` plugins load `SKILL.md` content from `~/.edgecrab/plugins/<name>/` into the session prompt with Hermes-compatible frontmatter, readiness checks, and platform filtering.
-- `tool-server` plugins spawn a subprocess and proxy MCP-compatible newline-delimited JSON-RPC over stdio, including reverse `host:*` calls for platform info, memory/session access, secret reads, safe conversation message injection, logging, and delegated tool execution.
-- `script` plugins load Rhai code for lightweight local extension points and tool handlers without shipping a separate daemon.
-- `hermes` plugins load Hermes-style Python directory plugins with `plugin.yaml` + `__init__.py register(ctx)` compatibility, including `requires_env` setup gating, bundled `SKILL.md` loading, `post_tool_call`, `on_session_start`, `pre_llm_call`, and `on_session_end`.
+- `skill` 插件从 `~/.lingshu/plugins/<name>/` 加载 `SKILL.md` 内容到会话提示词中，具有 Hermes 兼容的 frontmatter、就绪检查和平台过滤。
+- `tool-server` 插件生成子进程并通过 stdio 代理 MCP 兼容的换行分隔 JSON-RPC，包括反向 `host:*` 调用以获取平台信息、内存/会话访问、秘密读取、安全会话消息注入、日志记录和委派工具执行。
+- `script` 插件加载 Rhai 代码用于轻量级本地扩展点和工具处理程序，无需单独的守护进程。
+- `hermes` 插件加载 Hermes 风格的 Python 目录插件，具有 `plugin.yaml` + `__init__.py register(ctx)` 兼容性，包括 `requires_env` 设置门控、捆绑的 `SKILL.md` 加载、`post_tool_call`、`on_session_start`、`pre_llm_call` 和 `on_session_end`。
 
-EdgeCrab also discovers legacy Hermes plugin roots from `~/.hermes/plugins/`, plus `./.hermes/plugins/` when `HERMES_ENABLE_PROJECT_PLUGINS=true`. Plugin installs now stage in quarantine, run a static security scan, resolve trust from their source, and stamp `plugin.toml` with a directory checksum before activation. Plugin state persists in `config.yaml` under `plugins:`. Disabled or setup-needed plugins are excluded from tool exposure or prompt injection without uninstalling them.
+Lingshu 还从 `~/.hermes/plugins/` 发现遗留 Hermes 插件根目录，以及当 `HERMES_ENABLE_PROJECT_PLUGINS=true` 时的 `./.hermes/plugins/`。插件安装现在在隔离区中暂存，运行静态安全扫描，从其源解析信任，并在激活前用目录校验和标记 `plugin.toml`。插件状态在 `config.yaml` 的 `plugins:` 下持久化。已禁用或需要设置的插件在不卸载的情况下从工具暴露或提示注入中排除。
 
-Runtime exposure is live:
+运行时暴露是实时的：
 
-- enabled plugin tools are registered into the `plugins` toolset and appear in `/tools`
-- disabling a plugin removes its tools from the active registry without restarting EdgeCrab
-- re-enabling a plugin re-exposes those tools immediately in the same TUI session
+- 启用的插件工具注册到 `plugins` 工具集中，并出现在 `/tools` 中
+- 禁用插件会从活动注册表中移除其工具，无需重启 Lingshu
+- 重新启用插件会在同一 TUI 会话中立即重新暴露这些工具
 
-Inside the TUI you can verify that directly:
+在 TUI 中您可以直接验证：
 
 ```text
-/plugins                 # open the installed-plugin browser overlay
-/tools                   # shows active built-in + plugin tools
+/plugins                 # 打开已安装插件浏览器覆盖层
+/tools                   # 显示活动的内置 + 插件工具
 /plugins disable demo
-/tools                   # demo plugin tools are gone
+/tools                   # demo 插件工具消失
 /plugins enable demo
-/tools                   # demo plugin tools are back under the plugins toolset
+/tools                   # demo 插件工具在 plugins 工具集下回来
 ```
 
-Remote plugin search is cached by first principles:
+远程插件搜索按基本原则缓存：
 
-- hub indexes and repo-backed source trees are cached under `~/.edgecrab/plugins/.hub/cache/`
-- repo-backed plugin descriptions are cached separately so repeated searches do not refetch `plugin.yaml` or `SKILL.md`
-- expired cache is refreshed when possible, but stale cache is still used on refresh failure so plugin search degrades gracefully instead of going empty
+- hub 索引和 repo 支持的源树缓存在 `~/.lingshu/plugins/.hub/cache/` 下
+- repo 支持的插件描述单独缓存，因此重复搜索不会重新获取 `plugin.yaml` 或 `SKILL.md`
+- 过期缓存在可能时刷新，但刷新失败时仍使用过期缓存，因此插件搜索优雅降级而不是变为空
 
-Example: install a Hermes guide-style local plugin with a bundled skill:
+示例：安装带捆绑技能的 Hermes 指南风格本地插件：
 
 ```text
 calculator/
@@ -652,147 +614,145 @@ calculator/
 ```
 
 ```bash
-edgecrab plugins install ./calculator
-edgecrab plugins info calculator
-edgecrab plugins status
+lingshu plugins install ./calculator
+lingshu plugins info calculator
+lingshu plugins status
 ```
 
-This repository also ships official Hermes-format examples that are indexed by
-the `edgecrab-official` search source:
+该仓库还附带官方 Hermes 格式示例，由 `lingshu-official` 搜索源索引：
 
 ```bash
-edgecrab plugins search --source edgecrab calculator
-edgecrab plugins search --source edgecrab json
+lingshu plugins search --source lingshu calculator
+lingshu plugins search --source lingshu json
 
-edgecrab plugins install ./plugins/productivity/calculator
-edgecrab plugins install ./plugins/developer/json-toolbox
+lingshu plugins install ./plugins/productivity/calculator
+lingshu plugins install ./plugins/developer/json-toolbox
 
-edgecrab plugins info calculator
-edgecrab plugins info json-toolbox
+lingshu plugins info calculator
+lingshu plugins info json-toolbox
 ```
 
-Those examples prove two different Hermes runtime surfaces:
+这些示例证明了两种不同的 Hermes 运行时表面：
 
-- `plugins/productivity/calculator` registers tools plus a `post_tool_call` hook
-- `plugins/developer/json-toolbox` registers tools plus a top-level CLI command
+- `plugins/productivity/calculator` 注册工具加上 `post_tool_call` 钩子
+- `plugins/developer/json-toolbox` 注册工具加上顶级 CLI 命令
 
-Example: install real Hermes assets directly from a local clone of `NousResearch/hermes-agent`:
+示例：从 `NousResearch/hermes-agent` 的本地克隆直接安装真实 Hermes 资产：
 
 ```bash
-edgecrab plugins install ~/src/hermes-agent/plugins/memory/holographic
-edgecrab plugins info holographic
+lingshu plugins install ~/src/hermes-agent/plugins/memory/holographic
+lingshu plugins info holographic
 
-# pip entry-point plugins are discovered through the selected Python runtime
+# pip 入口点插件通过选定的 Python 运行时发现
 LINGSHU_PLUGIN_PYTHON=~/.venvs/hermes/bin/python \
-  edgecrab plugins list
+  lingshu plugins list
 LINGSHU_PLUGIN_PYTHON=~/.venvs/hermes/bin/python \
-  edgecrab entry-demo status
+  lingshu entry-demo status
 ```
 
-Standalone Hermes skills are browsed from the skills surface instead of the
-plugin browser:
+独立 Hermes 技能从技能表面浏览，而不是插件浏览器：
 
 ```bash
-edgecrab skills search 1password
-edgecrab skills install hermes-agent:security/1password
+lingshu skills search 1password
+lingshu skills install hermes-agent:security/1password
 ```
 
-Example: search and install curated community Hermes plugins from `42-evey/hermes-plugins`:
+示例：从 `42-evey/hermes-plugins` 搜索和安装精选社区 Hermes 插件：
 
 ```bash
-edgecrab plugins search --source hermes-evey telemetry
-edgecrab plugins install hub:hermes-evey/evey-telemetry
-edgecrab plugins install hub:hermes-evey/evey-status
-edgecrab plugins info evey-telemetry
+lingshu plugins search --source hermes-evey telemetry
+lingshu plugins install hub:hermes-evey/evey-telemetry
+lingshu plugins install hub:hermes-evey/evey-status
+lingshu plugins info evey-telemetry
 ```
 
-For a step-by-step authoring tutorial, see `docs/007_memory_skills/005_building_hermes_style_plugins.md` and the site guide at `site/src/content/docs/guides/build-hermes-plugin.md`.
+有关分步创作教程，请参阅 `docs/007_memory_skills/005_building_hermes_style_plugins.md` 和站点指南 `site/src/content/docs/guides/build-hermes-plugin.md`。
 
-Compatibility proof currently covers:
+兼容性证明目前涵盖：
 
-- official repo Hermes examples `calculator` and `json-toolbox`, including search visibility and local end-to-end install/runtime proof
-- guide-style Hermes plugin install and end-to-end tool execution from the upstream "Build a Hermes Plugin" contract
-- real upstream Hermes plugin install and runtime execution for `holographic`
-- real upstream Hermes optional-skill compatibility for `1password` via local bundle install
-- real upstream Python import/runtime shims plus `cli.py register_cli(subparser)` CLI bridging for `honcho`
-- real `42-evey/hermes-plugins` runtime execution for `evey-telemetry` and `evey-status`
-- pip entry-point discovery and top-level Hermes CLI command execution through `ctx.register_cli_command()`
-- Hermes hub indexing for upstream `plugins/...` directories and `42-evey` repo-root Hermes directories in the plugin browser
-- full Hermes `VALID_HOOKS` surface in the CLI runtime: `pre_tool_call`, `post_tool_call`, `pre_llm_call`, `post_llm_call`, `pre_api_request`, `post_api_request`, `on_session_start`, `on_session_end`, `on_session_finalize`, `on_session_reset`
-- gateway per-chat session isolation and session-boundary parity proof for `on_session_start`, `on_session_end`, `on_session_finalize`, and `on_session_reset`
+- 官方仓库 Hermes 示例 `calculator` 和 `json-toolbox`，包括搜索可见性和本地端到端安装/运行时证明
+- 指南风格的 Hermes 插件安装和上游"Build a Hermes Plugin"契约的端到端工具执行
+- 真实上游 Hermes 插件安装和 `holographic` 的运行时执行
+- 通过本地包安装的真实上游 Hermes 可选技能兼容性 `1password`
+- 真实上游 Python 导入/运行时 shims 加上 `cli.py register_cli(subparser)` CLI 桥接 `honcho`
+- 真实的 `42-evey/hermes-plugins` 运行时执行 `evey-telemetry` 和 `evey-status`
+- 通过 `ctx.register_cli_command()` 的 pip 入口点发现和顶级 Hermes CLI 命令执行
+- 上游 `plugins/...` 目录和插件浏览器中 `42-evey` repo-root Hermes 目录的 Hermes hub 索引
+- CLI 运行时中的完整 Hermes `VALID_HOOKS` 表面：`pre_tool_call`、`post_tool_call`、`pre_llm_call`、`post_llm_call`、`pre_api_request`、`post_api_request`、`on_session_start`、`on_session_end`、`on_session_finalize`、`on_session_reset`
+- 网关每聊天会话隔离和 `on_session_start`、`on_session_end`、`on_session_finalize` 和 `on_session_reset` 的会话边界兼容性证明
 
 ---
 
-### Cron Scheduling
+### Cron 调度
 
-Schedule recurring or one-shot tasks:
+调度定期或一次性任务：
 
 ```bash
-edgecrab cron list
-edgecrab cron add "0 9 * * 1-5" "Summarize open PRs for standup"
-edgecrab cron add "@daily" "Update MEMORY.md with project progress"
-edgecrab cron pause <id>
-edgecrab cron resume <id>
-edgecrab cron remove <id>
-edgecrab cron run <id>      # manual trigger
-edgecrab cron tick          # process due jobs (called by system cron)
+lingshu cron list
+lingshu cron add "0 9 * * 1-5" "Summarize open PRs for standup"
+lingshu cron add "@daily" "Update MEMORY.md with project progress"
+lingshu cron pause <id>
+lingshu cron resume <id>
+lingshu cron remove <id>
+lingshu cron run <id>      # 手动触发
+lingshu cron tick          # 处理到期任务（由系统 cron 调用）
 ```
 
-Or from within a TUI session:
+或在 TUI 会话内：
 ```
 /cron list
 /cron add "0 18 * * 5" "Generate weekly summary"
 ```
 
-The `manage_cron_jobs` tool also lets the agent schedule its own follow-ups autonomously.
+`manage_cron_jobs` 工具也允许代理自主调度自己的后续任务。
 
 ---
 
-### Checkpoints & Rollback
+### 检查点与回滚
 
-Before destructive operations, EdgeCrab creates filesystem snapshots:
+在破坏性操作之前，Lingshu 创建文件系统快照：
 
 ```bash
-# Manual checkpoint
-edgecrab sessions
-# → checkpoint auto-created before every file write
+# 手动检查点
+lingshu sessions
+# → 每次文件写入前自动创建检查点
 
-# Inside TUI
-/rollback                    # restore last checkpoint
-/rollback checkpoint-abc123  # restore specific checkpoint
+# 在 TUI 内部
+/rollback                    # 恢复最后检查点
+/rollback checkpoint-abc123  # 恢复特定检查点
 ```
 
-Configuration:
+配置：
 ```yaml
 checkpoints:
   enabled: true
-  max_snapshots: 50    # keep last 50 checkpoints per session
+  max_snapshots: 50    # 每个会话保留最后 50 个检查点
 ```
 
-The `checkpoint` tool is also available to the agent itself — it can snapshot before risky operations and offer rollback if something goes wrong.
+`checkpoint` 工具也可供代理本身使用 — 它可以在危险操作前快照，并在出现问题时提供回滚。
 
 ---
 
-### Profiles & Worktrees
+### 配置文件与工作树
 
-**Profiles** give EdgeCrab isolated runtime homes with separate `config.yaml`,
-`.env`, `SOUL.md`, memories, skills, plugins, hooks, MCP tokens, and
-`state.db`. EdgeCrab now seeds three starter profiles by default:
-`work`, `research`, and `homelab`.
+**配置文件**为 Lingshu 提供隔离的运行时主目录，具有单独的 `config.yaml`、
+`.env`、`SOUL.md`、记忆、技能、插件、钩子、MCP 令牌和
+`state.db`。Lingshu 现在默认种子三个启动配置文件：
+`work`、`research` 和 `homelab`。
 
 ```bash
-edgecrab profile list                # default + bundled starters
-edgecrab profile show work
-edgecrab profile use work            # sticky default profile
-edgecrab -p research "compare SDKs"  # one-shot override
-edgecrab profile alias work --name w
-edgecrab profile list
+lingshu profile list                # 默认 + 捆绑启动配置
+lingshu profile show work
+lingshu profile use work            # 粘性默认配置文件
+lingshu -p research "compare SDKs"  # 一次性覆盖
+lingshu profile alias work --name w
+lingshu profile list
 ```
 
-Starter profile examples:
+启动配置文件示例：
 
 ```yaml
-# ~/.edgecrab/profiles/work/config.yaml
+# ~/.lingshu/profiles/work/config.yaml
 model:
   default: "openai/gpt-5"
   max_iterations: 90
@@ -806,7 +766,7 @@ reasoning_effort: "high"
 ```
 
 ```yaml
-# ~/.edgecrab/profiles/research/config.yaml
+# ~/.lingshu/profiles/research/config.yaml
 model:
   default: "openai/gpt-5"
   max_iterations: 120
@@ -817,95 +777,75 @@ display:
 reasoning_effort: "high"
 ```
 
-In the TUI, `/profile` now mirrors Hermes and shows the active profile name
-plus its effective home directory. `/profiles` opens the interactive browser,
-and `/profile show <name>` jumps that browser to a specific profile. Inside it: `Enter` switch,
-`C` config, `S` SOUL, `M` memory, `T` tools, `A` alias, `E` export,
-`D` delete, `N` create, `I` import, `O` rename, `Tab` or `Left`/`Right`
-cycle detail views, and `Home`/`End` jump through results. The runtime
-switch is live, not deferred to the next launch.
+在 TUI 中，`/profile` 现在镜像 Hermes 并显示活动配置文件名称
+加上其有效主目录。`/profiles` 打开交互式浏览器，
+`/profile show <name>` 将该浏览器跳转到特定配置文件。在内部：`Enter` 切换，
+`C` 配置，`S` SOUL，`M` 内存，`T` 工具，`A` 别名，`E` 导出，
+`D` 删除，`N` 创建，`I` 导入，`O` 重命名，`Tab` 或 `Left`/`Right`
+循环详情视图，`Home`/`End` 跳过结果。运行时
+切换是实时的，不延迟到下次启动。
 
-**Worktrees** isolate each agent session in a separate git worktree:
+**工作树**在单独的 git 工作树中隔离每个代理会话：
 
 ```bash
-edgecrab -w "explore that refactor idea safely"
-# Creates .worktrees/edgecrab-<id>/ inside the current git repo
-# Changes stay isolated on an ephemeral branch until you merge or discard them
+lingshu -w "explore that refactor idea safely"
+# 在当前 git 仓库内创建 .worktrees/lingshu-<id>/
+# 更改保持隔离在临时分支上，直到您合并或丢弃它们
 ```
 
-You can also enable always-on worktree mode in config:
+您也可以在配置中启用始终开启的工作树模式：
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 worktree: true
 ```
 
-Inside the TUI, `/worktree` opens a report overlay for the current checkout and saved launch policy, and `/worktree on|off|toggle` updates that default for future launches.
+在 TUI 中，`/worktree` 打开当前检出和保存的启动策略的报告覆盖层，`/worktree on|off|toggle` 更新未来启动的默认值。
 
-`/log` opens a split-pane browser for `~/.edgecrab/logs/`, and `Enter` drills into a per-entry inspector for the selected file tail. The overlay now live-follows by default, `F` toggles follow mode, and `1-5` or `/log level <error|warn|info|debug|trace>` persist the default log verbosity in `config.yaml`; the current process reloads its filter immediately when runtime log reloading is available.
+`/log` 打开 `~/.lingshu/logs/` 的分割面板浏览器，`Enter` 深入到选定文件尾部的每条目检查器。覆盖层现在默认实时跟随，`F` 切换跟随模式，`1-5` 或 `/log level <error|warn|info|debug|trace>` 在 `config.yaml` 中持久化默认日志详细级别；当运行时日志重新加载可用时，当前进程立即重新加载其过滤器。
 
-Cleanup is conservative by design: EdgeCrab removes clean disposable worktrees on exit, but keeps worktrees that contain unpushed commits so the agent cannot silently destroy branch-local work.
-
----
-
-### Vision, TTS & Transcription
-
-```bash
-# Vision: analyze an image
-edgecrab "What's in this screenshot?" --attach screenshot.png
-
-# TTS: speak the response
-edgecrab --quiet "Write a haiku about Rust" | say   # pipe to macOS say
-# Or the agent can generate audio directly via text_to_speech tool
-
-# Transcription: send a voice note via WhatsApp gateway
-# → EdgeCrab transcribes it with Whisper and responds
-```
-
-Vision providers: any multimodal model (Claude, GPT-4o, Gemini).
-TTS providers: OpenAI TTS, edge-tts (offline).
-Transcription: Whisper (local), Groq Whisper, OpenAI Whisper.
+清理设计保守：Lingshu 在退出时移除干净的一次性工作树，但保留包含未推送提交的工作树，因此代理无法静默销毁分支本地工作。
 
 ---
 
-## 16 LLM Providers
+### 视觉、TTS 与转录
 
-EdgeCrab ships with 16 LLM providers out of the box (14 cloud, 2 local). Over 200 models are compiled in, with user override via `~/.edgecrab/models.yaml`.
-
-| Provider      | Env Var                          | Notable Models                                    |
-| ------------- | -------------------------------- | ------------------------------------------------- |
-| `copilot`     | `GITHUB_TOKEN` or VS Code auth cache | `copilot/auto`, GPT-5 mini, GPT-4.1 — routed by GitHub Copilot |
-| `openai`      | `OPENAI_API_KEY`                 | GPT-4.1, GPT-5, o3, o4-mini                       |
-| `anthropic`   | `ANTHROPIC_API_KEY`              | Claude Opus 4.6, Sonnet 4.6, Haiku 4.5            |
-| `google`      | `GOOGLE_API_KEY`                 | Gemini 2.5 Pro, Gemini 2.5 Flash                  |
-| `vertexai`    | `GOOGLE_APPLICATION_CREDENTIALS` | Gemini via Google Cloud                           |
-| `nvidia`      | `NVIDIA_API_KEY`                 | NVIDIA NIM (Nemotron, Llama, DeepSeek families)  |
-| `xai`         | `XAI_API_KEY`                    | Grok 3, Grok 4                                    |
-| `deepseek`    | `DEEPSEEK_API_KEY`               | DeepSeek V3, DeepSeek R1                          |
-| `mistral`     | `MISTRAL_API_KEY`                | Mistral Large, Mistral Small                      |
-| `groq`        | `GROQ_API_KEY`                   | Llama 3.3 70B, Gemma2 9B (blazing fast inference) |
-| `huggingface` | `HUGGING_FACE_HUB_TOKEN`         | Any HF Inference API model                        |
-| `zai`         | `ZAI_API_KEY`                    | Z.AI / GLM series                                 |
-| `openrouter`  | `OPENROUTER_API_KEY`             | 600+ models via one endpoint                      |
-| `ollama`      | *(none)*                         | Any model — `ollama serve` on port 11434          |
-| `lmstudio`    | *(none)*                         | Any model — LM Studio on port 1234                |
-
-**Switch provider at any time:**
 ```bash
-edgecrab --model openai/gpt-5 "deep code review"
-edgecrab --model ollama/llama3.3 "work offline"
-edgecrab --model groq/llama-3.3-70b-versatile "quick task"
+# 视觉：分析图像
+lingshu "What's in this screenshot?" --attach screenshot.png
+
+# TTS：朗读响应
+lingshu --quiet "Write a haiku about Rust" | say   # 管道到 macOS say
+# 或代理可以通过 text_to_speech 工具直接生成音频
+
+# 转录：通过 WhatsApp 网关发送语音笔记
+# → Lingshu 用 Whisper 转录并响应
 ```
 
-**Hot-swap inside TUI:**
+视觉提供商：任何多模态模型（Claude、GPT-4o、Gemini）。
+TTS 提供商：OpenAI TTS、edge-tts（离线）。
+转录：Whisper（本地）、Groq Whisper、OpenAI Whisper。
+
+---
+
+## 16 个 LLM 提供商
+
+Lingshu 通过配置自定义openai兼容格式的LLM模型。
+
+**随时切换提供商：**
+```bash
+lingshu --model openai/gpt-5 "deep code review"
+lingshu --model ollama/llama3.3 "work offline"
+lingshu --model groq/llama-3.3-70b-versatile "quick task"
+```
+
+**在 TUI 中热交换：**
 ```
 /model groq/llama-3.3-70b-versatile
-/reasoning high                      # enable extended thinking (Anthropic/OpenAI)
+/reasoning high                      # 启用扩展思考（Anthropic/OpenAI）
 ```
 
-**Why `copilot/auto` is now the best default:** GitHub Copilot decides which chat-capable model and billing path are valid for your live session. Following that server choice avoids avoidable model-specific throttles and keeps EdgeCrab aligned with the real VS Code experience.
-
-**Smart routing** (experimental): automatically selects cheap vs full model by turn complexity:
+**智能路由**（实验性）：根据轮次复杂度自动选择廉价 vs 全模型：
 ```yaml
 model:
   smart_routing:
@@ -913,42 +853,42 @@ model:
     cheap_model: "groq/llama-3.3-70b-versatile"
 ```
 
-**Mixture of Agents**: Run a single prompt through 4 frontier models simultaneously and get a synthesized consensus:
+**混合代理**：通过 4 个前沿模型同时运行单个提示，并获得综合共识：
 ```
-/model moa    # Claude Opus 4.6 + Gemini 2.5 Pro + GPT-4.1 + DeepSeek R1 → aggregated
+/model moa    # Claude Opus 4.6 + Gemini 2.5 Pro + GPT-4.1 + DeepSeek R1 → 聚合
 ```
 
 ---
 
-## 6 Terminal Backends
+## 6 个终端后端
 
-The `terminal` tool is pluggable. Select your execution environment:
+`terminal` 工具是可插拔的。选择您的执行环境：
 
-| Backend             | How to activate                   | Use case                              |
-| ------------------- | --------------------------------- | ------------------------------------- |
-| **Local** (default) | `LINGSHU_TERMINAL_BACKEND=local` | Persistent shell on your machine      |
-| **Docker**          | `backend: docker`                 | Isolated container per task           |
-| **SSH**             | `backend: ssh`                    | Remote server via ControlMaster       |
-| **Modal**           | `backend: modal`                  | Cloud sandbox (Modal.com)             |
-| **Daytona**         | `backend: daytona`                | Persistent cloud dev sandbox          |
-| **Singularity**     | `backend: singularity`            | HPC/Apptainer with persistent overlay |
+| 后端 | 激活方式 | 用例 |
+|------|----------|------|
+| **Local**（默认） | `LINGSHU_TERMINAL_BACKEND=local` | 您机器上的持久化 shell |
+| **Docker** | `backend: docker` | 每个任务的隔离容器 |
+| **SSH** | `backend: ssh` | 通过 ControlMaster 的远程服务器 |
+| **Modal** | `backend: modal` | 云沙箱（Modal.com） |
+| **Daytona** | `backend: daytona` | 持久化云开发沙箱 |
+| **Singularity** | `backend: singularity` | 带持久化覆盖的 HPC/Apptainer |
 
 ```yaml
 terminal:
   backend: docker
   docker:
     image: "python:3.12-slim"
-    container_name: "edgecrab-sandbox"
+    container_name: "lingshu-sandbox"
 ```
 
 ---
 
-## MCP Server Integration
+## MCP 服务器集成
 
-EdgeCrab is a full MCP (Model Context Protocol) client. Connect any MCP server and its tools become available to the agent automatically.
+Lingshu 是完整的 MCP（模型上下文协议）客户端。连接任何 MCP 服务器，其工具自动对代理可用。
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 mcp_servers:
   filesystem:
     command: "npx"
@@ -956,47 +896,47 @@ mcp_servers:
 
   my-api-server:
     url: "https://my-server.example.com/mcp"
-    bearer_token: "${MY_API_TOKEN}"   # env-backed bearer token works
+    bearer_token: "${MY_API_TOKEN}"   # 支持环境变量支持的 bearer token
     enabled: true
 ```
 
 ```bash
-edgecrab mcp list                                 # show configured MCP servers
-edgecrab mcp install filesystem --path "/tmp/ws" # install a curated preset
-edgecrab mcp doctor                              # static checks + live probe
-edgecrab mcp doctor filesystem                   # diagnose one configured server
-edgecrab mcp remove server-name
-/mcp                                             # open the TUI MCP browser
-/reload-mcp                                      # hot-reload in TUI without restart
+lingshu mcp list                                 # 显示配置的 MCP 服务器
+lingshu mcp install filesystem --path "/tmp/ws" # 安装精选预设
+lingshu mcp doctor                              # 静态检查 + 实时探测
+lingshu mcp doctor filesystem                   # 诊断一个配置的服务器
+lingshu mcp remove server-name
+/mcp                                             # 打开 TUI MCP 浏览器
+/reload-mcp                                      # 在 TUI 中热重载，无需重启
 ```
 
-The agent uses `mcp_list_tools` and `mcp_call_tool` to discover and invoke MCP server capabilities.
-The TUI MCP browser supports install, view, test, diagnose, and remove flows, and quoted
-`--path` / `name=` values are parsed safely for Unix and Windows-style paths.
-HTTP MCP servers that rely on OAuth-style bearer access tokens are supported through
-either `bearer_token`, `/mcp-token set <server> <token>`, or env-backed config values such
-as `bearer_token: "${MY_API_TOKEN}"`.
+代理使用 `mcp_list_tools` 和 `mcp_call_tool` 来发现和调用 MCP 服务器功能。
+TUI MCP 浏览器支持安装、查看、测试、诊断和移除流程，引用的
+`--path` / `name=` 值安全解析为 Unix 和 Windows 风格路径。
+依赖 OAuth 风格 bearer 访问令牌的 HTTP MCP 服务器通过
+`bearer_token`、`/mcp-token set <server> <token>` 或环境变量支持的配置值（如
+`bearer_token: "${MY_API_TOKEN}"`）支持。
 
 ---
 
-## ACP / VS Code Copilot Integration
+## ACP / VS Code Copilot 集成
 
-EdgeCrab implements the [Agent Communication Protocol](https://github.com/i-am-bee/acp) — JSON-RPC 2.0 over stdio — enabling it to run as a VS Code Copilot agent, in Zed, JetBrains, and any ACP-compatible runner.
+Lingshu 实现了 [Agent Communication Protocol](https://github.com/i-am-bee/acp) — 通过 stdio 的 JSON-RPC 2.0 — 使其能够作为 VS Code Copilot 代理、在 Zed、JetBrains 和任何 ACP 兼容运行器中运行。
 
 ```bash
-edgecrab acp           # starts ACP server on stdin/stdout
-edgecrab acp init      # scaffold agent.json manifest for a workspace
+lingshu acp           # 在 stdin/stdout 上启动 ACP 服务器
+lingshu acp init      # 为工作区搭建 agent.json 清单
 ```
 
-The `acp_registry/agent.json` manifest declares capabilities for extension discovery. The ACP adapter uses a restricted `ACP_TOOLS` subset that excludes interactive-only tools (`clarify`, `send_message`, `text_to_speech`).
+`acp_registry/agent.json` 清单声明了扩展发现的能力。ACP 适配器使用受限的 `ACP_TOOLS` 子集，排除了仅交互式工具（`clarify`、`send_message`、`text_to_speech`）。
 
 ---
 
 ## ratatui TUI
 
-60 fps capable, GPU-composited full-screen TUI built with [ratatui](https://ratatui.rs/).
+支持 60fps，GPU 合成的全屏 TUI，使用 [ratatui](https://ratatui.rs/) 构建。
 
-**Layout:**
+**布局：**
 ```
 ┌────────────────────────────────────────────────────────────┐
 │  output area (markdown-rendered, mouse-scrollable)          │
@@ -1011,23 +951,23 @@ The `acp_registry/agent.json` manifest declares capabilities for extension disco
 └────────────────────────────────────────────────────────────┘
 ```
 
-**Features:**
-- **Live activity shelf** — thinking / tool / delegate phases with spinners, parallel tool rows, and streaming tool-arg previews between transcript and status bar
-- **`/agents` overlay** — monitor subagents, kill subtree, spawn pause, turn diff, Gantt timeline, disk `/replay`
-- **`/details` disclosure picker** — per-section hidden/collapsed/expanded modes persisted to YAML
-- **`/indicator`** — hot-swap status-bar animation style (kaomoji, emoji, unicode, ascii)
-- **Queued messages** — compose while the agent runs; edit with Esc / Ctrl+X / ↑↓
-- Streaming output with token-by-token rendering
-- Fish-style ghost text (type-ahead) completion
-- Tab-complete slash commands with fuzzy match overlay
-- Multi-line input (Shift+Enter for newlines)
-- Mouse scroll in output area
-- Approval dialogs for dangerous operations (inline, non-blocking)
-- Clarify dialogs — agent asks questions without blocking the loop
-- Secret-request overlays — prompt for missing API keys mid-session
-- Session spinner + model name + token count + cost in status bar
+**功能：**
+- **实时活动架** — 思考 / 工具 / 委派阶段，带旋转器、并行工具行和转录与状态栏之间的流式工具参数预览
+- **`/agents` 覆盖层** — 监控子代理、杀死子树、生成暂停、轮次差异、甘特图时间线、磁盘 `/replay`
+- **`/details` 公开选择器** — 每节隐藏/折叠/展开模式持久化到 YAML
+- **`/indicator`** — 热交换状态栏动画样式（颜文字、表情符号、unicode、ascii）
+- **队列消息** — 在代理运行时撰写；用 Esc / Ctrl+X / ↑↓ 编辑
+- 带逐 token 渲染的流式输出
+- Fish 风格幽灵文本（提前输入）完成
+- 带模糊匹配覆盖层的 Tab 补全斜杠命令
+- 多行输入（Shift+Enter 换行）
+- 输出区域中的鼠标滚动
+- 危险操作的批准对话框（内联，非阻塞）
+- 澄清对话框 — 代理提出问题而不阻塞循环
+- 秘密请求覆盖层 — 在会话中提示缺失的 API 密钥
+- 状态栏中的会话旋转器 + 模型名称 + token 计数 + 成本
 
-**Theme customization** (`~/.edgecrab/skin.yaml`):
+**主题自定义**（`~/.lingshu/skin.yaml`）：
 ```yaml
 user_fg:      "#89b4fa"   # Catppuccin blue
 assistant_fg: "#a6e3a1"   # Catppuccin green
@@ -1043,285 +983,269 @@ tool_prefix:   "⚙"
 
 ---
 
-## All CLI Commands
+## 所有 CLI 命令
 
 ```bash
-# Launch
-edgecrab                          # interactive TUI
-edgecrab "prompt here"            # TUI + auto-submit
-edgecrab --quiet "prompt"         # no banner, pipe-safe output
-edgecrab --model p/m "prompt"     # specify LLM
-edgecrab --toolset web,file "p"   # restrict toolsets
-edgecrab --session id "p"         # use specific session
-edgecrab --resume title "p"       # resume by title
-edgecrab -C "p"                   # continue last session
-edgecrab -w "p"                   # isolated git worktree
-edgecrab -S skill1,skill2 "p"     # preload skills
+# 启动
+lingshu                          # 交互式 TUI
+lingshu "prompt here"            # TUI + 自动提交
+lingshu --quiet "prompt"         # 无横幅，管道安全输出
+lingshu --model p/m "prompt"     # 指定 LLM
+lingshu --toolset web,file "p"   # 限制工具集
+lingshu --session id "p"         # 使用特定会话
+lingshu --resume title "p"       # 按标题恢复
+lingshu -C "p"                   # 继续上次会话
+lingshu -w "p"                   # 隔离的 git 工作树
+lingshu -S skill1,skill2 "p"     # 预加载技能
 
-# Setup & diagnostics
-edgecrab setup [--section s] [--force]    # interactive wizard
-edgecrab doctor                           # full health check
-edgecrab version                          # version + providers
-edgecrab migrate [--dry-run]              # import hermes-agent state
+# 设置与诊断
+lingshu setup [--section s] [--force]    # 交互式向导
+lingshu doctor                           # 完整健康检查
+lingshu version                          # 版本 + 提供商
 
-# Sessions
-edgecrab sessions list
-edgecrab sessions browse
-edgecrab sessions export <id> [--format jsonl]
-edgecrab sessions delete <id>
-edgecrab sessions rename <id> <title>
-edgecrab sessions prune [--older-than 30d]
-edgecrab sessions stats
+# 会话
+lingshu sessions list
+lingshu sessions browse
+lingshu sessions export <id> [--format jsonl]
+lingshu sessions delete <id>
+lingshu sessions rename <id> <title>
+lingshu sessions prune [--older-than 30d]
+lingshu sessions stats
 
-# Configuration
-edgecrab config show
-edgecrab config edit
-edgecrab config path
-edgecrab config set <key> <value>
+# 配置
+lingshu config show
+lingshu config edit
+lingshu config path
+lingshu config set <key> <value>
 
-# Tools
-edgecrab tools list
-edgecrab tools enable <toolset>
-edgecrab tools disable <toolset>
+# 工具
+lingshu tools list
+lingshu tools enable <toolset>
+lingshu tools disable <toolset>
 
-# Providers
-edgecrab auth list
-edgecrab auth status [copilot|provider/<name>|mcp/<server>]
-edgecrab auth add copilot --token <github-token>
-edgecrab auth add provider/openai --token <api-token>   # writes ~/.edgecrab/.env and ~/.edgecrab/auth.json
-edgecrab auth add mcp/<server> --token <bearer-token>
-edgecrab auth login [copilot|mcp/<server>]
-edgecrab login [target]                                  # defaults to copilot
-edgecrab logout [target]                                 # clears local auth cache; provider targets also clear auth.json metadata
+# 提供商
+lingshu auth list
+lingshu auth status [copilot|provider/<name>|mcp/<server>]
+lingshu auth add copilot --token <github-token>
+lingshu auth add provider/openai --token <api-token>   # 写入 ~/.lingshu/.env 和 ~/.lingshu/auth.json
+lingshu auth add mcp/<server> --token <bearer-token>
+lingshu auth login [copilot|mcp/<server>]
+lingshu login [target]                                  # 默认 copilot
+lingshu logout [target]                                 # 清除本地认证缓存；提供商目标也清除 auth.json 元数据
 
-# If GitHub Copilot needs a fresh login, EdgeCrab opens a dedicated plain-terminal
-# auth screen so the one-time code stays easy to read and easy to select by mouse.
-edgecrab mcp list
-edgecrab mcp add <name>
-edgecrab mcp remove <name>
+# MCP
+lingshu mcp list
+lingshu mcp add <name>
+lingshu mcp remove <name>
 
-# Plugins
-edgecrab plugins list
-edgecrab plugins info <name>
-edgecrab plugins status
-edgecrab plugins install <source>
-edgecrab plugins audit [--lines 20]
-edgecrab plugins search <query>
-edgecrab plugins search --source hermes <query>
-edgecrab plugins browse
-edgecrab plugins refresh
-edgecrab plugins toggle [name]
-edgecrab plugins update [name]
-edgecrab plugins remove <name>
+# 插件
+lingshu plugins list
+lingshu plugins info <name>
+lingshu plugins status
+lingshu plugins install <source>
+lingshu plugins audit [--lines 20]
+lingshu plugins search <query>
+lingshu plugins search --source hermes <query>
+lingshu plugins browse
+lingshu plugins refresh
+lingshu plugins toggle [name]
+lingshu plugins update [name]
+lingshu plugins remove <name>
 
 # Cron
-edgecrab cron list
-edgecrab cron add "<schedule>" "<task>"
-edgecrab cron run <id>
-edgecrab cron tick
-edgecrab cron remove <id>
-edgecrab cron pause <id>
-edgecrab cron resume <id>
+lingshu cron list
+lingshu cron add "<schedule>" "<task>"
+lingshu cron run <id>
+lingshu cron tick
+lingshu cron remove <id>
+lingshu cron pause <id>
+lingshu cron resume <id>
 
-# Gateway
-edgecrab gateway start [--foreground]
-edgecrab gateway stop
-edgecrab gateway restart
-edgecrab gateway status
-edgecrab gateway configure [--platform <name>]
-edgecrab webhook subscribe <name> [--events push,pull_request] [--skill code-review] [--deliver github_comment] [--deliver-extra repo=org/repo] [--deliver-extra pr_number=42] [--rate-limit 30] [--max-body-bytes 1048576]
-edgecrab webhook list
-edgecrab webhook test <name>
-edgecrab webhook path
-edgecrab whatsapp               # WhatsApp QR pairing wizard
-edgecrab status                 # overall gateway status
+# 网关
+lingshu gateway start [--foreground]
+lingshu gateway stop
+lingshu gateway restart
+lingshu gateway status
+lingshu gateway configure [--platform <name>]
+lingshu webhook subscribe <name> [--events push,pull_request] [--skill code-review] [--deliver github_comment] [--deliver-extra repo=org/repo] [--deliver-extra pr_number=42] [--rate-limit 30] [--max-body-bytes 1048576]
+lingshu webhook list
+lingshu webhook test <name>
+lingshu webhook path
+lingshu whatsapp               # WhatsApp QR 配对向导
+lingshu status                 # 整体网关状态
 
-# Cleanup
-edgecrab uninstall --dry-run
-edgecrab uninstall --purge-data --yes
+# 清理
+lingshu uninstall --dry-run
+lingshu uninstall --purge-data --yes
 
-# Skills
-edgecrab skills list
-edgecrab skills view <name>
-edgecrab skills search <query>
-edgecrab skills install <path|edgecrab:path|owner/repo/path>
-edgecrab skills update [name]
-edgecrab skills remove <name>
+# 技能
+lingshu skills list
+lingshu skills view <name>
+lingshu skills search <query>
+lingshu skills install <path|lingshu:path|owner/repo/path>
+lingshu skills update [name]
+lingshu skills remove <name>
 
-# Profiles
-edgecrab profile list
-edgecrab profile use <name>
-edgecrab profile create <name>
-edgecrab profile delete <name>
-edgecrab profile show [name]
-edgecrab profile alias <name> [--name alias]
-edgecrab profile rename <old> <new>
-edgecrab profile export <name> [--output path]
-edgecrab profile import <path> [--name name]
+# 配置文件
+lingshu profile list
+lingshu profile use <name>
+lingshu profile create <name>
+lingshu profile delete <name>
+lingshu profile show [name]
+lingshu profile alias <name> [--name alias]
+lingshu profile rename <old> <new>
+lingshu profile export <name> [--output path]
+lingshu profile import <path> [--name name]
 
 # ACP
-edgecrab acp                    # start ACP stdio server
-edgecrab acp init [--workspace] [--force]
+lingshu acp                    # 启动 ACP stdio 服务器
+lingshu acp init [--workspace] [--force]
 
-# Shell completion
-edgecrab completion bash
-edgecrab completion zsh
-edgecrab completion fish
+# Shell 补全
+lingshu completion bash
+lingshu completion zsh
+lingshu completion fish
 ```
 
 ---
 
-## All Slash Commands
+## 所有斜杠命令
 
-Type these inside the TUI (after `❯`):
+在 TUI 中输入这些命令（在 `❯` 之后）：
 
-Every built-in slash command is also reachable from argv with
-`edgecrab slash <command...>`.
+每个内置斜杠命令也可以通过 argv 使用 `lingshu slash <command...>` 访问。
 
-| Command                                  | Action                                          |
-| ---------------------------------------- | ----------------------------------------------- |
-| `/help`                                  | List all slash commands with descriptions       |
-| `/quit` / `/exit`                        | Exit EdgeCrab                                   |
-| `/clear`                                 | Clear the screen and start a fresh session      |
-| `/new`                                   | Start a fresh session                           |
-| `/model [provider/model]`                | Hot-swap LLM without restart                    |
-| `/reasoning [effort]`                    | Set reasoning effort (low/medium/high/auto)     |
-| `/retry`                                 | Retry the last message                          |
-| `/undo`                                  | Remove the last turn from history               |
-| `/stop`                                  | Interrupt current tool execution and generation |
-| `/history`                               | Show session message history                    |
-| `/save [title]`                          | Save session with a title                       |
-| `/export [format]`                       | Export session (jsonl, markdown)                |
-| `/title <title>`                         | Rename current session                          |
-| `/resume [id-or-title]`                  | Resume a past session                           |
-| `/session [list/switch/delete]`          | Manage sessions                                 |
-| `/config [show/set]`                     | View or update config                           |
-| `/prompt`                                | Show, clear, or set the custom system prompt    |
-| `/verbose`                               | Cycle tool progress or set it explicitly        |
-| `/personality [preset]`                  | Switch agent personality (14 presets)           |
-| `/statusbar`                             | Toggle status bar                               |
-| `/log [open\|level <level>]`             | Browse local logs, live-follow tails, and set the saved log level |
-| `/worktree [status\|on\|off\|toggle]`    | Show current git checkout status and saved worktree launch policy |
-| `/tools`                                 | List active toolsets and tools                  |
-| `/toolsets`                              | Show toolset aliases and expansions             |
-| `/mcp [subcommand]`                      | Browse, install, test, diagnose, or remove MCP servers |
-| `/reload-mcp`                            | Hot-reload MCP servers (no restart needed)      |
-| `/mcp-token <server> <token>`            | Set MCP bearer token at runtime                 |
-| `/plugins [info/status/install/enable/disable/toggle/audit/hub]` | Browse installed plugins and manage plugin actions |
-| `/memory [show/edit]`                    | View or edit agent memory                       |
-| `/cost`                                  | Show token costs for this session               |
-| `/usage`                                 | Detailed usage breakdown                        |
-| `/compress`                              | Force context compression now                   |
-| `/insights [days]`                       | Show session statistics and N-day historical analytics |
-| `/skin [preset]`                         | Browse or switch skins (`/theme` alias)         |
-| `/paste`                                 | Toggle paste mode (multi-line clipboard input)  |
-| `/queue <message>`                       | Queue a message while agent is running          |
-| `/background`                            | Fork current task to background, free the TUI   |
-| `/rollback [checkpoint]`                 | Restore filesystem to a checkpoint              |
-| `/platforms`                             | Show connected gateway platforms                |
-| `/approve`                               | Approve a pending agent action                  |
-| `/deny`                                  | Deny a pending agent action                     |
-| `/sethome`                               | Configure gateway home channel                  |
-| `/update`                                | Check for EdgeCrab updates                      |
-| `/cron [list/add/remove]`                | Manage cron jobs inline                         |
-| `/voice <on/off/status>`                 | Toggle voice output                             |
-| `/skills [list/view/install/remove/hub]` | Manage skills                                   |
-| `/doctor`                                | Run inline health diagnostics                   |
-| `/version`                               | Show version and provider info                  |
+| 命令 | 操作 |
+|------|------|
+| `/help` | 列出所有斜杠命令及其描述 |
+| `/quit` / `/exit` | 退出 Lingshu |
+| `/clear` | 清除屏幕并开始新会话 |
+| `/new` | 开始新会话 |
+| `/model [provider/model]` | 无需重启即可热交换 LLM |
+| `/reasoning [effort]` | 设置推理努力程度（low/medium/high/auto） |
+| `/retry` | 重试上一条消息 |
+| `/undo` | 从历史记录中移除上一轮 |
+| `/stop` | 中断当前工具执行和生成 |
+| `/history` | 显示会话消息历史 |
+| `/save [title]` | 用标题保存会话 |
+| `/export [format]` | 导出会话（jsonl, markdown） |
+| `/title <title>` | 重命名当前会话 |
+| `/resume [id-or-title]` | 恢复过去的会话 |
+| `/session [list/switch/delete]` | 管理会话 |
+| `/config [show/set]` | 查看或更新配置 |
+| `/prompt` | 显示、清除或设置自定义系统提示词 |
+| `/verbose` | 循环工具进度或显式设置 |
+| `/personality [preset]` | 切换代理个性（14 个预设） |
+| `/statusbar` | 切换状态栏 |
+| `/log [open\|level <level>]` | 浏览本地日志、实时跟随尾部、设置保存的日志级别 |
+| `/worktree [status\|on\|off\|toggle]` | 显示当前 git 检出状态和保存的工作树启动策略 |
+| `/tools` | 列出活动工具集和工具 |
+| `/toolsets` | 显示工具集别名和扩展 |
+| `/mcp [subcommand]` | 浏览、安装、测试、诊断或移除 MCP 服务器 |
+| `/reload-mcp` | 热重载 MCP 服务器（无需重启） |
+| `/mcp-token <server> <token>` | 在运行时设置 MCP bearer token |
+| `/plugins [info/status/install/enable/disable/toggle/audit/hub]` | 浏览已安装插件并管理插件操作 |
+| `/memory [show/edit]` | 查看或编辑代理内存 |
+| `/cost` | 显示本次会话的 token 成本 |
+| `/usage` | 详细使用情况分解 |
+| `/compress` | 立即强制上下文压缩 |
+| `/insights [days]` | 显示会话统计和 N 天历史分析 |
+| `/skin [preset]` | 浏览或切换皮肤（`/theme` 别名） |
+| `/paste` | 切换粘贴模式（多行剪贴板输入） |
+| `/queue <message>` | 在代理运行时队列消息 |
+| `/background` | 将当前任务 fork 到后台，释放 TUI |
+| `/rollback [checkpoint]` | 将文件系统恢复到检查点 |
+| `/platforms` | 显示连接的网关平台 |
+| `/approve` | 批准待处理的代理操作 |
+| `/deny` | 拒绝待处理的代理操作 |
+| `/sethome` | 配置网关主频道 |
+| `/update` | 检查 Lingshu 更新 |
+| `/cron [list/add/remove]` | 在线管理 cron 任务 |
+| `/voice <on/off/status>` | 切换语音输出 |
+| `/skills [list/view/install/remove/hub]` | 管理技能 |
+| `/doctor` | 运行在线健康诊断 |
+| `/version` | 显示版本和提供商信息 |
 
-Keyboard shortcuts:
+键盘快捷键：
 
-| Key                      | Action                                              |
-| ------------------------ | --------------------------------------------------- |
-| `Enter`                  | Submit prompt                                       |
-| `Shift+Enter`            | New line in input                                   |
-| `Ctrl+C`                 | Interrupt running agent                             |
-| `Ctrl+L`                 | Clear output area                                   |
-| `Ctrl+U`                 | Clear input line                                    |
-| `Ctrl+B` / `Ctrl+F`      | Fallback page up/down when the terminal swallows PgUp/PgDn |
-| `Alt+↑` / `Alt+↓`        | Scroll output                                       |
-| `Ctrl+Home` / `Ctrl+End` | Jump to top/bottom of output                        |
-| `Tab`                    | Accept ghost text / cycle slash command completions |
+| 按键 | 操作 |
+|------|------|
+| `Enter` | 提交提示词 |
+| `Shift+Enter` | 输入新行 |
+| `Ctrl+C` | 中断运行中的代理 |
+| `Ctrl+L` | 清除输出区域 |
+| `Ctrl+U` | 清除输入行 |
+| `Ctrl+B` / `Ctrl+F` | 当终端吞没 PgUp/PgDn 时的备用上下翻页 |
+| `Alt+↑` / `Alt+↓` | 滚动输出 |
+| `Ctrl+Home` / `Ctrl+End` | 跳转到输出顶部/底部 |
+| `Tab` | 接受幽灵文本 / 循环斜杠命令补全 |
 
-Terminal troubleshooting:
+终端故障排除：
 
-- If `PgUp` / `PgDn` do not reach EdgeCrab, use `Ctrl+B` / `Ctrl+F`.
-- On macOS Terminal.app, EdgeCrab now starts in a conservative compatibility mode: mouse capture is off by default and the fallback paging keys are enabled automatically.
-- You can force that mode in any terminal with `LINGSHU_TUI_COMPAT=1 edgecrab`.
-
----
-
-## Security Model
-
-Security is compiled in — not an afterthought. EdgeCrab applies defense-in-depth at seven independent layers:
-
-| Layer                      | Mechanism                                                                                                                                                     | Where                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **File I/O**               | All paths canonicalized, checked against `allowed_roots`. `SanitizedPath` is a distinct Rust type — bypassing it is a compile error.                          | `edgecrab-security::path_safety`  |
-| **Web tools**              | SSRF guard blocks private IP ranges (10.x, 192.168.x, 172.16.x, 127.x, ::1) before any outbound HTTP call. `SafeUrl` distinct type.                           | `edgecrab-security::ssrf`         |
-| **Terminal**               | Command injection scan (Aho-Corasick + regex) over 8 danger categories rejects shell metacharacters and forbidden patterns.                                   | `edgecrab-security::command_scan` |
-| **Context files**          | Prompt injection patterns (regex + invisible Unicode + homoglyphs) scanned in SOUL.md, AGENTS.md, .cursor/rules. High-severity blocked with `[BLOCKED: ...]`. | `prompt_builder.rs`               |
-| **Code execution sandbox** | API keys/tokens stripped from child env. Only 7 whitelisted tool stubs exposed via Unix socket RPC. `SIGTERM→SIGKILL` escalation on timeout.                  | `execute_code.rs`                 |
-| **Skills installation**    | External skills run through a 23-pattern threat scanner (exfiltration, injection, destructive ops, persistence, obfuscation) before install.                  | `skills_guard`                    |
-| **LLM output**             | Redaction pipeline strips secrets and tokens before displaying or logging any LLM response.                                                                   | `edgecrab-security::redact`       |
-
-Path safety and SSRF use Rust's **type system** as the primary control — not runtime checks alone. If your code doesn't have a `SanitizedPath`, it can't call file I/O. Period.
+- 如果 `PgUp` / `PgDn` 无法到达 Lingshu，请使用 `Ctrl+B` / `Ctrl+F`。
+- 在 macOS Terminal.app 上，Lingshu 现在以保守兼容性模式启动：默认关闭鼠标捕获，并自动启用备用翻页键。
+- 您可以使用 `LINGSHU_TUI_COMPAT=1 lingshu` 在任何终端中强制该模式。
 
 ---
 
-## Architecture
+## 安全模型
 
-EdgeCrab is an 11-crate Rust workspace. The dependency graph is a strict DAG — no circular dependencies, no feature flags that reverse the graph.
+安全性是编译在内的 — 不是事后补丁。Lingshu 在七个独立层应用纵深防御：
 
-```
-edgecrab-types      (shared types — no deps on other crates)
-       ↑
-edgecrab-security   (path safety, SSRF, cmd scan — types only)
-edgecrab-cron       (standalone cron store + schedule parser)
-       ↑
-edgecrab-tools      (ToolRegistry + built-in tool implementations)
-edgecrab-lsp        (language-server client, document sync, semantic tools)
-edgecrab-state      (SQLite WAL + FTS5 session store)
-       ↑
-edgecrab-core       (Agent, ReAct loop, prompt builder, compression)
-       ↑
-edgecrab-cli    edgecrab-gateway    edgecrab-acp    edgecrab-migrate
-```
+| 层 | 机制 | 位置 |
+|------|------|------|
+| **文件 I/O** | 所有路径规范化，检查 `allowed_roots`。`SanitizedPath` 是独特的 Rust 类型 — 绕过它是编译错误。 | `lingshu-security::path_safety` |
+| **Web 工具** | SSRF 防护在任何出站 HTTP 调用前阻止私有 IP 范围（10.x、192.168.x、172.16.x、127.x、::1）。`SafeUrl` 独特类型。 | `lingshu-security::ssrf` |
+| **终端** | 命令注入扫描（Aho-Corasick + 正则表达式）覆盖 8 个危险类别，拒绝 shell 元字符和禁止模式。 | `lingshu-security::command_scan` |
+| **上下文文件** | 在 SOUL.md、AGENTS.md、.cursor/rules 中扫描提示注入模式（正则表达式 + 不可见 Unicode + 同形字）。高严重性被 `[BLOCKED: ...]` 阻止。 | `prompt_builder.rs` |
+| **代码执行沙箱** | API 密钥/令牌从子环境中剥离。仅通过 Unix 套接字 RPC 暴露 7 个白名单工具存根。超时采用 `SIGTERM→SIGKILL` 升级。 | `execute_code.rs` |
+| **技能安装** | 外部技能在安装前通过 23 模式威胁扫描器（数据泄露、注入、破坏性操作、持久化、混淆）。 | `skills_guard` |
+| **LLM 输出** | 编辑管道在显示或记录任何 LLM 响应前剥离秘密和令牌。 | `lingshu-security::redact` |
 
-| Crate               | Responsibility                                                                                                               |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `edgecrab-types`    | `Message`, `Role`, `ToolCall`, `ToolSchema`, `Usage`, `Cost`, `AgentError`, `Trajectory` — all shared with no business logic |
-| `edgecrab-security` | Path jail, SSRF, command scan, redaction, approval engine                                                                    |
-| `edgecrab-state`    | SQLite WAL + FTS5 session storage (`~/.edgecrab/state.db`)                                                                   |
-| `edgecrab-cron`     | Cron expression parser, job store (`~/.edgecrab/cron/`)                                                                      |
-| `edgecrab-tools`    | `ToolRegistry`, `ToolHandler` trait, `ToolContext`, the built-in tool surface including browser, MCP, media, and LSP       |
-| `edgecrab-lsp`      | Language-server manager, JSON-RPC client, document sync, diagnostics, edit application, and `lsp_*` tool handlers          |
-| `edgecrab-core`     | `Agent`, `AgentBuilder`, `execute_loop()`, `PromptBuilder`, compression, routing, 200+ model catalog                         |
-| `edgecrab-cli`      | ratatui TUI, 42 slash commands, all CLI subcommands, skin engine, profiles                                                   |
-| `edgecrab-gateway`  | axum HTTP + 15 platform adapters, streaming delivery, `MEDIA://` protocol                                                    |
-| `edgecrab-acp`      | ACP JSON-RPC 2.0 stdio adapter for VS Code / Zed / JetBrains                                                                 |
-| `edgecrab-migrate`  | hermes-agent → EdgeCrab state import, schema migrations                                                                      |
-
-**Key design decisions (from the code):**
-
-1. **Single binary** — Static linking embeds all deps (TLS, SQLite, Aho-Corasick). No shared libraries except OS.
-2. **Type-level security** — `SanitizedPath` and `SafeUrl` are distinct types in `edgecrab-types`. Bypassing sanitization is a compile error.
-3. **Compile-time tool registry** — `inventory::submit!()` registers tools at link time. Zero startup cost. All tools present or absent by feature flag, not runtime config.
-4. **Single system prompt per session** — Built once, cached in `SessionState.cached_system_prompt`. Compression never rebuilds it (preserves Anthropic prompt cache hits).
-5. **Hot-swappable model** — `RwLock<Arc<dyn LLMProvider>>` in `Agent`. In-flight conversations keep their Arc clone; swap affects only new turns.
+路径安全和 SSRF 使用 Rust 的**类型系统**作为主要控制 — 不仅是运行时检查。如果您的代码没有 `SanitizedPath`，它就不能调用文件 I/O。就是这样。
 
 ---
 
-## Configuration
+## 架构
 
-EdgeCrab uses layered config: `defaults → ~/.edgecrab/config.yaml → LINGSHU_* env vars → CLI flags`. Later layers win.
+Lingshu 依赖图是严格的 DAG — 无循环依赖，无反转图的功能标志。
+
+详见 [项目概述](/项目概述.md)
+
+| Crate | 职责 |
+|-------|------|
+| `lingshu-types` | `Message`、`Role`、`ToolCall`、`ToolSchema`、`Usage`、`Cost`、`AgentError`、`Trajectory` — 所有共享且无业务逻辑 |
+| `lingshu-security` | 路径监狱，SSRF，命令扫描，编辑，批准引擎 |
+| `lingshu-state` | SQLite WAL + FTS5 会话存储（`~/.lingshu/state.db`） |
+| `lingshu-cron` | Cron 表达式解析器，任务存储（`~/.lingshu/cron/`） |
+| `lingshu-tools` | `ToolRegistry`、`ToolHandler` trait、`ToolContext`，包括浏览器、MCP、媒体和 LSP 的内置工具表面 |
+| `lingshu-lsp` | 语言服务器管理器，JSON-RPC 客户端，文档同步，诊断，编辑应用，以及 `lsp_*` 工具处理程序 |
+| `lingshu-core` | `Agent`、`AgentBuilder`、`execute_loop()`、`PromptBuilder`、压缩、路由、200+ 模型目录 |
+| `lingshu-cli` | ratatui TUI，42 个斜杠命令，所有 CLI 子命令，皮肤引擎，配置文件 |
+| `lingshu-gateway` | axum HTTP + 15 个平台适配器，流式传输交付，`MEDIA://` 协议 |
+| `lingshu-acp` | 用于 VS Code / Zed / JetBrains 的 ACP JSON-RPC 2.0 stdio 适配器 |
+| `lingshu-migrate` | hermes-agent → Lingshu 状态导入，模式迁移 |
+
+**关键设计决策（来自代码）：**
+
+1. **单一二进制** — 静态链接嵌入所有依赖（TLS、SQLite、Aho-Corasick）。除 OS 外无共享库。
+2. **类型级安全** — `SanitizedPath` 和 `SafeUrl` 在 `lingshu-types` 中是独特类型。绕过清理是编译错误。
+3. **编译时工具注册表** — `inventory::submit!()` 在链接时注册工具。零启动成本。所有工具根据功能标志存在或不存在，而非运行时配置。
+4. **每个会话单一系统提示词** — 构建一次，缓存在 `SessionState.cached_system_prompt` 中。压缩从不重建它（保留 Anthropic 提示词缓存命中）。
+5. **可热交换模型** — `Agent` 中的 `RwLock<Arc<dyn LLMProvider>>`。进行中的对话保留其 Arc 克隆；交换仅影响新轮次。
+
+---
+
+## 配置
+
+Lingshu 使用分层配置：`defaults → ~/.lingshu/config.yaml → LINGSHU_* 环境变量 → CLI 标志`。后出现的层优先。
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 
 model:
   default_model: "ollama/gemma4:latest"
-  max_iterations: 90          # ReAct loop budget per session
+  max_iterations: 90          # 每个会话的 ReAct 循环预算
   streaming: true
   smart_routing:
     enabled: false
@@ -1334,13 +1258,13 @@ display:
 logging:
   level: "info"              # error | warn | info | debug | trace
 
-worktree: false               # true = launch agent sessions in isolated git worktrees by default
+worktree: false               # true = 默认在隔离的 git 工作树中启动代理会话
 
 tools:
-  enabled_toolsets: null       # null = all toolsets active
+  enabled_toolsets: null       # null = 所有工具集激活
   disabled_toolsets: null
   file:
-    allowed_roots: []          # empty = cwd only
+    allowed_roots: []          # 空 = 仅当前目录
   custom_groups:
     backend-dev:
       - read_file
@@ -1368,7 +1292,7 @@ skills:
 
 delegation:
   enabled: true
-  model: null                  # null = use default model
+  model: null                  # null = 使用默认模型
   max_subagents: 3
   max_iterations: 50
 
@@ -1403,7 +1327,7 @@ mcp_servers:
     enabled: true
 ```
 
-Key environment variables:
+关键环境变量：
 ```bash
 LINGSHU_MODEL=openai/gpt-5
 LINGSHU_MAX_ITERATIONS=120
@@ -1414,31 +1338,29 @@ LINGSHU_SAVE_TRAJECTORIES=true
 
 ---
 
-## SDKs: one EdgeCrab experience
+## SDKs：一个 Lingshu 体验
 
-EdgeCrab ships first-class SDK surfaces for Rust, Python, Node.js, and WASM.
-The published package names stay simple — `edgecrab`, `edgecrab-sdk`, and `@edgecrab/wasm`.
-The canonical Python SDK now lives directly under `sdks/python` for release and publication.
+Lingshu 为 Rust、Python、Node.js 和 WASM 提供一流的 SDK 表面。发布的包名称保持简单 — `lingshu`、`lingshu-sdk` 和 `@lingshu/wasm`。规范的 Python SDK 现在直接位于 `sdks/python` 下用于发布和分发。
 
-### Python SDK (`edgecrab`)
+### Python SDK（`lingshu`）
 
-**Python 3.10+ — async-first, streaming, sessions, and E2E-backed examples.**
+**Python 3.10+ — 异步优先，流式传输，会话，以及 E2E 支持的示例。**
 
 ```bash
-pip install edgecrab
+pip install lingshu
 ```
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
-# Simple chat
+# 简单聊天
 agent = Agent(model="openai/gpt-4o")
 reply = agent.chat("Explain Rust ownership in 3 sentences")
 print(reply)
 
-# Async streaming
+# 异步流式传输
 import asyncio
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 async def main():
     agent = AsyncAgent(model="copilot/gpt-5-mini")
@@ -1448,252 +1370,250 @@ async def main():
 asyncio.run(main())
 ```
 
-Built-in CLI:
+内置 CLI：
 ```bash
-edgecrab chat "Hello, EdgeCrab!"
-edgecrab models
-edgecrab health
+lingshu chat "Hello, Lingshu!"
+lingshu models
+lingshu health
 ```
 
-Full docs: [Python SDK README](sdks/python/README.md)
+完整文档：[Python SDK README](sdks/python/README.md)
 
-### Node.js SDK (`edgecrab`)
+### Node.js SDK（`lingshu`）
 
-**Node 18+ — TypeScript-first, streaming, and native runtime access.**
+**Node 18+ — TypeScript 优先，流式传输，以及原生运行时访问。**
 
 ```bash
-npm install edgecrab
+npm install lingshu
 ```
 
 ```typescript
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
-// Simple chat
+// 简单聊天
 const agent = new Agent({ model: 'openai/gpt-4o' });
 const reply = await agent.chat('Explain Rust ownership');
 console.log(reply);
 
-// Streaming
+// 流式传输
 for await (const token of agent.stream('Write a README')) {
   process.stdout.write(token);
 }
 ```
 
-CLI via npx:
+通过 npx 使用 CLI：
 ```bash
-npx edgecrab chat "Hello!"
-npx edgecrab models
+npx lingshu chat "Hello!"
+npx lingshu models
 ```
 
-Full docs: [Node.js SDK README](sdks/nodejs-native/README.md)
+完整文档：[Node.js SDK README](sdks/nodejs-native/README.md)
 
 ---
 
 ## Docker
 
-Run EdgeCrab as a gateway server in a container:
+在容器中运行 Lingshu 作为网关服务器：
 
 ```bash
-# Pull multi-arch GHCR image
-docker pull ghcr.io/raphaelmansuy/edgecrab:latest
+# 拉取多架构 GHCR 镜像
+docker pull ghcr.io/raphaelmansuy/lingshu:latest
 
-# Run gateway server
+# 运行网关服务器
 docker run -p 8642:8642 \
   -e ANTHROPIC_API_KEY="$ANTHROPIC_API_KEY" \
   -e TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" \
-  -v "$HOME/.edgecrab:/root/.edgecrab" \
-  ghcr.io/raphaelmansuy/edgecrab:latest
+  -v "$HOME/.lingshu:/root/.lingshu" \
+  ghcr.io/raphaelmansuy/lingshu:latest
 
-# Or with docker-compose
+# 或使用 docker-compose
 docker compose up -d
 ```
 
-The Docker image is multi-stage, ~50 MB (distroless final stage). Multi-arch: `linux/amd64` + `linux/arm64`. Uses `rustls-tls` — no OpenSSL dependency for clean cross-compilation.
+Docker 镜像是多阶段的，约 50 MB（无发行版最终阶段）。多架构：`linux/amd64` + `linux/arm64`。使用 `rustls-tls` — 无 OpenSSL 依赖，实现干净的交叉编译。
 
 ---
 
-## Migrating from hermes-agent
 
-EdgeCrab imports your entire hermes-agent state in one command:
+| 内容 | 来源 | 目标 |
+|------|------|------|
+| 配置 | `~/.hermes/config.yaml` | `~/.lingshu/config.yaml` |
+| 记忆 | `~/.hermes/memories/` | `~/.lingshu/memories/` |
+| 技能 | `~/.hermes/skills/` | `~/.lingshu/skills/` |
+| 环境 | `~/.hermes/.env` | `~/.lingshu/.env` |
 
-```bash
-# Preview first (no changes made)
-edgecrab migrate --dry-run
+迁移器位于 `crates/lingshu-migrate/`。它返回带有每项 `MigrationStatus`（Success/Skipped/Failed）的 `MigrationReport`。配置格式差异自动处理。
 
-# Live migration
-edgecrab migrate
-
-# OpenClaw import
-edgecrab claw migrate --dry-run
-edgecrab claw migrate
-```
-
-| What        | From                    | To                        |
-| ----------- | ----------------------- | ------------------------- |
-| Config      | `~/.hermes/config.yaml` | `~/.edgecrab/config.yaml` |
-| Memories    | `~/.hermes/memories/`   | `~/.edgecrab/memories/`   |
-| Skills      | `~/.hermes/skills/`     | `~/.edgecrab/skills/`     |
-| Environment | `~/.hermes/.env`        | `~/.edgecrab/.env`        |
-
-The migrator is in `crates/edgecrab-migrate/`. It returns a `MigrationReport` with per-item `MigrationStatus` (Success/Skipped/Failed). Config format differences are handled automatically.
-
-For OpenClaw, EdgeCrab imports the parts that map cleanly into EdgeCrab-native
-state (`SOUL.md`, memories, skills, selected `.env` keys, selected config
-sections) and archives unsupported OpenClaw-only config under
-`~/.edgecrab/migration/openclaw/` for manual review.
+对于 OpenClaw，Lingshu 导入干净映射到 Lingshu 原生状态的部分（`SOUL.md`、记忆、技能、选定的 `.env` 键、选定的配置节），并将不支持的 OpenClaw 专用配置归档到 `~/.lingshu/migration/openclaw/` 供手动审查。
 
 ---
 
-## Testing
+## 测试
 
 ```bash
-# Root convenience target
+# 根便捷目标
 cargo run
 
-# Run all unit + integration tests
+# 运行所有单元 + 集成测试
 cargo test --workspace
 
-# Run only a specific crate
-cargo test -p edgecrab-core
-cargo test -p edgecrab-tools
-cargo test -p edgecrab-gateway
+# 仅运行特定 crate
+cargo test -p lingshu-core
+cargo test -p lingshu-tools
+cargo test -p lingshu-gateway
 
-# Run E2E tests (requires a configured LLM provider)
+# 运行 E2E 测试（需要配置的 LLM 提供商）
 cargo test --workspace -- --include-ignored
 
-# Lint (zero warnings policy)
+# 静态检查（零警告策略）
 cargo clippy --workspace -- -D warnings
 
-# Format check
+# 格式检查
 cargo fmt --check
 
-# Build documentation
+# 构建文档
 cargo doc --no-deps --open
 ```
 
-Current: **1629 tests passing** (unit + integration). The codebase has a zero-clippy-warnings policy enforced in CI.
+当前：**1629 个测试通过**（单元 + 集成）。代码库在 CI 中强制执行零 clippy 警告策略。
 
-> **Note:** 8 gap-audit tests in `edgecrab-cli` require the hermes-agent source tree at `../hermes-agent/`. Skip them when developing standalone: `cargo test --workspace --exclude edgecrab-cli`
+> **注意：** `lingshu-cli` 中的 8 个差距审计测试需要 `../hermes-agent/` 处的 hermes-agent 源代码树。独立开发时跳过它们：`cargo test --workspace --exclude lingshu-cli`
 
 ---
 
-## Project Structure
+## 项目结构
 
 ```
-edgecrab/
+lingshu/
 ├── crates/
-│   ├── edgecrab-types/         Shared types — Message, Role, ToolCall, errors
-│   ├── edgecrab-security/      Path jail, SSRF, cmd scanner, injection, redact
-│   ├── edgecrab-state/         SQLite WAL + FTS5 session store
-│   ├── edgecrab-cron/          Cron parser, job store, scheduler
-│   ├── edgecrab-tools/         ToolRegistry + built-in tool implementations
+│   ├── lingshu-types/         共享类型 — Message、Role、ToolCall、错误
+│   ├── lingshu-security/      路径监狱、SSRF、命令扫描器、注入、编辑
+│   ├── lingshu-state/         SQLite WAL + FTS5 会话存储
+│   ├── lingshu-cron/          Cron 解析器、任务存储、调度器
+│   ├── lingshu-tools/         ToolRegistry + 内置工具实现
 │   │   └── tools/
-│   │       ├── file.rs         read_file, write_file, patch_file, search_files
-│   │       ├── terminal.rs     terminal, manage_process
-│   │       ├── web.rs          web_search, web_extract
-│   │       ├── browser.rs      CDP browser automation (6 tools)
-│   │       ├── memory.rs       memory_read, memory_write, Honcho tools
-│   │       ├── delegate_task.rs Sub-agent delegation + batch parallelism
-│   │       ├── execute_code.rs Sandboxed multi-language code execution
-│   │       ├── vision.rs       vision_analyze, text_to_speech, transcribe_audio
-│   │       └── ...             session, cron, checkpoint, skills, mcp, todo, HA
-│   ├── edgecrab-lsp/           LSP client, document sync, diagnostics, semantic edits
-│   ├── edgecrab-core/
+│   │       ├── file.rs         read_file、write_file、patch_file、search_files
+│   │       ├── terminal.rs     terminal、manage_process
+│   │       ├── web.rs          web_search、web_extract
+│   │       ├── browser.rs      CDP 浏览器自动化（6 个工具）
+│   │       ├── memory.rs       memory_read、memory_write、Honcho 工具
+│   │       ├── delegate_task.rs 子代理委派 + 批处理并行
+│   │       ├── execute_code.rs 沙箱多语言代码执行
+│   │       ├── vision.rs       vision_analyze、text_to_speech、transcribe_audio
+│   │       └── ...             session、cron、checkpoint、skills、mcp、todo、HA
+│   ├── lingshu-lsp/           LSP 客户端、文档同步、诊断、语义编辑
+│   ├── lingshu-core/
 │   │   └── src/
-│   │       ├── agent.rs        AgentBuilder, Agent, StreamEvent, fork_isolated
-│   │       ├── conversation.rs execute_loop() — the ReAct engine
-│   │       ├── compression.rs  Context window compression
-│   │       ├── prompt_builder.rs System prompt assembly from 9+ sources
-│   │       ├── model_router.rs Smart routing (cheap vs full model)
-│   │       └── model_catalog.rs 200+ models, user-overridable YAML
-│   ├── edgecrab-cli/           ratatui TUI, slash commands, skin engine, profiles
-│   ├── edgecrab-gateway/       axum + 15 platform adapters, streaming delivery
-│   ├── edgecrab-acp/           ACP JSON-RPC 2.0 stdio adapter
-│   └── edgecrab-migrate/       hermes-agent import + schema migrations
+│   │       ├── agent.rs        AgentBuilder、Agent、StreamEvent、fork_isolated
+│   │       ├── conversation.rs execute_loop() — ReAct 引擎
+│   │       ├── compression.rs  上下文窗口压缩
+│   │       ├── prompt_builder.rs 系统提示词从 9+ 源组装
+│   │       ├── model_router.rs 智能路由（廉价 vs 全模型）
+│   │       └── model_catalog.rs 200+ 模型，用户可覆盖的 YAML
+│   ├── lingshu-cli/           ratatui TUI、斜杠命令、皮肤引擎、配置文件
+│   ├── lingshu-gateway/       axum + 15 平台适配器、流式传输交付
+│   ├── lingshu-acp/           ACP JSON-RPC 2.0 stdio 适配器
+│   └── lingshu-migrate/       hermes-agent 导入 + 模式迁移
 ├── sdks/
-│   ├── python/                 Python SDK (edgecrab on PyPI)
-│   └── node/                   Node.js SDK (edgecrab-sdk on npm)
-├── site/                       Astro documentation website
-├── docs/                       Specification documents
+│   ├── python/                 Python SDK（PyPI 上的 lingshu）
+│   └── node/                   Node.js SDK（npm 上的 lingshu-sdk）
+├── site/                       Astro 文档网站
+├── docs/                       规范文档
 ├── acp_registry/
-│   └── agent.json              VS Code Copilot agent manifest
-├── .github/workflows/          CI + 4 release workflows (Rust/Python/Node/Docker)
-├── Dockerfile                  Multi-stage, distroless, multi-arch
-└── docker-compose.yml          One-command gateway deployment
+│   └── agent.json              VS Code Copilot 代理清单
+├── .github/workflows/          CI + 4 个发布工作流（Rust/Python/Node/Docker）
+├── Dockerfile                  多阶段、无发行版、多架构
+└── docker-compose.yml          一键网关部署
 ```
 
 ---
 
-## Requirements & Build
+## 要求与构建
 
-| Tool  | Version               |
-| ----- | --------------------- |
-| Rust  | 1.86+                 |
-| Cargo | bundled with Rust     |
-| OS    | macOS, Linux, Windows |
+| 工具 | 版本 |
+|------|------|
+| Rust | 1.86+ |
+| Cargo | 随 Rust 捆绑 |
+| OS | macOS、Linux、Windows |
 
 ```bash
-# Debug build (fast iteration)
+# 调试构建（快速迭代）
 cargo build --workspace
 
-# Release build (optimized, ~3× faster startup than debug)
+# 发布构建（优化，启动速度比调试快约 3 倍）
 cargo build --workspace --release
 
-# Cross-compile for Linux on macOS
+# 在 macOS 上交叉编译 Linux
 cargo build --release --target x86_64-unknown-linux-musl
 ```
 
-The release binary is statically linked — no OpenSSL, no libc versions to worry about. Drop it on any Linux box and it runs.
+发布二进制文件是静态链接的 — 无 OpenSSL，无 libc 版本问题。将其放到任何 Linux 机器上即可运行。
 
 ---
 
-## Contributing
+## 贡献
 
-EdgeCrab welcomes contributions. The codebase has a zero-clippy-warnings policy and enforces `cargo fmt`.
+Lingshu 欢迎贡献。代码库有零 clippy 警告策略，并强制执行 `cargo fmt`。
 
 ```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
-cargo build --workspace                    # verify it compiles
-cargo test --workspace                     # run test suite
-cargo clippy --workspace -- -D warnings    # must be warning-free
+git clone https://github.com/970205011/lingshu
+cd lingshu
+cargo build --workspace                    # 验证编译
+cargo doc --no-deps --open          # 浏览生成的文档
 ```
 
-**Adding a new tool:**
-1. Create `crates/edgecrab-tools/src/tools/my_tool.rs`
-2. Implement the `ToolHandler` trait (name, schema, execute, toolset, emoji)
-3. Register with `inventory::submit!(RegisteredTool { handler: &MyTool })`
-4. Declare in `crates/edgecrab-tools/src/tools/mod.rs`
+```bash
+cargo install cargo-machete
+cargo machete                             # 查未使用的依赖（Cargo.toml 里声明了但没用）
+cargo install cargo-dead
+cargo dead                                # 查未使用的函数/模块/变量（比 clippy 更深）
 
-**Adding a new gateway:**
-1. Create `crates/edgecrab-gateway/src/my_platform.rs`
-2. Implement `PlatformAdapter` trait
-3. Register in `crates/edgecrab-gateway/src/run.rs`
+# 0. 运行测试套件
+cargo test --workspace                     # 运行测试套件
+# 1. 必须零警告
+cargo clippy --workspace -- -D warnings
+# 2. 未使用依赖
+cargo udeps
+# 3. 未使用函数/模块
+cargo dead
+```
 
-**Security reporting:** `security@elitizon.com`
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full details.
+**添加新工具：**
+1. 创建 `crates/lingshu-tools/src/tools/my_tool.rs`
+2. 实现 `ToolHandler` trait（name、schema、execute、toolset、emoji）
+3. 使用 `inventory::submit!(RegisteredTool { handler: &MyTool })` 注册
+4. 在 `crates/lingshu-tools/src/tools/mod.rs` 中声明
+
+**添加新网关：**
+1. 创建 `crates/lingshu-gateway/src/my_platform.rs`
+2. 实现 `PlatformAdapter` trait
+3. 在 `crates/lingshu-gateway/src/run.rs` 中注册
+
+**安全报告：** `security@lingshu.dev`
+
+详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ---
 
-## Release Channels
+## 发布渠道
 
-| Channel        | Artifact                                           | Install                                                             |
-| -------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
-| **npm**        | `edgecrab-cli` (binary wrapper — no Rust required) | `npm install -g edgecrab-cli`                                       |
-| **pip**        | `edgecrab-cli` (binary wrapper — no Rust required) | `pip install edgecrab-cli`                                          |
-| **cargo**      | Rust crates (12 crates published)                  | `cargo install edgecrab-cli`                                        |
-| **Python SDK** | `edgecrab`                                         | `pip install edgecrab`                                              |
-| **Node SDK**   | `edgecrab-sdk`                                     | `npm install edgecrab-sdk`                                          |
-| **Docker**     | GHCR multi-arch                                    | `docker pull ghcr.io/raphaelmansuy/edgecrab:latest`                 |
-| **Binary**     | GitHub Release archives                            | [Releases page](https://github.com/raphaelmansuy/edgecrab/releases) |
+| 渠道 | 制品 | 安装方式 |
+|------|------|----------|
+| **npm** | `lingshu-cli`（二进制包装器 — 无需 Rust） | `npm install -g lingshu-cli` |
+| **pip** | `lingshu-cli`（二进制包装器 — 无需 Rust） | `pip install lingshu-cli` |
+| **cargo** | Rust crates（12 个 crates 发布） | `cargo install lingshu-cli` |
+| **Python SDK** | `lingshu` | `pip install lingshu` |
+| **Node SDK** | `lingshu-sdk` | `npm install lingshu-sdk` |
+| **Docker** | GHCR 多架构 | `docker pull ghcr.io/raphaelmansuy/lingshu:latest` |
+| **Binary** | GitHub Release 归档 | [Releases 页面](https://github.com/970205011/lingshu/releases) |
 
-Release automation: `.github/workflows/release-rust.yml`, `release-python.yml`, `release-node.yml`, `release-docker.yml`.
+发布自动化：`.github/workflows/release-rust.yml`、`release-python.yml`、`release-node.yml`、`release-docker.yml`。
 
 ---
 
-## License
+## 许可证
 
-AGPL-3.0-or-later — see [LICENSE](LICENSE).
+AGPL-3.0-or-later — 见 [LICENSE](LICENSE)。
 
-Built by [Elitizon](https://elitizon.com) · inspired by [Nous Hermes Agent](https://github.com/NousResearch) and [OpenClaw](https://github.com/openclaw).
+受 [Nous Hermes Agent](https://github.com/NousResearch) 和 [OpenClaw](https://github.com/openclaw) 启发。

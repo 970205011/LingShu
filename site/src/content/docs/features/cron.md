@@ -1,17 +1,17 @@
 ---
 title: Cron Jobs
-description: Schedule recurring EdgeCrab agent tasks with the built-in cron engine. Grounded in crates/edgecrab-cron/src/lib.rs and the manage_cron_jobs tool.
+description: Schedule recurring Lingshu agent tasks with the built-in cron engine. Grounded in crates/lingshu-cron/src/lib.rs and the manage_cron_jobs tool.
 sidebar:
   order: 8
 ---
 
-EdgeCrab includes a built-in cron scheduler. Scheduled jobs run the EdgeCrab agent on a recurring schedule — the same agent loop, same tools, same config.
+Lingshu includes a built-in cron scheduler. Scheduled jobs run the Lingshu agent on a recurring schedule — the same agent loop, same tools, same config.
 
 ---
 
 ## Cron Syntax
 
-EdgeCrab uses standard 5-field cron syntax:
+Lingshu uses standard 5-field cron syntax:
 
 ```
 ┌──── minute (0-59)
@@ -40,23 +40,23 @@ Examples:
 
 ```bash
 # List all jobs
-edgecrab cron list
+lingshu cron list
 
 # Add a job
-edgecrab cron add "0 9 * * 1-5" "summarize overnight GitHub activity"
+lingshu cron add "0 9 * * 1-5" "summarize overnight GitHub activity"
 
 # Add with a name
-edgecrab cron add --name morning-standup "0 9 * * 1-5" "morning standup summary"
+lingshu cron add --name morning-standup "0 9 * * 1-5" "morning standup summary"
 
 # Enable/disable
-edgecrab cron enable morning-standup
-edgecrab cron disable morning-standup
+lingshu cron enable morning-standup
+lingshu cron disable morning-standup
 
 # Delete
-edgecrab cron delete morning-standup
+lingshu cron delete morning-standup
 
 # Run now (one-shot)
-edgecrab cron run morning-standup
+lingshu cron run morning-standup
 ```
 
 ### Agent Tool (`manage_cron_jobs`)
@@ -82,10 +82,10 @@ The agent calls `manage_cron_jobs` with:
 
 ## Cron Storage
 
-Jobs are stored in `~/.edgecrab/cron/`:
+Jobs are stored in `~/.lingshu/cron/`:
 
 ```
-~/.edgecrab/cron/
+~/.lingshu/cron/
 ├── morning-standup.json
 ├── daily-git-report.json
 └── weekly-review.json
@@ -137,7 +137,7 @@ timezone: "America/New_York"
 Override with env var:
 
 ```bash
-LINGSHU_TIMEZONE=Europe/London edgecrab cron list
+LINGSHU_TIMEZONE=Europe/London lingshu cron list
 ```
 
 ---
@@ -158,19 +158,19 @@ Shows all jobs with their next run time, status, and last run output.
 
 **Daily standup summary (weekdays 9 AM):**
 ```bash
-edgecrab cron add --name standup "0 9 * * 1-5" \
+lingshu cron add --name standup "0 9 * * 1-5" \
   "Check GitHub notifications, open PRs, and failing CI. Summarize in 5 bullet points."
 ```
 
 **Weekly code quality check (Sunday midnight):**
 ```bash
-edgecrab cron add --name weekly-quality "0 0 * * 0" \
+lingshu cron add --name weekly-quality "0 0 * * 0" \
   "Run cargo clippy --workspace 2>&1, cargo test --workspace 2>&1. Report any new warnings or failures."
 ```
 
 **Hourly log watcher:**
 ```bash
-edgecrab cron add --name log-watch "0 * * * *" \
+lingshu cron add --name log-watch "0 * * * *" \
   "Check the last hour of /var/log/app.log for ERROR or CRITICAL entries. Alert if found."
 ```
 
@@ -182,7 +182,7 @@ edgecrab cron add --name log-watch "0 * * * *" \
 
 **Test before scheduling.** Run the task once manually to verify it works:
 ```bash
-edgecrab "Summarize overnight GitHub notifications and Slack messages"
+lingshu "Summarize overnight GitHub notifications and Slack messages"
 ```
 Once the output looks right, add it as a cron job.
 
@@ -198,14 +198,14 @@ This prevents a cron job from accidentally modifying files.
 
 **Q: Cron jobs aren't running. What's happening?**
 
-Cron jobs only run while EdgeCrab is running. The cron scheduler is embedded — no system cron (`crontab`) is involved. Keep EdgeCrab running in a background session or Docker container for scheduled jobs to fire.
+Cron jobs only run while Lingshu is running. The cron scheduler is embedded — no system cron (`crontab`) is involved. Keep Lingshu running in a background session or Docker container for scheduled jobs to fire.
 
 **Q: How do I see the output of the last cron run?**
 
 ```bash
-edgecrab cron show morning-standup   # last output + next run time
+lingshu cron show morning-standup   # last output + next run time
 ```
-Or check the logs via `edgecrab gateway logs` if the gateway is running.
+Or check the logs via `lingshu gateway logs` if the gateway is running.
 
 **Q: Can a cron job trigger a gateway message?**
 
@@ -218,8 +218,8 @@ The new run is skipped with a warning. Cron jobs do not run concurrently with th
 **Q: How do I pause all cron jobs temporarily?**
 
 ```bash
-edgecrab cron disable --all    # disable all
-edgecrab cron enable --all     # re-enable all
+lingshu cron disable --all    # disable all
+lingshu cron enable --all     # re-enable all
 ```
 
 ---
@@ -228,4 +228,4 @@ edgecrab cron enable --all     # re-enable all
 
 - [Gateway / Messaging](/user-guide/messaging/) — Send cron results to external platforms
 - [Configuration](/user-guide/configuration/) — `timezone`, cron defaults
-- [CLI Commands](/reference/cli-commands/) — Full `edgecrab cron` subcommand reference
+- [CLI Commands](/reference/cli-commands/) — Full `lingshu cron` subcommand reference

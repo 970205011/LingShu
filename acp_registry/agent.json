@@ -1,10 +1,10 @@
 {
-  "name": "edgecrab",
-  "description": "EdgeCrab — an ACP-compatible agent with file, terminal, and skill tools. Launched as a child process and communicates via JSON-RPC 2.0 over stdio.",
+  "name": "lingshu",
+  "description": "Lingshu — an ACP-compatible agent with file, terminal, and skill tools. Launched as a child process and communicates via JSON-RPC 2.0 over stdio.",
   "version": "0.1.0",
   "launch": {
     "type": "command",
-    "command": "edgecrab acp"
+    "command": "lingshu acp"
   },
   "protocol": {
     "transport": "stdio",
@@ -23,8 +23,8 @@
       "setting": "acpClient.agents",
       "example": [
         {
-          "name": "edgecrab",
-          "registryDir": "/path/to/edgecrab/acp_registry"
+          "name": "lingshu",
+          "registryDir": "/path/to/lingshu/acp_registry"
         }
       ]
     },
@@ -32,8 +32,8 @@
       "setting": "acp.agents",
       "example": [
         {
-          "name": "edgecrab",
-          "registry_dir": "/path/to/edgecrab/acp_registry"
+          "name": "lingshu",
+          "registry_dir": "/path/to/lingshu/acp_registry"
         }
       ]
     }

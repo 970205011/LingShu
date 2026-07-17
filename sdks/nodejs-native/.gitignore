@@ -7,13 +7,13 @@ dist/
 # ── Built napi artefacts ──────────────────────────────────────────────────────
 # The .node binary is platform-specific and built by `npm run build` / `napi build`.
 # It is restored per-platform via @napi-rs/cli on install.
-edgecrab.darwin-arm64.node
-edgecrab.darwin-x64.node
-edgecrab.linux-x64-gnu.node
-edgecrab.linux-arm64-gnu.node
-edgecrab.linux-x64-musl.node
-edgecrab.linux-arm64-musl.node
-edgecrab.win32-x64-msvc.node
+lingshu.darwin-arm64.node
+lingshu.darwin-x64.node
+lingshu.linux-x64-gnu.node
+lingshu.linux-arm64-gnu.node
+lingshu.linux-x64-musl.node
+lingshu.linux-arm64-musl.node
+lingshu.win32-x64-msvc.node
 
 # ── npm / yarn / pnpm logs ────────────────────────────────────────────────────
 npm-debug.log*

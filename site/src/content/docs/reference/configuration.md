@@ -1,14 +1,14 @@
 ---
 title: Configuration Reference
-description: Complete config.yaml reference for EdgeCrab — all sections, fields, types, and defaults. Grounded in crates/edgecrab-core/src/config.rs AppConfig struct.
+description: Complete config.yaml reference for Lingshu — all sections, fields, types, and defaults. Grounded in crates/lingshu-core/src/config.rs AppConfig struct.
 sidebar:
   order: 2
 ---
 
-This is the complete configuration reference. All fields are optional — unset fields use their compiled defaults. The file lives at `~/.edgecrab/config.yaml`.
+This is the complete configuration reference. All fields are optional — unset fields use their compiled defaults. The file lives at `~/.lingshu/config.yaml`.
 
 :::tip
-Run `edgecrab config show` to print your active resolved configuration (after env override merging).
+Run `lingshu config show` to print your active resolved configuration (after env override merging).
 :::
 
 ---
@@ -16,7 +16,7 @@ Run `edgecrab config show` to print your active resolved configuration (after en
 ## Full Annotated config.yaml
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 
 worktree: false                 # true = launch agent sessions in isolated git worktrees by default
 
@@ -305,7 +305,7 @@ timezone: ""                     # "" = system timezone; IANA format
 
 ## LSP Configuration
 
-The `lsp` section controls EdgeCrab's semantic coding subsystem.
+The `lsp` section controls Lingshu's semantic coding subsystem.
 
 | Field | Type | Default | Meaning |
 |-------|------|---------|---------|
@@ -370,8 +370,8 @@ When `enabled_toolsets` includes `core` or `coding`, the `lsp` toolset is also e
 
 ## Pro Tips
 
-- **Use `edgecrab config show`** to see the fully-merged config (YAML + env overrides) without editing files.
-- **Use `edgecrab config set model.max_iterations 150`** for large refactors instead of editing the YAML manually.
+- **Use `lingshu config show`** to see the fully-merged config (YAML + env overrides) without editing files.
+- **Use `lingshu config set model.max_iterations 150`** for large refactors instead of editing the YAML manually.
 - **`LINGSHU_*` env vars always override `config.yaml`**: perfect for CI — set env vars in your pipeline and never touch the baked-in config file.
 - **`compression.threshold: 0.35`** triggers summarisation earlier so context windows stay comfortable for models with smaller windows (32K-class local models).
 - **`security.managed_mode: true`** locks config writes at runtime — the agent cannot change its own settings (useful in production gateways).
@@ -381,13 +381,13 @@ When `enabled_toolsets` includes `core` or `coding`, the `lsp` toolset is also e
 ## FAQ
 
 **Where does the config file go?**
-`~/.edgecrab/config.yaml`. Override with `--config <path>` or `LINGSHU_HOME=<dir>`.
+`~/.lingshu/config.yaml`. Override with `--config <path>` or `LINGSHU_HOME=<dir>`.
 
 **What happens if I have a typo in config.yaml?**
-EdgeCrab reports a YAML parse error and exits. Run `edgecrab doctor` to diagnose. Use `edgecrab config show` to preview the merged config before a long session.
+Lingshu reports a YAML parse error and exits. Run `lingshu doctor` to diagnose. Use `lingshu config show` to preview the merged config before a long session.
 
 **Can I have multiple config files (e.g. work vs. personal)?**
-Yes — use Profiles (`edgecrab profile create work`) or pass `--config ~/work-config.yaml` per invocation.
+Yes — use Profiles (`lingshu profile create work`) or pass `--config ~/work-config.yaml` per invocation.
 
 **How do I make worktree isolation the default?**
 Set `worktree: true` in `config.yaml`, export `LINGSHU_WORKTREE=1`, or use `/worktree on` from the TUI. That changes future launches; it does not teleport the current live session into a new checkout.

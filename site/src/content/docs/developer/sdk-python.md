@@ -1,18 +1,18 @@
 ---
 title: Python SDK
-description: Complete guide to the EdgeCrab Python SDK — Agent class, streaming, sessions, and configuration.
+description: Complete guide to the Lingshu Python SDK — Agent class, streaming, sessions, and configuration.
 sidebar:
   order: 3
 ---
 
-The Python SDK provides native bindings to the EdgeCrab agent runtime via
+The Python SDK provides native bindings to the Lingshu agent runtime via
 PyO3. It's not a REST wrapper — it runs the same Rust engine in-process for
 maximum performance.
 
 ## Installation
 
 ```bash
-pip install edgecrab
+pip install lingshu
 ```
 
 Or build from source:
@@ -28,7 +28,7 @@ maturin build    # build wheel
 ## Creating an Agent
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 # Minimal
 agent = Agent("openai/gpt-4o")
@@ -73,7 +73,7 @@ agent = Agent(
 ## Simple Chat (Sync)
 
 ```python
-reply = agent.chat_sync("What is EdgeCrab?")
+reply = agent.chat_sync("What is Lingshu?")
 print(reply)
 ```
 
@@ -211,11 +211,11 @@ print(agent.is_cancelled())
 ## Configuration
 
 ```python
-from edgecrab import Config, edgecrab_home, ensure_edgecrab_home
+from lingshu import Config, lingshu_home, ensure_lingshu_home
 
-# EdgeCrab home directory
-print(edgecrab_home())          # ~/.edgecrab
-print(ensure_edgecrab_home())   # creates if missing
+# Lingshu home directory
+print(lingshu_home())          # ~/.lingshu
+print(ensure_lingshu_home())   # creates if missing
 
 # Load configuration
 config = Config.load()                    # from default location
@@ -228,7 +228,7 @@ print(config.default_model)  # e.g., "openai/gpt-4o"
 ## Model Catalog
 
 ```python
-from edgecrab import ModelCatalog
+from lingshu import ModelCatalog
 
 catalog = ModelCatalog()
 
@@ -249,7 +249,7 @@ print(f"Context: {window} tokens")
 ## Message and Role Types
 
 ```python
-from edgecrab import Message, Role
+from lingshu import Message, Role
 
 # Create messages
 msg = Message.user("Hello!")
@@ -273,7 +273,7 @@ print(Role.TOOL)       # "tool"
 ## Custom Tools with @Tool Decorator
 
 ```python
-from edgecrab import Agent, Tool
+from lingshu import Agent, Tool
 
 @Tool("get_weather", description="Get weather for a city")
 def get_weather(city: str, units: str = "celsius") -> dict:

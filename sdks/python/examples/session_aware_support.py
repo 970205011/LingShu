@@ -6,7 +6,7 @@ See: site/src/content/docs/tutorials/04-session-aware-support.md
 """
 from __future__ import annotations
 import asyncio
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 
 async def resolve_ticket(user_message: str) -> None:

@@ -1,11 +1,11 @@
 ---
 title: Messaging Gateway
-description: Run EdgeCrab as a persistent AI agent accessible from Telegram, Discord, Slack, Signal, WhatsApp, Matrix, Mattermost, DingTalk, SMS, Email, Home Assistant, Feishu, WeCom, iMessage, and WeChat. Grounded in crates/edgecrab-gateway/src/.
+description: Run Lingshu as a persistent AI agent accessible from Telegram, Discord, Slack, Signal, WhatsApp, Matrix, Mattermost, DingTalk, SMS, Email, Home Assistant, Feishu, WeCom, iMessage, and WeChat. Grounded in crates/lingshu-gateway/src/.
 sidebar:
   order: 11
 ---
 
-The EdgeCrab Gateway runs as a background process that bridges messaging platforms to the EdgeCrab agent. Each message from a platform creates or resumes an agent session; replies are sent back through the same platform.
+The Lingshu Gateway runs as a background process that bridges messaging platforms to the Lingshu agent. Each message from a platform creates or resumes an agent session; replies are sent back through the same platform.
 
 ---
 
@@ -13,10 +13,10 @@ The EdgeCrab Gateway runs as a background process that bridges messaging platfor
 
 ```bash
 # Start gateway with Telegram
-TELEGRAM_BOT_TOKEN=xxxx edgecrab gateway start
+TELEGRAM_BOT_TOKEN=xxxx lingshu gateway start
 
 # Or with the gateway config section
-edgecrab gateway start --foreground
+lingshu gateway start --foreground
 ```
 
 The gateway listens on `http://127.0.0.1:8080` by default. Platform adapters connect as clients.
@@ -61,7 +61,7 @@ Each platform maintains independent sessions. A Telegram conversation and a Disc
 ## Gateway Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 gateway:
   host: "127.0.0.1"       # bind address (use 0.0.0.0 to accept external connections)
   port: 8080
@@ -99,7 +99,7 @@ For maximum security, run the gateway on `127.0.0.1` behind a reverse proxy with
 
 ## Home Channel (Proactive Messaging)
 
-When `home_channel` is set, EdgeCrab can send proactive messages — e.g., from cron jobs or completed background tasks:
+When `home_channel` is set, Lingshu can send proactive messages — e.g., from cron jobs or completed background tasks:
 
 ```yaml
 gateway:
@@ -124,10 +124,10 @@ Then from the TUI or the agent:
 From the CLI:
 
 ```bash
-edgecrab gateway status          # gateway status + connected platforms
-edgecrab gateway start           # start the gateway daemon
-edgecrab gateway stop            # stop the gateway daemon
-edgecrab gateway logs            # follow gateway logs
+lingshu gateway status          # gateway status + connected platforms
+lingshu gateway start           # start the gateway daemon
+lingshu gateway stop            # stop the gateway daemon
+lingshu gateway logs            # follow gateway logs
 ```
 
 ---
@@ -153,7 +153,7 @@ The agent sends a confirmation message to the platform; you reply `/approve` or 
 ```
 [Telegram Bot]  -+
 [Discord Bot]   -+
-[Slack App]     -+-> [EdgeCrab Gateway] --> [Agent Loop] --> [LLM + Tools]
+[Slack App]     -+-> [Lingshu Gateway] --> [Agent Loop] --> [LLM + Tools]
 [WhatsApp]      -+             |
 [Signal]        -+        [SQLite DB]   <- sessions stored per platform/chat
 [Matrix]        -+
@@ -169,7 +169,7 @@ Each platform adapter is stateless — session context is always in SQLite.
 
 **Set `allowed_users` immediately.** Without it, anyone who finds your bot can interact with your agent. Whether that's acceptable depends on your use case but for personal use, always restrict.
 
-**Use the home channel for cron results.** When EdgeCrab runs a scheduled task, the result appears in your Telegram/Discord channel automatically. This turns EdgeCrab into a personal monitoring bot.
+**Use the home channel for cron results.** When Lingshu runs a scheduled task, the result appears in your Telegram/Discord channel automatically. This turns Lingshu into a personal monitoring bot.
 
 **Run the gateway in Docker for 24/7 availability.** A local terminal session will disconnect. Use the Docker setup from [Self-Hosting](/guides/self-hosting/) for a persistent gateway.
 
@@ -179,20 +179,20 @@ Each platform adapter is stateless — session context is always in SQLite.
 
 **Q: The gateway starts but no messages arrive.**
 
-Check the platform-specific setup (the bot token is set, the bot is added to the chat, intents are enabled). Run `edgecrab gateway status` to see which platforms are connected. For Telegram, ensure you're messaging the correct bot username.
+Check the platform-specific setup (the bot token is set, the bot is added to the chat, intents are enabled). Run `lingshu gateway status` to see which platforms are connected. For Telegram, ensure you're messaging the correct bot username.
 
 **Q: I want to run multiple gateways with different models.**
 
 Use profiles. Create a `work` profile with `model: openai/gpt-5` and run:
 ```bash
-edgecrab -p work gateway start &  # uses your work profile model on Slack
-edgecrab -p fast gateway start &  # uses copilot/gpt-4.1-mini on Telegram
+lingshu -p work gateway start &  # uses your work profile model on Slack
+lingshu -p fast gateway start &  # uses copilot/gpt-4.1-mini on Telegram
 ```
 Note: multiple gateway processes on the same port will conflict — use different ports via `gateway.port`.
 
 **Q: How do I handle long agent responses in Telegram/Discord?**
 
-All platforms have message length limits. EdgeCrab auto-chunks responses at each platform's limit:
+All platforms have message length limits. Lingshu auto-chunks responses at each platform's limit:
 
 | Platform | Char Limit | Behavior |
 |----------|-----------|----------|
@@ -224,7 +224,7 @@ Use the OpenAI-compatible HTTP API directly:
 ```bash
 curl http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -d '{"model": "edgecrab", "messages": [{"role": "user", "content": "hello"}]}'
+  -d '{"model": "lingshu", "messages": [{"role": "user", "content": "hello"}]}'
 ```
 
 ---

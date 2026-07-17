@@ -3,9 +3,9 @@ requires = ["maturin>=1.0,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "edgecrab"
+name = "lingshu"
 version = "0.10.0"
-description = "EdgeCrab AI Agent SDK — build autonomous agents with Python"
+description = "Lingshu AI Agent SDK — build autonomous agents with Python"
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.10"
@@ -21,16 +21,16 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
-keywords = ["ai", "agent", "llm", "edgecrab", "autonomous"]
+keywords = ["ai", "agent", "llm", "lingshu", "autonomous"]
 
 [project.urls]
-Homepage = "https://github.com/raphaelmansuy/edgecrab"
-Repository = "https://github.com/raphaelmansuy/edgecrab"
-Documentation = "https://github.com/raphaelmansuy/edgecrab/tree/main/sdks/python"
+Homepage = "https://github.com/970205011/lingshu"
+Repository = "https://github.com/970205011/lingshu"
+Documentation = "https://github.com/970205011/lingshu/tree/main/sdks/python"
 
 [tool.maturin]
 python-source = "python"
-module-name = "edgecrab._native"
+module-name = "lingshu._native"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

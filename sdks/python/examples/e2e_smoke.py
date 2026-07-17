@@ -1,5 +1,5 @@
 """
-EdgeCrab Python SDK — E2E Smoke Test
+Lingshu Python SDK — E2E Smoke Test
 
 Exercises the core Python SDK API against local Ollama.
 Run with:
@@ -63,15 +63,15 @@ def expect_contains(text: str | None, expected: str) -> None:
 
 
 async def main() -> None:
-    print("EdgeCrab Python SDK — E2E Smoke Test")
+    print("Lingshu Python SDK — E2E Smoke Test")
     print(f"Model: {MODEL}")
     print("═══════════════════════════════════════")
 
     try:
-        from edgecrab import AsyncAgent, Session
-        from edgecrab._native import ModelCatalog
+        from lingshu import AsyncAgent, Session
+        from lingshu._native import ModelCatalog
     except ImportError as e:
-        print(f"FATAL: cannot import edgecrab: {e}")
+        print(f"FATAL: cannot import lingshu: {e}")
         sys.exit(1)
 
     section("1. ModelCatalog")

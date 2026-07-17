@@ -44,7 +44,7 @@ jobs:
           TAG="${INPUT_TAG_NAME:-$GITHUB_REF_NAME}"
           VERSION="${TAG#v}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Publishing edgecrab==$VERSION"
+          echo "Publishing lingshu==$VERSION"
 
       - name: Sync release version
         run: |
@@ -93,7 +93,7 @@ jobs:
           print-hash: true
           # PYPI_API_TOKEN is used when the project is new (OIDC trusted publisher
           # must be registered for existing projects, but works without for token).
-          # Once edgecrab is registered as a trusted publisher on pypi.org, this
+          # Once lingshu is registered as a trusted publisher on pypi.org, this
           # password: line can be removed.
           password: ${{ secrets.PYPI_API_TOKEN }}
 
@@ -102,4 +102,4 @@ jobs:
           VERIFY_ATTEMPTS: 24
           VERIFY_SLEEP_SECS: 15
         run: |
-          ./scripts/release-verify.sh pypi edgecrab "${{ needs.build.outputs.version }}"
+          ./scripts/release-verify.sh pypi lingshu "${{ needs.build.outputs.version }}"

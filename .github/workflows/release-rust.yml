@@ -57,7 +57,7 @@ jobs:
               sleep $RETRY_WAIT
               continue
             fi
-            if echo "$OUTPUT" | grep -Eqi "failed to select a version|candidate versions found which didn't match|no matching package named|failed to get .*edgecrab-|perhaps a crate was updated and forgotten to be re-vendored"; then
+            if echo "$OUTPUT" | grep -Eqi "failed to select a version|candidate versions found which didn't match|no matching package named|failed to get .*lingshu-|perhaps a crate was updated and forgotten to be re-vendored"; then
               echo "Dependency propagation is not complete yet. Waiting ${DEPENDENCY_WAIT}s before retry $((attempt+1))/$MAX_RETRIES ..."
               sleep $DEPENDENCY_WAIT
               continue
@@ -117,7 +117,7 @@ jobs:
           TAG_VERSION="${INPUT_TAG:-$GITHUB_REF_NAME}"
           TAG_VERSION="${TAG_VERSION#v}"
           CARGO_VERSION=$(cargo metadata --no-deps --format-version 1 \
-            | jq -r '.packages[] | select(.name=="edgecrab-core") | .version')
+            | jq -r '.packages[] | select(.name=="lingshu-core") | .version')
           if [[ "$TAG_VERSION" != "$CARGO_VERSION" ]]; then
             echo "ERROR: tag $TAG_VERSION ≠ Cargo.toml $CARGO_VERSION"
             exit 1
@@ -133,106 +133,106 @@ jobs:
           git-cliff --tag "$TAG" --latest -o RELEASE_NOTES.md
 
       # Keep this in topological dependency order for crates.io publication.
-      - name: Publish edgecrab-types
+      - name: Publish lingshu-types
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-types
+        run: publish_crate lingshu-types
 
       - name: Wait for crates.io index (types)
-        run: wait_for_crate_version edgecrab-types "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-types "$CRATE_VERSION"
 
-      - name: Publish edgecrab-security
+      - name: Publish lingshu-security
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-security
+        run: publish_crate lingshu-security
 
       - name: Wait for crates.io index (security)
-        run: wait_for_crate_version edgecrab-security "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-security "$CRATE_VERSION"
 
-      - name: Publish edgecrab-state
+      - name: Publish lingshu-state
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-state
+        run: publish_crate lingshu-state
 
       - name: Wait for crates.io index (state)
-        run: wait_for_crate_version edgecrab-state "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-state "$CRATE_VERSION"
 
-      - name: Publish edgecrab-cron
+      - name: Publish lingshu-cron
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-cron --no-verify
+        run: publish_crate lingshu-cron --no-verify
 
       - name: Wait for crates.io index (cron)
-        run: wait_for_crate_version edgecrab-cron "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-cron "$CRATE_VERSION"
 
-      - name: Publish edgecrab-tools
+      - name: Publish lingshu-tools
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-tools --no-verify
+        run: publish_crate lingshu-tools --no-verify
 
       - name: Wait for crates.io index (tools)
-        run: wait_for_crate_version edgecrab-tools "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-tools "$CRATE_VERSION"
 
-      - name: Publish edgecrab-plugins
+      - name: Publish lingshu-plugins
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-plugins --no-verify
+        run: publish_crate lingshu-plugins --no-verify
 
       - name: Wait for crates.io index (plugins)
-        run: wait_for_crate_version edgecrab-plugins "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-plugins "$CRATE_VERSION"
 
-      - name: Publish edgecrab-lsp
+      - name: Publish lingshu-lsp
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-lsp --no-verify
+        run: publish_crate lingshu-lsp --no-verify
 
       - name: Wait for crates.io index (lsp)
-        run: wait_for_crate_version edgecrab-lsp "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-lsp "$CRATE_VERSION"
 
-      - name: Publish edgecrab-core
+      - name: Publish lingshu-core
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-core --no-verify
+        run: publish_crate lingshu-core --no-verify
 
       - name: Wait for crates.io index (core)
-        run: wait_for_crate_version edgecrab-core "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-core "$CRATE_VERSION"
 
-      - name: Publish edgecrab-command-catalog
+      - name: Publish lingshu-command-catalog
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-command-catalog --no-verify
+        run: publish_crate lingshu-command-catalog --no-verify
 
       - name: Wait for crates.io index (command-catalog)
-        run: wait_for_crate_version edgecrab-command-catalog "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-command-catalog "$CRATE_VERSION"
 
-      - name: Publish edgecrab-gateway
+      - name: Publish lingshu-gateway
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-gateway --no-verify
+        run: publish_crate lingshu-gateway --no-verify
 
       - name: Wait for crates.io index (gateway)
-        run: wait_for_crate_version edgecrab-gateway "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-gateway "$CRATE_VERSION"
 
-      - name: Publish edgecrab-acp
+      - name: Publish lingshu-acp
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-acp --no-verify
+        run: publish_crate lingshu-acp --no-verify
 
       - name: Wait for crates.io index (acp)
-        run: wait_for_crate_version edgecrab-acp "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-acp "$CRATE_VERSION"
 
-      - name: Publish edgecrab-migrate
+      - name: Publish lingshu-migrate
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-migrate --no-verify
+        run: publish_crate lingshu-migrate --no-verify
 
       - name: Wait for crates.io index (migrate)
-        run: wait_for_crate_version edgecrab-migrate "$CRATE_VERSION"
+        run: wait_for_crate_version lingshu-migrate "$CRATE_VERSION"
 
-      - name: Publish edgecrab-cli
+      - name: Publish lingshu-cli
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: publish_crate edgecrab-cli --no-verify
+        run: publish_crate lingshu-cli --no-verify
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

@@ -2,7 +2,7 @@
 name: hermes-agent-setup
 description: Help users configure Hermes Agent — CLI usage, setup wizard, model/provider selection, tools, skills, voice/STT/TTS, gateway, and troubleshooting. Use when someone asks to enable features, configure settings, or needs help with Hermes itself.
 version: 1.1.0
-author: EdgeCrab
+author: Lingshu
 tags: [setup, configuration, tools, stt, tts, voice, hermes, cli, skills]
 ---
 
@@ -12,11 +12,11 @@ Use this skill when a user asks about configuring Hermes, enabling features, set
 
 ## Key Paths
 
-- Config: `~/.edgecrab/config.yaml`
-- API keys: `~/.edgecrab/.env`
-- Skills: `~/.edgecrab/skills/`
-- Hermes install: `~/.edgecrab/hermes-agent/`
-- Venv: `~/.edgecrab/hermes-agent/venv/`
+- Config: `~/.lingshu/config.yaml`
+- API keys: `~/.lingshu/.env`
+- Skills: `~/.lingshu/skills/`
+- Hermes install: `~/.lingshu/hermes-agent/`
+- Venv: `~/.lingshu/hermes-agent/venv/`
 
 ## CLI Overview
 
@@ -53,10 +53,10 @@ hermes doctor                   Check configuration and dependencies
 
 ```
 hermes tools                    Interactive tool enable/disable per platform
-edgecrab skills list              List installed skills
-edgecrab skills search QUERY      Search the skills hub
-edgecrab skills install NAME      Install a skill from the hub
-edgecrab skills config            Enable/disable skills per platform
+lingshu skills list              List installed skills
+lingshu skills search QUERY      Search the skills hub
+lingshu skills install NAME      Install a skill from the hub
+lingshu skills config            Enable/disable skills per platform
 ```
 
 ### Gateway (messaging platforms):
@@ -97,7 +97,7 @@ The interactive setup wizard walks through:
 
 Run it from terminal:
 ```bash
-cd ~/.edgecrab/hermes-agent
+cd ~/.lingshu/hermes-agent
 source venv/bin/activate
 python -m hermes_cli.main setup
 ```
@@ -111,15 +111,15 @@ Skills are reusable instruction sets that extend what Hermes can do.
 ### Managing skills:
 
 ```bash
-edgecrab skills list              # Show installed skills
-edgecrab skills search "docker"   # Search the hub
-edgecrab skills install NAME      # Install from hub
-edgecrab skills config            # Enable/disable per platform
+lingshu skills list              # Show installed skills
+lingshu skills search "docker"   # Search the hub
+lingshu skills install NAME      # Install from hub
+lingshu skills config            # Enable/disable per platform
 ```
 
 ### Per-platform skill control:
 
-`edgecrab skills config` opens an interactive UI where you can enable or disable specific skills for each platform (cli, telegram, discord, etc.). Disabled skills won't appear in the agent's available skills list for that platform.
+`lingshu skills config` opens an interactive UI where you can enable or disable specific skills for each platform (cli, telegram, discord, etc.). Disabled skills won't appear in the agent's available skills list for that platform.
 
 ### Loading skills in a session:
 
@@ -139,7 +139,7 @@ Voice messages from Telegram/Discord/WhatsApp/Slack/Signal are auto-transcribed 
 ### Setup local STT (recommended):
 
 ```bash
-cd ~/.edgecrab/hermes-agent
+cd ~/.lingshu/hermes-agent
 source venv/bin/activate
 pip install faster-whisper
 ```
@@ -188,7 +188,7 @@ Hermes can reply with voice when users send voice messages.
 ### Interactive tool config:
 
 ```bash
-cd ~/.edgecrab/hermes-agent
+cd ~/.lingshu/hermes-agent
 source venv/bin/activate
 python -m hermes_cli.main tools
 ```
@@ -217,7 +217,7 @@ Use `/reset` in the chat to start a fresh session with the new toolset. Tool cha
 Some tools need extra packages:
 
 ```bash
-cd ~/.edgecrab/hermes-agent && source venv/bin/activate
+cd ~/.lingshu/hermes-agent && source venv/bin/activate
 
 pip install faster-whisper    # Local STT (voice transcription)
 pip install browserbase       # Browser automation
@@ -226,7 +226,7 @@ pip install mcp               # MCP server connections
 
 ## Config File Reference
 
-The main config file is `~/.edgecrab/config.yaml`. Key sections:
+The main config file is `~/.lingshu/config.yaml`. Key sections:
 
 ```yaml
 # Model and provider
@@ -295,6 +295,6 @@ Edit with `hermes config edit` or `hermes config set KEY VALUE`.
 - CLI: start a new session
 
 ### Skills not showing up
-1. Check `edgecrab skills list` shows the skill
-2. Check `edgecrab skills config` has it enabled for your platform
+1. Check `lingshu skills list` shows the skill
+2. Check `lingshu skills config` has it enabled for your platform
 3. Load explicitly with `/skill name` or `hermes -s name`

@@ -9,7 +9,7 @@
 // enforce safety via the validator wrapper pattern shown here.
 // See: site/src/content/docs/tutorials/05-custom-tool-safe-sql.md
 
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const ALLOWED = new Set(['orders', 'customers', 'products']);
 

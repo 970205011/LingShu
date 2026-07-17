@@ -1,6 +1,6 @@
 ---
 title: Watch Patterns
-description: Monitor terminal output for specific patterns during background process execution. Grounded in crates/edgecrab-tools/src/tools/terminal.rs.
+description: Monitor terminal output for specific patterns during background process execution. Grounded in crates/lingshu-tools/src/tools/terminal.rs.
 sidebar:
   order: 12
 ---

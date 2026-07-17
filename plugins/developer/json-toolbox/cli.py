@@ -41,6 +41,6 @@ def setup_json_toolbox_cli(parser):
 def handle_json_toolbox(args):
     handler = getattr(args, "func", None)
     if handler is None:
-        print("usage: edgecrab json-toolbox <pretty|validate> <path|- >")
+        print("usage: lingshu json-toolbox <pretty|validate> <path|- >")
         return 1
     return handler(args)

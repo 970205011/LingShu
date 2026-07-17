@@ -1,6 +1,6 @@
 {
-  "name": "EdgeCrab — Your SuperAgent, Built in Rust",
-  "short_name": "EdgeCrab",
+  "name": "Lingshu — Your SuperAgent, Built in Rust",
+  "short_name": "Lingshu",
   "description": "Rust-native autonomous coding agent and personal assistant. Native Rust binary, ReAct tool loop, multi-provider LLM support, messaging gateways, and built-in security.",
   "start_url": "/",
   "display": "standalone",

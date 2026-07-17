@@ -1,0 +1,617 @@
+//! Dynamic provider model discovery.
+//!
+//! WHY this module lives in `lingshu-core`:
+//! - discovery policy is domain logic, not TUI logic
+//! - the CLI, setup flows, and future gateway/admin surfaces should share it
+//! - the embedded catalog remains the fallback source of truth
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use anyhow::Context;
+use async_trait::async_trait;
+use lingshu_llm::ModelDiscovery;
+use futures::future::join_all;
+use serde::{Deserialize, Serialize};
+
+use lingshu_llm::ModelCatalog;
+use lingshu_types::lingshu_home;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiscoverySource {
+    Live,
+    Cache,
+    Static,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiscoveryAvailability {
+    Supported,
+    FeatureGated(&'static str),
+    Unsupported,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProviderModels {
+    pub provider: String,
+    pub models: Vec<String>,
+    pub source: DiscoverySource,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct ProviderCacheEntry {
+    updated_at: i64,
+    #[serde(default)]
+    models: Vec<String>,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct DiscoveryCache {
+    #[serde(default)]
+    providers: BTreeMap<String, ProviderCacheEntry>,
+}
+
+#[async_trait]
+trait ModelDiscoveryAdapter: Sync {
+    fn canonical_name(&self) -> &'static str;
+    fn aliases(&self) -> &'static [&'static str] {
+        &[]
+    }
+    fn cache_ttl(&self) -> Duration;
+    async fn fetch_models(&self) -> anyhow::Result<Vec<String>>;
+}
+
+struct OpenAICompatibleDiscovery {
+    canonical: &'static str,
+    aliases: &'static [&'static str],
+    base_url_envs: &'static [&'static str],
+    api_key_envs: &'static [&'static str],
+    default_base_url: &'static str,
+}
+
+static OPENAI_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
+    canonical: "openai",
+    aliases: &[],
+    base_url_envs: &["OPENAI_BASE_URL"],
+    api_key_envs: &["OPENAI_API_KEY"],
+    default_base_url: "https://api.openai.com",
+};
+static XAI_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
+    canonical: "xai",
+    aliases: &["grok"],
+    base_url_envs: &["XAI_BASE_URL"],
+    api_key_envs: &["XAI_API_KEY"],
+    default_base_url: "https://api.x.ai",
+};
+static MISTRAL_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
+    canonical: "mistral",
+    aliases: &["mistral-ai", "mistralai"],
+    base_url_envs: &["MISTRAL_BASE_URL"],
+    api_key_envs: &["MISTRAL_API_KEY"],
+    default_base_url: "https://api.mistral.ai",
+};
+static GROQ_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
+    canonical: "groq",
+    aliases: &[],
+    base_url_envs: &["GROQ_BASE_URL"],
+    api_key_envs: &["GROQ_API_KEY"],
+    default_base_url: "https://api.groq.com/openai",
+};
+static DEEPSEEK_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
+    canonical: "deepseek",
+    aliases: &[],
+    base_url_envs: &["DEEPSEEK_BASE_URL"],
+    api_key_envs: &["DEEPSEEK_API_KEY"],
+    default_base_url: "https://api.deepseek.com",
+};
+static NVIDIA_DISCOVERY: OpenAICompatibleDiscovery = OpenAICompatibleDiscovery {
+    canonical: "nvidia",
+    aliases: &["nvidia-nim", "nim"],
+    base_url_envs: &["NVIDIA_BASE_URL"],
+    api_key_envs: &["NVIDIA_API_KEY"],
+    default_base_url: "https://integrate.api.nvidia.com/v1",
+};
+
+struct OpenRouterDiscovery;
+struct OllamaDiscovery;
+struct LMStudioDiscovery;
+
+static OPENROUTER_DISCOVERY: OpenRouterDiscovery = OpenRouterDiscovery;
+static OLLAMA_DISCOVERY: OllamaDiscovery = OllamaDiscovery;
+static LMSTUDIO_DISCOVERY: LMStudioDiscovery = LMStudioDiscovery;
+
+const LOCAL_CACHE_TTL_SECS: u64 = 60;
+const REMOTE_CACHE_TTL_SECS: u64 = 1800;
+
+fn adapters() -> Vec<&'static dyn ModelDiscoveryAdapter> {
+    vec![
+        &OPENROUTER_DISCOVERY,
+        &OPENAI_DISCOVERY,
+        &OLLAMA_DISCOVERY,
+        &LMSTUDIO_DISCOVERY,
+        &XAI_DISCOVERY,
+        &MISTRAL_DISCOVERY,
+        &GROQ_DISCOVERY,
+        &DEEPSEEK_DISCOVERY,
+        &NVIDIA_DISCOVERY,
+    ]
+}
+
+pub fn normalize_discovery_provider(provider: &str) -> String {
+    let canonical = ModelCatalog::catalog_provider_id(provider);
+
+    for adapter in adapters() {
+        if adapter.canonical_name() == canonical || adapter.aliases().contains(&canonical.as_str()) {
+            return adapter.canonical_name().to_string();
+        }
+    }
+
+    canonical
+}
+
+pub fn live_discovery_providers() -> Vec<String> {
+    adapters()
+        .into_iter()
+        .map(|adapter| adapter.canonical_name().to_string())
+        .collect()
+}
+
+pub fn discovery_provider_statuses() -> Vec<(String, DiscoveryAvailability)> {
+    adapters()
+        .into_iter()
+        .map(|adapter| {
+            (
+                adapter.canonical_name().to_string(),
+                DiscoveryAvailability::Supported,
+            )
+        })
+        .collect()
+}
+
+pub fn live_discovery_availability(provider: &str) -> DiscoveryAvailability {
+    let canonical = normalize_discovery_provider(provider);
+    if adapters()
+        .into_iter()
+        .any(|adapter| adapter.canonical_name() == canonical)
+    {
+        return DiscoveryAvailability::Supported;
+    }
+
+    DiscoveryAvailability::Unsupported
+}
+
+pub async fn discover_provider_models(provider: &str) -> ProviderModels {
+    let provider = normalize_discovery_provider(provider);
+    if provider.is_empty() {
+        return ProviderModels {
+            provider,
+            models: Vec::new(),
+            source: DiscoverySource::Static,
+        };
+    }
+
+    if let Some(adapter) = adapters()
+        .into_iter()
+        .find(|adapter| adapter.canonical_name() == provider)
+    {
+        match adapter.fetch_models().await {
+            Ok(mut live) => {
+                dedupe_sort(&mut live);
+                let _ = write_provider_cache(&provider, &live);
+                return ProviderModels {
+                    provider,
+                    models: live,
+                    source: DiscoverySource::Live,
+                };
+            }
+            Err(error) => {
+                tracing::debug!(
+                    provider,
+                    error = %error,
+                    "dynamic model discovery failed, checking cache"
+                );
+            }
+        }
+
+        if let Some(mut cached) = read_provider_cache(&provider, adapter.cache_ttl()) {
+            dedupe_sort(&mut cached);
+            return ProviderModels {
+                provider,
+                models: cached,
+                source: DiscoverySource::Cache,
+            };
+        }
+    }
+
+    let mut fallback: Vec<String> = ModelCatalog::models_for_provider(&provider)
+        .into_iter()
+        .map(|(_, model)| model)
+        .collect();
+    dedupe_sort(&mut fallback);
+
+    ProviderModels {
+        provider,
+        models: fallback,
+        source: DiscoverySource::Static,
+    }
+}
+
+pub async fn discover_multiple(providers: &[String]) -> Vec<ProviderModels> {
+    let mut unique = Vec::new();
+    for provider in providers {
+        let canonical = normalize_discovery_provider(provider);
+        if !canonical.is_empty() && !unique.iter().any(|seen: &String| seen == &canonical) {
+            unique.push(canonical);
+        }
+    }
+
+    join_all(
+        unique
+            .into_iter()
+            .map(|provider| async move { discover_provider_models(&provider).await }),
+    )
+    .await
+}
+
+pub fn merge_grouped_catalog_with_dynamic(
+    grouped: &[(String, Vec<String>)],
+    dynamic: &[ProviderModels],
+) -> Vec<(String, Vec<String>)> {
+    let mut map: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+
+    for (provider, models) in grouped {
+        let set = map.entry(provider.clone()).or_default();
+        for model in models {
+            set.insert(model.clone());
+        }
+    }
+
+    for entry in dynamic {
+        let set = map.entry(entry.provider.clone()).or_default();
+        for model in &entry.models {
+            set.insert(model.clone());
+        }
+    }
+
+    map.into_iter()
+        .map(|(provider, models)| (provider, models.into_iter().collect()))
+        .collect()
+}
+
+fn dedupe_sort(models: &mut Vec<String>) {
+    models.sort();
+    models.dedup();
+}
+
+fn first_non_empty_env(names: &[&str]) -> Option<String> {
+    names.iter().find_map(|name| {
+        std::env::var(name)
+            .ok()
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty())
+    })
+}
+
+fn cache_path() -> PathBuf {
+    lingshu_home().join("model_discovery_cache.json")
+}
+
+fn unix_now() -> i64 {
+    match SystemTime::now().duration_since(UNIX_EPOCH) {
+        Ok(duration) => duration.as_secs() as i64,
+        Err(_) => 0,
+    }
+}
+
+fn read_provider_cache(provider: &str, ttl: Duration) -> Option<Vec<String>> {
+    let cache_content = std::fs::read_to_string(cache_path()).ok()?;
+    let cache: DiscoveryCache = serde_json::from_str(&cache_content).ok()?;
+    let entry = cache.providers.get(provider)?;
+
+    let max_age = ttl.as_secs().min(i64::MAX as u64) as i64;
+    if unix_now().saturating_sub(entry.updated_at) > max_age {
+        return None;
+    }
+
+    Some(entry.models.clone())
+}
+
+fn write_provider_cache(provider: &str, models: &[String]) -> anyhow::Result<()> {
+    let path = cache_path();
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+
+    let mut cache = if path.exists() {
+        std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|content| serde_json::from_str::<DiscoveryCache>(&content).ok())
+            .unwrap_or_default()
+    } else {
+        DiscoveryCache::default()
+    };
+
+    cache.providers.insert(
+        provider.to_string(),
+        ProviderCacheEntry {
+            updated_at: unix_now(),
+            models: models.to_vec(),
+        },
+    );
+
+    let serialized = serde_json::to_string_pretty(&cache)?;
+    std::fs::write(path, serialized)?;
+    Ok(())
+}
+
+fn parse_openai_models_payload(payload: &str) -> anyhow::Result<Vec<String>> {
+    #[derive(Deserialize)]
+    struct OpenAIModel {
+        id: String,
+    }
+
+    #[derive(Deserialize)]
+    struct OpenAIModelsResponse {
+        data: Vec<OpenAIModel>,
+    }
+
+    let response: OpenAIModelsResponse = serde_json::from_str(payload)
+        .context("failed to parse openai-compatible models payload")?;
+    Ok(response.data.into_iter().map(|model| model.id).collect())
+}
+
+async fn fetch_openai_compatible_models(
+    base_url: &str,
+    api_key: Option<&str>,
+) -> anyhow::Result<Vec<String>> {
+    let mut base = base_url.trim_end_matches('/').to_string();
+    if !base.ends_with("/v1") {
+        base = format!("{base}/v1");
+    }
+
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(4))
+        .build()?;
+    let mut request = client.get(format!("{base}/models"));
+    if let Some(api_key) = api_key
+        && !api_key.trim().is_empty()
+    {
+        request = request.bearer_auth(api_key);
+    }
+
+    let payload = request.send().await?.error_for_status()?.text().await?;
+    parse_openai_models_payload(&payload)
+}
+
+#[async_trait]
+impl ModelDiscoveryAdapter for OpenAICompatibleDiscovery {
+    fn canonical_name(&self) -> &'static str {
+        self.canonical
+    }
+
+    fn aliases(&self) -> &'static [&'static str] {
+        self.aliases
+    }
+
+    fn cache_ttl(&self) -> Duration {
+        Duration::from_secs(REMOTE_CACHE_TTL_SECS)
+    }
+
+    async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
+        let api_key = first_non_empty_env(self.api_key_envs);
+        if !self.api_key_envs.is_empty() && api_key.is_none() {
+            anyhow::bail!(
+                "{} discovery skipped: missing {}",
+                self.canonical,
+                self.api_key_envs.join(" or ")
+            );
+        }
+
+        let base_url = first_non_empty_env(self.base_url_envs)
+            .unwrap_or_else(|| self.default_base_url.to_string());
+        fetch_openai_compatible_models(&base_url, api_key.as_deref()).await
+    }
+}
+
+#[async_trait]
+impl ModelDiscoveryAdapter for OpenRouterDiscovery {
+    fn canonical_name(&self) -> &'static str {
+        "openrouter"
+    }
+
+    fn aliases(&self) -> &'static [&'static str] {
+        &["open-router"]
+    }
+
+    fn cache_ttl(&self) -> Duration {
+        Duration::from_secs(REMOTE_CACHE_TTL_SECS)
+    }
+
+    async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
+        let base_url = std::env::var("OPENROUTER_BASE_URL")
+            .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
+        let api_key = std::env::var("OPENROUTER_API_KEY").ok();
+        let discovery = ModelDiscovery::new(base_url, api_key);
+        Ok(discovery.list_models().await?.into_iter().map(|m| m.id).collect())
+    }
+}
+
+#[async_trait]
+impl ModelDiscoveryAdapter for OllamaDiscovery {
+    fn canonical_name(&self) -> &'static str {
+        "ollama"
+    }
+
+    fn aliases(&self) -> &'static [&'static str] {
+        &["ollama-host"]
+    }
+
+    fn cache_ttl(&self) -> Duration {
+        Duration::from_secs(LOCAL_CACHE_TTL_SECS)
+    }
+
+    async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
+        let base_url = std::env::var("OLLAMA_BASE_URL")
+            .unwrap_or_else(|_| "http://127.0.0.1:11434/v1".to_string());
+        let discovery = ModelDiscovery::new(base_url, None);
+        Ok(discovery.list_models().await?.into_iter().map(|m| m.id).collect())
+    }
+}
+
+#[async_trait]
+impl ModelDiscoveryAdapter for LMStudioDiscovery {
+    fn canonical_name(&self) -> &'static str {
+        "lmstudio"
+    }
+
+    fn aliases(&self) -> &'static [&'static str] {
+        &["lm-studio", "lm_studio"]
+    }
+
+    fn cache_ttl(&self) -> Duration {
+        Duration::from_secs(LOCAL_CACHE_TTL_SECS)
+    }
+
+    async fn fetch_models(&self) -> anyhow::Result<Vec<String>> {
+        let base_url = std::env::var("LMSTUDIO_BASE_URL")
+            .or_else(|_| std::env::var("LMSTUDIO_HOST"))
+            .unwrap_or_else(|_| "http://127.0.0.1:1234/v1".to_string());
+        let discovery = ModelDiscovery::new(base_url, None);
+        Ok(discovery.list_models().await?.into_iter().map(|m| m.id).collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{Mutex, OnceLock};
+    use tempfile::TempDir;
+
+    fn env_lock() -> &'static Mutex<()> {
+        static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+        LOCK.get_or_init(|| Mutex::new(()))
+    }
+
+    fn with_lingshu_home<T>(test: impl FnOnce() -> T) -> T {
+        let _guard = env_lock().lock().expect("env lock");
+        let tempdir = TempDir::new().expect("temp dir");
+        let original = std::env::var("LINGSHU_HOME").ok();
+        unsafe { std::env::set_var("LINGSHU_HOME", tempdir.path()) };
+        let result = test();
+        match original {
+            Some(value) => unsafe { std::env::set_var("LINGSHU_HOME", value) },
+            None => unsafe { std::env::remove_var("LINGSHU_HOME") },
+        }
+        result
+    }
+
+    #[test]
+    fn normalize_provider_aliases() {
+        assert_eq!(normalize_discovery_provider("grok"), "xai");
+        assert_eq!(normalize_discovery_provider("lm-studio"), "lmstudio");
+        assert_eq!(normalize_discovery_provider("nvidia-nim"), "nvidia");
+    }
+
+    #[test]
+    fn live_discovery_provider_list_is_stable() {
+        let providers = live_discovery_providers();
+        assert!(providers.contains(&"openrouter".to_string()));
+        assert!(providers.contains(&"openai".to_string()));
+        assert!(providers.contains(&"ollama".to_string()));
+        assert!(providers.contains(&"lmstudio".to_string()));
+        assert!(providers.contains(&"xai".to_string()));
+        assert!(providers.contains(&"mistral".to_string()));
+        assert!(providers.contains(&"groq".to_string()));
+        assert!(providers.contains(&"deepseek".to_string()));
+        assert!(providers.contains(&"nvidia".to_string()));
+    }
+
+    #[test]
+    fn merge_grouped_catalog_keeps_unique_models() {
+        let merged = merge_grouped_catalog_with_dynamic(
+            &[("ollama".to_string(), vec!["llama3".to_string()])],
+            &[ProviderModels {
+                provider: "ollama".to_string(),
+                models: vec!["llama3".to_string(), "qwen3".to_string()],
+                source: DiscoverySource::Live,
+            }],
+        );
+        assert_eq!(
+            merged,
+            vec![(
+                "ollama".to_string(),
+                vec!["llama3".to_string(), "qwen3".to_string()]
+            )]
+        );
+    }
+
+    #[test]
+    fn cache_round_trip_is_per_provider() {
+        with_lingshu_home(|| {
+            write_provider_cache("ollama", &["qwen3".to_string()]).expect("write cache");
+            write_provider_cache("openrouter", &["anthropic/claude-4".to_string()])
+                .expect("write cache");
+
+            assert_eq!(
+                read_provider_cache("ollama", Duration::from_secs(60)),
+                Some(vec!["qwen3".to_string()])
+            );
+            assert_eq!(
+                read_provider_cache("openrouter", Duration::from_secs(60)),
+                Some(vec!["anthropic/claude-4".to_string()])
+            );
+        });
+    }
+
+    #[test]
+    fn expired_cache_is_ignored() {
+        with_lingshu_home(|| {
+            let cache = DiscoveryCache {
+                providers: BTreeMap::from([(
+                    "ollama".to_string(),
+                    ProviderCacheEntry {
+                        updated_at: unix_now() - 120,
+                        models: vec!["qwen3".to_string()],
+                    },
+                )]),
+            };
+            let path = cache_path();
+            std::fs::create_dir_all(path.parent().expect("cache parent")).expect("mkdirs");
+            std::fs::write(
+                path,
+                serde_json::to_string_pretty(&cache).expect("serialize cache"),
+            )
+            .expect("write cache");
+
+            assert_eq!(read_provider_cache("ollama", Duration::from_secs(10)), None);
+        });
+    }
+
+    #[test]
+    fn corrupt_cache_is_ignored() {
+        with_lingshu_home(|| {
+            let path = cache_path();
+            std::fs::create_dir_all(path.parent().expect("cache parent")).expect("mkdirs");
+            std::fs::write(path, "{not-json").expect("write corrupt cache");
+            assert_eq!(read_provider_cache("ollama", Duration::from_secs(60)), None);
+        });
+    }
+
+    #[test]
+    fn parses_openai_compatible_models() {
+        let payload = r#"{"data":[{"id":"gpt-4.1"},{"id":"gpt-4.1-mini"}]}"#;
+        assert_eq!(
+            parse_openai_models_payload(payload).expect("parse payload"),
+            vec!["gpt-4.1".to_string(), "gpt-4.1-mini".to_string()]
+        );
+    }
+
+    #[test]
+    fn unknown_provider_is_unsupported() {
+        assert_eq!(
+            live_discovery_availability("does-not-exist"),
+            DiscoveryAvailability::Unsupported
+        );
+    }
+}

@@ -1,39 +1,39 @@
 ---
 title: FAQ & Troubleshooting
-description: Common EdgeCrab install, version, startup, and release-channel problems, with verified fixes and diagnostic commands.
+description: Common Lingshu install, version, startup, and release-channel problems, with verified fixes and diagnostic commands.
 sidebar:
   order: 4
 ---
 
-## Wrong Version After `npm install -g edgecrab-cli`
+## Wrong Version After `npm install -g lingshu-cli`
 
-If `edgecrab --version` still shows an older release after reinstalling, the usual causes are:
+If `lingshu --version` still shows an older release after reinstalling, the usual causes are:
 
 - an old downloaded native binary was kept in the npm wrapper cache
-- another `edgecrab` earlier on your `PATH` is shadowing the one you expected
+- another `lingshu` earlier on your `PATH` is shadowing the one you expected
 
 Run:
 
 ```bash
-which -a edgecrab
-edgecrab --version
+which -a lingshu
+lingshu --version
 ```
 
 The npm wrapper in this repository now verifies the native binary version and replaces stale cached binaries automatically.
 
 ---
 
-## Wrong Version After `pip install --upgrade edgecrab-cli`
+## Wrong Version After `pip install --upgrade lingshu-cli`
 
-The PyPI wrapper used to accidentally prefer any native `edgecrab` already on `PATH`.
+The PyPI wrapper used to accidentally prefer any native `lingshu` already on `PATH`.
 That meant an older Homebrew or cargo install could win over the version you had just upgraded with pip.
 
 Run:
 
 ```bash
-which -a edgecrab
-python -m pip show edgecrab-cli
-edgecrab --version
+which -a lingshu
+python -m pip show lingshu-cli
+lingshu --version
 ```
 
 The PyPI wrapper in this repository now treats the package-managed binary as authoritative by default.
@@ -47,9 +47,9 @@ That is a release-channel sync problem, not a local install problem.
 Check the live tap metadata and your resolved binary:
 
 ```bash
-brew info raphaelmansuy/tap/edgecrab
-which edgecrab
-edgecrab --version
+brew info raphaelmansuy/tap/lingshu
+which lingshu
+lingshu --version
 ```
 
 Use npm, pip, cargo, Docker, or the GitHub Release binaries until the tap sync completes.
@@ -88,26 +88,26 @@ This repository now removes bundled skills sync from the blocking startup path a
 If startup is still slow, capture:
 
 ```bash
-time edgecrab --version
-time edgecrab doctor
-LINGSHU_LOG=debug edgecrab --version
+time lingshu --version
+time lingshu doctor
+LINGSHU_LOG=debug lingshu --version
 ```
 
 ---
 
-## `edgecrab` Resolves To The Wrong Binary
+## `lingshu` Resolves To The Wrong Binary
 
 Inspect every candidate on your `PATH`:
 
 ```bash
-which -a edgecrab
-ls -l "$(which edgecrab)"
+which -a lingshu
+ls -l "$(which lingshu)"
 ```
 
 Typical sources:
 
-- Homebrew: `/opt/homebrew/bin/edgecrab`
-- cargo: `~/.cargo/bin/edgecrab`
+- Homebrew: `/opt/homebrew/bin/lingshu`
+- cargo: `~/.cargo/bin/lingshu`
 - fnm or other shims
 - npm global prefix
 - pipx or venv script shims
@@ -120,8 +120,8 @@ Remove the stale install or move the intended one earlier in `PATH`.
 
 For the most reliable install path:
 
-- use `npm install -g edgecrab-cli` if you want a quick install with no Rust toolchain
-- use `python -m pip install --upgrade edgecrab-cli` or `pipx install edgecrab-cli` if you prefer Python packaging
-- use `cargo install edgecrab-cli` if you want crates.io-native installation
+- use `npm install -g lingshu-cli` if you want a quick install with no Rust toolchain
+- use `python -m pip install --upgrade lingshu-cli` or `pipx install lingshu-cli` if you prefer Python packaging
+- use `cargo install lingshu-cli` if you want crates.io-native installation
 - use Docker or GitHub Release binaries for the most explicit deployment path
 - avoid relying on Homebrew until the tap has been updated

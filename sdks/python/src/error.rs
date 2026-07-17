@@ -3,7 +3,7 @@
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 
-use edgecrab_sdk_core::SdkError;
+use lingshu_sdk_core::SdkError;
 
 /// Convert an SdkError to a PyErr.
 pub(crate) fn sdk_err(e: SdkError) -> PyErr {

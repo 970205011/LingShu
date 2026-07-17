@@ -1,10 +1,10 @@
-"""Hello World — Minimal EdgeCrab Python SDK Example.
+"""Hello World — Minimal Lingshu Python SDK Example.
 
 Usage:
     python hello.py
 """
 
-from edgecrab import Agent
+from lingshu import Agent
 
 
 def main():
@@ -12,7 +12,7 @@ def main():
     agent = Agent("anthropic/claude-sonnet-4", quiet_mode=True)
 
     # Send a message (sync)
-    reply = agent.chat_sync("What is EdgeCrab? Answer in one sentence.")
+    reply = agent.chat_sync("What is Lingshu? Answer in one sentence.")
     print(f"Agent: {reply}")
 
 

@@ -1,11 +1,11 @@
 ---
 title: Plugin System
-description: EdgeCrab plugin runtime for prompt skills, JSON-RPC tool servers, and Rhai script plugins.
+description: Lingshu plugin runtime for prompt skills, JSON-RPC tool servers, and Rhai script plugins.
 sidebar:
   order: 5
 ---
 
-EdgeCrab can now discover plugins from `~/.edgecrab/plugins/` and fold them into the same runtime used by built-in tools.
+Lingshu can now discover plugins from `~/.lingshu/plugins/` and fold them into the same runtime used by built-in tools.
 
 ## Kinds
 
@@ -14,14 +14,14 @@ EdgeCrab can now discover plugins from `~/.edgecrab/plugins/` and fold them into
 - `script`: loads Rhai code for lightweight local extension logic
 - `hermes`: loads Hermes-style Python plugins from `plugin.yaml` + `__init__.py`
 
-Standalone skills remain separate from plugins. A skill in `~/.edgecrab/skills/`
+Standalone skills remain separate from plugins. A skill in `~/.lingshu/skills/`
 can bundle helper files and scripts, but a plugin is still the installable
 runtime unit with its own lifecycle, trust metadata, and enable/disable policy.
 
 That distinction matters for Claude-style skill bundles too:
 
 - A standalone skill may bundle Python helpers under `scripts/`.
-- EdgeCrab renders `${CLAUDE_SKILL_DIR}` and `${CLAUDE_SESSION_ID}` for those skills.
+- Lingshu renders `${CLAUDE_SKILL_DIR}` and `${CLAUDE_SESSION_ID}` for those skills.
 - Those helper scripts still run through normal tools such as `run_terminal`.
 - Automatic prompt-shell execution and Claude-only fork semantics are not part
   of the plugin runtime and are not auto-executed.
@@ -29,13 +29,13 @@ That distinction matters for Claude-style skill bundles too:
 ## Discovery Roots
 
 ```text
-~/.edgecrab/plugins/
-.edgecrab/plugins/
+~/.lingshu/plugins/
+.lingshu/plugins/
 ~/.hermes/plugins/
-/usr/share/edgecrab/plugins/
+/usr/share/lingshu/plugins/
 ```
 
-When `HERMES_ENABLE_PROJECT_PLUGINS=true`, EdgeCrab also discovers `./.hermes/plugins/` for project-local Hermes compatibility.
+When `HERMES_ENABLE_PROJECT_PLUGINS=true`, Lingshu also discovers `./.hermes/plugins/` for project-local Hermes compatibility.
 
 ## Config
 
@@ -45,7 +45,7 @@ plugins:
   auto_enable: true
   disabled: []
   platform_disabled: {}
-  install_dir: ~/.edgecrab/plugins
+  install_dir: ~/.lingshu/plugins
 ```
 
 Plugin disable state is persistent. Disabled plugins stay installed on disk but are excluded from prompt injection and tool dispatch.
@@ -67,7 +67,7 @@ Example:
 /tools
 ```
 
-Plugin search also uses layered caches under `~/.edgecrab/plugins/.hub/cache/`:
+Plugin search also uses layered caches under `~/.lingshu/plugins/.hub/cache/`:
 
 - source indexes are cached with a TTL
 - repo-backed plugin tree scans are cached separately from descriptions
@@ -76,14 +76,14 @@ Plugin search also uses layered caches under `~/.edgecrab/plugins/.hub/cache/`:
 
 ## Security and Hub
 
-- Installs are staged in `~/.edgecrab/plugins/.quarantine/`
+- Installs are staged in `~/.lingshu/plugins/.quarantine/`
 - Every install is statically scanned before activation
 - Installed manifests are stamped with trust metadata and a directory checksum
-- Install and remove events are appended to `~/.edgecrab/plugins/.hub/audit.log`
-- `edgecrab plugins search <query>` searches curated and configured plugin indices
-- `edgecrab plugins search --source edgecrab <query>` targets the official EdgeCrab repo examples directly
-- `edgecrab plugins search --source hermes <query>` targets Hermes-oriented registries directly
-- `edgecrab plugins search --source hermes-evey <query>` targets the curated `42-evey/hermes-plugins` catalog
+- Install and remove events are appended to `~/.lingshu/plugins/.hub/audit.log`
+- `lingshu plugins search <query>` searches curated and configured plugin indices
+- `lingshu plugins search --source lingshu <query>` targets the official Lingshu repo examples directly
+- `lingshu plugins search --source hermes <query>` targets Hermes-oriented registries directly
+- `lingshu plugins search --source hermes-evey <query>` targets the curated `42-evey/hermes-plugins` catalog
 - `hub:<source>/<plugin>` resolves through the configured hub index before install
 - Direct `https://...zip` plugin archives are supported in addition to GitHub and local paths
 
@@ -96,7 +96,7 @@ Tool-server plugins now use MCP-style newline-delimited JSON-RPC over stdio in b
 
 ## Hermes Compatibility
 
-EdgeCrab now recognizes Hermes directory plugins with:
+Lingshu now recognizes Hermes directory plugins with:
 
 ```text
 plugin.yaml
@@ -132,12 +132,12 @@ assets, including the `holographic` and `honcho` plugins plus local-bundle
 compatibility checks for Hermes optional skills such as `github-issues` and
 `1password`.
 
-The official EdgeCrab repo also ships Hermes-format examples under `plugins/`:
+The official Lingshu repo also ships Hermes-format examples under `plugins/`:
 
 - `plugins/productivity/calculator`
 - `plugins/developer/json-toolbox`
 
-Those examples are indexed by `edgecrab-official`, so they show up in normal
+Those examples are indexed by `lingshu-official`, so they show up in normal
 plugin search and can be installed directly from a local checkout.
 
 Compatibility is also verified against real plugins from
@@ -157,38 +157,38 @@ calculator/
 ```
 
 ```bash
-edgecrab plugins search --source edgecrab calculator
-edgecrab plugins search --source edgecrab json
-edgecrab plugins install ./plugins/productivity/calculator
-edgecrab plugins install ./plugins/developer/json-toolbox
+lingshu plugins search --source lingshu calculator
+lingshu plugins search --source lingshu json
+lingshu plugins install ./plugins/productivity/calculator
+lingshu plugins install ./plugins/developer/json-toolbox
 
-edgecrab plugins install ./calculator
-edgecrab plugins info calculator
+lingshu plugins install ./calculator
+lingshu plugins info calculator
 
-edgecrab plugins install ~/src/hermes-agent/plugins/memory/holographic
-edgecrab plugins info holographic
+lingshu plugins install ~/src/hermes-agent/plugins/memory/holographic
+lingshu plugins info holographic
 
-edgecrab plugins search --source hermes-evey telemetry
-edgecrab plugins install hub:hermes-evey/evey-telemetry
-edgecrab plugins install hub:hermes-evey/evey-status
+lingshu plugins search --source hermes-evey telemetry
+lingshu plugins install hub:hermes-evey/evey-telemetry
+lingshu plugins install hub:hermes-evey/evey-status
 
 LINGSHU_PLUGIN_PYTHON=~/.venvs/hermes/bin/python \
-  edgecrab plugins list
+  lingshu plugins list
 LINGSHU_PLUGIN_PYTHON=~/.venvs/hermes/bin/python \
-  edgecrab entry-demo status
+  lingshu entry-demo status
 ```
 
 Remote plugin search only shows plugin-capable artifacts. Hermes standalone
 skills such as `1password` belong in the remote skills browser:
 
 ```bash
-edgecrab skills search 1password
-edgecrab skills install hermes-agent:security/1password
+lingshu skills search 1password
+lingshu skills install hermes-agent:security/1password
 ```
 
 Bundled `SKILL.md` files inside Hermes plugin directories are loaded as plugin skills, so
 their readiness, `compatibility`, and `related_skills` metadata appear in discovery and
-`edgecrab plugins info`.
+`lingshu plugins info`.
 
 For a full authoring walkthrough, see the [Build A Hermes Plugin](/docs/guides/build-hermes-plugin/) guide.
 
@@ -198,22 +198,22 @@ convention and gateway session lifecycle parity across reset and shutdown flows.
 ## CLI
 
 ```bash
-edgecrab plugins list
-edgecrab plugins info github-tools
-edgecrab plugins status
-edgecrab plugins enable github-tools
-edgecrab plugins disable github-tools
-edgecrab plugins toggle [github-tools]
-edgecrab plugins install github:edgecrab/plugins/github-tools
-edgecrab plugins install hub:community/github-tools
-edgecrab plugins install https://example.com/github-tools.zip
-edgecrab plugins install ./plugins/github-tools
-edgecrab plugins audit --lines 20
-edgecrab plugins search github
-edgecrab plugins search --source hermes weather
-edgecrab plugins browse
-edgecrab plugins refresh
-edgecrab plugins remove github-tools
+lingshu plugins list
+lingshu plugins info github-tools
+lingshu plugins status
+lingshu plugins enable github-tools
+lingshu plugins disable github-tools
+lingshu plugins toggle [github-tools]
+lingshu plugins install github:lingshu/plugins/github-tools
+lingshu plugins install hub:community/github-tools
+lingshu plugins install https://example.com/github-tools.zip
+lingshu plugins install ./plugins/github-tools
+lingshu plugins audit --lines 20
+lingshu plugins search github
+lingshu plugins search --source hermes weather
+lingshu plugins browse
+lingshu plugins refresh
+lingshu plugins remove github-tools
 ```
 
 The same plugin state is visible in the TUI Tool Manager:

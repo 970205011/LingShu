@@ -1,11 +1,11 @@
 ---
 title: Sessions & Memory
-description: How EdgeCrab sessions, conversation history, persistent memory, and full-text search work. Plus compression, naming, and session management commands.
+description: How Lingshu sessions, conversation history, persistent memory, and full-text search work. Plus compression, naming, and session management commands.
 sidebar:
   order: 3
 ---
 
-EdgeCrab stores every conversation in a WAL-mode SQLite database with FTS5 full-text search. Alongside sessions, a memory system persists facts across all future conversations.
+Lingshu stores every conversation in a WAL-mode SQLite database with FTS5 full-text search. Alongside sessions, a memory system persists facts across all future conversations.
 
 ---
 
@@ -13,13 +13,13 @@ EdgeCrab stores every conversation in a WAL-mode SQLite database with FTS5 full-
 
 ### What is a Session?
 
-A session is a complete conversation: the sequence of user messages, agent replies, and tool calls. Everything is stored in `~/.edgecrab/state.db` automatically.
+A session is a complete conversation: the sequence of user messages, agent replies, and tool calls. Everything is stored in `~/.lingshu/state.db` automatically.
 
 ### Starting a New Session
 
 ```bash
-edgecrab                        # Unnamed session — auto ID
-edgecrab --session my-project   # Named session
+lingshu                        # Unnamed session — auto ID
+lingshu --session my-project   # Named session
 ```
 
 Inside the TUI:
@@ -32,7 +32,7 @@ Inside the TUI:
 ### Resuming a Session
 
 ```bash
-edgecrab --session my-project   # Resume by name
+lingshu --session my-project   # Resume by name
 ```
 
 Inside the TUI:
@@ -60,13 +60,13 @@ Inside the TUI:
 
 ## Context Window Management
 
-EdgeCrab automatically manages context length. When a conversation approaches the `max_context_tokens` limit (default: 100,000), it:
+Lingshu automatically manages context length. When a conversation approaches the `max_context_tokens` limit (default: 100,000), it:
 
 1. **Summarizes** older messages with the LLM into a compact summary block
 2. **Keeps** the summary + all recent messages within the window
 3. **Stores** the full uncompressed history in SQLite — nothing is ever deleted
 
-You can tune the threshold in `~/.edgecrab/config.yaml`:
+You can tune the threshold in `~/.lingshu/config.yaml`:
 
 ```yaml
 session:
@@ -78,11 +78,11 @@ session:
 
 ## Memory System
 
-Memory is separate from session history. It is a set of plain-text Markdown files in `~/.edgecrab/memories/` that are injected at the start of **every** session.
+Memory is separate from session history. It is a set of plain-text Markdown files in `~/.lingshu/memories/` that are injected at the start of **every** session.
 
 ### What Gets Remembered?
 
-EdgeCrab identifies facts worth persisting during sessions:
+Lingshu identifies facts worth persisting during sessions:
 - Project preferences and conventions
 - Recurring patterns the user cares about
 - Explicit notes you ask it to remember
@@ -90,10 +90,10 @@ EdgeCrab identifies facts worth persisting during sessions:
 ### Writing a Memory Manually
 
 ```bash
-echo "# Project: edgecrab\n\nAlways use Result<T, Box<dyn Error>> for error handling.\nTarget: Rust 1.86, edition 2024." > ~/.edgecrab/memories/project-edgecrab.md
+echo "# Project: lingshu\n\nAlways use Result<T, Box<dyn Error>> for error handling.\nTarget: Rust 1.86, edition 2024." > ~/.lingshu/memories/project-lingshu.md
 ```
 
-Or ask EdgeCrab directly:
+Or ask Lingshu directly:
 
 ```
 Please remember: this project uses 4-space indentation and snake_case for all identifiers.
@@ -106,9 +106,9 @@ Please remember: this project uses 4-space indentation and snake_case for all id
 ```
 
 ```
-  Files in ~/.edgecrab/memories/
+  Files in ~/.lingshu/memories/
   ─────────────────────────────────────────────
-  project-edgecrab.md     (2.1 KB)
+  project-lingshu.md     (2.1 KB)
   coding-preferences.md   (0.8 KB)
   deployment-notes.md     (1.4 KB)
 ```
@@ -118,19 +118,19 @@ Please remember: this project uses 4-space indentation and snake_case for all id
 Delete the file directly:
 
 ```bash
-rm ~/.edgecrab/memories/deployment-notes.md
+rm ~/.lingshu/memories/deployment-notes.md
 ```
 
 ---
 
 ## Full-Text Search
 
-EdgeCrab uses SQLite FTS5 to index all session history. Search from the command line:
+Lingshu uses SQLite FTS5 to index all session history. Search from the command line:
 
 ```bash
-edgecrab search "SQLite WAL mode"
-edgecrab search "SSRF protection" --session my-project
-edgecrab search "trait bounds" --limit 20
+lingshu search "SQLite WAL mode"
+lingshu search "SSRF protection" --session my-project
+lingshu search "trait bounds" --limit 20
 ```
 
 Results show the session name, message timestamp, and a highlighted snippet.
@@ -141,19 +141,19 @@ Results show the session name, message timestamp, and a highlighted snippet.
 
 | Path | Contents |
 |------|----------|
-| `~/.edgecrab/state.db` | All session history (SQLite WAL) |
-| `~/.edgecrab/memories/` | Persistent memory Markdown files |
-| `~/.edgecrab/skills/` | Reusable skill Markdown files |
-| `~/.edgecrab/config.yaml` | Configuration |
-| `~/.edgecrab/.env` | API keys (chmod 600) |
+| `~/.lingshu/state.db` | All session history (SQLite WAL) |
+| `~/.lingshu/memories/` | Persistent memory Markdown files |
+| `~/.lingshu/skills/` | Reusable skill Markdown files |
+| `~/.lingshu/config.yaml` | Configuration |
+| `~/.lingshu/.env` | API keys (chmod 600) |
 
 ### Database Size
 
 The SQLite database grows with every session. For most users, it stays under 50 MB indefinitely. If you want to prune old sessions:
 
 ```bash
-edgecrab sessions prune --older-than 90d   # Delete sessions older than 90 days
-edgecrab sessions prune --keep-last 50     # Keep only the 50 most recent sessions
+lingshu sessions prune --older-than 90d   # Delete sessions older than 90 days
+lingshu sessions prune --keep-last 50     # Keep only the 50 most recent sessions
 ```
 
 ---
@@ -162,27 +162,27 @@ edgecrab sessions prune --keep-last 50     # Keep only the 50 most recent sessio
 
 ```bash
 # Backup everything
-cp -r ~/.edgecrab ~/.edgecrab.bak-$(date +%Y%m%d)
+cp -r ~/.lingshu ~/.lingshu.bak-$(date +%Y%m%d)
 
 # Restore
-cp -r ~/.edgecrab.bak-20260403 ~/.edgecrab
+cp -r ~/.lingshu.bak-20260403 ~/.lingshu
 ```
 
-The SQLite database is safe to copy while EdgeCrab is not running (WAL mode guarantees consistency).
+The SQLite database is safe to copy while Lingshu is not running (WAL mode guarantees consistency).
 
 ---
 
 ## Pro Tips
 
-**Name your sessions from the start.** `edgecrab --session "auth-refactor-2026"` makes it trivial to resume and find sessions later. Unnamed sessions get auto-IDs that are hard to remember.
+**Name your sessions from the start.** `lingshu --session "auth-refactor-2026"` makes it trivial to resume and find sessions later. Unnamed sessions get auto-IDs that are hard to remember.
 
 **Export before pruning.** Before running `sessions prune`, export the sessions you want to keep as Markdown for easy reference:
 ```bash
-edgecrab sessions list | grep "important-project" | awk '{print $1}' | \
-  xargs -I{} edgecrab sessions export {} --format markdown > archived-sessions.md
+lingshu sessions list | grep "important-project" | awk '{print $1}' | \
+  xargs -I{} lingshu sessions export {} --format markdown > archived-sessions.md
 ```
 
-**Use search as your second brain.** Solved a bug 6 months ago? `edgecrab sessions browse --query "tokio spawn blocking panic"` retrieves the exact context, solution, and code changes.
+**Use search as your second brain.** Solved a bug 6 months ago? `lingshu sessions browse --query "tokio spawn blocking panic"` retrieves the exact context, solution, and code changes.
 
 **Compress context at the threshold.** If sessions get very long (100+ messages), enable compression to keep costs manageable:
 ```yaml
@@ -200,26 +200,26 @@ compression:
 No — session deletion is permanent. The FTS5 index is also updated. Always export important sessions before pruning. Consider routine backups with a cron job:
 ```bash
 # Add to crontab: weekly backup at 2 AM Sunday
-0 2 * * 0  cp -r ~/.edgecrab ~/.edgecrab.bak-$(date +\%Y\%m\%d)
+0 2 * * 0  cp -r ~/.lingshu ~/.lingshu.bak-$(date +\%Y\%m\%d)
 ```
 
 **Q: Sessions list shows duplicate names. Is that a bug?**
 
-No — names are not unique. Multiple sessions can share the same name. The ID is the unique identifier. Use `edgecrab sessions browse --query` or `edgecrab sessions list` with the ID to differentiate.
+No — names are not unique. Multiple sessions can share the same name. The ID is the unique identifier. Use `lingshu sessions browse --query` or `lingshu sessions list` with the ID to differentiate.
 
 **Q: I want to continue exactly where I left off in a closed session.**
 
 ```bash
-edgecrab -C                          # resumes the last CLI session
-edgecrab -r "auth-refactor"          # fuzzy-match by title
-edgecrab --session abc123            # exact session ID
+lingshu -C                          # resumes the last CLI session
+lingshu -r "auth-refactor"          # fuzzy-match by title
+lingshu --session abc123            # exact session ID
 ```
 
 **Q: How do I find a session from 3 weeks ago about a specific bug?**
 
 ```bash
-edgecrab sessions browse --query "segfault in connection pool"
-edgecrab sessions list --limit 100   # all recent sessions
+lingshu sessions browse --query "segfault in connection pool"
+lingshu sessions list --limit 100   # all recent sessions
 ```
 FTS5 search is significantly faster than browsing the list manually.
 
@@ -227,7 +227,7 @@ FTS5 search is significantly faster than browsing the list manually.
 
 Export as Markdown and open in any Markdown viewer:
 ```bash
-edgecrab sessions export my-session --format markdown > session.md
+lingshu sessions export my-session --format markdown > session.md
 # Then open session.md in your editor or use `glow session.md`
 ```
 
@@ -237,5 +237,5 @@ edgecrab sessions export my-session --format markdown > session.md
 
 - [SQLite State & Search](/features/state/) — Database schema, FTS5 internals, backup
 - [Memory](/features/memory/) — Persistent memory (different from session history)
-- [CLI Commands](/reference/cli-commands/) — Full `edgecrab sessions` reference
+- [CLI Commands](/reference/cli-commands/) — Full `lingshu sessions` reference
 - [Configuration](/user-guide/configuration/) — Session and compression config

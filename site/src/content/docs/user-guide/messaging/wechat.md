@@ -1,11 +1,11 @@
 ---
 title: WeChat (Weixin) Setup
-description: Connect EdgeCrab to WeChat via the iLink Bot API. Grounded in crates/edgecrab-gateway/src/weixin.rs.
+description: Connect Lingshu to WeChat via the iLink Bot API. Grounded in crates/lingshu-gateway/src/weixin.rs.
 sidebar:
   order: 14
 ---
 
-The Weixin adapter connects EdgeCrab to WeChat (微信) through the iLink Bot API, which provides a POST-based long-polling interface with persistent sync buffer for reliable message ordering across restarts.
+The Weixin adapter connects Lingshu to WeChat (微信) through the iLink Bot API, which provides a POST-based long-polling interface with persistent sync buffer for reliable message ordering across restarts.
 
 ---
 
@@ -34,7 +34,7 @@ The Weixin adapter connects EdgeCrab to WeChat (微信) through the iLink Bot AP
 ## Gateway Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 gateway:
   platforms:
     weixin:
@@ -45,7 +45,7 @@ gateway:
 # Start with WeChat
 WEIXIN_TOKEN=your-bot-token \
 WEIXIN_ACCOUNT_ID=your-account-id \
-edgecrab gateway start
+lingshu gateway start
 ```
 
 ---
@@ -53,12 +53,12 @@ edgecrab gateway start
 ## How It Works
 
 ```
-WeChat User → WeChat Server → iLink Bot API → POST long-poll → EdgeCrab Gateway → Agent
+WeChat User → WeChat Server → iLink Bot API → POST long-poll → Lingshu Gateway → Agent
                                                                         ↓
-WeChat User ← WeChat Server ← iLink Bot API ←──────────── EdgeCrab Reply
+WeChat User ← WeChat Server ← iLink Bot API ←──────────── Lingshu Reply
 ```
 
-1. EdgeCrab POST-polls the iLink Bot API with a sync buffer for reliable message ordering
+1. Lingshu POST-polls the iLink Bot API with a sync buffer for reliable message ordering
 2. When messages arrive, media items (images, voice, video, files) are downloaded from CDN and decrypted via AES-128-ECB
 3. Messages are dispatched to the agent loop with text and attachment metadata
 4. The agent processes the message and generates a reply

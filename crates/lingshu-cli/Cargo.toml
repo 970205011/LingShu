@@ -1,0 +1,71 @@
+[package]
+name = "lingshu-cli"
+description = "Interactive TUI CLI for the Lingshu agent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+default-run = "lingshu"
+
+[[bin]]
+name = "lingshu"
+path = "src/main.rs"
+
+[features]
+default = ["bedrock-model-discovery"]
+bedrock-model-discovery = ["lingshu-core/bedrock-model-discovery"]
+termux = []
+
+[dependencies]
+lingshu-command-catalog = { workspace = true }
+lingshu-core = { workspace = true }
+dotenvy = { workspace = true }
+lingshu-plugins = { workspace = true }
+lingshu-types = { workspace = true }
+lingshu-state = { workspace = true }
+lingshu-tools = { workspace = true }
+lingshu-mcp = { workspace = true }
+lingshu-cron = { workspace = true }
+lingshu-acp = { workspace = true }
+lingshu-gateway = { workspace = true }
+lingshu-llm = { workspace = true }
+clap = { workspace = true }
+ratatui = { workspace = true }
+crossterm = { workspace = true }
+tui-textarea = { workspace = true }
+dialoguer = { workspace = true }
+strsim = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+async-trait = { workspace = true }
+anyhow = { workspace = true }
+serde = { workspace = true }
+serde_yml = { workspace = true }
+dirs = { workspace = true }
+chrono = { workspace = true }
+serde_json = { workspace = true }
+shellexpand = { workspace = true }
+shell-words = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+uuid = { workspace = true }
+cron = { workspace = true }
+reqwest = { workspace = true }
+axum = { workspace = true }
+url = { workspace = true }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+rand = { workspace = true }
+arboard = "3"
+unicode-width = { workspace = true }
+similar = { workspace = true }
+which = { workspace = true }
+libc = { workspace = true }
+flate2 = { workspace = true }
+tar = { workspace = true }
+tempfile = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+serde_json = { workspace = true }
+serial_test = "3"

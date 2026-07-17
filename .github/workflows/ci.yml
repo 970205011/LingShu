@@ -38,9 +38,9 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            workspace_test_cmd: cargo test --workspace --exclude edgecrab-lsp
+            workspace_test_cmd: cargo test --workspace --exclude lingshu-lsp
           - os: macos-14
-            workspace_test_cmd: cargo test --workspace --exclude edgecrab-lsp --no-run
+            workspace_test_cmd: cargo test --workspace --exclude lingshu-lsp --no-run
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -51,14 +51,14 @@ jobs:
       - run: ./scripts/release-version.sh check
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p edgecrab-lsp --all-targets
+      - run: cargo test -p lingshu-lsp --all-targets
       - run: ${{ matrix.workspace_test_cmd }}
       - if: matrix.os == 'macos-14'
-        run: cargo test -p edgecrab-cli --test plugins_e2e
+        run: cargo test -p lingshu-cli --test plugins_e2e
       - if: matrix.os == 'macos-14'
-        run: cargo test -p edgecrab-gateway gateway_keeps_agent_history_isolated_per_chat_session
+        run: cargo test -p lingshu-gateway gateway_keeps_agent_history_isolated_per_chat_session
       - if: matrix.os == 'macos-14'
-        run: cargo test -p edgecrab-gateway gateway_session_hooks_fire_across_chat_reset_and_shutdown
+        run: cargo test -p lingshu-gateway gateway_session_hooks_fire_across_chat_reset_and_shutdown
 
   python-sdk:
     name: Python SDK — build & test
@@ -78,7 +78,7 @@ jobs:
           cd sdks/python
           python -m pip install --upgrade pip build twine maturin pytest pytest-asyncio
           python -m pip install -e .
-          cargo check -p edgecrab-python
+          cargo check -p lingshu-python
           PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -p pytest_asyncio.plugin tests/test_sdk_e2e.py -v
           python -m build --sdist --outdir dist/
           python -m twine check dist/*

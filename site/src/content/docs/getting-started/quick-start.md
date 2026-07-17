@@ -1,15 +1,15 @@
 ---
 title: Quick Start
-description: Get EdgeCrab running in under 90 seconds. Install via npm, pip, or cargo. Run the setup wizard and launch your first autonomous coding session.
+description: Get Lingshu running in under 90 seconds. Install via npm, pip, or cargo. Run the setup wizard and launch your first autonomous coding session.
 sidebar:
   order: 1
 ---
 
-EdgeCrab is a **Super Powerful Personal Assistant** inspired by NousHermes and OpenClaw —
+Lingshu is a **Super Powerful Personal Assistant** inspired by NousHermes and OpenClaw —
 a single static binary, no runtime dependencies, no daemon, no Python venv required.
 
 ```
-Install --> edgecrab setup --> edgecrab doctor --> edgecrab
+Install --> lingshu setup --> lingshu doctor --> lingshu
    |              |                  |                |
 npm/pip/cargo  writes config     verifies keys    TUI starts
 ```
@@ -30,7 +30,7 @@ npm/pip/cargo  writes config     verifies keys    TUI starts
 ### Option A: npm (no Rust required)
 
 ```bash
-npm install -g edgecrab-cli
+npm install -g lingshu-cli
 ```
 
 Downloads a pre-built native binary for your platform automatically. This is the fastest path if you already have Node.js.
@@ -38,35 +38,35 @@ Downloads a pre-built native binary for your platform automatically. This is the
 ### Option B: pip (no Rust required)
 
 ```bash
-pip install edgecrab-cli
+pip install lingshu-cli
 ```
 
-Downloads a pre-built native binary on first run. Use `pipx install edgecrab-cli` for an isolated install.
+Downloads a pre-built native binary on first run. Use `pipx install lingshu-cli` for an isolated install.
 
 ### Option C: cargo (compile from source)
 
 ```bash
-cargo install edgecrab-cli
+cargo install lingshu-cli
 ```
 
 ### Option D: Build from source
 
 ```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
+git clone https://github.com/970205011/lingshu
+cd lingshu
 cargo build --release
-# Binary is at ./target/release/edgecrab
-cp ./target/release/edgecrab ~/.local/bin/  # add to PATH
+# Binary is at ./target/release/lingshu
+cp ./target/release/lingshu ~/.local/bin/  # add to PATH
 ```
 
 ### Option E: Docker
 
 ```bash
-docker pull ghcr.io/raphaelmansuy/edgecrab:latest
+docker pull ghcr.io/raphaelmansuy/lingshu:latest
 docker run -it --rm \
   -e GITHUB_TOKEN="$GITHUB_TOKEN" \
-  -v "$HOME/.edgecrab:/root/.edgecrab" \
-  ghcr.io/raphaelmansuy/edgecrab:latest
+  -v "$HOME/.lingshu:/root/.lingshu" \
+  ghcr.io/raphaelmansuy/lingshu:latest
 ```
 
 See [Docker guide](/user-guide/docker/) for full production setup.
@@ -76,13 +76,13 @@ See [Docker guide](/user-guide/docker/) for full production setup.
 ## Step 1 — Guided Setup
 
 ```bash
-edgecrab setup
+lingshu setup
 ```
 
-The wizard detects your API keys from the environment, lets you choose a provider, and writes `~/.edgecrab/config.yaml`:
+The wizard detects your API keys from the environment, lets you choose a provider, and writes `~/.lingshu/config.yaml`:
 
 ```
-EdgeCrab Setup Wizard
+Lingshu Setup Wizard
 ──────────────────────────────────────────────────────────
 ✓ Detected GitHub Copilot (GITHUB_TOKEN)
 ✓ Detected OpenAI (OPENAI_API_KEY)
@@ -96,16 +96,16 @@ Choose LLM provider:
 
 Provider [1]: 1
 
-✓ Config written to ~/.edgecrab/config.yaml
-✓ Created ~/.edgecrab/memories/
-✓ Created ~/.edgecrab/skills/
+✓ Config written to ~/.lingshu/config.yaml
+✓ Created ~/.lingshu/memories/
+✓ Created ~/.lingshu/skills/
 ```
 
 Supported providers: `copilot` · `openai` · `anthropic` · `google` (Gemini) · `vertexai` · `xai` (Grok) · `deepseek` · `mistral` · `groq` · `huggingface` · `zai` · `openrouter` · `ollama` · `lmstudio`. See [Provider Overview](/providers/overview/).
 
 :::note[Already have hermes-agent config?]
-Run `edgecrab migrate` to import Hermes state, or `edgecrab claw migrate` to
-import the EdgeCrab-native subset of an OpenClaw home.
+Run `lingshu migrate` to import Hermes state, or `lingshu claw migrate` to
+import the Lingshu-native subset of an OpenClaw home.
 :::
 
 ---
@@ -113,16 +113,16 @@ import the EdgeCrab-native subset of an OpenClaw home.
 ## Step 2 — Verify Health
 
 ```bash
-edgecrab doctor
+lingshu doctor
 ```
 
 ```
-EdgeCrab Doctor
+Lingshu Doctor
 ──────────────────────────────────────────────────────────
-✓  Config file         ~/.edgecrab/config.yaml
-✓  State directory     ~/.edgecrab/
-✓  Memories            ~/.edgecrab/memories/
-✓  Skills              ~/.edgecrab/skills/
+✓  Config file         ~/.lingshu/config.yaml
+✓  State directory     ~/.lingshu/
+✓  Memories            ~/.lingshu/memories/
+✓  Skills              ~/.lingshu/skills/
 ✓  GitHub Copilot      GITHUB_TOKEN set
 ✓  OpenAI              OPENAI_API_KEY set
 ✓  Provider ping       copilot/gpt-4.1-mini --> OK (312 ms)
@@ -139,7 +139,7 @@ If a check fails, see [Configuration](/user-guide/configuration/) or [Provider O
 ### Interactive TUI (default)
 
 ```bash
-edgecrab
+lingshu
 ```
 
 The TUI opens with a full-screen editor. Type your prompt and press **Enter**. Use **Shift+Enter** for multi-line input.
@@ -147,30 +147,30 @@ The TUI opens with a full-screen editor. Type your prompt and press **Enter**. U
 ### One-shot prompt (headless)
 
 ```bash
-edgecrab "summarise the git log for today"
-edgecrab --quiet "count lines in src/**/*.rs"   # no banner, pipe-safe
+lingshu "summarise the git log for today"
+lingshu --quiet "count lines in src/**/*.rs"   # no banner, pipe-safe
 ```
 
 ### Specify model
 
 ```bash
-edgecrab --model openai/gpt-4o "review this PR"
-edgecrab --model ollama/llama3.3 "run completely offline"
+lingshu --model openai/gpt-4o "review this PR"
+lingshu --model ollama/llama3.3 "run completely offline"
 ```
 
 ### Continue the last session
 
 ```bash
-edgecrab -C                          # resume last CLI session
-edgecrab -C "refactor-api"           # resume named session
-edgecrab --session <id>              # resume by exact session ID
+lingshu -C                          # resume last CLI session
+lingshu -C "refactor-api"           # resume named session
+lingshu --session <id>              # resume by exact session ID
 ```
 
 ### Preload skills
 
 ```bash
-edgecrab -S git-workflow "review this branch"
-edgecrab -S security,refactor        # comma-separated
+lingshu -S git-workflow "review this branch"
+lingshu -S security,refactor        # comma-separated
 ```
 
 See [Skills](/features/skills/) for creating your own.
@@ -178,8 +178,8 @@ See [Skills](/features/skills/) for creating your own.
 ### Parallel isolation with worktrees
 
 ```bash
-edgecrab -w "explore performance improvements"
-# Opens EdgeCrab in an isolated git worktree so changes don't pollute main
+lingshu -w "explore performance improvements"
+# Opens Lingshu in an isolated git worktree so changes don't pollute main
 ```
 
 See [Worktrees](/user-guide/worktrees/) for the full workflow.
@@ -218,11 +218,11 @@ Full slash command reference: [Slash Commands](/reference/slash-commands/).
 ### Python SDK
 
 ```bash
-pip install edgecrab-sdk
+pip install lingshu-sdk
 ```
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(model="openai/gpt-4o")
 reply = agent.chat("Explain Rust ownership in 3 sentences")
@@ -234,11 +234,11 @@ Full docs: [Python SDK](/integrations/python-sdk/).
 ### Node.js / TypeScript SDK
 
 ```bash
-npm install edgecrab-sdk
+npm install lingshu-sdk
 ```
 
 ```typescript
-import { Agent } from "edgecrab-sdk";
+import { Agent } from "lingshu-sdk";
 
 const agent = new Agent({ model: "openai/gpt-4o" });
 const reply = await agent.chat("Write a TypeScript hello-world");
@@ -274,16 +274,16 @@ Quick Start --> Configuration --> Features --> Reference
 
 **Write better prompts.** Include context upfront: "In this Rust workspace using tokio 1.x, add a health-check endpoint to the axum server in crates/api/src/main.rs." The agent reads your AGENTS.md automatically, so put project conventions there once.
 
-**Use one-shot mode for scripts.** `edgecrab --quiet "count total test files"` pipes perfectly into shell scripts — no banner, no TUI, just the answer.
+**Use one-shot mode for scripts.** `lingshu --quiet "count total test files"` pipes perfectly into shell scripts — no banner, no TUI, just the answer.
 
 **Alias common invocations.** Add to your shell config:
 ```bash
-alias ec='edgecrab'
-alias ecs='edgecrab --quiet'
-alias ecc='edgecrab -C'   # continue last session
+alias ec='lingshu'
+alias ecs='lingshu --quiet'
+alias ecc='lingshu -C'   # continue last session
 ```
 
-**Let the agent see your codebase.** Start `edgecrab` from your project root — it auto-loads `AGENTS.md` from the current directory and all parent directories. The more context it has, the fewer clarifying questions it asks.
+**Let the agent see your codebase.** Start `lingshu` from your project root — it auto-loads `AGENTS.md` from the current directory and all parent directories. The more context it has, the fewer clarifying questions it asks.
 
 **Control costs.** Add `display: { show_cost: true }` to `config.yaml` to see token usage after every response. Use `copilot` or `ollama` for exploration, and `openai/gpt-5` or `openai/gpt-4o` for deeper review.
 
@@ -291,34 +291,34 @@ alias ecc='edgecrab -C'   # continue last session
 
 ## Frequently Asked Questions
 
-**Q: I ran `edgecrab setup` but `edgecrab doctor` shows my API key is missing.**
+**Q: I ran `lingshu setup` but `lingshu doctor` shows my API key is missing.**
 
-Check that you exported the key in the same shell session (or have it in `~/.edgecrab/.env`). `edgecrab` reads `~/.edgecrab/.env` automatically at startup — add `OPENAI_API_KEY=sk-...` there for a persistent solution.
+Check that you exported the key in the same shell session (or have it in `~/.lingshu/.env`). `lingshu` reads `~/.lingshu/.env` automatically at startup — add `OPENAI_API_KEY=sk-...` there for a persistent solution.
 
 **Q: The agent ran a command that changed my files. How do I undo?**
 
-All file writes use atomic operations (write temp → rename). Undo is via git: `git diff` to see changes, `git checkout -- .` to revert. Use `edgecrab -w` (worktree mode) for risky operations — changes are isolated to a separate branch.
+All file writes use atomic operations (write temp → rename). Undo is via git: `git diff` to see changes, `git checkout -- .` to revert. Use `lingshu -w` (worktree mode) for risky operations — changes are isolated to a separate branch.
 
 **Q: How do I stop the agent mid-task?**
 
 Press `Ctrl+C`. This cancels the current tool execution and LLM generation. The session history is preserved — you can continue from where you left off.
 
-**Q: Can I use EdgeCrab without an internet connection?**
+**Q: Can I use Lingshu without an internet connection?**
 
 Yes. Point it at a local Ollama instance:
 ```bash
 # Start Ollama with any model
 ollama pull llama3.3
-edgecrab --model ollama/llama3.3 "explain this code"
+lingshu --model ollama/llama3.3 "explain this code"
 ```
-Set `LINGSHU_MODEL=ollama/llama3.3` in `~/.edgecrab/.env` for a permanent default.
+Set `LINGSHU_MODEL=ollama/llama3.3` in `~/.lingshu/.env` for a permanent default.
 
 **Q: How do I run the same prompt on multiple files?**
 
 Write a prompt that uses tool calls, or use the `--quiet` flag in a shell loop:
 ```bash
 for f in src/**/*.rs; do
-  edgecrab --quiet "summarise $f in one sentence" >> summaries.txt
+  lingshu --quiet "summarise $f in one sentence" >> summaries.txt
 done
 ```
 
@@ -328,4 +328,4 @@ Reduce `model.max_iterations` or break the prompt into smaller steps. For large 
 
 **Q: Where are my conversation logs stored?**
 
-In `~/.edgecrab/state.db` (SQLite). Browse them with `edgecrab sessions list` and search with `edgecrab sessions browse --query "auth bug"`.
+In `~/.lingshu/state.db` (SQLite). Browse them with `lingshu sessions list` and search with `lingshu sessions browse --query "auth bug"`.

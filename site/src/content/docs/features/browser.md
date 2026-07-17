@@ -1,11 +1,11 @@
 ---
 title: Browser Automation
-description: Control Chrome/Chromium from EdgeCrab using the Chrome DevTools Protocol. Grounded in crates/edgecrab-tools/src/tools/browser.rs and BrowserConfig in config.rs.
+description: Control Chrome/Chromium from Lingshu using the Chrome DevTools Protocol. Grounded in crates/lingshu-tools/src/tools/browser.rs and BrowserConfig in config.rs.
 sidebar:
   order: 9
 ---
 
-EdgeCrab includes a full suite of browser automation tools using the Chrome DevTools Protocol (CDP). The agent can navigate, interact with, screenshot, and visually analyze web pages.
+Lingshu includes a full suite of browser automation tools using the Chrome DevTools Protocol (CDP). The agent can navigate, interact with, screenshot, and visually analyze web pages.
 
 ---
 
@@ -72,7 +72,7 @@ browser:
   recording_max_age_hours: 72  # auto-delete after 72h
 ```
 
-Recordings are saved to `~/.edgecrab/browser_recordings/` with timestamps.
+Recordings are saved to `~/.lingshu/browser_recordings/` with timestamps.
 
 ---
 
@@ -81,8 +81,8 @@ Recordings are saved to `~/.edgecrab/browser_recordings/` with timestamps.
 Enable browser tools:
 
 ```bash
-edgecrab --toolset browser "research competitors at stripe.com"
-edgecrab --toolset research "find the latest release notes for Rust"
+lingshu --toolset browser "research competitors at stripe.com"
+lingshu --toolset research "find the latest release notes for Rust"
 ```
 
 Browser tools are included in the `core` and `research` toolset aliases.
@@ -140,14 +140,14 @@ tools:
 
 **Use `browser_snapshot` before `browser_vision`.** The accessibility tree snapshot is 10-100× smaller than a full image and contains the same text content. Use `browser_vision` only when you need to analyze visual layout, colors, or non-text elements.
 
-**Record sessions for debugging.** Enable `browser.record_sessions: true` before running a browser-heavy task. The WebM recording in `~/.edgecrab/browser_recordings/` is invaluable for debugging what went wrong.
+**Record sessions for debugging.** Enable `browser.record_sessions: true` before running a browser-heavy task. The WebM recording in `~/.lingshu/browser_recordings/` is invaluable for debugging what went wrong.
 
 **Use CDP_URL for remote browsers.** If you run Chrome headlessly on a remote server:
 ```bash
 # On the server (start Chrome with remote debugging)
 google-chrome --headless --remote-debugging-port=9222 &
 
-# In your EdgeCrab config or environment
+# In your Lingshu config or environment
 export CDP_URL=http://your-server:9222
 ```
 
@@ -167,7 +167,7 @@ Only Chrome/Chromium is supported — they implement the Chrome DevTools Protoco
 
 **Q: Is the browser sandboxed? Can the agent access my browser history?**
 
-EdgeCrab opens a fresh Chrome profile by default (no cookies, no saved logins, no history from your personal browser). The `CDP_URL` path allows connecting to an existing browser, which would have access to that browser's session.
+Lingshu opens a fresh Chrome profile by default (no cookies, no saved logins, no history from your personal browser). The `CDP_URL` path allows connecting to an existing browser, which would have access to that browser's session.
 
 **Q: Browser tools are slow. How do I speed them up?**
 

@@ -1,16 +1,16 @@
-"""EdgeCrab Python SDK — Basic usage examples.
+"""Lingshu Python SDK — Basic usage examples.
 
 Covers: sync/async chat, streaming, conversation results, memory,
 forking, batch processing, model switching, and session management.
 
 Usage:
-    pip install edgecrab
+    pip install lingshu
     export OPENAI_API_KEY="sk-..."   # or set GITHUB_TOKEN for Copilot
     python basic_usage.py
 """
 
 import asyncio
-from edgecrab import Agent, AsyncAgent, ModelCatalog, Session
+from lingshu import Agent, AsyncAgent, ModelCatalog, Session
 
 
 # ── 1. Sync Chat (simplest possible) ────────────────────────────────
@@ -202,7 +202,7 @@ def session_management_example():
 
 def standalone_session_example():
     """Access session data without creating an agent."""
-    session = Session()  # Uses default ~/.edgecrab/state.db
+    session = Session()  # Uses default ~/.lingshu/state.db
 
     # Stats
     stats = session.stats()

@@ -1,8 +1,8 @@
-//! # EdgeCrab Python SDK — PyO3 bindings
+//! # Lingshu Python SDK — PyO3 bindings
 //!
-//! Native Python bindings for the EdgeCrab AI agent runtime.
+//! Native Python bindings for the Lingshu AI agent runtime.
 //!
-//! This crate exposes `edgecrab-sdk-core` types to Python via PyO3,
+//! This crate exposes `lingshu-sdk-core` types to Python via PyO3,
 //! providing a high-performance alternative to the HTTP-based SDK.
 
 use pyo3::prelude::*;
@@ -12,7 +12,7 @@ mod config;
 mod error;
 mod types;
 
-/// The native module — imported as `edgecrab._native` by the Python package.
+/// The native module — imported as `lingshu._native` by the Python package.
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Agent
@@ -32,8 +32,8 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<types::PySessionStats>()?;
 
     // Functions
-    m.add_function(wrap_pyfunction!(config::py_edgecrab_home, m)?)?;
-    m.add_function(wrap_pyfunction!(config::py_ensure_edgecrab_home, m)?)?;
+    m.add_function(wrap_pyfunction!(config::py_lingshu_home, m)?)?;
+    m.add_function(wrap_pyfunction!(config::py_ensure_lingshu_home, m)?)?;
 
     Ok(())
 }

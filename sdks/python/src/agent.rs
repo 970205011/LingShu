@@ -4,21 +4,21 @@ use std::sync::Arc;
 
 use pyo3::prelude::*;
 
-use edgecrab_sdk_core::{MemoryManager, SdkAgent};
+use lingshu_sdk_core::{MemoryManager, SdkAgent};
 
 use crate::config::PyConfig;
 use crate::error::sdk_err;
 use crate::types::{PyConversationResult, PySessionSearchHit, PySessionSummary, PyStreamEvent};
 
 /// Extract text content from a Message's content field.
-fn content_to_string(content: &Option<edgecrab_sdk_core::Content>) -> Option<String> {
+fn content_to_string(content: &Option<lingshu_sdk_core::Content>) -> Option<String> {
     match content {
-        Some(edgecrab_sdk_core::Content::Text(s)) => Some(s.clone()),
-        Some(edgecrab_sdk_core::Content::Parts(parts)) => {
+        Some(lingshu_sdk_core::Content::Text(s)) => Some(s.clone()),
+        Some(lingshu_sdk_core::Content::Parts(parts)) => {
             let texts: Vec<&str> = parts
                 .iter()
                 .filter_map(|p| match p {
-                    edgecrab_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
+                    lingshu_sdk_core::ContentPart::Text { text } => Some(text.as_str()),
                     _ => None,
                 })
                 .collect();
@@ -32,7 +32,7 @@ fn content_to_string(content: &Option<edgecrab_sdk_core::Content>) -> Option<Str
     }
 }
 
-/// The EdgeCrab Agent — build and interact with autonomous AI agents.
+/// The Lingshu Agent — build and interact with autonomous AI agents.
 ///
 /// Usage (sync):
 ///     agent = Agent("anthropic/claude-sonnet-4")
@@ -201,14 +201,23 @@ impl PyAgent {
     /// List recent sessions.
     #[pyo3(signature = (limit=20))]
     fn list_sessions(&self, limit: usize) -> PyResult<Vec<PySessionSummary>> {
-        let sessions = self.inner.list_sessions(limit).map_err(sdk_err)?;
+        let agent = Arc::clone(&self.inner);
+        let sessions = self
+            .rt
+            .block_on(async move { agent.list_sessions(limit).await })
+            .map_err(sdk_err)?;
         Ok(sessions.into_iter().map(PySessionSummary::from).collect())
     }
 
     /// Search sessions by text.
     #[pyo3(signature = (query, limit=10))]
     fn search_sessions(&self, query: &str, limit: usize) -> PyResult<Vec<PySessionSearchHit>> {
-        let hits = self.inner.search_sessions(query, limit).map_err(sdk_err)?;
+        let agent = Arc::clone(&self.inner);
+        let query_str = query.to_string();
+        let hits = self
+            .rt
+            .block_on(async move { agent.search_sessions(&query_str, limit).await })
+            .map_err(sdk_err)?;
         Ok(hits.into_iter().map(PySessionSearchHit::from).collect())
     }
 
@@ -350,7 +359,7 @@ impl PyAgent {
         // Convert simple string messages into user Messages
         let hist = history.map(|msgs| {
             msgs.into_iter()
-                .map(|text| edgecrab_sdk_core::Message::user(&text))
+                .map(|text| lingshu_sdk_core::Message::user(&text))
                 .collect::<Vec<_>>()
         });
         let result = self

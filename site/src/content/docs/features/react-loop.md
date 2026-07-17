@@ -1,11 +1,11 @@
 ---
 title: ReAct Tool Loop
-description: Deep dive into EdgeCrab's autonomous ReAct (Reason + Act) loop — how the agent plans, executes tools, observes results, and adapts until a task is complete.
+description: Deep dive into Lingshu's autonomous ReAct (Reason + Act) loop — how the agent plans, executes tools, observes results, and adapts until a task is complete.
 sidebar:
   order: 2
 ---
 
-EdgeCrab's ReAct loop is the intelligence engine that makes it autonomous. Understanding it helps you write better prompts and interpret agent behavior.
+Lingshu's ReAct loop is the intelligence engine that makes it autonomous. Understanding it helps you write better prompts and interpret agent behavior.
 
 ---
 
@@ -18,7 +18,7 @@ ReAct (Reason + Act) is an agent architecture that interleaves:
 3. **Observing** — The result is fed back to the LLM
 4. **Loop** — Repeat until the task is complete or no more actions are needed
 
-This is fundamentally different from a chatbot: EdgeCrab doesn't just generate text — it takes actions and adapts based on real-world feedback.
+This is fundamentally different from a chatbot: Lingshu doesn't just generate text — it takes actions and adapts based on real-world feedback.
 
 ---
 
@@ -37,7 +37,7 @@ User prompt
                      ▼
 ┌────────────────────────────────────────────────┐
 │               Tool Execution                   │
-│  edgecrab-tools::file::read("Cargo.toml")      │
+│  lingshu-tools::file::read("Cargo.toml")      │
 │  → security check (allowed_roots)              │
 │  → read file                                   │
 │  → return content                              │
@@ -59,7 +59,7 @@ User prompt
 
 ## How Tool Calls Work
 
-The LLM communicates tool calls as structured JSON in its response. EdgeCrab parses these and dispatches them to the appropriate tool implementation in `edgecrab-tools`.
+The LLM communicates tool calls as structured JSON in its response. Lingshu parses these and dispatches them to the appropriate tool implementation in `lingshu-tools`.
 
 Each tool has:
 - A **name** (e.g. `file_read`)
@@ -81,7 +81,7 @@ model:
   max_iterations: 90   # Default: 90 iterations per session
 ```
 
-If the loop hits the limit, EdgeCrab reports to the user instead of silently stopping:
+If the loop hits the limit, Lingshu reports to the user instead of silently stopping:
 
 ```
 ⚠  Max iterations (90) reached. The agent may not have completed the task.
@@ -98,7 +98,7 @@ Every tool call and its result is shown in the TUI in real time:
 ⚙  file_read  {"path": "src/main.rs", "start_line": 1, "end_line": 50}
    → 50 lines read (1.2 KB)
 
-⚙  terminal_exec  {"command": "cargo test -p edgecrab-core 2>&1 | head -50"}
+⚙  terminal_exec  {"command": "cargo test -p lingshu-core 2>&1 | head -50"}
    → exit code: 0, 12 tests passed
 ```
 
@@ -113,7 +113,7 @@ Press `Ctrl-C` at any time to:
 - Cancel the current LLM generation
 - Return control to the input bar (session history is preserved)
 
-This is safe even during file writes — EdgeCrab uses atomic write operations (write to temp, then rename).
+This is safe even during file writes — Lingshu uses atomic write operations (write to temp, then rename).
 
 ---
 
@@ -133,10 +133,10 @@ You can restrict which tools are available for a session:
 
 ```bash
 # Enable only file and terminal tools
-edgecrab --toolset file,terminal "refactor this module"
+lingshu --toolset file,terminal "refactor this module"
 
 # Disable web search entirely
-edgecrab --toolset file,terminal,memory,skills,session "work offline"
+lingshu --toolset file,terminal,memory,skills,session "work offline"
 ```
 
 Inside a session:
@@ -149,7 +149,7 @@ Inside a session:
 
 ## System Prompt and Tool Injection
 
-At the start of every session, EdgeCrab builds a system prompt that includes:
+At the start of every session, Lingshu builds a system prompt that includes:
 1. The user's name and preferences (from memory)
 2. The active skills (as context)
 3. Tool descriptions (so the LLM knows what's available)
@@ -161,7 +161,7 @@ This means the agent always has awareness of what it can do and who it's talking
 
 ## Parallel Tool Calls
 
-The LLM can request multiple tool calls in a single response. EdgeCrab executes independent calls in parallel when safe:
+The LLM can request multiple tool calls in a single response. Lingshu executes independent calls in parallel when safe:
 
 - Multiple `file_read` calls on different files → executed concurrently
 - A `web_search` and a `memory_read` → executed concurrently
@@ -219,7 +219,7 @@ model:
 
 **Q: Can the agent run multiple tasks in parallel?**
 
-Not within a single session. But you can run multiple `edgecrab` processes in different terminals (or use worktrees). Each session has its own context and tool dispatch.
+Not within a single session. But you can run multiple `lingshu` processes in different terminals (or use worktrees). Each session has its own context and tool dispatch.
 
 **Q: The agent keeps asking for confirmation. How do I reduce interruptions?**
 

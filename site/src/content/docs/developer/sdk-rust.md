@@ -1,11 +1,11 @@
 ---
 title: Rust SDK
-description: Complete guide to the EdgeCrab Rust SDK — SdkAgent, builder pattern, streaming, custom tools, and session management.
+description: Complete guide to the Lingshu Rust SDK — SdkAgent, builder pattern, streaming, custom tools, and session management.
 sidebar:
   order: 2
 ---
 
-The Rust SDK provides zero-cost abstractions over the EdgeCrab agent runtime.
+The Rust SDK provides zero-cost abstractions over the Lingshu agent runtime.
 It's the same engine that powers the CLI, exposed through a stable,
 well-documented API.
 
@@ -13,7 +13,7 @@ well-documented API.
 
 ```toml
 [dependencies]
-edgecrab-sdk = "0.6"
+lingshu-sdk = "0.6"
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -22,7 +22,7 @@ tokio = { version = "1", features = ["full"] }
 ### Minimal
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 let agent = SdkAgent::new("openai/gpt-4o")?;
 ```
@@ -30,7 +30,7 @@ let agent = SdkAgent::new("openai/gpt-4o")?;
 ### With Builder
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 let agent = SdkAgent::builder("copilot/gpt-5-mini")?
     .max_iterations(20)
@@ -59,7 +59,7 @@ let agent = SdkAgent::builder("copilot/gpt-5-mini")?
 ### From Config
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 let config = SdkConfig::load()?;
 let agent = SdkAgent::from_config(&config)?;
@@ -68,7 +68,7 @@ let agent = SdkAgent::from_config(&config)?;
 ## Simple Chat
 
 ```rust
-let reply = agent.chat("What is EdgeCrab?").await?;
+let reply = agent.chat("What is Lingshu?").await?;
 println!("{reply}");
 ```
 
@@ -212,9 +212,9 @@ if agent.is_cancelled() {
 ## Configuration
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
-// Load from ~/.edgecrab/config.yaml
+// Load from ~/.lingshu/config.yaml
 let config = SdkConfig::load()?;
 
 // Load from a specific path
@@ -224,14 +224,14 @@ let config = SdkConfig::load_from("/path/to/config.yaml")?;
 let model = config.default_model();
 
 // Profile / home directory
-let home = edgecrab_home();
-let home = ensure_edgecrab_home()?; // creates if missing
+let home = lingshu_home();
+let home = ensure_lingshu_home()?; // creates if missing
 ```
 
 ## Model Catalog
 
 ```rust
-use edgecrab_sdk::prelude::*;
+use lingshu_sdk::prelude::*;
 
 // List all providers
 let providers = SdkModelCatalog::provider_ids();

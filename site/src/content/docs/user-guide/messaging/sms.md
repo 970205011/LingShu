@@ -1,6 +1,6 @@
 ---
 title: SMS Setup (Twilio)
-description: Connect EdgeCrab to SMS via Twilio REST API and webhook. Grounded in crates/edgecrab-gateway/src/sms.rs.
+description: Connect Lingshu to SMS via Twilio REST API and webhook. Grounded in crates/lingshu-gateway/src/sms.rs.
 sidebar:
   order: 9
 ---
@@ -42,7 +42,7 @@ Go to [console.twilio.com](https://console.twilio.com) and copy:
 ### 2. Set Environment Variables
 
 ```bash
-# ~/.edgecrab/.env
+# ~/.lingshu/.env
 TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 TWILIO_AUTH_TOKEN=your_auth_token
 TWILIO_PHONE_NUMBER=+15551234567
@@ -68,14 +68,14 @@ ngrok http 8082
 ### 4. Start the Gateway
 
 ```bash
-edgecrab gateway start
+lingshu gateway start
 ```
 
 ---
 
 ## Usage
 
-Send an SMS to your Twilio number. EdgeCrab responds to the same number. Each phone number maintains its own persistent conversation session.
+Send an SMS to your Twilio number. Lingshu responds to the same number. Each phone number maintains its own persistent conversation session.
 
 ---
 
@@ -100,7 +100,7 @@ Send an SMS to your Twilio number. EdgeCrab responds to the same number. Each ph
   curl -X POST http://localhost:8082/sms \
     -d 'From=%2B14155551234&Body=hello'
   ```
-  If EdgeCrab responds, the webhook is working — the issue is Twilio's ability to reach your server.
+  If Lingshu responds, the webhook is working — the issue is Twilio's ability to reach your server.
 
 ---
 
@@ -109,17 +109,17 @@ Send an SMS to your Twilio number. EdgeCrab responds to the same number. Each ph
 **Q: Can I use other SMS providers besides Twilio?**  
 Not currently. The SMS adapter is built specifically for the Twilio REST API v2010. Other providers (Vonage, Amazon SNS) would need custom adapter implementations.
 
-**Q: How does EdgeCrab identify users via SMS?**  
+**Q: How does Lingshu identify users via SMS?**  
 By the `From` phone number in each Twilio webhook request. Each unique phone number gets its own persistent session.
 
-**Q: Does EdgeCrab support MMS (images via SMS)?**  
-Not currently. Twilio delivers MMS as a URL in the webhook. EdgeCrab sees the text portion of the message only.
+**Q: Does Lingshu support MMS (images via SMS)?**  
+Not currently. Twilio delivers MMS as a URL in the webhook. Lingshu sees the text portion of the message only.
 
-**Q: My Twilio webhook returns 200 but EdgeCrab doesn't reply.**  
+**Q: My Twilio webhook returns 200 but Lingshu doesn't reply.**  
 Check `SMS_ALLOWED_USERS` — if set, the sending number must be in the list (E.164 format: `+12125551234`). Check `RUST_LOG=debug` output for the gateway session processing.
 
 **Q: Can I run the SMS webhook on HTTPS?**  
-Yes — recommended for production. Twilio validates HTTPS webhooks. Use a reverse proxy (Caddy, nginx with certbot) to terminate TLS in front of EdgeCrab's HTTP listener.
+Yes — recommended for production. Twilio validates HTTPS webhooks. Use a reverse proxy (Caddy, nginx with certbot) to terminate TLS in front of Lingshu's HTTP listener.
 
 ---
 

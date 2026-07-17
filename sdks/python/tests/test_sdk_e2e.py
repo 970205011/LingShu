@@ -1,4 +1,4 @@
-"""E2E-style tests for the EdgeCrab Python SDK.
+"""E2E-style tests for the Lingshu Python SDK.
 
 These tests validate the API surface, type exports, and wrapper logic.
 Tests that require a real LLM API key are skipped unless LINGSHU_E2E=1 is set.
@@ -13,40 +13,40 @@ from unittest.mock import MagicMock
 
 def test_all_exports_importable():
     """Verify all __all__ exports are importable."""
-    from edgecrab import __all__ as exports
-    import edgecrab
+    from lingshu import __all__ as exports
+    import lingshu
 
     for name in exports:
-        assert hasattr(edgecrab, name), f"Missing export: {name}"
+        assert hasattr(lingshu, name), f"Missing export: {name}"
 
 
 def test_agent_class_exists():
-    from edgecrab import Agent
+    from lingshu import Agent
     assert callable(Agent)
 
 
 def test_async_agent_class_exists():
-    from edgecrab import AsyncAgent
+    from lingshu import AsyncAgent
     assert callable(AsyncAgent)
 
 
 def test_memory_manager_class_exists():
-    from edgecrab import MemoryManager
+    from lingshu import MemoryManager
     assert callable(MemoryManager)
 
 
 def test_async_memory_manager_class_exists():
-    from edgecrab import AsyncMemoryManager
+    from lingshu import AsyncMemoryManager
     assert callable(AsyncMemoryManager)
 
 
 def test_tool_class_exists():
-    from edgecrab import Tool
+    from lingshu import Tool
     assert callable(Tool)
 
 
 def test_message_and_role_exist():
-    from edgecrab import Message, Role
+    from lingshu import Message, Role
     assert hasattr(Role, "SYSTEM")
     assert hasattr(Role, "USER")
     assert hasattr(Role, "ASSISTANT")
@@ -58,12 +58,12 @@ def test_message_and_role_exist():
 
 
 def test_stream_event_exists():
-    from edgecrab import StreamEvent
+    from lingshu import StreamEvent
     assert StreamEvent is not None
 
 
 def test_config_classes_exist():
-    from edgecrab import (
+    from lingshu import (
         Agent,
         Config,
         ConversationResult,
@@ -77,16 +77,16 @@ def test_config_classes_exist():
 
 
 def test_utility_functions_exist():
-    from edgecrab import edgecrab_home, ensure_edgecrab_home
+    from lingshu import lingshu_home, ensure_lingshu_home
     # These should be callable
-    assert callable(edgecrab_home)
-    assert callable(ensure_edgecrab_home)
+    assert callable(lingshu_home)
+    assert callable(ensure_lingshu_home)
 
 
 # ── AsyncAgent wrapper tests (no LLM needed) ─────────────────────────
 
 def test_async_agent_has_expected_methods():
-    from edgecrab import AsyncAgent
+    from lingshu import AsyncAgent
     agent_methods = [
         "chat", "chat_sync", "stream", "run", "run_conversation",
         "fork", "interrupt", "new_session", "export",
@@ -104,7 +104,7 @@ def test_async_agent_has_expected_methods():
 
 def test_async_agent_repr():
     """AsyncAgent.__repr__ should work even without API key."""
-    from edgecrab import AsyncAgent
+    from lingshu import AsyncAgent
     try:
         agent = AsyncAgent(model="anthropic/claude-sonnet-4")
         r = repr(agent)
@@ -115,7 +115,7 @@ def test_async_agent_repr():
 
 def test_on_stream_callback_stored():
     """Verify on_stream callback is stored on AsyncAgent."""
-    from edgecrab import AsyncAgent
+    from lingshu import AsyncAgent
 
     callback = MagicMock()
     try:
@@ -131,7 +131,7 @@ def test_on_stream_callback_stored():
 # ── Tool tests ────────────────────────────────────────────────────────
 
 def test_tool_schema_creation():
-    from edgecrab import ToolSchema
+    from lingshu import ToolSchema
     schema = ToolSchema(
         name="test_tool",
         description="A test tool",
@@ -148,7 +148,7 @@ E2E = os.getenv("LINGSHU_E2E") == "1"
 
 @pytest.mark.skipif(not E2E, reason="E2E tests require LINGSHU_E2E=1")
 def test_sync_chat():
-    from edgecrab import Agent
+    from lingshu import Agent
     agent = Agent(model="copilot/gpt-5-mini")
     reply = agent.chat("Say 'hello' and nothing else.")
     assert "hello" in reply.lower()
@@ -157,7 +157,7 @@ def test_sync_chat():
 @pytest.mark.skipif(not E2E, reason="E2E tests require LINGSHU_E2E=1")
 @pytest.mark.asyncio
 async def test_async_chat():
-    from edgecrab import AsyncAgent
+    from lingshu import AsyncAgent
     agent = AsyncAgent(model="copilot/gpt-5-mini")
     reply = await agent.chat("Say 'hello' and nothing else.")
     assert "hello" in reply.lower()
@@ -166,7 +166,7 @@ async def test_async_chat():
 @pytest.mark.skipif(not E2E, reason="E2E tests require LINGSHU_E2E=1")
 @pytest.mark.asyncio
 async def test_async_stream():
-    from edgecrab import AsyncAgent
+    from lingshu import AsyncAgent
     agent = AsyncAgent(model="copilot/gpt-5-mini")
     tokens = []
     async for event in agent.stream("Say 'hello' and nothing else."):
@@ -179,7 +179,7 @@ async def test_async_stream():
 @pytest.mark.skipif(not E2E, reason="E2E tests require LINGSHU_E2E=1")
 @pytest.mark.asyncio
 async def test_on_stream_callback():
-    from edgecrab import AsyncAgent
+    from lingshu import AsyncAgent
     received = []
     agent = AsyncAgent(
         model="copilot/gpt-5-mini",

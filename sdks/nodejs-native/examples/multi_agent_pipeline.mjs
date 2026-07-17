@@ -26,7 +26,7 @@
 //        │  synthesizes   │
 //        └────────────────┘
 
-import { Agent } from 'edgecrab';
+import { Agent } from 'lingshu';
 
 const t0 = performance.now();
 

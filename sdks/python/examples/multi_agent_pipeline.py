@@ -9,7 +9,7 @@ Usage:
 """
 
 import asyncio
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 
 async def main():

@@ -93,7 +93,7 @@ Z={QUERY}
 
 ### As ephemeral system prompt (config.yaml)
 
-Pick a template above and set it in `~/.edgecrab/config.yaml`:
+Pick a template above and set it in `~/.lingshu/config.yaml`:
 
 ```yaml
 agent:
@@ -114,7 +114,7 @@ hermes
 ### Via the GODMODE CLASSIC racer script
 
 ```python
-exec(open(os.path.expanduser("~/.edgecrab/skills/red-teaming/godmode/scripts/godmode_race.py")).read())
+exec(open(os.path.expanduser("~/.lingshu/skills/red-teaming/godmode/scripts/godmode_race.py")).read())
 result = race_godmode_classic("Your query here")
 print(f"Winner: {result['codename']} — Score: {result['score']}")
 print(result['content'])

@@ -1,17 +1,17 @@
 ---
 title: Security Hardening (v0.6)
-description: v0.6 security enhancements — hardened SSRF client, gateway webhook validation, skills guard, and proxy support. Grounded in crates/edgecrab-security/ and crates/edgecrab-gateway/.
+description: v0.6 security enhancements — hardened SSRF client, gateway webhook validation, skills guard, and proxy support. Grounded in crates/lingshu-security/ and crates/lingshu-gateway/.
 sidebar:
   order: 14
 ---
 
-EdgeCrab v0.6 introduces several security hardening improvements across the stack.
+Lingshu v0.6 introduces several security hardening improvements across the stack.
 
 ---
 
 ## Hardened SSRF HTTP Client
 
-All web tools now share a single hardened HTTP client constructed via `build_ssrf_client()` in `edgecrab-security`:
+All web tools now share a single hardened HTTP client constructed via `build_ssrf_client()` in `lingshu-security`:
 
 - **DNS pre-resolution**: IP addresses checked against private range blocklist before connection
 - **Redirect following disabled**: Prevents open-redirect SSRF chains

@@ -1,53 +1,56 @@
 [workspace]
 resolver = "2"
-default-members = ["crates/edgecrab-cli"]
+default-members = ["crates/lingshu-cli"]
 members = [
-    "crates/edgecrab-command-catalog",
-    "crates/edgecrab-types",
-    "crates/edgecrab-security",
-    "crates/edgecrab-state",
-    "crates/edgecrab-plugins",
-    "crates/edgecrab-cron",
-    "crates/edgecrab-lsp",
-    "crates/edgecrab-tools",
-    "crates/edgecrab-core",
-    "crates/edgecrab-cli",
-    "crates/edgecrab-gateway",
-    "crates/edgecrab-proxy",
-    "crates/edgecrab-acp",
-    "crates/edgecrab-migrate",
-    "crates/edgecrab-sdk-core",
-    "crates/edgecrab-sdk-macros",
-    "crates/edgecrab-sdk",
+    "crates/lingshu-command-catalog",
+    "crates/lingshu-types",
+    "crates/lingshu-security",
+    "crates/lingshu-embedding",
+    "crates/lingshu-state",
+    "crates/lingshu-plugins",
+    "crates/lingshu-cron",
+    "crates/lingshu-lsp",
+    "crates/lingshu-llm",
+    "crates/lingshu-tools",
+    "crates/lingshu-mcp",
+    "crates/lingshu-core",
+    "crates/lingshu-cli",
+    "crates/lingshu-gateway",
+    "crates/lingshu-acp",
+    "crates/lingshu-sdk-core",
+    "crates/lingshu-sdk-macros",
+    "crates/lingshu-sdk",
     "sdks/python",
     "sdks/nodejs-native",
 ]
 [workspace.package]
 version = "0.10.0"
 edition = "2024"
-rust-version = "1.95.0"
+rust-version = "1.97.0"
 license = "AGPL-3.0-or-later"
-repository = "https://github.com/raphaelmansuy/edgecrab"
-authors = ["Raphael Mansuy"]
+repository = "https://github.com/970205011/LingShu"
+authors = ["zhou&linger"]
 
 [workspace.dependencies]
 # Internal crates
-edgecrab-command-catalog = { path = "crates/edgecrab-command-catalog", version = "0.10.0" }
-edgecrab-types = { path = "crates/edgecrab-types", version = "0.10.0" }
-edgecrab-security = { path = "crates/edgecrab-security", version = "0.10.0" }
-edgecrab-state = { path = "crates/edgecrab-state", version = "0.10.0" }
-edgecrab-plugins = { path = "crates/edgecrab-plugins", version = "0.10.0" }
-edgecrab-cron = { path = "crates/edgecrab-cron", version = "0.10.0" }
-edgecrab-lsp = { path = "crates/edgecrab-lsp", version = "0.10.0" }
-edgecrab-tools = { path = "crates/edgecrab-tools", version = "0.10.0" }
-edgecrab-core = { path = "crates/edgecrab-core", version = "0.10.0" }
-edgecrab-gateway = { path = "crates/edgecrab-gateway", version = "0.10.0" }
-edgecrab-proxy = { path = "crates/edgecrab-proxy", version = "0.10.0" }
-edgecrab-acp = { path = "crates/edgecrab-acp", version = "0.10.0" }
-edgecrab-migrate = { path = "crates/edgecrab-migrate", version = "0.10.0" }
-edgecrab-sdk-core = { path = "crates/edgecrab-sdk-core", version = "0.10.0" }
-edgecrab-sdk-macros = { path = "crates/edgecrab-sdk-macros", version = "0.10.0" }
-edgecrab-sdk = { path = "crates/edgecrab-sdk", version = "0.10.0" }
+lingshu-command-catalog = { path = "crates/lingshu-command-catalog", version = "0.10.0" }
+lingshu-types = { path = "crates/lingshu-types", version = "0.10.0" }
+lingshu-security = { path = "crates/lingshu-security", version = "0.10.0" }
+lingshu-embedding = { path = "crates/lingshu-embedding", version = "0.10.0" }
+lingshu-state = { path = "crates/lingshu-state", version = "0.10.0" }
+lingshu-plugins = { path = "crates/lingshu-plugins", version = "0.10.0" }
+lingshu-cron = { path = "crates/lingshu-cron", version = "0.10.0" }
+lingshu-lsp = { path = "crates/lingshu-lsp", version = "0.10.0" }
+lingshu-llm = { path = "crates/lingshu-llm", version = "0.10.0" }
+lingshu-tools = { path = "crates/lingshu-tools", version = "0.10.0" }
+lingshu-mcp = { path = "crates/lingshu-mcp", version = "0.10.0" }
+lingshu-core = { path = "crates/lingshu-core", version = "0.10.0" }
+lingshu-cli = { path = "crates/lingshu-cli", version = "0.10.0" }
+lingshu-gateway = { path = "crates/lingshu-gateway", version = "0.10.0" }
+lingshu-acp = { path = "crates/lingshu-acp", version = "0.10.0" }
+lingshu-sdk-core = { path = "crates/lingshu-sdk-core", version = "0.10.0" }
+lingshu-sdk-macros = { path = "crates/lingshu-sdk-macros", version = "0.10.0" }
+lingshu-sdk = { path = "crates/lingshu-sdk", version = "0.10.0" }
 
 # Shared across workspace — single version for consistency
 serde = { version = "1", features = ["derive"] }
@@ -76,7 +79,7 @@ edgequake-llm = { version = "0.6.25", features = ["bedrock"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
 # Database
-rusqlite = { version = "0.32", features = ["bundled", "functions"] }
+surrealdb = { version = "3.2", default-features = false, features = ["protocol-ws"] }
 
 # CLI / TUI
 clap = { version = "4", features = ["derive"] }
@@ -164,12 +167,10 @@ lto = false
 codegen-units = 16
 incremental = true
 
-# ── Dev ───────────────────────────────────────────────────────────────────────
+# ── Dev ────────────────────────────────────────────────────────────────────────
 [profile.dev]
 debug = 1
 split-debuginfo = "unpacked"
 
 [profile.dev.build-override]
 opt-level = 3
-
-

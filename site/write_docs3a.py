@@ -10,12 +10,12 @@ os.makedirs(f"{BASE}/user-guide/messaging", exist_ok=True)
 # ─── features/overview.md (REWRITE with correct tool names) ───────────
 overview = r"""---
 title: Features Overview
-description: Complete capability overview for EdgeCrab — the Rust-native autonomous coding agent with ratatui TUI, ReAct loop, multi-provider LLM, and built-in security.
+description: Complete capability overview for Lingshu — the Rust-native autonomous coding agent with ratatui TUI, ReAct loop, multi-provider LLM, and built-in security.
 sidebar:
   order: 1
 ---
 
-EdgeCrab ships as a single static binary with enterprise-grade features. No Python venv, no Node.js — just one executable.
+Lingshu ships as a single static binary with enterprise-grade features. No Python venv, no Node.js — just one executable.
 
 ---
 
@@ -23,7 +23,7 @@ EdgeCrab ships as a single static binary with enterprise-grade features. No Pyth
 
 ### Autonomous ReAct Loop
 
-EdgeCrab runs a [Reason-Act-Observe loop](/features/react-loop/) — it reasons about a task, calls a tool, observes the result, then repeats. The loop runs up to `model.max_iterations` tool calls (default: 90) before stopping.
+Lingshu runs a [Reason-Act-Observe loop](/features/react-loop/) — it reasons about a task, calls a tool, observes the result, then repeats. The loop runs up to `model.max_iterations` tool calls (default: 90) before stopping.
 
 ### Ratatui TUI
 
@@ -51,16 +51,16 @@ Switch provider and model without restarting:
 
 ### Skills System
 
-Reusable Markdown workflows that teach EdgeCrab domain-specific tasks:
+Reusable Markdown workflows that teach Lingshu domain-specific tasks:
 - Skills are **directories** containing a `SKILL.md` file
-- EdgeCrab can create and improve skills during sessions
+- Lingshu can create and improve skills during sessions
 - Fully compatible with Hermes Agent skill format
 
 → [Skills System](/features/skills/)
 
 ### Persistent Memory
 
-Agent memory stored in `~/.edgecrab/memories/`:
+Agent memory stored in `~/.lingshu/memories/`:
 - Auto-written after each session when `memory.auto_flush: true`
 - Injected into the system prompt at session start
 - Honcho integration for cross-session user modeling
@@ -79,7 +79,7 @@ Built-in browser control via Chrome DevTools Protocol:
 
 ### Multi-Platform Messaging Gateway
 
-Run EdgeCrab as a persistent bot on:
+Run Lingshu as a persistent bot on:
 - Telegram, Discord, Slack, Signal, WhatsApp
 
 → [Messaging Gateway](/user-guide/messaging/)
@@ -107,8 +107,8 @@ Shadow git commits before every destructive file operation:
 Built-in cron scheduler with agent-managed jobs:
 
 ```bash
-edgecrab cron add "0 9 * * 1-5" "morning standup summary"
-edgecrab cron list
+lingshu cron add "0 9 * * 1-5" "morning standup summary"
+lingshu cron list
 ```
 
 → [Cron Jobs](/features/cron/)
@@ -117,7 +117,7 @@ edgecrab cron list
 
 ## Tool Inventory
 
-EdgeCrab ships 60+ tools organized into named toolsets. The toolset aliases used in config and CLI:
+Lingshu ships 60+ tools organized into named toolsets. The toolset aliases used in config and CLI:
 
 | Alias | Expands to |
 |-------|-----------|
@@ -263,12 +263,12 @@ print("features/overview.md rewritten")
 # ─── user-guide/messaging/index.md ────────────────────────────────────
 messaging_index = r"""---
 title: Messaging Gateway
-description: Run EdgeCrab as a persistent AI agent accessible from Telegram, Discord, Slack, Signal, and WhatsApp. Grounded in crates/edgecrab-gateway/src/.
+description: Run Lingshu as a persistent AI agent accessible from Telegram, Discord, Slack, Signal, and WhatsApp. Grounded in crates/lingshu-gateway/src/.
 sidebar:
   order: 11
 ---
 
-The EdgeCrab Gateway runs as a background process that bridges messaging platforms to the EdgeCrab agent. Each message from a platform creates or resumes an agent session; replies are sent back through the same platform.
+The Lingshu Gateway runs as a background process that bridges messaging platforms to the Lingshu agent. Each message from a platform creates or resumes an agent session; replies are sent back through the same platform.
 
 ---
 
@@ -276,10 +276,10 @@ The EdgeCrab Gateway runs as a background process that bridges messaging platfor
 
 ```bash
 # Start gateway with Telegram
-TELEGRAM_BOT_TOKEN=xxxx edgecrab gateway start
+TELEGRAM_BOT_TOKEN=xxxx lingshu gateway start
 
 # Or with explicit flag
-edgecrab gateway start --telegram
+lingshu gateway start --telegram
 ```
 
 The gateway listens on `http://127.0.0.1:8080` by default. Platform adapters connect as clients.
@@ -301,7 +301,7 @@ Platform adapters (Telegram / Discord / Slack / Signal / WhatsApp)
 Session manager (SQLite — one session per chat/thread/user)
     │
     ▼
-EdgeCrab agent loop (full tool access)
+Lingshu agent loop (full tool access)
     │
     ▼
 Reply routed back to platform
@@ -314,7 +314,7 @@ Each platform maintains independent sessions. A Telegram conversation and a Disc
 ## Gateway Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 gateway:
   host: "127.0.0.1"       # bind address (use 0.0.0.0 to accept external connections)
   port: 8080
@@ -364,7 +364,7 @@ For maximum security, run the gateway on `127.0.0.1` behind a reverse proxy with
 
 ## Home Channel (Proactive Messaging)
 
-When `home_channel` is set, EdgeCrab can send proactive messages — e.g., from cron jobs or completed background tasks:
+When `home_channel` is set, Lingshu can send proactive messages — e.g., from cron jobs or completed background tasks:
 
 ```yaml
 gateway:
@@ -389,10 +389,10 @@ Then from the TUI or the agent:
 From the CLI:
 
 ```bash
-edgecrab gateway status          # gateway status + connected platforms
-edgecrab gateway start           # start the gateway daemon
-edgecrab gateway stop            # stop the gateway daemon
-edgecrab gateway logs            # follow gateway logs
+lingshu gateway status          # gateway status + connected platforms
+lingshu gateway start           # start the gateway daemon
+lingshu gateway stop            # stop the gateway daemon
+lingshu gateway logs            # follow gateway logs
 ```
 
 ---
@@ -419,7 +419,7 @@ print("messaging/index.md written")
 # ─── user-guide/messaging/telegram.md ─────────────────────────────────
 telegram = r"""---
 title: Telegram
-description: Connect EdgeCrab to Telegram. Grounded in crates/edgecrab-gateway/src/telegram.rs.
+description: Connect Lingshu to Telegram. Grounded in crates/lingshu-gateway/src/telegram.rs.
 sidebar:
   order: 1
 ---
@@ -438,7 +438,7 @@ sidebar:
 
 ```bash
 export TELEGRAM_BOT_TOKEN=1234567890:AAF...
-edgecrab gateway start
+lingshu gateway start
 ```
 
 Setting `TELEGRAM_BOT_TOKEN` automatically enables the Telegram platform.
@@ -467,7 +467,7 @@ Additional optional env vars:
 
 Send any message to your bot to start a session. A new agent session is created per Telegram chat — group chats and private chats have separate session contexts.
 
-**Inline approval buttons:** When `security.approval_required` matches a command, EdgeCrab sends an inline keyboard with ✅ Approve / ❌ Deny buttons.
+**Inline approval buttons:** When `security.approval_required` matches a command, Lingshu sends an inline keyboard with ✅ Approve / ❌ Deny buttons.
 
 **Available platform slash commands** (sent as messages):
 
@@ -494,7 +494,7 @@ print("messaging/telegram.md written")
 # ─── user-guide/messaging/discord.md ──────────────────────────────────
 discord = r"""---
 title: Discord
-description: Connect EdgeCrab to Discord. Grounded in crates/edgecrab-gateway/src/discord.rs.
+description: Connect Lingshu to Discord. Grounded in crates/lingshu-gateway/src/discord.rs.
 sidebar:
   order: 2
 ---
@@ -514,7 +514,7 @@ sidebar:
 
 ```bash
 export DISCORD_BOT_TOKEN=OTY3...
-edgecrab gateway start
+lingshu gateway start
 ```
 
 ### config.yaml
@@ -541,7 +541,7 @@ Additional optional env vars:
 
 Mention the bot or send a DM to start a session. Each Discord channel or DM thread gets its own agent session.
 
-**Approval flow:** When a command requires approval, EdgeCrab adds ✅/❌ reaction buttons to its message.
+**Approval flow:** When a command requires approval, Lingshu adds ✅/❌ reaction buttons to its message.
 
 **Platform slash commands** (use as normal Discord slash commands if registered):
 
@@ -570,7 +570,7 @@ print("messaging/discord.md written")
 # ─── user-guide/messaging/slack.md ────────────────────────────────────
 slack = r"""---
 title: Slack
-description: Connect EdgeCrab to Slack using Socket Mode. Grounded in crates/edgecrab-gateway/src/slack.rs.
+description: Connect Lingshu to Slack using Socket Mode. Grounded in crates/lingshu-gateway/src/slack.rs.
 sidebar:
   order: 3
 ---
@@ -594,7 +594,7 @@ Slack requires **two tokens** — a bot token and an app-level token for Socket 
 ```bash
 export SLACK_BOT_TOKEN=xoxb-...
 export SLACK_APP_TOKEN=xapp-...
-edgecrab gateway start
+lingshu gateway start
 ```
 
 Both `SLACK_BOT_TOKEN` and `SLACK_APP_TOKEN` must be set to auto-enable Slack.
@@ -621,9 +621,9 @@ Additional optional env var:
 
 ## Usage
 
-Mention `@EdgeCrab` in any channel, or send a direct message. Each Slack channel/DM gets its own session.
+Mention `@Lingshu` in any channel, or send a direct message. Each Slack channel/DM gets its own session.
 
-**Approval flow:** EdgeCrab adds Block Kit action buttons (Approve / Deny) to the approval message.
+**Approval flow:** Lingshu adds Block Kit action buttons (Approve / Deny) to the approval message.
 """
 
 with open(f"{BASE}/user-guide/messaging/slack.md", "w") as f:
@@ -633,7 +633,7 @@ print("messaging/slack.md written")
 # ─── user-guide/messaging/signal.md ───────────────────────────────────
 signal_md = r"""---
 title: Signal
-description: Connect EdgeCrab to Signal via signal-cli HTTP daemon. Grounded in crates/edgecrab-gateway/src/signal.rs.
+description: Connect Lingshu to Signal via signal-cli HTTP daemon. Grounded in crates/lingshu-gateway/src/signal.rs.
 sidebar:
   order: 4
 ---
@@ -664,7 +664,7 @@ signal-cli -u +1234567890 daemon --http 127.0.0.1:8090
 ```bash
 export SIGNAL_HTTP_URL=http://127.0.0.1:8090
 export SIGNAL_ACCOUNT=+1234567890
-edgecrab gateway start
+lingshu gateway start
 ```
 
 Both `SIGNAL_HTTP_URL` and `SIGNAL_ACCOUNT` must be set to auto-enable Signal.
@@ -686,7 +686,7 @@ gateway:
 
 Send a message to the registered Signal number from any Signal client to start a session. Each sender gets their own agent session.
 
-Signal provides end-to-end encryption — wire traffic between the Signal network and your device is encrypted. The plaintext is only visible to signal-cli and EdgeCrab on your server.
+Signal provides end-to-end encryption — wire traffic between the Signal network and your device is encrypted. The plaintext is only visible to signal-cli and Lingshu on your server.
 """
 
 with open(f"{BASE}/user-guide/messaging/signal.md", "w") as f:
@@ -696,14 +696,14 @@ print("messaging/signal.md written")
 # ─── user-guide/messaging/whatsapp.md ────────────────────────────────
 whatsapp = r"""---
 title: WhatsApp
-description: Connect EdgeCrab to WhatsApp via a local WA bridge. Grounded in crates/edgecrab-gateway/src/whatsapp.rs.
+description: Connect Lingshu to WhatsApp via a local WA bridge. Grounded in crates/lingshu-gateway/src/whatsapp.rs.
 sidebar:
   order: 5
 ---
 
 ## Prerequisites
 
-WhatsApp integration uses a local bridge (whatsapp-web.js or baileys) that EdgeCrab can install automatically.
+WhatsApp integration uses a local bridge (whatsapp-web.js or baileys) that Lingshu can install automatically.
 
 ---
 
@@ -713,10 +713,10 @@ WhatsApp integration uses a local bridge (whatsapp-web.js or baileys) that EdgeC
 
 ```bash
 export WHATSAPP_ENABLED=1
-edgecrab gateway start
+lingshu gateway start
 ```
 
-EdgeCrab will auto-install bridge dependencies on first run if `whatsapp.install_dependencies: true` (default).
+Lingshu will auto-install bridge dependencies on first run if `whatsapp.install_dependencies: true` (default).
 
 ### config.yaml
 
@@ -728,7 +728,7 @@ gateway:
     bridge_url: ~                # custom bridge URL (overrides port)
     mode: "self-chat"            # "self-chat" | "any-sender"
     allowed_users: []            # phone numbers (include country code)
-    reply_prefix: "⚕ *EdgeCrab Agent*\n------------\n"
+    reply_prefix: "⚕ *Lingshu Agent*\n------------\n"
     install_dependencies: true   # auto-install bridge on start
 ```
 
@@ -759,7 +759,7 @@ Additional optional env vars:
 On first start, the bridge opens a QR code in the terminal. Scan it with the WhatsApp app (Linked Devices → Link a device) to authenticate. The session is persisted and survives restarts.
 
 ```bash
-edgecrab gateway start --whatsapp
+lingshu gateway start --whatsapp
 # Scan QR code in terminal
 ```
 """

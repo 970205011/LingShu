@@ -1,18 +1,18 @@
-//! Config bindings — edgecrab home utilities.
+//! Config bindings — lingshu home utilities.
 //!
 //! These exports are consumed from the generated JS wrapper at runtime; lib-test
 //! builds used by clippy cannot see those JS references, so we suppress
 //! dead-code noise for this binding module.
 #![allow(dead_code)]
 
-use edgecrab_sdk_core::SdkConfig;
+use lingshu_sdk_core::SdkConfig;
 use napi::Result;
 
 fn sdk_err(e: impl std::fmt::Display) -> napi::Error {
     napi::Error::from_reason(e.to_string())
 }
 
-/// EdgeCrab configuration.
+/// Lingshu configuration.
 #[napi(js_name = "Config")]
 pub struct JsConfig {
     pub(crate) inner: SdkConfig,
@@ -88,32 +88,32 @@ impl JsConfig {
         self.inner.set_temperature(t.map(|v| v as f32));
     }
 
-    /// Save the configuration to disk (~/.edgecrab/config.yaml).
+    /// Save the configuration to disk (~/.lingshu/config.yaml).
     #[napi]
     pub fn save(&self) -> Result<()> {
         self.inner.save().map_err(sdk_err)
     }
 }
 
-/// Get the EdgeCrab home directory path (usually ~/.edgecrab).
+/// Get the Lingshu home directory path (usually ~/.lingshu).
 ///
 /// This is exported for the Node.js public API and is referenced from JS/TS,
 /// which Rust's dead-code analysis for test targets cannot see.
 #[allow(dead_code)]
 #[napi]
-pub fn edgecrab_home() -> String {
-    edgecrab_sdk_core::edgecrab_home()
+pub fn lingshu_home() -> String {
+    lingshu_sdk_core::lingshu_home()
         .to_string_lossy()
         .into_owned()
 }
 
-/// Ensure the EdgeCrab home directory exists, creating it if needed.
+/// Ensure the Lingshu home directory exists, creating it if needed.
 ///
 /// This is exported for the Node.js public API and is referenced from JS/TS,
 /// which Rust's dead-code analysis for test targets cannot see.
 #[allow(dead_code)]
 #[napi]
-pub fn ensure_edgecrab_home() -> Result<String> {
-    let path = edgecrab_sdk_core::ensure_edgecrab_home().map_err(sdk_err)?;
+pub fn ensure_lingshu_home() -> Result<String> {
+    let path = lingshu_sdk_core::ensure_lingshu_home().map_err(sdk_err)?;
     Ok(path.to_string_lossy().into_owned())
 }

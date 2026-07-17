@@ -1,6 +1,6 @@
 ---
 title: Environment Variables
-description: Complete reference for all LINGSHU_* environment variables and platform-specific env vars. Grounded in crates/edgecrab-core/src/config.rs apply_env_overrides().
+description: Complete reference for all LINGSHU_* environment variables and platform-specific env vars. Grounded in crates/lingshu-core/src/config.rs apply_env_overrides().
 sidebar:
   order: 4
 ---
@@ -13,7 +13,7 @@ All `LINGSHU_*` variables are applied via `apply_env_overrides()` in `config.rs`
 
 | Variable | Type | Default | Description |
 |----------|------|---------|-------------|
-| `LINGSHU_HOME` | path | `~/.edgecrab` | Override the EdgeCrab home directory |
+| `LINGSHU_HOME` | path | `~/.lingshu` | Override the Lingshu home directory |
 | `LINGSHU_MODEL` | string | `ollama/gemma4:latest` | Default LLM model |
 | `LINGSHU_MAX_ITERATIONS` | integer | `90` | Max tool call iterations per session |
 | `LINGSHU_TIMEZONE` | string | (system) | IANA timezone (e.g. `America/New_York`) |
@@ -95,7 +95,7 @@ All `LINGSHU_*` variables are applied via `apply_env_overrides()` in `config.rs`
 |----------|------|-------------|
 | `MATRIX_HOMESERVER` | string | **Required.** Homeserver URL (e.g. `https://matrix.org`) |
 | `MATRIX_ACCESS_TOKEN` | string | **Required.** Long-lived access token |
-| `MATRIX_USER_ID` | string | Full user ID (e.g. `@edgecrab:matrix.org`) |
+| `MATRIX_USER_ID` | string | Full user ID (e.g. `@lingshu:matrix.org`) |
 | `MATRIX_ALLOWED_USERS` | csv | Comma-separated Matrix user IDs |
 
 ---
@@ -237,33 +237,33 @@ Variables marked as `csv` accept comma-separated values with optional whitespace
 
 **Set a different model for one session without editing config.yaml:**
 ```bash
-LINGSHU_MODEL=openai/gpt-5 edgecrab run "big refactor task"
+LINGSHU_MODEL=openai/gpt-5 lingshu run "big refactor task"
 ```
 
 **Debug all environment overrides at startup:**
 ```bash
-RUST_LOG=edgecrab_core=debug edgecrab run "test" 2>&1 | grep "env override"
+RUST_LOG=lingshu_core=debug lingshu run "test" 2>&1 | grep "env override"
 ```
 
 **Disable all file-writing (read-only managed mode):**
 ```bash
-LINGSHU_MANAGED=1 edgecrab run "read and summarize src/"
+LINGSHU_MANAGED=1 lingshu run "read and summarize src/"
 ```
 
 **Run the gateway on a public interface:**
 ```bash
-LINGSHU_GATEWAY_HOST=0.0.0.0 LINGSHU_GATEWAY_PORT=8443 edgecrab gateway start
+LINGSHU_GATEWAY_HOST=0.0.0.0 LINGSHU_GATEWAY_PORT=8443 lingshu gateway start
 ```
 
 **Combine multiple platforms at once:**
 ```bash
 export TELEGRAM_BOT_TOKEN=...
 export DISCORD_BOT_TOKEN=...
-edgecrab gateway start  # both platforms start automatically
+lingshu gateway start  # both platforms start automatically
 ```
 
 **What order do settings merge in?**
-Config resolution: `defaults → ~/.edgecrab/config.yaml → LINGSHU_* env vars → CLI flags`.
+Config resolution: `defaults → ~/.lingshu/config.yaml → LINGSHU_* env vars → CLI flags`.
 Environment variables always win over the config file, but CLI flags win over everything.
 
 ---

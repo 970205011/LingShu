@@ -1,0 +1,1 @@
+pub use crate::app::normalize::normalize_command;

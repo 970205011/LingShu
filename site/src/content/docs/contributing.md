@@ -1,6 +1,6 @@
 ---
 title: Contributing
-description: How to contribute to EdgeCrab — bug reports, pull requests, SDK development, and coding guidelines.
+description: How to contribute to Lingshu — bug reports, pull requests, SDK development, and coding guidelines.
 sidebar:
   order: 3
 ---
@@ -12,8 +12,8 @@ We welcome contributions of all sizes. This page covers the basics — see [Deve
 ## Quick Start
 
 ```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
+git clone https://github.com/970205011/lingshu
+cd lingshu
 cargo build --workspace
 cargo test --workspace
 cargo clippy --workspace -- -D warnings
@@ -24,9 +24,9 @@ cargo fmt --all
 
 ## Bug Reports
 
-1. Search [existing issues](https://github.com/raphaelmansuy/edgecrab/issues) first.
-2. Include: OS, Rust version (`rustc --version`), EdgeCrab version (`edgecrab --version`), and reproduction steps.
-3. For security vulnerabilities, use [GitHub Security Advisories](https://github.com/raphaelmansuy/edgecrab/security/advisories/new) — do not open a public issue.
+1. Search [existing issues](https://github.com/970205011/lingshu/issues) first.
+2. Include: OS, Rust version (`rustc --version`), Lingshu version (`lingshu --version`), and reproduction steps.
+3. For security vulnerabilities, use [GitHub Security Advisories](https://github.com/970205011/lingshu/security/advisories/new) — do not open a public issue.
 
 ---
 
@@ -55,21 +55,21 @@ npm test
 
 | Area | Where |
 |------|-------|
-| New tool | `crates/edgecrab-tools/src/tools/` — implement `Tool` trait, register with `inventory::submit!` |
-| New gateway | `crates/edgecrab-gateway/src/` — implement `PlatformAdapter` trait |
-| Config option | `crates/edgecrab-core/src/config.rs` — add field + `Default` + env override |
-| Slash command | `crates/edgecrab-cli/src/commands.rs` |
-| Security rule | `crates/edgecrab-security/src/` |
+| New tool | `crates/lingshu-tools/src/tools/` — implement `Tool` trait, register with `inventory::submit!` |
+| New gateway | `crates/lingshu-gateway/src/` — implement `PlatformAdapter` trait |
+| Config option | `crates/lingshu-core/src/config.rs` — add field + `Default` + env override |
+| Slash command | `crates/lingshu-cli/src/commands.rs` |
+| Security rule | `crates/lingshu-security/src/` |
 | Bug fix | Identify the crate from the error, write a failing test, then fix |
 
 ---
 
 ## Adding a Gateway Platform
 
-Gateways connect EdgeCrab to messaging platforms. Each adapter implements the `PlatformAdapter` trait:
+Gateways connect Lingshu to messaging platforms. Each adapter implements the `PlatformAdapter` trait:
 
 ```rust
-// crates/edgecrab-gateway/src/your_platform.rs
+// crates/lingshu-gateway/src/your_platform.rs
 
 pub struct YourPlatformAdapter { /* env var config */ }
 
@@ -92,7 +92,7 @@ impl PlatformAdapter for YourPlatformAdapter {
 }
 ```
 
-Then register in `gateway_catalog.rs` and add the `Platform::YourPlatform` variant to `edgecrab-types/src/config.rs`.
+Then register in `gateway_catalog.rs` and add the `Platform::YourPlatform` variant to `lingshu-types/src/config.rs`.
 
 ---
 
@@ -119,7 +119,7 @@ Then register in `gateway_catalog.rs` and add the `Platform::YourPlatform` varia
 
 ## Dependency Policy
 
-EdgeCrab's binary size is tracked, and current stripped macOS arm64 release builds land around 49 MB. New dependencies are evaluated carefully — open an issue before adding one. Prefer the existing ecosystem (`tokio`, `axum`, `reqwest`, `serde_json`, `rusqlite`) over new crates that overlap.
+Lingshu's binary size is tracked, and current stripped macOS arm64 release builds land around 49 MB. New dependencies are evaluated carefully — open an issue before adding one. Prefer the existing ecosystem (`tokio`, `axum`, `reqwest`, `serde_json`, `rusqlite`) over new crates that overlap.
 
 ---
 

@@ -19,7 +19,7 @@ import asyncio
 import sys
 from typing import Any
 
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 ALLOWED = {"orders", "customers", "products"}
 

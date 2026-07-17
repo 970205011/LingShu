@@ -1,11 +1,11 @@
 ---
 title: LLM Provider Overview
-description: All 15 LLM providers supported by EdgeCrab — GitHub Copilot, OpenAI, Anthropic, Google Gemini, Vertex AI, AWS Bedrock, xAI Grok, DeepSeek, Mistral, Groq, Hugging Face, Z.AI, OpenRouter, Ollama, and LM Studio.
+description: All 15 LLM providers supported by Lingshu — GitHub Copilot, OpenAI, Anthropic, Google Gemini, Vertex AI, AWS Bedrock, xAI Grok, DeepSeek, Mistral, Groq, Hugging Face, Z.AI, OpenRouter, Ollama, and LM Studio.
 sidebar:
   order: 1
 ---
 
-EdgeCrab supports **15 LLM providers** out of the box (13 cloud, 2 local). Over 200 models are compiled in, with user override via `~/.edgecrab/models.yaml`. Auto-detection finds the right provider from your environment variables — or switch at any time with `--model` or `/model` inside the TUI.
+Lingshu supports **15 LLM providers** out of the box (13 cloud, 2 local). Over 200 models are compiled in, with user override via `~/.lingshu/models.yaml`. Auto-detection finds the right provider from your environment variables — or switch at any time with `--model` or `/model` inside the TUI.
 
 ---
 
@@ -29,7 +29,7 @@ EdgeCrab supports **15 LLM providers** out of the box (13 cloud, 2 local). Over 
 | — | `ollama` | *(none)* | Any model — `ollama serve` on port 11434 |
 | — | `lmstudio` | *(none)* | Any model — LM Studio on port 1234 |
 
-> **Auto-detection order**: EdgeCrab checks env vars in priority order (1–13). The first matching key sets the default provider. Local providers (ollama, lmstudio) are available regardless.
+> **Auto-detection order**: Lingshu checks env vars in priority order (1–13). The first matching key sets the default provider. Local providers (ollama, lmstudio) are available regardless.
 
 ---
 
@@ -37,10 +37,10 @@ EdgeCrab supports **15 LLM providers** out of the box (13 cloud, 2 local). Over 
 
 ### 1. Set the API Key
 
-Add to your shell profile or `~/.edgecrab/.env`:
+Add to your shell profile or `~/.lingshu/.env`:
 
 ```bash
-# ~/.edgecrab/.env  <- edgecrab loads this automatically
+# ~/.lingshu/.env  <- lingshu loads this automatically
 OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
 ```
@@ -52,10 +52,10 @@ ANTHROPIC_API_KEY=sk-ant-...
 Either via setup wizard (recommended for first run):
 
 ```bash
-edgecrab setup
+lingshu setup
 ```
 
-Or directly in `~/.edgecrab/config.yaml`:
+Or directly in `~/.lingshu/config.yaml`:
 
 ```yaml
 provider: openai
@@ -65,7 +65,7 @@ model: gpt-4o
 ### 3. Verify
 
 ```bash
-edgecrab doctor
+lingshu doctor
 # OK  OpenAI  OPENAI_API_KEY set
 # OK  Provider ping  openai/gpt-4o -> OK (421 ms)
 ```
@@ -204,7 +204,7 @@ HUGGING_FACE_HUB_TOKEN=hf_...
 ```
 
 ```bash
-edgecrab --model huggingface/meta-llama/Llama-3.3-70B-Instruct "..."
+lingshu --model huggingface/meta-llama/Llama-3.3-70B-Instruct "..."
 ```
 
 ### Z.AI (`zai`)
@@ -234,11 +234,11 @@ ollama pull llama3.3
 ollama pull codestral
 ```
 
-No API key needed. EdgeCrab connects to `http://localhost:11434` automatically:
+No API key needed. Lingshu connects to `http://localhost:11434` automatically:
 
 ```bash
-edgecrab --model ollama/llama3.3 "explain this code"
-edgecrab --model ollama/codestral "write a Rust async function"
+lingshu --model ollama/llama3.3 "explain this code"
+lingshu --model ollama/codestral "write a Rust async function"
 ```
 
 → [Local Models guide](/providers/local/) for full setup and model recommendations.
@@ -248,7 +248,7 @@ edgecrab --model ollama/codestral "write a Rust async function"
 Download a model in [LM Studio](https://lmstudio.ai) and start its local server (default port 1234):
 
 ```bash
-edgecrab --model lmstudio/your-loaded-model "..."
+lingshu --model lmstudio/your-loaded-model "..."
 ```
 
 → [Local Models guide](/providers/local/).
@@ -262,9 +262,9 @@ OPENROUTER_API_KEY=...
 ```
 
 ```bash
-edgecrab --model openrouter/anthropic/claude-opus-4-5 "..."
-edgecrab --model openrouter/google/gemini-2.5-flash "..."
-edgecrab --model openrouter/meta-llama/llama-3.3-70b-instruct "..."
+lingshu --model openrouter/anthropic/claude-opus-4-5 "..."
+lingshu --model openrouter/google/gemini-2.5-flash "..."
+lingshu --model openrouter/meta-llama/llama-3.3-70b-instruct "..."
 ```
 
 ---
@@ -274,7 +274,7 @@ edgecrab --model openrouter/meta-llama/llama-3.3-70b-instruct "..."
 ### Command line
 
 ```bash
-edgecrab --model anthropic/claude-opus-4-5 "refactor this module"
+lingshu --model anthropic/claude-opus-4-5 "refactor this module"
 ```
 
 ### Inside the TUI
@@ -299,7 +299,7 @@ fallback_providers:
   - ollama/llama3.3
 ```
 
-If the primary provider returns an error (rate limit, outage), EdgeCrab retries with the next in the chain.
+If the primary provider returns an error (rate limit, outage), Lingshu retries with the next in the chain.
 
 ---
 
@@ -326,7 +326,7 @@ If the primary provider returns an error (rate limit, outage), EdgeCrab retries 
 - **OpenRouter for prototyping**: a single `OPENROUTER_API_KEY` unlocks 600+ models. Iterate fast across different providers before committing to one API key.
 - **DeepSeek R1 for hard reasoning**: `deepseek/deepseek-reasoner` matches o3-class reasoning at a fraction of the cost. Ideal for algorithm design and complex debugging.
 - **Mistral for European compliance**: data stays in EU datacenters. Use `mistral/codestral-latest` for code tasks with GDPR requirements.
-- **`edgecrab doctor`** shows which providers are configured and their latency. Run it after adding a new key to verify the key works.
+- **`lingshu doctor`** shows which providers are configured and their latency. Run it after adding a new key to verify the key works.
 - **Fallback chain protects long runs**: configure `fallback_providers` in `config.yaml` so that a rate-limit spike doesn't kill a multi-hour refactor.
 
 ---
@@ -339,11 +339,11 @@ Make sure you're using `GOOGLE_API_KEY` (not `GEMINI_API_KEY`). Also verify the 
 **Can I use two providers in the same session?**
 Not simultaneously, but you can switch mid-session with `/model provider/model-name`. Each turn after the switch uses the new model.
 
-**Does EdgeCrab send conversation history to every provider I've configured?**
+**Does Lingshu send conversation history to every provider I've configured?**
 No. Only the active provider receives messages. Other API keys are only used if you explicitly switch to that provider.
 
 **How does auto-detection priority work?**
-EdgeCrab checks env vars in the order listed in the Provider Quick Reference table. The first key found sets the default provider. If you have multiple keys set, add `provider: <name>` to `config.yaml` to pin the preference.
+Lingshu checks env vars in the order listed in the Provider Quick Reference table. The first key found sets the default provider. If you have multiple keys set, add `provider: <name>` to `config.yaml` to pin the preference.
 
 **Can I use a fine-tuned model?**
 Yes — any OpenAI-compatible endpoint accepts a custom `model` name. Set `base_url` and `model.default` in `config.yaml`.

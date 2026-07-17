@@ -1,6 +1,6 @@
 ---
 title: Matrix Setup
-description: Connect EdgeCrab to a Matrix homeserver via the Client-Server API. Grounded in crates/edgecrab-gateway/src/matrix.rs.
+description: Connect Lingshu to a Matrix homeserver via the Client-Server API. Grounded in crates/lingshu-gateway/src/matrix.rs.
 sidebar:
   order: 6
 ---
@@ -25,7 +25,7 @@ The Matrix adapter connects to any Matrix homeserver using the Client-Server RES
 |----------|----------|-------------|
 | `MATRIX_HOMESERVER` | **Yes** | Homeserver URL (e.g. `https://matrix.org`) |
 | `MATRIX_ACCESS_TOKEN` | **Yes** | Access token (from `/_matrix/client/v3/login`) |
-| `MATRIX_USER_ID` | No | Full user ID (e.g. `@edgecrab:matrix.org`) |
+| `MATRIX_USER_ID` | No | Full user ID (e.g. `@lingshu:matrix.org`) |
 | `MATRIX_ALLOWED_USERS` | No | Comma-separated Matrix user IDs allowed to chat |
 
 ---
@@ -39,7 +39,7 @@ Register a dedicated bot account, then retrieve its access token:
 ```bash
 curl -X POST https://matrix.org/_matrix/client/v3/login \
   -H 'Content-Type: application/json' \
-  -d '{"type":"m.login.password","user":"edgecrab-bot","password":"<password>"}'
+  -d '{"type":"m.login.password","user":"lingshu-bot","password":"<password>"}'
 # Returns: {"access_token": "syt_xxx..."}
 ```
 
@@ -48,17 +48,17 @@ Or in Element Web: **Settings → Help & About → Access Token** (scroll to the
 ### 2. Set Environment Variables
 
 ```bash
-# ~/.edgecrab/.env
+# ~/.lingshu/.env
 MATRIX_HOMESERVER=https://matrix.org
 MATRIX_ACCESS_TOKEN=syt_xxx...
-MATRIX_USER_ID=@edgecrab-bot:matrix.org
+MATRIX_USER_ID=@lingshu-bot:matrix.org
 MATRIX_ALLOWED_USERS=@you:matrix.org,@teammate:matrix.org
 ```
 
 ### 3. Start the Gateway
 
 ```bash
-edgecrab gateway start
+lingshu gateway start
 ```
 
 The adapter auto-detects `MATRIX_HOMESERVER` and `MATRIX_ACCESS_TOKEN` and connects automatically.
@@ -73,9 +73,9 @@ Matrix adapter settings are read from environment variables only — there is no
 
 ## Usage
 
-1. Invite the bot to a room: `/invite @edgecrab-bot:matrix.org`
+1. Invite the bot to a room: `/invite @lingshu-bot:matrix.org`
 2. Send a message in the room — the bot responds in the same room
-3. The bot maintains one EdgeCrab session per room (not per user)
+3. The bot maintains one Lingshu session per room (not per user)
 
 ---
 
@@ -93,7 +93,7 @@ The Matrix adapter supports these file types for upload and receive:
 | Bot doesn't join room | Not invited | `/invite @botname:server` in the room |
 | Auth errors | Token expired | Re-authenticate and update `MATRIX_ACCESS_TOKEN` |
 | Bot sees old messages | Sync from past | Bot only processes messages after startup |
-| Responses truncated | Message > 4000 chars | EdgeCrab auto-chunks — check all reply segments |
+| Responses truncated | Message > 4000 chars | Lingshu auto-chunks — check all reply segments |
 | File upload fails | Media server issue | Verify `MATRIX_HOMESERVER` allows media uploads |
 
 ---
@@ -102,7 +102,7 @@ The Matrix adapter supports these file types for upload and receive:
 
 - **Use a dedicated bot account** — gives it a distinct display name so it's obvious in rooms.
 - **Long-lived access tokens** — use tokens from `/_matrix/client/v3/login` rather than embedding passwords. Tokens can be invalidated individually without exposing your password.
-- **Room-per-project pattern** — EdgeCrab maintains one session per room, so each project gets independent memory and history. Create `#app-dev:matrix.org`, `#ops:matrix.org`, etc.
+- **Room-per-project pattern** — Lingshu maintains one session per room, so each project gets independent memory and history. Create `#app-dev:matrix.org`, `#ops:matrix.org`, etc.
 - **E2E encryption rooms** — The current adapter does not support end-to-end encrypted rooms. Create rooms without encryption enabled.
 
 ---
@@ -118,8 +118,8 @@ Check `MATRIX_ALLOWED_USERS`. If set, only listed Matrix user IDs can trigger re
 **Q: Can the bot be in multiple rooms at once?**
 Yes — invite the bot to as many rooms as you want. It maintains separate sessions per room.
 
-**Q: Does EdgeCrab support Matrix reactions or threads?**
-Not currently. EdgeCrab sends plain text replies (auto-chunked at 4000 chars) and does not interpret reaction or thread events.
+**Q: Does Lingshu support Matrix reactions or threads?**
+Not currently. Lingshu sends plain text replies (auto-chunked at 4000 chars) and does not interpret reaction or thread events.
 
 **Q: How long before the bot reconnects after a network drop?**
 The adapter uses a 30-second sync timeout. If the homeserver doesn't respond, it retries with exponential backoff: 5s → 10s → 20s → … → 120s cap.

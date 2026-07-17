@@ -1,0 +1,1922 @@
+//! # cli_args — clap argument parsing with subcommand support
+//!
+//! WHY clap derive with subcommands: Mirrors hermes-agent's rich CLI
+//! surface (`hermes setup`, `hermes doctor`, `hermes migrate`, `hermes acp`)
+//! while keeping argument types safe and auto-documented via `--help`.
+//!
+//! ```text
+//! lingshu [OPTIONS] [PROMPT]      ← interactive TUI (default)
+//! lingshu setup                   ← first-run setup wizard
+//! lingshu doctor                  ← diagnostics check
+//! lingshu migrate [--dry-run]     ← hermes → lingshu migration
+//! lingshu acp                     ← ACP stdio server for editors
+//! lingshu version                 ← detailed version info
+//! lingshu update                  ← check/apply updates
+//! ```
+
+use std::path::PathBuf;
+
+use clap::{Parser, Subcommand};
+
+/// Lingshu — AI-native terminal agent
+///
+/// Spiritual successor to hermes-agent. Written in Rust for performance,
+/// safety, and native platform integration.
+#[derive(Parser, Debug, Clone)]
+#[command(
+    name = "lingshu",
+    version,
+    about = "AI-native terminal agent — spiritual successor to hermes-agent",
+    long_about = None,
+)]
+pub struct CliArgs {
+    /// Subcommand to run (default: interactive TUI)
+    #[command(subcommand)]
+    pub command: Option<Command>,
+
+    /// Initial prompt to send (non-interactive if provided with --quiet)
+    #[arg(trailing_var_arg = true, global = false)]
+    pub prompt: Vec<String>,
+
+    /// Model to use, e.g. copilot/gpt-4.1-mini (overrides config)
+    #[arg(short, long, global = true)]
+    pub model: Option<String>,
+
+    /// Active toolsets (comma-separated or alias: coding, all)
+    #[arg(long, value_delimiter = ',', global = true)]
+    pub toolset: Option<Vec<String>>,
+
+    /// Resume a specific session by ID
+    #[arg(short, long, global = true)]
+    pub session: Option<String>,
+
+    /// Continue the most recent CLI session (optionally by title)
+    ///
+    /// With no argument, resumes the last CLI session.
+    /// With a title argument, resumes the named session (latest in lineage).
+    #[arg(short = 'C', long = "continue", global = true)]
+    pub continue_session: Option<Option<String>>,
+
+    /// Resume a session by ID or title (alias for --session with resolution)
+    #[arg(short = 'r', long, global = true)]
+    pub resume: Option<String>,
+
+    /// Quiet/headless mode — print result and exit (no TUI)
+    #[arg(short, long, global = true)]
+    pub quiet: bool,
+
+    /// Config file path (default: ~/.lingshu/config.yaml)
+    #[arg(short, long, global = true)]
+    pub config: Option<String>,
+
+    /// Enable debug logging
+    #[arg(long, global = true)]
+    pub debug: bool,
+
+    /// Skip ASCII banner display
+    #[arg(long, global = true)]
+    pub no_banner: bool,
+
+    /// Run in an isolated git worktree for parallel/experimental sessions.
+    ///
+    /// Creates a temporary branch and worktree under `.worktrees/` inside the
+    /// current repo, then runs Lingshu from that isolated directory.
+    /// Equivalent to `hermes -w`.
+    ///
+    /// For parallel agents, open multiple terminals and run `lingshu -w` in
+    /// each — every invocation gets its own worktree and branch automatically.
+    #[arg(short = 'w', long = "worktree", global = false)]
+    pub worktree: bool,
+
+    /// Preload one or more skills at session start.
+    ///
+    /// Skills are loaded into the system prompt before the first turn.
+    /// May be repeated or comma-separated: `-s skill1 -s skill2` or `-s skill1,skill2`.
+    /// Equivalent to `hermes -s skill1,skill2`.
+    #[arg(short = 'S', long = "skill", action = clap::ArgAction::Append, value_delimiter = ',', global = false)]
+    pub skills: Vec<String>,
+
+    /// Run under a specific profile without changing the active default.
+    ///
+    /// Overrides the sticky default profile for the duration of this command.
+    /// Equivalent to `hermes -p <name>` / `hermes --profile <name>`.
+    ///
+    /// Examples:
+    ///   lingshu -p work chat -q "check the server status"
+    ///   lingshu --profile dev gateway start
+    #[arg(short = 'p', long = "profile", global = true)]
+    pub profile: Option<String>,
+
+    /// Bypass dangerous-command approval prompts for this session.
+    ///
+    /// Hermes compatibility flag. Equivalent to enabling `/yolo` at startup.
+    #[arg(long, global = true)]
+    pub yolo: bool,
+}
+
+/// CLI subcommands — each maps to a hermes-agent equivalent.
+#[derive(Subcommand, Debug, Clone)]
+pub enum Command {
+    /// Interactive or one-shot chat with the agent
+    ///
+    /// Equivalent to `hermes chat`. Reuses the default interactive runtime,
+    /// so all global flags still apply (`--model`, `--resume`, `--quiet`,
+    /// `--worktree`, `--yolo`, `-S`, etc.).
+    Chat {
+        /// Optional initial prompt to send immediately
+        #[arg(trailing_var_arg = true)]
+        prompt: Vec<String>,
+    },
+
+    /// Open the interactive model selector
+    ///
+    /// Equivalent to `hermes model`. This launches the normal TUI and opens
+    /// the `/model` picker immediately.
+    Model,
+
+    /// Start a fresh session through the Hermes-compatible slash path
+    New,
+
+    /// Clear the transcript and start fresh through the slash path
+    Clear,
+
+    /// Retry the last user turn through the slash path
+    Retry,
+
+    /// Undo the last exchange through the slash path
+    Undo,
+
+    /// Ask an ephemeral side question using current session context
+    Btw {
+        /// Question text
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Show current provider availability through the slash path
+    Provider,
+
+    /// View, clear, or set the persisted custom prompt override
+    Prompt {
+        /// Prompt arguments, for example: `clear` or free-form text
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Show or switch the session personality
+    Personality {
+        /// Personality name
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Manage reasoning effort and display mode
+    Reasoning {
+        /// Reasoning arguments, for example: `high`, `show`, `hide`
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Toggle or inspect YOLO approval bypass
+    Yolo {
+        /// Optional mode: on, off, toggle, status
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Cycle or set tool-progress verbosity
+    Verbose {
+        /// Optional mode: off, new, all, verbose, open
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Toggle or inspect the status bar
+    #[command(visible_alias = "sb")]
+    Statusbar {
+        /// Optional mode: on, off, toggle, status
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Toggle or inspect voice mode
+    Voice {
+        /// Optional voice args, for example: on, off, tts hello
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Control the browser/CDP bridge
+    Browser {
+        /// Browser command arguments
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
+    /// Reload MCP connections through the slash path
+    ReloadMcp,
+
+    /// Execute any slash command through the normal TUI command pipeline
+    ///
+    /// This is the universal CLI bridge for Hermes-style slash commands that
+    /// do not warrant dedicated top-level clap trees. Examples:
+    ///   lingshu slash insights 7
+    ///   lingshu slash btw "quick side question"
+    ///   lingshu slash profile
+    Slash {
+        /// Slash command without the leading `/`
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        command: Vec<String>,
+    },
+
+    /// Show historical token, cost, and activity analytics
+    ///
+    /// Hermes-compatible top-level insights entrypoint. Reads persisted
+    /// session history from the state database.
+    Insights {
+        /// Number of days of history to include
+        #[arg(long, default_value_t = 30)]
+        days: u32,
+    },
+
+    /// Manage named profiles (isolated config + memory + skills + sessions)
+    ///
+    /// Equivalent to `hermes profile`. Each profile has its own home directory
+    /// under `~/.lingshu/profiles/<name>/`.
+    ///
+    /// Examples:
+    ///   lingshu profile list
+    ///   lingshu profile create work --clone
+    ///   lingshu profile use work
+    Profile {
+        #[command(subcommand)]
+        command: ProfileCommand,
+    },
+
+    /// Generate shell completion scripts (bash or zsh)
+    ///
+    /// Examples:
+    ///   lingshu completion bash >> ~/.bashrc
+    ///   lingshu completion zsh  >> ~/.zshrc
+    Completion {
+        /// Shell to generate completions for: bash or zsh
+        shell: String,
+    },
+
+    /// Interactive setup wizard (API keys, model, config)
+    ///
+    /// Re-run to reconfigure. Supports section-specific setup:
+    ///   lingshu setup           — full interactive wizard
+    ///   lingshu setup model     — model & provider only
+    ///   lingshu setup tools     — toolsets configuration
+    ///   lingshu setup gateway   — messaging platforms
+    ///   lingshu setup agent     — agent settings
+    ///   lingshu setup --force   — overwrite existing config from scratch
+    ///
+    /// Equivalent to `hermes setup`.
+    Setup {
+        /// Specific section to configure (model, tools, gateway, agent)
+        section: Option<String>,
+
+        /// Force fresh setup, overwriting existing config
+        #[arg(long)]
+        force: bool,
+    },
+
+    /// Check configuration, API keys, and provider connectivity
+    ///
+    /// Equivalent to `hermes doctor`. Prints a colored status report.
+    Doctor,
+
+    /// Inspect and maintain the filesystem checkpoint store
+    ///
+    /// Equivalent to `hermes checkpoints`. Safe to run while Lingshu is idle.
+    Checkpoints {
+        #[command(subcommand)]
+        command: Option<CheckpointsCommand>,
+    },
+
+    /// Start ACP stdio server or generate editor onboarding files
+    ///
+    /// `lingshu acp` starts the stdio JSON-RPC server.
+    /// `lingshu acp init` generates a workspace-local ACP registry and
+    /// VS Code settings so the agent shows up without manual JSON editing.
+    /// Equivalent to `hermes acp`, with additional setup automation.
+    Acp {
+        #[command(subcommand)]
+        command: Option<AcpCommand>,
+    },
+
+    /// Show detailed version and provider information
+    Version,
+
+    /// Check for a newer Lingshu release and apply the update when possible
+    Update {
+        /// Check only; print the update report without executing any upgrade command
+        #[arg(long)]
+        check: bool,
+        /// Skip the pre-update state snapshot for this run
+        #[arg(long)]
+        no_snapshot: bool,
+    },
+
+    /// Manage Lingshu-managed authentication state
+    ///
+    /// Honest Hermes-compatibility surface over the auth systems Lingshu
+    /// actually ships today: GitHub Copilot token import/cache and MCP
+    /// bearer-token / OAuth state.
+    Auth {
+        #[command(subcommand)]
+        command: AuthCommand,
+    },
+
+    /// Start an interactive login flow for one auth target
+    ///
+    /// Equivalent to `hermes login`, but only for real Lingshu targets such
+    /// as `copilot` or `mcp/<server>`. Defaults to `copilot`.
+    Login {
+        /// Auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        target: Option<String>,
+    },
+
+    /// Clear cached local authentication state
+    ///
+    /// Equivalent to `hermes logout`, but scoped to Lingshu-managed local
+    /// auth artifacts. With no target, clears all cached Copilot + MCP state.
+    Logout {
+        /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        target: Option<String>,
+    },
+
+    /// Show a high-level runtime status summary
+    Status,
+
+    /// Print a shareable setup and runtime summary
+    ///
+    /// Hermes-compatible support/debugging snapshot.
+    Dump {
+        /// Include additional counts and local file inventory details
+        #[arg(long)]
+        all: bool,
+    },
+
+    /// View log files under `~/.lingshu/logs/`
+    Logs {
+        #[command(subcommand)]
+        command: LogsCommand,
+    },
+
+    /// Manage gateway pairing approvals
+    Pairing {
+        #[command(subcommand)]
+        command: PairingCommand,
+    },
+
+    /// Inspect or edit persistent memory files
+    Memory {
+        #[command(subcommand)]
+        command: MemoryCommand,
+    },
+
+    /// Manage dynamic webhook subscriptions for the gateway
+    Webhook {
+        #[command(subcommand)]
+        command: WebhookCommand,
+    },
+
+    /// Persisted session management
+    Sessions {
+        #[command(subcommand)]
+        command: SessionCommand,
+    },
+
+    /// Inspect or modify config.yaml
+    Config {
+        #[command(subcommand)]
+        command: ConfigCommand,
+    },
+
+    /// Inspect registered tools and toolsets
+    Tools {
+        #[command(subcommand)]
+        command: ToolsCommand,
+    },
+
+    /// Manage configured MCP servers
+    Mcp {
+        #[command(subcommand)]
+        command: McpCommand,
+    },
+
+    /// Inspect installed plugins
+    Plugins {
+        #[command(subcommand)]
+        command: PluginsCommand,
+    },
+
+    /// Manage scheduled prompts
+    Cron {
+        #[command(subcommand)]
+        command: CronCommand,
+    },
+
+    /// Local OpenAI-compatible proxy for raw LLM inference (subscription bridge)
+    ///
+    /// Equivalent to `hermes proxy`. Exposes configured providers at `/v1/chat/completions`
+    /// without running the agent loop.
+    #[command(
+        about = "OpenAI-compatible local inference proxy",
+        long_about = "OpenAI-compatible local inference proxy for Aider, Cline, and OpenAI SDK.\n\n\
+                      Quick start (Grok): lingshu proxy setup grok && lingshu proxy start --provider xai\n\
+                      Doctor: lingshu proxy doctor\n\
+                      Clients: http://127.0.0.1:11434/v1 with the local proxy token (not provider OAuth)."
+    )]
+    Proxy {
+        #[command(subcommand)]
+        command: Option<ProxyCommand>,
+    },
+
+    #[command(
+        about = "Run or manage the messaging gateway",
+        long_about = "Run or manage the messaging gateway\n\nCommon workflow:\n  lingshu gateway configure\n  lingshu gateway start\n  lingshu gateway status"
+    )]
+    Gateway {
+        #[command(subcommand)]
+        command: GatewayCommand,
+    },
+
+    /// Manage agent skills (~/.lingshu/skills/)
+    ///
+    /// Equivalent to `hermes skills`. Lists, views, and installs skills.
+    Skills {
+        #[command(subcommand)]
+        command: SkillsCommand,
+    },
+
+    /// Create a tar.gz backup of ~/.lingshu/ state
+    ///
+    /// Credentials (.env, mcp-tokens/) are always excluded.
+    /// Sessions are excluded unless --include-sessions is passed.
+    Backup {
+        /// Output file path (default: lingshu-backup-YYYY-MM-DD.tar.gz)
+        #[arg(short, long)]
+        output: Option<String>,
+        /// Include sessions.db in the archive
+        #[arg(long)]
+        include_sessions: bool,
+    },
+
+    /// Restore from a backup archive
+    ///
+    /// Atomic extraction: files are unpacked to a temp dir first,
+    /// then copied to the target. Path traversal and symlinks are blocked.
+    Import {
+        /// Path to the tar.gz archive
+        archive: String,
+        /// Target directory (default: ~/.lingshu/)
+        #[arg(short, long)]
+        target: Option<String>,
+        /// Preview without extracting
+        #[arg(long)]
+        dry_run: bool,
+        /// Overwrite existing files
+        #[arg(long)]
+        force: bool,
+    },
+
+    /// Remove Lingshu-managed local artifacts
+    ///
+    /// Safe by default: stops the gateway, removes profile wrapper scripts,
+    /// and only purges data or the current binary when explicitly requested.
+    Uninstall {
+        /// Preview actions without deleting anything
+        #[arg(long)]
+        dry_run: bool,
+        /// Delete ~/.lingshu/ as part of the uninstall
+        #[arg(long)]
+        purge_data: bool,
+        /// Delete Lingshu's local Copilot token cache
+        #[arg(long)]
+        purge_auth_cache: bool,
+        /// Delete the currently running lingshu binary
+        #[arg(long)]
+        remove_binary: bool,
+        /// Skip the confirmation prompt
+        #[arg(long, short = 'y')]
+        yes: bool,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum SessionCommand {
+    /// List recent sessions
+    List {
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+        /// Filter by source platform (cli, feishu, wecom, dingtalk, email)
+        #[arg(long)]
+        source: Option<String>,
+    },
+    /// Browse recent sessions or search their contents
+    Browse {
+        #[arg(long)]
+        query: Option<String>,
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Export a persisted session (Markdown or JSONL)
+    Export {
+        id: String,
+        #[arg(short, long)]
+        output: Option<String>,
+        /// Export format: markdown (default) or jsonl
+        #[arg(long, default_value = "markdown")]
+        format: String,
+    },
+    /// Delete a persisted session
+    Delete { id: String },
+    /// Rename a session (set or change its title)
+    Rename {
+        /// Session ID (or prefix)
+        id: String,
+        /// New title for the session
+        #[arg(trailing_var_arg = true)]
+        title: Vec<String>,
+    },
+    /// Prune old ended sessions
+    Prune {
+        /// Delete sessions older than N days (default: 90)
+        #[arg(long, default_value_t = 90)]
+        older_than: u32,
+        /// Only prune sessions from this source/platform
+        #[arg(long)]
+        source: Option<String>,
+        /// Skip confirmation prompt
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Show high-level session statistics
+    Stats,
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum LogsCommand {
+    /// List available log files
+    List,
+    /// Print the logs directory or one resolved log-file path
+    Path {
+        /// Optional log file name (for example: gateway)
+        name: Option<String>,
+    },
+    /// Print the last N lines from a log file
+    Show {
+        /// Optional log file name (defaults to gateway when present)
+        name: Option<String>,
+        #[arg(long, default_value_t = 120)]
+        lines: usize,
+    },
+    /// Follow a log file continuously
+    Tail {
+        /// Optional log file name (defaults to gateway when present)
+        name: Option<String>,
+        #[arg(long, default_value_t = 120)]
+        lines: usize,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum PairingCommand {
+    /// List pending and/or approved pairing entries
+    List {
+        /// Restrict to pending requests
+        #[arg(long)]
+        pending: bool,
+        /// Restrict to approved users
+        #[arg(long)]
+        approved: bool,
+        /// Optional platform filter
+        #[arg(long)]
+        platform: Option<String>,
+    },
+    /// Approve a pending pairing code
+    Approve { platform: String, code: String },
+    /// Revoke an approved paired user
+    Revoke { platform: String, user_id: String },
+    /// Remove pending pairing requests without approving them
+    ClearPending {
+        /// Optional platform filter
+        #[arg(long)]
+        platform: Option<String>,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum MemoryCommand {
+    /// Show memory file contents
+    Show {
+        /// Target: memory, user, or all (default: all)
+        target: Option<String>,
+    },
+    /// Open a memory file in $EDITOR / $VISUAL
+    Edit {
+        /// Target: memory or user (default: memory)
+        target: Option<String>,
+    },
+    /// Print memory file path(s)
+    Path {
+        /// Target: memory, user, or all (default: all)
+        target: Option<String>,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum GrokAuthCommand {
+    /// Open x.ai sign-in and save a short-lived PKCE session (~10 min)
+    Start {
+        /// Do not open a browser (print URL only)
+        #[arg(long)]
+        no_browser: bool,
+    },
+    /// Paste the authorization code from x.ai and save tokens
+    Finish {
+        /// Code from the x.ai page (skips interactive paste)
+        #[arg(long = "oauth-code")]
+        oauth_code: Option<String>,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum AuthCommand {
+    /// List auth targets and their local state
+    List,
+    /// Show detailed auth state for one or all targets
+    Status {
+        /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        target: Option<String>,
+    },
+    /// Add or cache credentials for one auth target
+    Add {
+        /// Auth target: `copilot`, `nous`, `grok`, `mcp/<server>`, or a configured MCP server name
+        target: String,
+        /// Token value to cache (required for MCP bearer-token targets; optional for Copilot)
+        #[arg(long)]
+        token: Option<String>,
+        /// OAuth: do not open a browser (print URL only; for SSH/remote hosts)
+        #[arg(long)]
+        no_browser: bool,
+        /// OAuth: paste code flow (default for grok; x.ai rarely reaches localhost)
+        #[arg(long)]
+        manual_paste: bool,
+        /// OAuth: try localhost callback (often fails on x.ai; use paste flow instead)
+        #[arg(long)]
+        loopback: bool,
+        /// OAuth: authorization code (use after `auth grok start`, or with `--oauth-code`)
+        #[arg(long = "oauth-code")]
+        oauth_code: Option<String>,
+    },
+    /// Start an interactive login/import flow
+    Login {
+        /// Auth target: `copilot`, `nous`, `grok`, `mcp/<server>`, etc. (defaults to `copilot`)
+        target: Option<String>,
+        /// OAuth: do not open a browser (print URL only)
+        #[arg(long)]
+        no_browser: bool,
+        /// OAuth: paste code flow (default for grok)
+        #[arg(long)]
+        manual_paste: bool,
+        /// OAuth: try localhost callback
+        #[arg(long)]
+        loopback: bool,
+        /// OAuth: authorization code
+        #[arg(long = "oauth-code")]
+        oauth_code: Option<String>,
+    },
+    /// xAI Grok OAuth — two-step sign-in (recommended)
+    Grok {
+        #[command(subcommand)]
+        command: GrokAuthCommand,
+    },
+    /// Remove local cached credentials for one target
+    #[command(visible_aliases = ["logout", "rm"])]
+    Remove {
+        /// Auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        target: String,
+    },
+    /// Reset cached auth state for one target or all targets
+    Reset {
+        /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        target: Option<String>,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum WebhookCommand {
+    /// Create or update a dynamic webhook route
+    #[command(visible_alias = "add")]
+    Subscribe {
+        /// Route name, exposed as /webhooks/\<name\>
+        name: String,
+        /// Human-readable description
+        #[arg(long)]
+        description: Option<String>,
+        /// Comma-separated event filter(s); omit to accept every event
+        #[arg(long, value_delimiter = ',')]
+        events: Vec<String>,
+        /// Prompt prepended to the synthesized agent message
+        #[arg(long)]
+        prompt: Option<String>,
+        /// Skills to preload for the webhook session before the first turn
+        #[arg(long = "skill", value_delimiter = ',')]
+        skills: Vec<String>,
+        /// Shared secret; generated automatically when omitted
+        #[arg(long)]
+        secret: Option<String>,
+        /// Hermes-style final delivery target (`log`, `telegram`, `origin`, `github_comment`, ...)
+        #[arg(long)]
+        deliver: Option<String>,
+        /// Extra delivery metadata as repeated key=value pairs
+        #[arg(long = "deliver-extra")]
+        deliver_extra: Vec<String>,
+        /// Fixed-window request limit per minute
+        #[arg(long)]
+        rate_limit: Option<u32>,
+        /// Maximum accepted body size in bytes
+        #[arg(long)]
+        max_body_bytes: Option<usize>,
+    },
+    /// List configured dynamic webhook routes
+    #[command(visible_alias = "ls")]
+    List,
+    /// Remove a dynamic webhook route
+    #[command(visible_aliases = ["rm", "delete"])]
+    Remove { name: String },
+    /// Send a signed test request to a route
+    Test {
+        name: String,
+        /// Raw JSON payload body to POST
+        #[arg(long)]
+        payload: Option<String>,
+    },
+    /// Print the subscriptions file path
+    Path,
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum AcpCommand {
+    /// Generate workspace-local ACP registry and VS Code settings.json
+    Init {
+        /// Workspace to configure (defaults to the current directory)
+        #[arg(long)]
+        workspace: Option<PathBuf>,
+
+        /// Replace an invalid or non-object settings.json if present
+        #[arg(long)]
+        force: bool,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum ConfigCommand {
+    /// Print the active config as YAML
+    Show,
+    /// Open config.yaml in $EDITOR
+    Edit,
+    /// Set a supported config key
+    Set { key: String, value: String },
+    /// Print the active config path
+    Path,
+    /// Print the .env file path
+    EnvPath,
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum ToolsCommand {
+    /// List registered tools and toolsets
+    List,
+    /// Enable a toolset in config
+    Enable { name: String },
+    /// Disable a toolset in config
+    Disable { name: String },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum McpCommand {
+    /// List configured MCP servers
+    List,
+    /// Refresh the cached official MCP catalog from upstream
+    Refresh,
+    /// Search the curated MCP preset catalog
+    Search {
+        /// Optional search query; omit to list all cached official entries
+        query: Option<String>,
+    },
+    /// Show details for a controlled preset or official catalog entry
+    View {
+        /// Preset name from `lingshu mcp search`
+        preset: String,
+    },
+    /// Install a controlled MCP preset into config.yaml
+    Install {
+        /// Preset name from `lingshu mcp search`
+        preset: String,
+        /// Override the configured server name
+        #[arg(long)]
+        name: Option<String>,
+        /// Override the workspace/path argument for path-scoped presets
+        #[arg(long)]
+        path: Option<String>,
+    },
+    /// Probe a configured MCP server by connecting and listing tools
+    Test {
+        /// Configured MCP server name; omit to test all configured servers
+        name: Option<String>,
+    },
+    /// Diagnose configured MCP servers with static checks and live probe output
+    Doctor {
+        /// Configured MCP server name; omit to diagnose all configured servers
+        name: Option<String>,
+    },
+    /// Explain the active MCP authentication/OAuth path for one configured server
+    Auth {
+        /// Configured MCP server name
+        name: String,
+    },
+    /// Perform an interactive OAuth login for one configured HTTP MCP server
+    Login {
+        /// Configured MCP server name
+        name: String,
+    },
+    /// Add or update an MCP server
+    Add {
+        name: String,
+        command: String,
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<String>,
+    },
+    /// Remove an MCP server
+    #[command(visible_aliases = ["uninstall", "rm"])]
+    Remove { name: String },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum PluginsCommand {
+    /// List discovered plugins
+    List,
+    /// Show detailed info for one plugin
+    Info { name: String },
+    /// Install a plugin from the hub, GitHub, or a local directory
+    Install {
+        source: String,
+        #[arg(long)]
+        name: Option<String>,
+        #[arg(long)]
+        force: bool,
+        #[arg(long = "no-enable")]
+        no_enable: bool,
+    },
+    /// Enable a plugin in config without reinstalling it
+    Enable { name: String },
+    /// Disable a plugin in config without uninstalling it
+    Disable { name: String },
+    /// Toggle a plugin in config without reinstalling it
+    Toggle { name: Option<String> },
+    /// Show current plugin runtime status
+    Status,
+    /// Update one installed plugin or all git-backed plugins
+    #[command(visible_alias = "upgrade")]
+    Update { name: Option<String> },
+    /// Remove an installed plugin
+    Remove { name: String },
+    /// Show the plugin install/remove audit trail
+    Audit {
+        #[arg(long, default_value_t = 20)]
+        lines: usize,
+    },
+    /// Search remote plugin registries
+    #[command(visible_alias = "hub-search")]
+    Search {
+        #[arg(long)]
+        source: Option<String>,
+        query: Vec<String>,
+    },
+    /// List remote plugin registries and search examples
+    #[command(visible_alias = "hub-browse")]
+    Browse,
+    /// Clear cached plugin registry indices
+    #[command(visible_alias = "hub-refresh")]
+    Refresh,
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum CronCommand {
+    /// List scheduled jobs
+    List {
+        #[arg(long)]
+        all: bool,
+    },
+    /// Show cron scheduler status
+    Status,
+    /// Run due jobs once and exit
+    Tick,
+    /// Create a scheduled job
+    Create {
+        schedule: String,
+        #[arg(required = true)]
+        prompt: Vec<String>,
+        #[arg(long)]
+        name: Option<String>,
+        /// Skill(s) to load for this job (may be repeated)
+        #[arg(long = "skill", action = clap::ArgAction::Append, value_name = "SKILL")]
+        skills: Vec<String>,
+        /// Run job at most N times, then remove it
+        #[arg(long)]
+        repeat: Option<u32>,
+        /// Delivery target: local | origin | \<platform\>:\<chat_id\> (default: local)
+        #[arg(long)]
+        deliver: Option<String>,
+    },
+    /// Update an existing scheduled job
+    Edit {
+        id: String,
+        #[arg(long)]
+        schedule: Option<String>,
+        #[arg(long)]
+        prompt: Option<String>,
+        #[arg(long)]
+        name: Option<String>,
+        /// Replace all skills with this set (may be repeated; takes precedence over --add/remove/clear-skill)
+        #[arg(long = "skill", action = clap::ArgAction::Append, value_name = "SKILL")]
+        skills: Vec<String>,
+        /// Add a skill to this job
+        #[arg(long = "add-skill", action = clap::ArgAction::Append, value_name = "SKILL")]
+        add_skills: Vec<String>,
+        /// Remove a skill from this job
+        #[arg(long = "remove-skill", action = clap::ArgAction::Append, value_name = "SKILL")]
+        remove_skills: Vec<String>,
+        /// Remove all skills from this job
+        #[arg(long)]
+        clear_skills: bool,
+        /// Delivery target: local | origin | \<platform\>:\<chat_id\>
+        #[arg(long)]
+        deliver: Option<String>,
+    },
+    /// Pause a scheduled job
+    Pause { id: String },
+    /// Resume a scheduled job
+    Resume { id: String },
+    /// Run a scheduled job immediately
+    Run { id: String },
+    /// Remove a scheduled job
+    Remove { id: String },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum CheckpointsCommand {
+    /// Show total size, project count, and per-project breakdown (default)
+    #[command(visible_alias = "list")]
+    Status {
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Delete orphan/stale checkpoints and GC the store
+    Prune {
+        #[arg(long, default_value_t = 7)]
+        retention_days: u32,
+        #[arg(long, default_value_t = 200)]
+        max_size_mb: u32,
+        #[arg(long)]
+        keep_orphans: bool,
+    },
+    /// Delete the entire checkpoint base (all /rollback history)
+    Clear {
+        #[arg(short, long)]
+        force: bool,
+    },
+    /// Delete only legacy-* archives from v1 migration
+    ClearLegacy {
+        #[arg(short, long)]
+        force: bool,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum ProxyCommand {
+    /// Guided setup: enable upstream, token, and print client snippet
+    Setup {
+        /// Preset: grok, xai, or nous
+        provider: Option<String>,
+        /// Non-interactive: apply without confirmation
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Add a built-in upstream preset to config.yaml (grok, xai, nous)
+    Enable { provider: String },
+    /// Preflight: token, upstream auth, config
+    Doctor,
+    /// Print OPENAI_API_BASE / Aider snippet for clients
+    Client {
+        #[arg(long)]
+        show_token: bool,
+    },
+    /// Run the proxy server in the foreground (Ctrl+C to stop)
+    Start {
+        #[arg(long, default_value = "127.0.0.1")]
+        host: String,
+        #[arg(long, default_value_t = 11_434)]
+        port: u16,
+        /// Allow binding to non-loopback addresses (requires proxy token)
+        #[arg(long)]
+        allow_public: bool,
+        /// Hermes-style: forward all allowed `/v1/*` routes to this upstream key
+        #[arg(long)]
+        provider: Option<String>,
+    },
+    /// Show proxy configuration and token path status
+    Status,
+    /// List configured forward upstreams (Hermes `proxy providers`)
+    #[command(name = "upstreams", alias = "providers")]
+    Upstreams,
+    /// Manage the local client bearer token
+    Token {
+        #[command(subcommand)]
+        command: ProxyTokenCommand,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum ProxyTokenCommand {
+    /// Write or generate the proxy token
+    Set {
+        /// Token value (generated when omitted)
+        token: Option<String>,
+    },
+    /// Print the current token (redacted unless --show)
+    Show {
+        #[arg(long)]
+        show: bool,
+    },
+    /// Generate a new token
+    Rotate,
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum GatewayCommand {
+    /// Run the gateway in the foreground
+    ///
+    /// Hermes-compatible alias for `lingshu gateway start --foreground`.
+    Run,
+
+    /// Start the gateway in the foreground or background
+    ///
+    /// Examples:
+    ///   lingshu gateway start
+    ///   lingshu gateway start --foreground
+    Start {
+        #[arg(long)]
+        foreground: bool,
+    },
+    /// Stop the background gateway process
+    ///
+    /// Example:
+    ///   lingshu gateway stop
+    Stop,
+    /// Restart the gateway safely (stop if running, then start)
+    ///
+    /// Example:
+    ///   lingshu gateway restart
+    Restart,
+    /// Show runtime status, diagnostics, and actionable next steps
+    ///
+    /// Example:
+    ///   lingshu gateway status
+    Status,
+    /// Interactive gateway configuration wizard (all platforms)
+    ///
+    /// Examples:
+    ///   lingshu gateway configure
+    ///   lingshu gateway configure feishu
+    Configure {
+        /// Configure a specific platform only (webhook, email, dingtalk, homeassistant, feishu, wecom, weixin)
+        platform: Option<String>,
+    },
+    /// Deep-inspect gateway config and runtime state — identify issues and show fixes
+    ///
+    /// Checks all enabled platforms, probes live connectivity, reads recent log
+    /// errors and presents a colour-coded summary with exact remediation commands.
+    ///
+    /// Example:
+    ///   lingshu gateway diagnose
+    Diagnose,
+}
+
+/// Profile management subcommands — mirrors `hermes profile <sub>`.
+#[derive(Subcommand, Debug, Clone)]
+pub enum ProfileCommand {
+    /// List all profiles (active profile marked with *)
+    List,
+
+    /// Set the active (default) profile
+    ///
+    /// Example:
+    ///   lingshu profile use work
+    ///   lingshu profile use default
+    Use {
+        /// Profile name to activate (use "default" to return to the base profile)
+        name: String,
+    },
+
+    /// Create a new profile
+    ///
+    /// Examples:
+    ///   lingshu profile create mybot
+    ///   lingshu profile create work --clone
+    ///   lingshu profile create backup --clone-all
+    ///   lingshu profile create work2 --clone --clone-from work
+    Create {
+        /// Name for the new profile (alphanumeric, hyphens, underscores)
+        name: String,
+        /// Copy config.yaml, .env, and SOUL.md from the current profile
+        #[arg(long)]
+        clone: bool,
+        /// Copy everything (config, memories, skills, sessions, state) from the current profile
+        #[arg(long = "clone-all")]
+        clone_all: bool,
+        /// Clone from a specific profile instead of the current one
+        #[arg(long = "clone-from")]
+        clone_from: Option<String>,
+    },
+
+    /// Delete a profile and its shell alias
+    ///
+    /// WARNING: Permanently deletes the profile's entire directory including
+    /// all config, memories, sessions, and skills. Cannot delete the active profile.
+    Delete {
+        /// Profile to delete
+        name: String,
+        /// Skip confirmation prompt
+        #[arg(long, short = 'y')]
+        yes: bool,
+    },
+
+    /// Show details about a profile (home dir, model, platforms, disk usage)
+    Show {
+        /// Profile to inspect (defaults to the active profile)
+        name: Option<String>,
+    },
+
+    /// Regenerate or remove the shell alias script for a profile
+    ///
+    /// Examples:
+    ///   lingshu profile alias work
+    ///   lingshu profile alias work --name mywork
+    ///   lingshu profile alias work --remove
+    Alias {
+        /// Profile to create/update alias for
+        name: String,
+        /// Remove the wrapper script instead of creating it
+        #[arg(long)]
+        remove: bool,
+        /// Custom alias name (default: profile name)
+        #[arg(long)]
+        name_override: Option<String>,
+    },
+
+    /// Rename a profile (updates directory and shell alias)
+    ///
+    /// Example:
+    ///   lingshu profile rename mybot assistant
+    Rename {
+        /// Current profile name
+        old_name: String,
+        /// New profile name
+        new_name: String,
+    },
+
+    /// Export a profile as a compressed tar.gz archive
+    ///
+    /// Examples:
+    ///   lingshu profile export work
+    ///   lingshu profile export work -o ./work-2026-04-01.tar.gz
+    Export {
+        /// Profile to export
+        name: String,
+        /// Output file path (default: \<name\>.tar.gz)
+        #[arg(short, long)]
+        output: Option<String>,
+    },
+
+    /// Import a profile from a tar.gz archive
+    ///
+    /// Examples:
+    ///   lingshu profile import ./work-2026-04-01.tar.gz
+    ///   lingshu profile import ./work-2026-04-01.tar.gz --name work-restored
+    Import {
+        /// Path to the tar.gz archive to import
+        archive: String,
+        /// Name for the imported profile (default: inferred from archive)
+        #[arg(long)]
+        name: Option<String>,
+    },
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub enum SkillsCommand {
+    /// List all installed skills
+    List,
+    /// View the content of a skill's SKILL.md
+    View {
+        /// Skill name to view
+        name: String,
+    },
+    /// Search skills by name (substring match)
+    Search {
+        /// Search query
+        query: String,
+    },
+    /// Install a skill from a git repository or local path
+    Install {
+        /// Git repository URL or local path containing a SKILL.md
+        source: String,
+        /// Override the skill name (default: last segment of source)
+        #[arg(long)]
+        name: Option<String>,
+    },
+    /// Update one or all hub-installed remote skills to the latest version
+    Update {
+        /// Skill name to update; omit to update all hub-installed skills
+        name: Option<String>,
+    },
+    /// Remove an installed skill
+    Remove {
+        /// Skill name to remove
+        name: String,
+    },
+}
+
+impl CliArgs {
+    /// Combine trailing prompt words into a single string.
+    pub fn prompt_text(&self) -> Option<String> {
+        if self.prompt.is_empty() {
+            None
+        } else {
+            Some(self.prompt.join(" "))
+        }
+    }
+
+    pub fn slash_text(command: &[String]) -> Option<String> {
+        let trimmed: Vec<String> = command
+            .iter()
+            .map(|part| part.trim().to_string())
+            .filter(|part| !part.is_empty())
+            .collect();
+        if trimmed.is_empty() {
+            return None;
+        }
+
+        let joined = trimmed.join(" ");
+        if joined.starts_with('/') {
+            Some(joined)
+        } else {
+            Some(format!("/{joined}"))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_minimal() {
+        let args = CliArgs::parse_from(["lingshu"]);
+        assert!(args.prompt.is_empty());
+        assert!(args.model.is_none());
+        assert!(!args.quiet);
+        assert!(args.command.is_none());
+    }
+
+    #[test]
+    fn parse_with_model_and_prompt() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "--model",
+            "copilot/gpt-4.1-mini",
+            "hello",
+            "world",
+        ]);
+        assert_eq!(args.model.as_deref(), Some("copilot/gpt-4.1-mini"));
+        assert_eq!(args.prompt_text().as_deref(), Some("hello world"));
+    }
+
+    #[test]
+    fn parse_quiet_mode() {
+        let args = CliArgs::parse_from(["lingshu", "-q", "explain", "this", "code"]);
+        assert!(args.quiet);
+        assert_eq!(args.prompt_text().as_deref(), Some("explain this code"));
+    }
+
+    #[test]
+    fn parse_setup_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "setup"]);
+        assert!(matches!(args.command, Some(Command::Setup { .. })));
+    }
+
+    #[test]
+    fn parse_setup_force() {
+        let args = CliArgs::parse_from(["lingshu", "setup", "--force"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Setup { force: true, .. })
+        ));
+    }
+
+    #[test]
+    fn parse_setup_section() {
+        let args = CliArgs::parse_from(["lingshu", "setup", "model"]);
+        match args.command {
+            Some(Command::Setup {
+                section: Some(s), ..
+            }) => assert_eq!(s, "model"),
+            _ => panic!("expected Setup with section=model"),
+        }
+    }
+
+    #[test]
+    fn parse_doctor_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "doctor"]);
+        assert!(matches!(args.command, Some(Command::Doctor)));
+    }
+
+    #[test]
+    fn parse_chat_subcommand_with_prompt() {
+        let args = CliArgs::parse_from(["lingshu", "chat", "explain", "this", "crate"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Chat { prompt }) if prompt == vec!["explain", "this", "crate"]
+        ));
+    }
+
+    #[test]
+    fn parse_model_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "model"]);
+        assert!(matches!(args.command, Some(Command::Model)));
+    }
+
+    #[test]
+    fn parse_slash_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "slash", "insights", "14"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Slash { command }) if command == vec!["insights", "14"]
+        ));
+        assert_eq!(
+            CliArgs::slash_text(&["insights".into(), "14".into()]).as_deref(),
+            Some("/insights 14")
+        );
+    }
+
+    #[test]
+    fn parse_btw_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "btw", "quick", "question"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Btw { args }) if args == vec!["quick", "question"]
+        ));
+    }
+
+    #[test]
+    fn parse_prompt_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "prompt", "clear"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Prompt { args }) if args == vec!["clear"]
+        ));
+    }
+
+    #[test]
+    fn parse_reload_mcp_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "reload-mcp"]);
+        assert!(matches!(args.command, Some(Command::ReloadMcp)));
+    }
+
+    #[test]
+    fn hermes_reference_commands_are_reachable_via_slash_bridge() {
+        for name in [
+            "new",
+            "clear",
+            "history",
+            "save",
+            "retry",
+            "undo",
+            "title",
+            "branch",
+            "compress",
+            "rollback",
+            "stop",
+            "approve",
+            "deny",
+            "background",
+            "btw",
+            "queue",
+            "status",
+            "profile",
+            "sethome",
+            "resume",
+            "config",
+            "model",
+            "provider",
+            "prompt",
+            "personality",
+            "statusbar",
+            "verbose",
+            "yolo",
+            "reasoning",
+            "skin",
+            "voice",
+            "tools",
+            "toolsets",
+            "skills",
+            "cron",
+            "reload-mcp",
+            "browser",
+            "plugins",
+            "commands",
+            "help",
+            "usage",
+            "insights",
+            "platforms",
+            "paste",
+            "update",
+            "quit",
+        ] {
+            let args = CliArgs::parse_from(["lingshu", "slash", name]);
+            assert!(
+                matches!(
+                    args.command,
+                    Some(Command::Slash { command }) if command == vec![name]
+                ),
+                "slash bridge failed for {name}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_insights_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "insights", "--days", "14"]);
+        assert!(matches!(args.command, Some(Command::Insights { days: 14 })));
+    }
+
+
+
+    #[test]
+    fn parse_acp_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "acp"]);
+        assert!(matches!(args.command, Some(Command::Acp { command: None })));
+    }
+
+    #[test]
+    fn parse_acp_init_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "acp", "init", "--force"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Acp {
+                command: Some(AcpCommand::Init { force: true, .. })
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_version_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "version"]);
+        assert!(matches!(args.command, Some(Command::Version)));
+    }
+
+    #[test]
+    fn parse_sessions_list_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "sessions", "list", "--limit", "5"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Sessions {
+                command: SessionCommand::List {
+                    limit: 5,
+                    source: None
+                }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_sessions_browse_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "sessions", "browse", "--query", "rust"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Sessions {
+                command: SessionCommand::Browse { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_config_set_subcommand() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "config",
+            "set",
+            "model.default",
+            "openai/gpt-4o",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Config {
+                command: ConfigCommand::Set { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_tools_disable_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "tools", "disable", "browser"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Tools {
+                command: ToolsCommand::Disable { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_mcp_add_subcommand() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "mcp",
+            "add",
+            "github",
+            "npx",
+            "-y",
+            "@modelcontextprotocol/server-github",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Mcp {
+                command: McpCommand::Add { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_mcp_search_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "mcp", "search", "github"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Mcp {
+                command: McpCommand::Search { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_mcp_install_subcommand() {
+        let args =
+            CliArgs::parse_from(["lingshu", "mcp", "install", "filesystem", "--path", "/tmp"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Mcp {
+                command: McpCommand::Install { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_mcp_doctor_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "mcp", "doctor", "github"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Mcp {
+                command: McpCommand::Doctor { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_mcp_auth_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "mcp", "auth", "github"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Mcp {
+                command: McpCommand::Auth { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_mcp_login_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "mcp", "login", "github"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Mcp {
+                command: McpCommand::Login { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_plugins_list_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "plugins", "list"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Plugins {
+                command: PluginsCommand::List
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_plugins_search_subcommand_with_source() {
+        let args = CliArgs::parse_from([
+            "lingshu", "plugins", "search", "--source", "hermes", "weather",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Plugins {
+                command: PluginsCommand::Search {
+                    source: Some(_),
+                    ..
+                }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_gateway_start_foreground() {
+        let args = CliArgs::parse_from(["lingshu", "gateway", "start", "--foreground"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Gateway {
+                command: GatewayCommand::Start { foreground: true }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_gateway_run_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "gateway", "run"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Gateway {
+                command: GatewayCommand::Run
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_status_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "status"]);
+        assert!(matches!(args.command, Some(Command::Status)));
+    }
+
+    #[test]
+    fn parse_dump_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "dump", "--all"]);
+        assert!(matches!(args.command, Some(Command::Dump { all: true })));
+    }
+
+    #[test]
+    fn parse_logs_show_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "logs", "show", "gateway", "--lines", "50"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Logs {
+                command: LogsCommand::Show { lines: 50, .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_pairing_approve_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "pairing", "approve", "telegram", "ABCD1234"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Pairing {
+                command: PairingCommand::Approve { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_memory_edit_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "memory", "edit", "user"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Memory {
+                command: MemoryCommand::Edit { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_profile_show_without_name_defaults_later() {
+        let args = CliArgs::parse_from(["lingshu", "profile", "show"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Profile {
+                command: ProfileCommand::Show { name: None }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_profile_show_with_name() {
+        let args = CliArgs::parse_from(["lingshu", "profile", "show", "work"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Profile {
+                command: ProfileCommand::Show { name: Some(_) }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_cron_create_subcommand() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "cron",
+            "create",
+            "0 * * * *",
+            "summarize",
+            "the",
+            "repo",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Cron {
+                command: CronCommand::Create { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_skills_list_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "skills", "list"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Skills {
+                command: SkillsCommand::List
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_skills_view_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "skills", "view", "my_skill"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Skills {
+                command: SkillsCommand::View { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_skills_search_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "skills", "search", "rust"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Skills {
+                command: SkillsCommand::Search { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_skills_install_subcommand() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "skills",
+            "install",
+            "https://github.com/example/my-skill",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Skills {
+                command: SkillsCommand::Install { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_skills_remove_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "skills", "remove", "old_skill"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Skills {
+                command: SkillsCommand::Remove { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_skills_update_subcommand() {
+        let args = CliArgs::parse_from(["lingshu", "skills", "update", "remote_skill"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Skills {
+                command: SkillsCommand::Update { .. }
+            })
+        ));
+    }
+
+    #[test]
+    fn parse_auth_add_subcommand() {
+        let args =
+            CliArgs::parse_from(["lingshu", "auth", "add", "copilot", "--token", "ghu_test"]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Auth {
+                command: AuthCommand::Add {
+                target,
+                token,
+                no_browser,
+                manual_paste,
+                loopback,
+                oauth_code,
+            }
+            }) if target == "copilot"
+                && token.as_deref() == Some("ghu_test")
+                && !no_browser
+                && !manual_paste
+                && !loopback
+                && oauth_code.is_none()
+        ));
+    }
+
+    #[test]
+    fn parse_webhook_subscribe_subcommand() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "webhook",
+            "subscribe",
+            "github",
+            "--events",
+            "push,pull_request",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Webhook {
+                command: WebhookCommand::Subscribe { name, events, .. }
+            }) if name == "github" && events == vec!["push", "pull_request"]
+        ));
+    }
+
+    #[test]
+    fn parse_webhook_subscribe_with_delivery_and_skills() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "webhook",
+            "subscribe",
+            "github",
+            "--skill",
+            "code-review,triage",
+            "--deliver",
+            "github_comment",
+            "--deliver-extra",
+            "repo=org/repo",
+            "--deliver-extra",
+            "pr_number=42",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Webhook {
+                command: WebhookCommand::Subscribe {
+                    name,
+                    skills,
+                    deliver,
+                    deliver_extra,
+                    ..
+                }
+            }) if name == "github"
+                && skills == vec!["code-review", "triage"]
+                && deliver.as_deref() == Some("github_comment")
+                && deliver_extra == vec!["repo=org/repo", "pr_number=42"]
+        ));
+    }
+
+    #[test]
+    fn parse_uninstall_subcommand() {
+        let args = CliArgs::parse_from([
+            "lingshu",
+            "uninstall",
+            "--dry-run",
+            "--purge-data",
+            "--yes",
+        ]);
+        assert!(matches!(
+            args.command,
+            Some(Command::Uninstall {
+                dry_run: true,
+                purge_data: true,
+                yes: true,
+                ..
+            })
+        ));
+    }
+}

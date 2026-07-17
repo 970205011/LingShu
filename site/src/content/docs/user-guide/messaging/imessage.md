@@ -1,11 +1,11 @@
 ---
 title: iMessage (BlueBubbles) Setup
-description: Connect EdgeCrab to iMessage via the BlueBubbles server. Grounded in crates/edgecrab-gateway/src/bluebubbles.rs.
+description: Connect Lingshu to iMessage via the BlueBubbles server. Grounded in crates/lingshu-gateway/src/bluebubbles.rs.
 sidebar:
   order: 13
 ---
 
-The BlueBubbles adapter connects EdgeCrab to Apple iMessage through a [BlueBubbles](https://bluebubbles.app/) server running on a Mac. BlueBubbles acts as a REST + webhook bridge to Apple's private messaging APIs.
+The BlueBubbles adapter connects Lingshu to Apple iMessage through a [BlueBubbles](https://bluebubbles.app/) server running on a Mac. BlueBubbles acts as a REST + webhook bridge to Apple's private messaging APIs.
 
 ---
 
@@ -31,7 +31,7 @@ The BlueBubbles adapter connects EdgeCrab to Apple iMessage through a [BlueBubbl
 ## Gateway Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 gateway:
   platforms:
     bluebubbles:
@@ -42,7 +42,7 @@ gateway:
 # Start with BlueBubbles
 BLUEBUBBLES_SERVER_URL=http://192.168.1.50:1234 \
 BLUEBUBBLES_PASSWORD=your-password \
-edgecrab gateway start
+lingshu gateway start
 ```
 
 ---
@@ -50,15 +50,15 @@ edgecrab gateway start
 ## How It Works
 
 ```
-iMessage → Mac (Messages.app) → BlueBubbles Server → Webhook → EdgeCrab Gateway → Agent
+iMessage → Mac (Messages.app) → BlueBubbles Server → Webhook → Lingshu Gateway → Agent
                                                                         ↓
-iMessage ← Mac (Messages.app) ← BlueBubbles REST API ←────── EdgeCrab Reply
+iMessage ← Mac (Messages.app) ← BlueBubbles REST API ←────── Lingshu Reply
 ```
 
 1. BlueBubbles monitors iMessage on a Mac and exposes a REST API
-2. EdgeCrab registers a webhook with BlueBubbles for incoming messages
-3. When a message arrives, BlueBubbles posts it to EdgeCrab's webhook endpoint
-4. EdgeCrab processes the message through the agent loop
+2. Lingshu registers a webhook with BlueBubbles for incoming messages
+3. When a message arrives, BlueBubbles posts it to Lingshu's webhook endpoint
+4. Lingshu processes the message through the agent loop
 5. The reply is sent back via BlueBubbles REST API
 
 ---
@@ -80,7 +80,7 @@ iMessage ← Mac (Messages.app) ← BlueBubbles REST API ←────── E
 
 | Issue | Fix |
 |-------|-----|
-| Connection refused | Verify `BLUEBUBBLES_SERVER_URL` is reachable from EdgeCrab host |
+| Connection refused | Verify `BLUEBUBBLES_SERVER_URL` is reachable from Lingshu host |
 | Authentication failed | Check `BLUEBUBBLES_PASSWORD` matches BlueBubbles server settings |
 | No messages received | Ensure webhook is registered — check BlueBubbles server logs |
 | Duplicate messages | Webhook dedup handles this automatically on restart |

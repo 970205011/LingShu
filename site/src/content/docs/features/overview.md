@@ -1,11 +1,11 @@
 ---
 title: Features Overview
-description: Complete capability overview for EdgeCrab — the Rust-native autonomous coding agent with ratatui TUI, ReAct loop, multi-provider LLM, and built-in security. Grounded in crates/edgecrab-tools/src/toolsets.rs CORE_TOOLS.
+description: Complete capability overview for Lingshu — the Rust-native autonomous coding agent with ratatui TUI, ReAct loop, multi-provider LLM, and built-in security. Grounded in crates/lingshu-tools/src/toolsets.rs CORE_TOOLS.
 sidebar:
   order: 1
 ---
 
-EdgeCrab ships as a single static binary with enterprise-grade features.
+Lingshu ships as a single static binary with enterprise-grade features.
 No Python venv, no Node.js — just one executable.
 
 ```
@@ -20,12 +20,12 @@ Input --> ContextBuilder --> AgentLoop --> ToolRegistry --> Security checks
 
 ### Autonomous ReAct Loop
 
-EdgeCrab runs a [Reason-Act-Observe loop](/features/react-loop/) — it
+Lingshu runs a [Reason-Act-Observe loop](/features/react-loop/) — it
 reasons about a task, calls a tool, observes the result, then repeats.
 The loop runs up to `model.max_iterations` tool calls (default: 90)
 before stopping.
 
-For weaker models or long tool-heavy runs, EdgeCrab can also enable an
+For weaker models or long tool-heavy runs, Lingshu can also enable an
 opt-in **Shadow Judge** completion oracle. It performs a cheap secondary
 LLM verdict before the loop accepts a final answer, helping catch
 premature "I'm done" stops that still have missing sub-steps.
@@ -58,16 +58,16 @@ See [LLM Providers](/providers/overview/)
 
 ### Skills System
 
-Reusable Markdown workflows that teach EdgeCrab domain-specific tasks:
+Reusable Markdown workflows that teach Lingshu domain-specific tasks:
 - Skills are **directories** containing a `SKILL.md` file
-- EdgeCrab can create and improve skills during sessions
+- Lingshu can create and improve skills during sessions
 - Compatible with [agentskills.io](https://agentskills.io)
 
 See [Skills System](/features/skills/)
 
 ### Persistent Memory
 
-Agent memory stored in `~/.edgecrab/memories/`:
+Agent memory stored in `~/.lingshu/memories/`:
 - Auto-written after each session when `memory.auto_flush: true`
 - Injected into the system prompt at session start
 - Honcho integration for cross-session user modeling
@@ -86,7 +86,7 @@ See [Browser Automation](/features/browser/)
 
 ### Semantic Coding with LSP
 
-Built-in language-server support gives EdgeCrab semantic code intelligence instead of text-only heuristics:
+Built-in language-server support gives Lingshu semantic code intelligence instead of text-only heuristics:
 - Go to definition, references, implementation, document symbols, and workspace symbols
 - Code actions, semantic rename, whole-document and range formatting
 - Inlay hints, semantic tokens, signature help, call hierarchy, and type hierarchy
@@ -96,7 +96,7 @@ See [Language Server Protocol](/features/lsp/)
 
 ### 15 Messaging Gateways
 
-Run EdgeCrab as a persistent bot on 15 platforms:
+Run Lingshu as a persistent bot on 15 platforms:
 - Telegram, Discord, Slack, Signal, WhatsApp
 - Matrix, Mattermost, DingTalk, SMS, Email
 - Home Assistant, Webhook, API Server, Feishu/Lark, WeCom
@@ -132,7 +132,7 @@ See [Checkpoints](/user-guide/checkpoints/)
 Built-in cron scheduler with agent-managed jobs:
 
 ```bash
-edgecrab cron add "0 9 * * 1-5" "morning standup summary"
+lingshu cron add "0 9 * * 1-5" "morning standup summary"
 ```
 
 See [Cron Jobs](/features/cron/)
@@ -142,7 +142,7 @@ See [Cron Jobs](/features/cron/)
 ## Tool Inventory
 
 All tools sourced from `CORE_TOOLS` constant in
-`crates/edgecrab-tools/src/toolsets.rs`.
+`crates/lingshu-tools/src/toolsets.rs`.
 
 ### Toolset Aliases
 
@@ -383,11 +383,11 @@ User Input
 
 Tools are atomic Rust functions (read a file, run a command, search the web). Skills are Markdown documents that guide *how* the agent uses tools. A skill says "when doing a security audit, first do X, then Y, then Z." Tools are the verbs; skills are the recipe.
 
-**Q: How does EdgeCrab compare to agentic frameworks like LangChain?**
+**Q: How does Lingshu compare to agentic frameworks like LangChain?**
 
-EdgeCrab is a self-contained binary, not a framework. It's designed to be run, not extended _programmatically_ (though SDKs exist). You configure it via YAML and Markdown, not code. For programmatic use, the Python/Node.js SDKs provide an API surface.
+Lingshu is a self-contained binary, not a framework. It's designed to be run, not extended _programmatically_ (though SDKs exist). You configure it via YAML and Markdown, not code. For programmatic use, the Python/Node.js SDKs provide an API surface.
 
-**Q: Can EdgeCrab run without internet access?**
+**Q: Can Lingshu run without internet access?**
 
 Yes. Use `--model ollama/llama3.3` (local Ollama) and `--toolset file,terminal,memory`. All tools used by those toolsets work offline.
 
@@ -397,4 +397,4 @@ All registered tools can be active simultaneously, including the full LSP surfac
 
 **Q: Edge case: Can the agent call the same tool infinitely?**
 
-No. `model.max_iterations` (default: 90) limits total tool calls per session. The LLM also receives tool results that typically converge toward an answer. If the budget is exhausted, EdgeCrab reports to the user.
+No. `model.max_iterations` (default: 90) limits total tool calls per session. The LLM also receives tool results that typically converge toward an answer. If the budget is exhausted, Lingshu reports to the user.

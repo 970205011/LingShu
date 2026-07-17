@@ -1,18 +1,18 @@
 ---
 title: Python SDK
-description: Integrate EdgeCrab into Python applications with the async-first edgecrab package. Agent abstraction, streaming, tool customization, and CLI.
+description: Integrate Lingshu into Python applications with the async-first lingshu package. Agent abstraction, streaming, tool customization, and CLI.
 sidebar:
   order: 2
 ---
 
-The EdgeCrab Python SDK (`edgecrab`) provides an async-first `Agent` class, streaming support, and a built-in CLI. Compatible with Python 3.10+.
+The Lingshu Python SDK (`lingshu`) provides an async-first `Agent` class, streaming support, and a built-in CLI. Compatible with Python 3.10+.
 
 ---
 
 ## Installation
 
 ```bash
-pip install edgecrab
+pip install lingshu
 ```
 
 ---
@@ -20,7 +20,7 @@ pip install edgecrab
 ## Quick Start
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(model="openai/gpt-4o")
 reply = agent.chat("Explain Rust ownership in 3 sentences")
@@ -32,7 +32,7 @@ print(reply)
 ## Agent Configuration
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(
     model="openai/gpt-4o",              # provider/model string
@@ -50,7 +50,7 @@ agent = Agent(
 ## Synchronous Usage
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(model="openai/gpt-4o")
 
@@ -69,7 +69,7 @@ agent.chat("Now add error handling to it")
 
 ```python
 import asyncio
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 async def main():
     agent = AsyncAgent(model="openai/gpt-4o")
@@ -84,7 +84,7 @@ asyncio.run(main())
 ## Streaming
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(model="copilot/gpt-5-mini")
 
@@ -97,7 +97,7 @@ Async streaming:
 
 ```python
 import asyncio
-from edgecrab import AsyncAgent
+from lingshu import AsyncAgent
 
 async def main():
     agent = AsyncAgent(model="copilot/gpt-5-mini")
@@ -115,7 +115,7 @@ asyncio.run(main())
 Inspect tool calls and results during execution:
 
 ```python
-from edgecrab import Agent, ToolCallEvent, ToolResultEvent
+from lingshu import Agent, ToolCallEvent, ToolResultEvent
 
 agent = Agent(model="openai/gpt-4o")
 
@@ -135,7 +135,7 @@ for event in agent.stream_events("Fix the failing tests in src/"):
 Register your own Python functions as tools:
 
 ```python
-from edgecrab import Agent, tool
+from lingshu import Agent, tool
 
 @tool(description="Get the current UTC time")
 def get_time() -> str:
@@ -160,7 +160,7 @@ reply = agent.chat("What time is it?")
 ## Session Persistence
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 # Named session — history is persisted across runs
 agent = Agent(model="openai/gpt-4o", session_name="my-project")
@@ -179,19 +179,19 @@ The SDK includes a CLI:
 
 ```bash
 # Interactive chat
-edgecrab chat
+lingshu chat
 
 # Single prompt
-edgecrab chat "Summarize the last 10 git commits"
+lingshu chat "Summarize the last 10 git commits"
 
 # Use a specific model
-edgecrab chat --model openai/gpt-5 "Explain this codebase"
+lingshu chat --model openai/gpt-5 "Explain this codebase"
 
 # List available models
-edgecrab models
+lingshu models
 
 # Check health
-edgecrab health
+lingshu health
 ```
 
 ---
@@ -199,7 +199,7 @@ edgecrab health
 ## Error Handling
 
 ```python
-from edgecrab import Agent, EdgeCrabError, ProviderError, ToolError
+from lingshu import Agent, LingshuError, ProviderError, ToolError
 
 agent = Agent(model="openai/gpt-4o")
 
@@ -209,7 +209,7 @@ except ToolError as e:
     print(f"Tool failed (likely security): {e}")
 except ProviderError as e:
     print(f"LLM provider error: {e}")
-except EdgeCrabError as e:
+except LingshuError as e:
     print(f"General error: {e}")
 ```
 
@@ -217,13 +217,13 @@ except EdgeCrabError as e:
 
 ## Full SDK Docs
 
-See the [Python SDK README](https://github.com/raphaelmansuy/edgecrab/blob/main/sdks/python/README.md) in the repository for the complete API reference.
+See the [Python SDK README](https://github.com/970205011/lingshu/blob/main/sdks/python/README.md) in the repository for the complete API reference.
 
 ---
 
 ## Pro Tips
 
-- **Use `session_name` for long-running projects**: Named sessions persist their history in `~/.edgecrab/state.db`, so you pick up where you left off even after restarting Python.
+- **Use `session_name` for long-running projects**: Named sessions persist their history in `~/.lingshu/state.db`, so you pick up where you left off even after restarting Python.
 - **Use `stream_events` over `stream` when you need tool visibility**: It surfaces `ToolCallEvent` and `ToolResultEvent` so you can log or display exactly what the agent is doing.
 - **Gate file tools tightly in production**: Pass `toolsets=['web']` to limit the agent to web-only tools when running in an untrusted pipeline.
 - **Set short `max_iterations` for unit tests**: `max_iterations=3` makes tests fast and deterministic by forcing early completion.
@@ -233,13 +233,13 @@ See the [Python SDK README](https://github.com/raphaelmansuy/edgecrab/blob/main/
 
 ## FAQ
 
-**Does the SDK require a running EdgeCrab server?**
-No. `edgecrab` calls the LLM provider directly using the same logic as the CLI. No local server is needed.
+**Does the SDK require a running Lingshu server?**
+No. `lingshu` calls the LLM provider directly using the same logic as the CLI. No local server is needed.
 
 **Can I use the SDK with a self-hosted gateway?**
 Yes. Pass `base_url="https://your-gateway.example.com/v1"` to `Agent()` and it will send all requests there.
 
-**Does the SDK respect `~/.edgecrab/config.yaml`?**
+**Does the SDK respect `~/.lingshu/config.yaml`?**
 Yes. The `.yaml` config is loaded automatically unless overridden by constructor arguments.
 
 **Can I use this with Jupyter notebooks?**
@@ -253,5 +253,5 @@ Python 3.10+. Tested on 3.10, 3.11, 3.12, and 3.13.
 ## See Also
 
 - [Node.js SDK](/integrations/node-sdk/) — TypeScript-first equivalent
-- [ACP / VS Code](/integrations/acp/) — use EdgeCrab as a VS Code Copilot agent
+- [ACP / VS Code](/integrations/acp/) — use Lingshu as a VS Code Copilot agent
 - [Self-Hosting](/guides/self-hosting/) — run a shared gateway for your team

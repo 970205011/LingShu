@@ -10,7 +10,7 @@ import {
 	workspaceVersion,
 } from './src/data/project-facts.ts';
 
-const siteUrl = 'https://www.edgecrab.com';
+const siteUrl = 'https://www.lingshu.com';
 const ogImageUrl = `${siteUrl}/og-image.png`;
 const siteDescription = `Rust-native autonomous coding agent and personal assistant. ${coreToolCount} core tools, ${providerCount} LLM providers, ${gatewayCount} messaging gateways, and a single native binary.`;
 
@@ -23,21 +23,21 @@ export default defineConfig({
 			lastmod: new Date(),
 		}),
 		starlight({
-			title: 'EdgeCrab',
+			title: 'Lingshu',
 			description: siteDescription,
 			logo: {
 				light: './src/assets/logo.svg',
 				dark: './src/assets/logo-dark.svg',
 				replacesTitle: true,
-				alt: 'EdgeCrab',
+				alt: 'Lingshu',
 			},
 			favicon: '/favicon.svg',
 			lastUpdated: true,
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/raphaelmansuy/edgecrab' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/970205011/lingshu' },
 			],
 			editLink: {
-				baseUrl: 'https://github.com/raphaelmansuy/edgecrab/edit/main/site/',
+				baseUrl: 'https://github.com/970205011/lingshu/edit/main/site/',
 			},
 			customCss: [
 				'./src/styles/tokens.css',
@@ -78,7 +78,7 @@ export default defineConfig({
 				},
 				{
 					tag: 'meta',
-					attrs: { property: 'og:site_name', content: 'EdgeCrab' },
+					attrs: { property: 'og:site_name', content: 'Lingshu' },
 				},
 				{
 					tag: 'meta',
@@ -100,7 +100,7 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						property: 'og:image:alt',
-						content: 'EdgeCrab – Rust-native autonomous coding agent. Blazing-fast TUI. Single static binary.',
+						content: 'Lingshu – Rust-native autonomous coding agent. Blazing-fast TUI. Single static binary.',
 					},
 				},
 				{
@@ -143,11 +143,11 @@ export default defineConfig({
 					content: JSON.stringify({
 						'@context': 'https://schema.org',
 						'@type': 'SoftwareApplication',
-						name: 'EdgeCrab',
+						name: 'Lingshu',
 						applicationCategory: 'DeveloperApplication',
 						operatingSystem: 'macOS, Linux, Windows',
 						url: siteUrl,
-						downloadUrl: 'https://github.com/raphaelmansuy/edgecrab/releases',
+						downloadUrl: 'https://github.com/970205011/lingshu/releases',
 						softwareVersion: workspaceVersion,
 						description: siteDescription,
 						offers: {
@@ -157,10 +157,10 @@ export default defineConfig({
 						},
 						author: {
 							'@type': 'Person',
-							name: 'Raphaël Mansuy',
-							url: 'https://github.com/raphaelmansuy',
+							name: 'User Mansuy',
+							url: 'https://github.com/970205011/lingshu',
 						},
-						codeRepository: 'https://github.com/raphaelmansuy/edgecrab',
+						codeRepository: 'https://github.com/970205011/lingshu',
 						license: 'https://opensource.org/licenses/Apache-2.0',
 						programmingLanguage: 'Rust',
 					}),
@@ -178,7 +178,7 @@ export default defineConfig({
 					tag: 'meta',
 					attrs: {
 						name: 'twitter:title',
-						content: 'EdgeCrab — Rust-native Autonomous Coding Agent',
+						content: 'Lingshu — Rust-native Autonomous Coding Agent',
 					},
 				},
 				{

@@ -1,6 +1,6 @@
 ---
 title: Context Engine
-description: Pluggable external tool schema injection for the EdgeCrab ReAct loop. Grounded in crates/edgecrab-core/src/context_engine.rs and agent.rs.
+description: Pluggable external tool schema injection for the Lingshu ReAct loop. Grounded in crates/lingshu-core/src/context_engine.rs and agent.rs.
 sidebar:
   order: 10
 ---
@@ -29,7 +29,7 @@ The engine's tool schemas are appended to the active tool definitions before eac
 ## Configuration
 
 ```yaml
-# ~/.edgecrab/config.yaml
+# ~/.lingshu/config.yaml
 context:
   engine: "my_engine_name"   # optional — names the engine implementation
 ```
@@ -42,7 +42,7 @@ Implement the `ContextEngine` trait:
 
 ```rust
 use async_trait::async_trait;
-use edgecrab_types::ToolSchema;
+use lingshu_types::ToolSchema;
 
 #[async_trait]
 pub trait ContextEngine: Send + Sync {

@@ -1,23 +1,23 @@
 ---
 title: Docker Deployment
-description: Run EdgeCrab as a containerized gateway server. Full docker-compose setup, volume mounting, environment variables, and production deployment guide.
+description: Run Lingshu as a containerized gateway server. Full docker-compose setup, volume mounting, environment variables, and production deployment guide.
 sidebar:
   order: 4
 ---
 
-EdgeCrab ships a multi-stage Docker image that runs the HTTP gateway (`edgecrab-gateway`). This is the recommended deployment method for team use, CI/CD pipelines, and server environments.
+Lingshu ships a multi-stage Docker image that runs the HTTP gateway (`lingshu-gateway`). This is the recommended deployment method for team use, CI/CD pipelines, and server environments.
 
 ---
 
 ## Quick Start
 
 ```bash
-docker pull ghcr.io/raphaelmansuy/edgecrab:latest
+docker pull ghcr.io/raphaelmansuy/lingshu:latest
 docker run --rm -it \
   -p 8642:8642 \
   -e OPENAI_API_KEY="$OPENAI_API_KEY" \
-  -v ~/.edgecrab:/root/.edgecrab \
-  ghcr.io/raphaelmansuy/edgecrab:latest
+  -v ~/.lingshu:/root/.lingshu \
+  ghcr.io/raphaelmansuy/lingshu:latest
 ```
 
 Visit `http://localhost:8642/health` to verify the gateway is running.
@@ -32,8 +32,8 @@ The repository includes a `docker-compose.yml`:
 # docker-compose.yml
 version: '3.9'
 services:
-  edgecrab:
-    image: ghcr.io/raphaelmansuy/edgecrab:latest
+  lingshu:
+    image: ghcr.io/raphaelmansuy/lingshu:latest
     restart: unless-stopped
     ports:
       - "8642:8642"
@@ -43,7 +43,7 @@ services:
       - LINGSHU_PROVIDER=openai
       - LINGSHU_MODEL=gpt-4o
     volumes:
-      - edgecrab-data:/root/.edgecrab
+      - lingshu-data:/root/.lingshu
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8642/health"]
       interval: 30s
@@ -51,7 +51,7 @@ services:
       retries: 3
 
 volumes:
-  edgecrab-data:
+  lingshu-data:
 ```
 
 ```bash
@@ -59,7 +59,7 @@ volumes:
 docker compose up -d
 
 # View logs
-docker compose logs -f edgecrab
+docker compose logs -f lingshu
 
 # Stop
 docker compose down
@@ -70,10 +70,10 @@ docker compose down
 ## Building the Image Locally
 
 ```bash
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
-docker build -t edgecrab:local .
-docker run -p 8642:8642 -e OPENAI_API_KEY="$OPENAI_API_KEY" edgecrab:local
+git clone https://github.com/970205011/lingshu
+cd lingshu
+docker build -t lingshu:local .
+docker run -p 8642:8642 -e OPENAI_API_KEY="$OPENAI_API_KEY" lingshu:local
 ```
 
 The `Dockerfile` uses a multi-stage build:
@@ -84,7 +84,7 @@ The `Dockerfile` uses a multi-stage build:
 
 ## Environment Variables
 
-All EdgeCrab configuration can be driven by environment variables inside Docker:
+All Lingshu configuration can be driven by environment variables inside Docker:
 
 | Variable | Description |
 |----------|-------------|
@@ -103,7 +103,7 @@ All EdgeCrab configuration can be driven by environment variables inside Docker:
 Pass them via `--env-file`:
 
 ```bash
-docker run --env-file ~/.edgecrab/.env -p 8642:8642 ghcr.io/raphaelmansuy/edgecrab:latest
+docker run --env-file ~/.lingshu/.env -p 8642:8642 ghcr.io/raphaelmansuy/lingshu:latest
 ```
 
 ---
@@ -112,22 +112,22 @@ docker run --env-file ~/.edgecrab/.env -p 8642:8642 ghcr.io/raphaelmansuy/edgecr
 
 | Container path | Purpose |
 |---------------|---------|
-| `/root/.edgecrab` | All state: config, memories, skills, SQLite DB |
+| `/root/.lingshu` | All state: config, memories, skills, SQLite DB |
 
 Mount this to a named volume or host path to persist data across container restarts:
 
 ```bash
 docker run \
-  -v /data/edgecrab:/root/.edgecrab \
+  -v /data/lingshu:/root/.lingshu \
   -p 8642:8642 \
-  ghcr.io/raphaelmansuy/edgecrab:latest
+  ghcr.io/raphaelmansuy/lingshu:latest
 ```
 
 ---
 
 ## Gateway API Endpoints
 
-The `edgecrab-gateway` exposes an OpenAI-compatible HTTP API:
+The `lingshu-gateway` exposes an OpenAI-compatible HTTP API:
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
@@ -135,7 +135,7 @@ The `edgecrab-gateway` exposes an OpenAI-compatible HTTP API:
 | `/v1/chat/completions` | POST | OpenAI-compatible chat |
 | `/v1/models` | GET | List available models |
 
-This means any tool that supports the OpenAI API can connect to EdgeCrab as a backend.
+This means any tool that supports the OpenAI API can connect to Lingshu as a backend.
 
 ---
 
@@ -146,9 +146,9 @@ For one-off interactive sessions inside a container:
 ```bash
 docker run --rm -it \
   -e OPENAI_API_KEY="$OPENAI_API_KEY" \
-  -v ~/.edgecrab:/root/.edgecrab \
-  ghcr.io/raphaelmansuy/edgecrab:latest \
-  edgecrab
+  -v ~/.lingshu:/root/.lingshu \
+  ghcr.io/raphaelmansuy/lingshu:latest \
+  lingshu
 ```
 
 :::tip
@@ -159,7 +159,7 @@ When running the TUI in Docker, ensure your terminal emulator passes through UTF
 
 ## Production Checklist
 
-- [ ] Mount `/root/.edgecrab` to a persistent volume
+- [ ] Mount `/root/.lingshu` to a persistent volume
 - [ ] Pass API keys via `--env-file` (never bake them into the image)
 - [ ] Set `restart: unless-stopped` or `restart: always`
 - [ ] Expose port 8642 only on `127.0.0.1` if behind a reverse proxy
@@ -170,21 +170,21 @@ When running the TUI in Docker, ensure your terminal emulator passes through UTF
 
 ## Pro Tips
 
-**Use `--env-file`, never `--env`.** Passing secrets via `--env VAR=value` leaks them to `docker ps` and process listings. `--env-file ~/.edgecrab/.env` is safe.
+**Use `--env-file`, never `--env`.** Passing secrets via `--env VAR=value` leaks them to `docker ps` and process listings. `--env-file ~/.lingshu/.env` is safe.
 
-**Check memory usage.** EdgeCrab is still light enough to run multiple instances on one host, but memory depends on active tools, models, and gateway connections. Set a memory limit anyway for hygiene:
+**Check memory usage.** Lingshu is still light enough to run multiple instances on one host, but memory depends on active tools, models, and gateway connections. Set a memory limit anyway for hygiene:
 ```yaml
 services:
-  edgecrab:
+  lingshu:
     deploy:
       resources:
         limits:
           memory: 256M
 ```
 
-**Run `edgecrab doctor` inside the container after first deploy:**
+**Run `lingshu doctor` inside the container after first deploy:**
 ```bash
-docker compose exec edgecrab edgecrab doctor
+docker compose exec lingshu lingshu doctor
 ```
 This confirms API keys are visible and the provider ping succeeds.
 
@@ -197,24 +197,24 @@ This confirms API keys are visible and the provider ping succeeds.
 Check that:
 1. The platform tokens are set in the env file
 2. Port 8642 is exposed and not blocked by firewall
-3. `edgecrab gateway status` (run inside container) shows the platform as active
+3. `lingshu gateway status` (run inside container) shows the platform as active
 
-**Q: Can I run EdgeCrab in Kubernetes?**
+**Q: Can I run Lingshu in Kubernetes?**
 
-Yes. Use a Deployment with one replica, a PersistentVolumeClaim for `/root/.edgecrab`, and a Secret for the API keys. EdgeCrab has no clustering or leader-election requirements — it's a stateful single-process app.
+Yes. Use a Deployment with one replica, a PersistentVolumeClaim for `/root/.lingshu`, and a Secret for the API keys. Lingshu has no clustering or leader-election requirements — it's a stateful single-process app.
 
 **Q: I updated the Docker image but my data was lost.**
 
-Ensure the volume mount is set up correctly before the first run. The container's internal `/root/.edgecrab` must be mounted to a persistent location. If no volume is mounted, all data is lost when the container stops.
+Ensure the volume mount is set up correctly before the first run. The container's internal `/root/.lingshu` must be mounted to a persistent location. If no volume is mounted, all data is lost when the container stops.
 
 **Q: How do I run the TUI inside a running container?**
 
 ```bash
-docker exec -it edgecrab-container edgecrab
+docker exec -it lingshu-container lingshu
 ```
 The TUI works inside Docker as long as the container has a TTY (`-it` or `tty: true` in compose).
 
-**Q: Can I use Ollama inside Docker with EdgeCrab?**
+**Q: Can I use Ollama inside Docker with Lingshu?**
 
 Yes. Run Ollama in a separate container and set:
 ```yaml

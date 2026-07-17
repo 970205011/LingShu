@@ -1,11 +1,11 @@
 ---
 title: Local Models (Ollama & LM Studio)
-description: Run EdgeCrab completely offline with Ollama or LM Studio. Model recommendations, configuration, performance tips, and GPU acceleration.
+description: Run Lingshu completely offline with Ollama or LM Studio. Model recommendations, configuration, performance tips, and GPU acceleration.
 sidebar:
   order: 2
 ---
 
-EdgeCrab works with local LLMs through Ollama and LM Studio — no API keys, no internet, no billing. This is the recommended setup for air-gapped environments, privacy-sensitive work, or learning without cost.
+Lingshu works with local LLMs through Ollama and LM Studio — no API keys, no internet, no billing. This is the recommended setup for air-gapped environments, privacy-sensitive work, or learning without cost.
 
 ---
 
@@ -33,7 +33,7 @@ ollama serve
 # Listening on http://127.0.0.1:11434
 ```
 
-Keep this running in a terminal (or as a background service) while using EdgeCrab.
+Keep this running in a terminal (or as a background service) while using Lingshu.
 
 ### Pull Models
 
@@ -51,14 +51,14 @@ Check available models:
 ollama list
 ```
 
-### Using with EdgeCrab
+### Using with Lingshu
 
 ```bash
 # One-off session
-edgecrab --model ollama/llama3.3
+lingshu --model ollama/llama3.3
 
 # Make Ollama the default
-edgecrab setup   # Choose "ollama" when prompted
+lingshu setup   # Choose "ollama" when prompted
 ```
 
 In `config.yaml`:
@@ -110,11 +110,11 @@ nvidia-smi
 
 The server starts on `http://localhost:1234` with an OpenAI-compatible API.
 
-### Using with EdgeCrab
+### Using with Lingshu
 
 ```bash
 # Use whatever model is currently loaded in LM Studio
-edgecrab --model lmstudio/local-model
+lingshu --model lmstudio/local-model
 ```
 
 In `config.yaml`:
@@ -130,7 +130,7 @@ model: local-model    # Any string — LM Studio ignores the model name and uses
 
 ### Context Length
 
-Local models typically support 8K–32K context windows (much less than cloud models). EdgeCrab automatically compresses history when approaching the limit, but you can also reduce it:
+Local models typically support 8K–32K context windows (much less than cloud models). Lingshu automatically compresses history when approaching the limit, but you can also reduce it:
 
 ```yaml
 session:
@@ -161,7 +161,7 @@ Ollama keeps the model loaded in memory after first use. Cold start (first reque
 When using local models, you may want to disable web tools to ensure no outbound connections:
 
 ```bash
-edgecrab --model ollama/llama3.3 --toolset file,terminal,memory,skills
+lingshu --model ollama/llama3.3 --toolset file,terminal,memory,skills
 ```
 
 Or in `config.yaml`:
@@ -183,7 +183,7 @@ tools:
 - **Choose model size by VRAM/RAM**: A rule of thumb is 6 GB VRAM for 7B models at Q4, 12 GB for 13B, 24 GB for 34B. On CPU, double these values as RAM requirements.
 - **Set a low max_iterations for local testing**: Local models are slower, so `LINGSHU_MAX_ITERATIONS=10` keeps experiments snappy while you pick the right model.
 - **Use Ollama's model aliases**: `ollama pull codestral:latest` pins to the latest release. Omit the tag if you want `ollama pull codestral` to auto-upgrade.
-- **LM Studio model name doesn't matter**: EdgeCrab sends `model: local-model` but LM Studio uses whatever model it has loaded. Only the server URL matters.
+- **LM Studio model name doesn't matter**: Lingshu sends `model: local-model` but LM Studio uses whatever model it has loaded. Only the server URL matters.
 - **Keep the Ollama server warm**: Use `OLLAMA_KEEP_ALIVE=24h ollama serve` so the model stays loaded in VRAM between sessions.
 - **Monitor GPU memory**: `ollama ps` shows which models are loaded and their VRAM usage.
 
@@ -200,7 +200,7 @@ The model is running on CPU because the GPU isn't detected. Check `ollama ps` �
 **Can I use a local model for some tasks and a cloud model for others?**
 Yes. Use `--model ollama/codestral` for local tasks and override per-session. No global config change needed.
 
-**Does EdgeCrab support OpenAI-format custom base URLs?**
+**Does Lingshu support OpenAI-format custom base URLs?**
 Yes. Set `base_url: http://localhost:11434/v1` in `config.yaml` to point at any OpenAI-compatible local server.
 
 **My local model outputs garbage with tool calls. What's wrong?**

@@ -1,11 +1,11 @@
 ---
 title: Building Your First Skill
-description: Step-by-step tutorial for creating a reusable EdgeCrab skill. From writing the Markdown file to testing, iterating, and sharing your skill.
+description: Step-by-step tutorial for creating a reusable Lingshu skill. From writing the Markdown file to testing, iterating, and sharing your skill.
 sidebar:
   order: 1
 ---
 
-Skills are the most powerful way to extend EdgeCrab. This tutorial walks you through creating a skill from scratch — a practical `git-pr-review` skill that performs a thorough pull request review.
+Skills are the most powerful way to extend Lingshu. This tutorial walks you through creating a skill from scratch — a practical `git-pr-review` skill that performs a thorough pull request review.
 
 ---
 
@@ -24,8 +24,8 @@ A skill that:
 ## Step 1 — Create the Skill File
 
 ```bash
-mkdir -p ~/.edgecrab/skills
-cat > ~/.edgecrab/skills/git-pr-review.md << 'EOF'
+mkdir -p ~/.lingshu/skills
+cat > ~/.lingshu/skills/git-pr-review.md << 'EOF'
 ---
 name: git-pr-review
 description: Perform a thorough code review of the current branch's changes vs. main. Produces a structured review with blocking issues, suggestions, and praise.
@@ -133,10 +133,10 @@ EOF
 
 ## Step 2 — Test the Skill
 
-Start EdgeCrab and use the skill:
+Start Lingshu and use the skill:
 
 ```bash
-edgecrab
+lingshu
 ```
 
 Then type:
@@ -160,13 +160,13 @@ Watch what the agent does:
 - Does it read the relevant files? ✓
 - Does the review report follow the structure? ✓
 
-If something is missing, edit `~/.edgecrab/skills/git-pr-review.md` and:
+If something is missing, edit `~/.lingshu/skills/git-pr-review.md` and:
 
 ```
 /skin     # Reload skin/browser state (skills are re-indexed automatically)
 ```
 
-Or exit and restart EdgeCrab.
+Or exit and restart Lingshu.
 
 ---
 
@@ -187,9 +187,9 @@ Edit the skill to add examples of what good output looks like. This "few-shot" c
 ## Step 5 — Share the Skill
 
 Skills are plain Markdown files — share them however you like:
-- Copy to another machine's `~/.edgecrab/skills/`
+- Copy to another machine's `~/.lingshu/skills/`
 - Commit to your team's shared config repository
-- Submit to the [EdgeCrab community skills repository](https://github.com/raphaelmansuy/edgecrab/tree/main/skills)
+- Submit to the [Lingshu community skills repository](https://github.com/970205011/lingshu/tree/main/skills)
 
 ---
 
@@ -217,9 +217,9 @@ Skills are plain Markdown files — share them however you like:
 ## FAQ
 
 **Where should I store skills?**
-Global skills (work in any project): `~/.edgecrab/skills/`. Project skills (checked into the repo): `./skills/` in your project root. Both locations are loaded automatically.
+Global skills (work in any project): `~/.lingshu/skills/`. Project skills (checked into the repo): `./skills/` in your project root. Both locations are loaded automatically.
 
-**How does EdgeCrab know when to use a skill?**
+**How does Lingshu know when to use a skill?**
 It runs a fuzzy match between your message and the `capabilities` list in the skill frontmatter. Be explicit and include synonyms.
 
 **Can a skill call another skill?**
@@ -229,7 +229,7 @@ Yes. Include `Use the [skill-name] skill for step X.` in the skill body. The age
 Rename the file to `skill-name.md.disabled`. The runtime ignores files that don't end in `.md`.
 
 **How do I make a skill run on every session automatically?**
-Include it in `~/.edgecrab/config.yaml` under `skills.autoload: ["skill-name"]` — the skill's instructions are prepended to the system prompt on every session.
+Include it in `~/.lingshu/config.yaml` under `skills.autoload: ["skill-name"]` — the skill's instructions are prepended to the system prompt on every session.
 
 ---
 

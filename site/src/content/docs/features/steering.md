@@ -1,6 +1,6 @@
 ---
 title: Mission Steering
-description: Guide to EdgeCrab's live mission steering — inject hints, redirects, or stop signals into a running agent loop via Ctrl+S in the TUI or the steering API.
+description: Guide to Lingshu's live mission steering — inject hints, redirects, or stop signals into a running agent loop via Ctrl+S in the TUI or the steering API.
 sidebar:
   order: 4
 ---
@@ -109,7 +109,7 @@ Steers can be sent programmatically via the steering channel exposed by
 `Agent::steer_sender()`:
 
 ```rust
-use edgecrab_core::{SteeringEvent, SteeringKind};
+use lingshu_core::{SteeringEvent, SteeringKind};
 
 // Obtain the sender once after building the agent.
 let steer_tx = agent.steer_sender();

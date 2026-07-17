@@ -1,5 +1,5 @@
 /**
- * E2E-style tests for the EdgeCrab Node.js native SDK.
+ * E2E-style tests for the Lingshu Node.js native SDK.
  *
  * These tests validate the API surface, type exports, and wrapper logic.
  * Tests that require a real LLM API key are skipped unless LINGSHU_E2E=1.
@@ -7,7 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { Tool, Message, Role } from "../wrapper.js";
-import { Agent, Config, edgecrabHome, ensureEdgecrabHome } from "../index.js";
+import { Agent, Config, lingshuHome, ensureEdgecrabHome } from "../index.js";
 
 // ── Import surface tests ─────────────────────────────────────────────
 
@@ -25,10 +25,10 @@ describe("SDK exports", () => {
   });
 
   it("home helpers are importable", () => {
-    expect(typeof edgecrabHome).toBe("function");
+    expect(typeof lingshuHome).toBe("function");
     expect(typeof ensureEdgecrabHome).toBe("function");
 
-    const home = edgecrabHome();
+    const home = lingshuHome();
     expect(typeof home).toBe("string");
     expect(home.length).toBeGreaterThan(0);
     expect(ensureEdgecrabHome()).toBe(home);

@@ -1,11 +1,11 @@
 ---
 title: Tools & Toolsets
-description: EdgeCrab's built-in tools organized into toolsets, custom groups, LSP semantic coding, and runtime gating. Grounded in crates/edgecrab-tools/src/registry.rs and toolsets.rs.
+description: Lingshu's built-in tools organized into toolsets, custom groups, LSP semantic coding, and runtime gating. Grounded in crates/lingshu-tools/src/registry.rs and toolsets.rs.
 sidebar:
   order: 4
 ---
 
-Tools are the atomic actions EdgeCrab can perform. **91 core tools** are exposed through `CORE_TOOLS`, with handlers registered at compile time via `inventory::submit!`. They are organized into **toolsets** (named groups) and activated via **aliases** in config or CLI.
+Tools are the atomic actions Lingshu can perform. **91 core tools** are exposed through `CORE_TOOLS`, with handlers registered at compile time via `inventory::submit!`. They are organized into **toolsets** (named groups) and activated via **aliases** in config or CLI.
 
 ---
 
@@ -14,10 +14,10 @@ Tools are the atomic actions EdgeCrab can perform. **91 core tools** are exposed
 ### Via CLI
 
 ```bash
-edgecrab --toolset coding "implement the feature"
-edgecrab --toolset file,terminal "run tests"
-edgecrab --toolset all "maximum capability"
-edgecrab --toolset minimal "safe mode"
+lingshu --toolset coding "implement the feature"
+lingshu --toolset file,terminal "run tests"
+lingshu --toolset all "maximum capability"
+lingshu --toolset minimal "safe mode"
 ```
 
 ### Via config
@@ -113,7 +113,7 @@ Then use `--toolset my-research` on the CLI.
 ### `memory` — Persistent Memory
 | Tool | Description |
 |------|-------------|
-| `memory_read` | Read a memory file from `~/.edgecrab/memories/` |
+| `memory_read` | Read a memory file from `~/.lingshu/memories/` |
 | `memory_write` | Write or update a memory file |
 | `honcho_conclude` | Commit a Honcho memory entry at end of session |
 | `honcho_search` | Semantic search across Honcho user model |
@@ -239,7 +239,7 @@ Some tools are always present in the toolset but silently unavailable if their r
 | `generate_image` | Image generation API key |
 | `ha_*` (Home Assistant) | `HA_URL` + `HA_TOKEN` env vars |
 
-When a gated tool is called without its dependency, EdgeCrab returns a structured error explaining what's missing.
+When a gated tool is called without its dependency, Lingshu returns a structured error explaining what's missing.
 
 ---
 
@@ -258,9 +258,9 @@ tools:
 ## Inspecting Tools at Runtime
 
 ```bash
-edgecrab tools list               # all registered tools
-edgecrab tools show file_read     # schema + description for one tool
-edgecrab tools toolsets           # toolset aliases and their expansions
+lingshu tools list               # all registered tools
+lingshu tools show file_read     # schema + description for one tool
+lingshu tools toolsets           # toolset aliases and their expansions
 ```
 
 Inside a session:
@@ -291,7 +291,7 @@ tools:
       - web_search
       - vision_analyze
 ```
-Then `edgecrab --toolset backend-dev "add tests"`.
+Then `lingshu --toolset backend-dev "add tests"`.
 
 ---
 
@@ -300,7 +300,7 @@ Then `edgecrab --toolset backend-dev "add tests"`.
 **Q: I want the agent to use the terminal but NOT the web. Which toolset?**
 
 ```bash
-edgecrab --toolset file,terminal "run tests and fix failures"
+lingshu --toolset file,terminal "run tests and fix failures"
 ```
 Or define a custom group in `config.yaml` with exactly the tools you need.
 
@@ -308,13 +308,13 @@ Or define a custom group in `config.yaml` with exactly the tools you need.
 
 Watch the `⚙` tool call indicators in the TUI. For a complete log, use:
 ```bash
-edgecrab sessions export <id> --format jsonl
+lingshu sessions export <id> --format jsonl
 ```
 This shows every tool call and result from the full session history.
 
 **Q: The browser tools aren't working. What's missing?**
 
-EdgeCrab needs Chrome or Chromium to be installed, or a `CDP_URL` pointing to an existing Chrome instance. Check with `edgecrab doctor` — it reports browser availability.
+Lingshu needs Chrome or Chromium to be installed, or a `CDP_URL` pointing to an existing Chrome instance. Check with `lingshu doctor` — it reports browser availability.
 
 **Q: Can I write custom tools in Rust?**
 
@@ -330,7 +330,7 @@ mcp_servers:
     env:
       MY_KEY: "${MY_KEY}"
 ```
-Then restart EdgeCrab. Run `edgecrab tools list` to confirm the MCP tools are visible.
+Then restart Lingshu. Run `lingshu tools list` to confirm the MCP tools are visible.
 
 ---
 

@@ -1,11 +1,11 @@
 ---
 title: DingTalk Setup
-description: Connect EdgeCrab to DingTalk (Alibaba Cloud enterprise messaging) via the DingTalk Open Platform API. Grounded in crates/edgecrab-gateway/src/dingtalk.rs.
+description: Connect Lingshu to DingTalk (Alibaba Cloud enterprise messaging) via the DingTalk Open Platform API. Grounded in crates/lingshu-gateway/src/dingtalk.rs.
 sidebar:
   order: 8
 ---
 
-The DingTalk adapter connects EdgeCrab to DingTalk via the DingTalk Open Platform v2 API. It uses a stream connection for receiving messages and REST for replies.
+The DingTalk adapter connects Lingshu to DingTalk via the DingTalk Open Platform v2 API. It uses a stream connection for receiving messages and REST for replies.
 
 ---
 
@@ -41,7 +41,7 @@ The DingTalk adapter connects EdgeCrab to DingTalk via the DingTalk Open Platfor
 ### 2. Set Environment Variables
 
 ```bash
-# ~/.edgecrab/.env
+# ~/.lingshu/.env
 DINGTALK_APP_KEY=dingxxxxxxxxxxxxxxxx
 DINGTALK_APP_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
@@ -49,7 +49,7 @@ DINGTALK_APP_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ### 3. Start the Gateway
 
 ```bash
-edgecrab gateway start
+lingshu gateway start
 ```
 
 The adapter uses the DingTalk Stream SDK to receive messages without requiring a public webhook endpoint.
@@ -59,7 +59,7 @@ The adapter uses the DingTalk Stream SDK to receive messages without requiring a
 ## Usage
 
 1. In DingTalk, search for your robot by name and add it to a group or send a direct message
-2. In a group: `@EdgeCrab your question here`
+2. In a group: `@Lingshu your question here`
 3. In a direct message: just type your message
 
 **Gateway slash commands** (send as DingTalk messages):
@@ -90,7 +90,7 @@ The adapter uses the DingTalk Stream SDK to receive messages without requiring a
 
 - **Stream SDK vs. public webhook:** The DingTalk Stream SDK used here doesn't need a public URL — it maintains an outbound stream connection. This makes it safe to run behind NAT/firewalls.
 - **`AppKey` freshness:** DingTalk app credentials expire after inactivity in some configurations. If the bot stops responding after weeks, regenerate credentials in the DingTalk Open Platform console.
-- **Group vs. DM sessions:** Group chats and DM chats are separate sessions. DM EdgeCrab for private experiments, use a group channel for team-shared tasks.
+- **Group vs. DM sessions:** Group chats and DM chats are separate sessions. DM Lingshu for private experiments, use a group channel for team-shared tasks.
 - **Enterprise deployment:** Use *Internal Enterprise Applications* (not ISV apps) for self-hosted use. Internal apps don't require public marketplace review.
 
 ---
@@ -105,7 +105,7 @@ Verify `DINGTALK_APP_KEY` and `DINGTALK_APP_SECRET` match the *Credentials and b
 
 **Stream connection keeps dropping:**  
 ```bash
-RUST_LOG=debug edgecrab gateway start
+RUST_LOG=debug lingshu gateway start
 # Look for [dingtalk] connection/reconnect log lines
 ```
 Exponential backoff means reconnects start at 1s and increase. Normal behavior on flaky networks.
@@ -114,17 +114,17 @@ Exponential backoff means reconnects start at 1s and increase. Normal behavior o
 
 ## FAQ
 
-**Q: Does EdgeCrab support DingTalk Mini Programs or Intelligent Workbench?**  
+**Q: Does Lingshu support DingTalk Mini Programs or Intelligent Workbench?**  
 Not currently. The adapter uses the Robot/Stream API for conversational messages only.
 
 **Q: Can I use this with DingTalk's international version?**  
 Yes — DingTalk international (`dingtalk.com`) and the China version use the same Open Platform API. The Stream SDK connects to the same endpoint regardless of region.
 
-**Q: How do I restrict which DingTalk users can chat with EdgeCrab?**  
+**Q: How do I restrict which DingTalk users can chat with Lingshu?**  
 Use `DINGTALK_ALLOWED_USERS` (comma-separated DingTalk user IDs). Find user IDs in the DingTalk admin console under *Address Book → Member Management*.
 
-**Q: Does EdgeCrab support DingTalk message cards (JSON templates)?**  
-Not currently — EdgeCrab sends plain text responses. Rich card support is planned.
+**Q: Does Lingshu support DingTalk message cards (JSON templates)?**  
+Not currently — Lingshu sends plain text responses. Rich card support is planned.
 
 ---
 
@@ -132,4 +132,4 @@ Not currently — EdgeCrab sends plain text responses. Rich card support is plan
 
 - [Messaging Gateway Overview](/user-guide/messaging/) — Multi-platform routing
 - [Security Model](/user-guide/security/) — Access control and approval workflow
-- [Self-Hosting Guide](/guides/self-hosting/) — Running EdgeCrab 24/7
+- [Self-Hosting Guide](/guides/self-hosting/) — Running Lingshu 24/7

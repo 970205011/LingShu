@@ -1,10 +1,10 @@
-# EdgeCrab Python SDK
+# Lingshu Python SDK
 
 ## WHY
 
 Use this SDK when you want Python productivity with the Rust runtime doing the heavy lifting.
 
-This is the canonical EdgeCrab Python SDK publication path.
+This is the canonical Lingshu Python SDK publication path.
 
 It is designed for:
 
@@ -32,7 +32,7 @@ Python app
 PyO3 bindings
    |
    v
-EdgeCrab Rust runtime
+Lingshu Rust runtime
    |
    +--> sessions
    +--> memory
@@ -47,11 +47,11 @@ LLM provider or local Ollama
 ### Quick start
 
 ```bash
-python3 -m pip install -U edgecrab
+python3 -m pip install -U lingshu
 ```
 
 ```python
-from edgecrab import Agent
+from lingshu import Agent
 
 agent = Agent(model="copilot/gpt-5-mini")
 reply = agent.chat_sync("Hello")

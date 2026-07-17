@@ -1,21 +1,21 @@
 ---
 title: Memory
-description: Persistent memory system — file-based memory in ~/.edgecrab/memories/ plus Honcho cross-session user modeling. Grounded in crates/edgecrab-tools/src/tools/memory.rs and config.rs.
+description: Persistent memory system — file-based memory in ~/.lingshu/memories/ plus Honcho cross-session user modeling. Grounded in crates/lingshu-tools/src/tools/memory.rs and config.rs.
 sidebar:
   order: 6
 ---
 
-EdgeCrab has two complementary memory layers: file-based session memory and Honcho user modeling.
+Lingshu has two complementary memory layers: file-based session memory and Honcho user modeling.
 
 ---
 
 ## File-Based Memory
 
-Memory files live in `~/.edgecrab/memories/` (or profile-specific if using profiles). They are plain Markdown files that persist between sessions.
+Memory files live in `~/.lingshu/memories/` (or profile-specific if using profiles). They are plain Markdown files that persist between sessions.
 
 ### Auto-Flush
 
-When `memory.auto_flush: true` (the default), EdgeCrab automatically saves all new memory at the end of each session.
+When `memory.auto_flush: true` (the default), Lingshu automatically saves all new memory at the end of each session.
 
 ```yaml
 memory:
@@ -26,7 +26,7 @@ memory:
 Disable for a single session:
 
 ```bash
-edgecrab --skip-memory "don't remember this session"
+lingshu --skip-memory "don't remember this session"
 ```
 
 ### Memory Tools
@@ -48,7 +48,7 @@ The agent writes a memory entry. Next session, it reads and injects `memories/*.
 
 ### Session Injection
 
-At the start of each session, EdgeCrab injects all memory files under `Persistent Memory` in the system prompt. This is exactly the same injection that Hermes Agent does.
+At the start of each session, Lingshu injects all memory files under `Persistent Memory` in the system prompt. This is exactly the same injection that Hermes Agent does.
 
 ---
 
@@ -100,7 +100,7 @@ All Honcho storage is local by default (`cloud_sync: false`). With cloud sync en
 
 ```bash
 # Skip memory for one session
-edgecrab --skip-memory "ephemeral task"
+lingshu --skip-memory "ephemeral task"
 
 # Disable globally
 # config.yaml
@@ -122,7 +122,7 @@ From the TUI:
 /memory           # show all memory files and their sizes
 ```
 
-This opens a summary view of `~/.edgecrab/memories/` with file names, sizes, and last-modified times.
+This opens a summary view of `~/.lingshu/memories/` with file names, sizes, and last-modified times.
 
 ---
 
@@ -131,10 +131,10 @@ This opens a summary view of `~/.edgecrab/memories/` with file names, sizes, and
 Memory files are plain Markdown. The agent reads all of them at session start. Keep them focused and structured:
 
 ```markdown
-# ~/.edgecrab/memories/projects.md
+# ~/.lingshu/memories/projects.md
 
 ## Active Projects
-- edgecrab: Rust workspace at ~/Github/edgecrab. Uses tokio, axum, ratatui.
+- lingshu: Rust workspace at ~/Github/lingshu. Uses tokio, axum, ratatui.
 - my-api: Python FastAPI at ~/work/my-api. PostgreSQL backend.
 
 ## Work Patterns
@@ -147,9 +147,9 @@ Memory files are plain Markdown. The agent reads all of them at session start. K
 
 ## Pro Tips
 
-**Seed your memory on day one.** Don't wait for the agent to auto-write it. Create `~/.edgecrab/memories/me.md` with your name, timezone, preferred languages, and coding style. The agent will use this immediately.
+**Seed your memory on day one.** Don't wait for the agent to auto-write it. Create `~/.lingshu/memories/me.md` with your name, timezone, preferred languages, and coding style. The agent will use this immediately.
 
-**Review memory after long sessions.** Run `cat ~/.edgecrab/memories/*.md` to see what the agent stored. Edit or delete stale facts — the agent doesn't prune memory automatically.
+**Review memory after long sessions.** Run `cat ~/.lingshu/memories/*.md` to see what the agent stored. Edit or delete stale facts — the agent doesn't prune memory automatically.
 
 **Use profile memories for context switching.** When switching between work and personal projects, use profiles. Each profile has its own `memories/` directory, keeping contexts clean.
 
@@ -165,15 +165,15 @@ Check that `memory.auto_flush: true` is set in `config.yaml`. Also verify the ag
 
 **Q: Can I edit memory files manually?**
 
-Yes — they're plain Markdown files. Open `~/.edgecrab/memories/` in your editor. Changes take effect at the next session start.
+Yes — they're plain Markdown files. Open `~/.lingshu/memories/` in your editor. Changes take effect at the next session start.
 
 **Q: Memory keeps growing. How do I manage it?**
 
 Periodically run:
 ```bash
-edgecrab "review our memory files, remove anything outdated, and consolidate duplicates"
+lingshu "review our memory files, remove anything outdated, and consolidate duplicates"
 ```
-Or manually edit `~/.edgecrab/memories/`. There's no automatic pruning.
+Or manually edit `~/.lingshu/memories/`. There's no automatic pruning.
 
 **Q: What's the difference between memory and AGENTS.md?**
 
@@ -186,7 +186,7 @@ Or manually edit `~/.edgecrab/memories/`. There's no automatic pruning.
 
 **Q: I accidentally deleted an important memory. How do I recover it?**
 
-If you keep `~/.edgecrab/` under version control or have a backup, restore from there. Otherwise, the session history in `state.db` is preserved — search it with `edgecrab sessions browse --query "keyword"` and reconstruct what was lost.
+If you keep `~/.lingshu/` under version control or have a backup, restore from there. Otherwise, the session history in `state.db` is preserved — search it with `lingshu sessions browse --query "keyword"` and reconstruct what was lost.
 
 ---
 

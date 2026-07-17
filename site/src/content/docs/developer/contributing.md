@@ -1,6 +1,6 @@
 ---
 title: Contributing
-description: How to build EdgeCrab from source, run tests, add a tool, and submit a pull request.
+description: How to build Lingshu from source, run tests, add a tool, and submit a pull request.
 sidebar:
   order: 2
 ---
@@ -18,8 +18,8 @@ sidebar:
 
 ```bash
 # Clone
-git clone https://github.com/raphaelmansuy/edgecrab
-cd edgecrab
+git clone https://github.com/970205011/lingshu
+cd lingshu
 
 # Debug build (fast compile)
 cargo build --workspace
@@ -28,7 +28,7 @@ cargo build --workspace
 cargo build --workspace --release
 
 # The binary is at:
-./target/release/edgecrab
+./target/release/lingshu
 ```
 
 ---
@@ -43,7 +43,7 @@ cargo test --workspace
 cargo nextest run --workspace
 
 # Single crate
-cargo test -p edgecrab-tools
+cargo test -p lingshu-tools
 
 # With output
 cargo test --workspace -- --nocapture
@@ -60,13 +60,13 @@ Before working on a feature, read the crate that owns it:
 
 | Feature | Crate |
 |---------|-------|
-| New tool | `edgecrab-tools/src/tools/` |
-| Config option | `edgecrab-core/src/config.rs` |
-| Slash command | `edgecrab-cli/src/commands.rs` |
-| CLI flag | `edgecrab-cli/src/cli_args.rs` |
-| Platform adapter | `edgecrab-gateway/src/` |
-| Security rule | `edgecrab-security/src/` |
-| Database schema | `edgecrab-state/src/` + `edgecrab-migrate/` |
+| New tool | `lingshu-tools/src/tools/` |
+| Config option | `lingshu-core/src/config.rs` |
+| Slash command | `lingshu-cli/src/commands.rs` |
+| CLI flag | `lingshu-cli/src/cli_args.rs` |
+| Platform adapter | `lingshu-gateway/src/` |
+| Security rule | `lingshu-security/src/` |
+| Database schema | `lingshu-state/src/` + `lingshu-migrate/` |
 
 ---
 
@@ -74,7 +74,7 @@ Before working on a feature, read the crate that owns it:
 
 Tools are registered at **compile time** via the `inventory` crate — zero runtime startup cost.
 
-1. Create `crates/edgecrab-tools/src/tools/your_tool.rs`
+1. Create `crates/lingshu-tools/src/tools/your_tool.rs`
 2. Implement the `Tool` trait:
    ```rust
    pub struct YourTool;
@@ -89,12 +89,12 @@ Tools are registered at **compile time** via the `inventory` crate — zero runt
 3. Register with `inventory::submit!` at the bottom of the file:
    ```rust
    inventory::submit! {
-       // The exact wrapper type is defined in edgecrab-tools/src/registry.rs
+       // The exact wrapper type is defined in lingshu-tools/src/registry.rs
        ToolRegistration::new(YourTool)
    }
    ```
 4. Add to the appropriate toolset in `toolsets.rs`
-5. Add tests in `crates/edgecrab-tools/tests/`
+5. Add tests in `crates/lingshu-tools/tests/`
 
 > **Note:** Commands issued by tools are checked by `CommandScanner` before execution. Tools that shell out must pass their command through the scanner — see existing terminal tools for examples.
 
@@ -102,7 +102,7 @@ Tools are registered at **compile time** via the `inventory` crate — zero runt
 
 ## Adding a Config Option
 
-1. Add the field to the appropriate struct in `edgecrab-core/src/config.rs`
+1. Add the field to the appropriate struct in `lingshu-core/src/config.rs`
 2. Set a sensible `Default` value
 3. Add env var override in `apply_env_overrides()` if needed
 4. Document in [Configuration Reference](/reference/configuration/)
@@ -148,7 +148,7 @@ AGPL-3.0-or-later. By contributing, you agree to license your contribution under
 - **Run `cargo nextest run --workspace`** before opening a PR — it runs tests in parallel and is 3-4x faster than `cargo test`.
 - **Start small**: one tool, one crate, one test. Keeping PRs focused makes review faster.
 - **Read the crate README** before editing — each crate in `crates/` has a short README explaining its role in the graph.
-- **Use `RUST_LOG=debug edgecrab ...`** to trace exactly which code paths your change touches before writing tests.
+- **Use `RUST_LOG=debug lingshu ...`** to trace exactly which code paths your change touches before writing tests.
 - **Check `clippy` early**: `cargo clippy --workspace -- -D warnings` will save you a round-trip after opening the PR.
 
 ---
@@ -156,17 +156,17 @@ AGPL-3.0-or-later. By contributing, you agree to license your contribution under
 ## FAQ
 
 **Can I add a dependency without approval?**
-Open an issue first. EdgeCrab's binary size and startup time are tracked metrics. New dependencies are evaluated against both.
+Open an issue first. Lingshu's binary size and startup time are tracked metrics. New dependencies are evaluated against both.
 
 **My test requires a real API key — how do I mark it?**
 Gate it with `#[ignore]` and document the env var in the test function's doc comment. CI will skip it; contributors with keys can run it manually.
 
 **Where do I add a new config option?**
-In `crates/edgecrab-core/src/config.rs`, in the relevant struct. Then add an `LINGSHU_*` override in `apply_env_overrides()` and document it in the [Environment Variables](/reference/environment-variables/) and [Configuration](/reference/configuration/) pages.
+In `crates/lingshu-core/src/config.rs`, in the relevant struct. Then add an `LINGSHU_*` override in `apply_env_overrides()` and document it in the [Environment Variables](/reference/environment-variables/) and [Configuration](/reference/configuration/) pages.
 
 **How do I run only one test file?**
 ```bash
-cargo test -p edgecrab-tools --test checkpoint_test
+cargo test -p lingshu-tools --test checkpoint_test
 ```
 
 ---
