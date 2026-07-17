@@ -32,8 +32,8 @@ model:
   no_key_needed: " [无需密钥]"
   custom_endpoint: "自定义 OpenAI 兼容端点"
   choose_provider: "选择您的 LLM 提供者"
-  nous_hermes_hint: "提示: Nous Hermes 3 (NousResearch) 可通过 OpenRouter 获取"
-  nous_hermes_hint2: "访问 openrouter.ai 浏览所有 Nous Research 模型变体。"
+  nous_hermes_hint: "提示: 可以购买codeplan套餐，按调用次数计费。"
+  nous_hermes_hint2: "图像生成等需求建议使用tocken方案。"
   enter_custom_endpoint: "请输入自定义端点 URL:"
   enter_api_key_env: "请输入存放 API 密钥的环境变量名称:"
   api_key_env_hint: "例如: OPENAI_API_KEY"
@@ -133,6 +133,7 @@ gateway:
   port_prompt: "网关端口 [{port}]: "
   skipped: "✓ 网关设置已跳过。稍后运行 `lingshu gateway configure`。"
   configure_web: "现在配置消息平台?"
+  summary: "{ready} 已启用, {available} 准备启用, {attention} 需要关注"
   banner_title: "灵枢网关"
   banner_subtitle: "向导配置"
   intro: "将灵枢连接到消息平台，随时随地与您的 AI 助手聊天。"
@@ -210,6 +211,27 @@ embedding:
   dimension_prompt: "向量维度"
   api_key_hint: "💡 提示: 使用环境变量引用格式: ${{SILICONFLOW_API_KEY}}"
   api_key_prompt: "API 密钥（或环境变量引用，本地环境可选）"
+
+platforms:
+  feishu: "飞书"
+  wecom: "企业微信"
+  webhook: "Webhook"
+  email: "邮件"
+  dingtalk: "钉钉"
+  homeassistant: "Home Assistant"
+  api_server: "API 服务器"
+  wechat: "微信"
+
+platform_state:
+  enabled: "已启用"
+  ready_to_enable: "准备启用"
+  needs_attention: "需要关注"
+  not_configured: "未配置"
+
+platform_detail:
+  not_configured: "尚未配置"
+  listening_on: "监听于 {host}:{port}"
+  disabled_in_config: "已在配置中禁用"
 
 common:
   config_saved: "✓ 配置已保存"

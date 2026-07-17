@@ -16,6 +16,8 @@ struct TranslationFile {
     providers: Option<HashMap<String, String>>,
     toolsets: Option<HashMap<String, String>>,
     platforms: Option<HashMap<String, String>>,
+    platform_state: Option<HashMap<String, String>>,
+    platform_detail: Option<HashMap<String, String>>,
 }
 
 #[derive(Debug, Clone)]
@@ -39,6 +41,8 @@ impl I18n {
             Self::merge_section(&mut translations, "providers", &file.providers);
             Self::merge_section(&mut translations, "toolsets", &file.toolsets);
             Self::merge_section(&mut translations, "platforms", &file.platforms);
+            Self::merge_section(&mut translations, "platform_state", &file.platform_state);
+            Self::merge_section(&mut translations, "platform_detail", &file.platform_detail);
         }
 
         Self { translations }
@@ -57,7 +61,7 @@ impl I18n {
         Self::from_yaml_content(include_str!("../locales/zh-CN/setup.yml"))
     }
 
-    pub fn get(&self, key: &'static str) -> &str {
+    pub fn get(&self, key: &str) -> &str {
         self.translations.get(key).map(|s| s.as_str()).unwrap_or(key)
     }
 

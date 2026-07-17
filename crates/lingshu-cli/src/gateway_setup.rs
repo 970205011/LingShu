@@ -219,10 +219,22 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -
         let mut items: Vec<String> = diagnostics
             .iter()
             .map(|diagnostic| {
+                let platform_key = format!("platforms.{}", diagnostic.id);
+                let platform_name = if i18n.get(&platform_key) != platform_key.as_str() {
+                    i18n.get(&platform_key).to_string()
+                } else {
+                    diagnostic.name.to_string()
+                };
+                let state_key = diagnostic.state.i18n_key();
+                let state_label = if i18n.get(state_key) != state_key {
+                    i18n.get(state_key).to_string()
+                } else {
+                    diagnostic.state.label().to_string()
+                };
                 format!(
                     "{:<10} {:<18} {}",
-                    diagnostic.name,
-                    diagnostic.state.label(),
+                    platform_name,
+                    state_label,
                     diagnostic.description
                 )
             })
@@ -241,14 +253,27 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -
         }
 
         let diagnostic = &diagnostics[choice];
+        let platform_key = format!("platforms.{}", diagnostic.id);
+        let platform_name = if i18n.get(&platform_key) != platform_key.as_str() {
+            i18n.get(&platform_key).to_string()
+        } else {
+            diagnostic.name.to_string()
+        };
         println!();
-        println!("  {}", diagnostic.name);
-        println!("  {}", "─".repeat(diagnostic.name.len()));
+        println!("  {}", platform_name);
+        println!("  {}", "─".repeat(platform_name.len()));
+        let state_key = diagnostic.state.i18n_key();
+        let state_label = if i18n.get(state_key) != state_key {
+            i18n.get(state_key).to_string()
+        } else {
+            diagnostic.state.label().to_string()
+        };
+        let detail = localize_platform_detail(&diagnostic.detail, i18n);
         println!(
             "  {}: {} ({})",
             i18n.get("gateway.platform_status"),
-            diagnostic.state.label(),
-            diagnostic.detail
+            state_label,
+            detail
         );
         configure_single_platform(diagnostic.id, config, i18n)?;
 
@@ -455,20 +480,59 @@ fn print_platform_status(config: &lingshu_core::AppConfig, i18n: &I18n) {
     println!("  ────────────────");
 
     for diagnostic in &diagnostics {
+        let platform_key = format!("platforms.{}", diagnostic.id);
+        let platform_name = if i18n.get(&platform_key) != platform_key.as_str() {
+            i18n.get(&platform_key).to_string()
+        } else {
+            diagnostic.name.to_string()
+        };
+        let state_key = diagnostic.state.i18n_key();
+        let state_label = if i18n.get(state_key) != state_key {
+            i18n.get(state_key).to_string()
+        } else {
+            diagnostic.state.label().to_string()
+        };
+        let detail = localize_platform_detail(&diagnostic.detail, i18n);
+        
         println!(
             "    {:<10} {:<18} {}",
-            diagnostic.name,
-            diagnostic.state.label(),
-            diagnostic.detail
+            platform_name,
+            state_label,
+            detail
         );
     }
 
     println!();
     println!(
-        "  Gateway bind: {}:{}",
-        config.gateway.host, config.gateway.port
+        "  {}",
+        i18n.get("gateway.gateway_bind")
+            .replace("{host}", &config.gateway.host)
+            .replace("{port}", &config.gateway.port.to_string())
     );
-    println!("  Summary: {ready} enabled, {available} ready to enable, {attention} need attention");
+    println!("  {}", i18n.get("gateway.summary")
+        .replace("{ready}", &ready.to_string())
+        .replace("{available}", &available.to_string())
+        .replace("{attention}", &attention.to_string()));
+}
+
+fn localize_platform_detail(detail: &str, i18n: &I18n) -> String {
+    if detail == "not configured yet" {
+        return i18n.get("platform_detail.not_configured").to_string();
+    }
+    if detail == "disabled in config" {
+        return i18n.get("platform_detail.disabled_in_config").to_string();
+    }
+    if let Some((host_port, _)) = detail.split_once("listening on ") {
+        let parts: Vec<&str> = detail.split_whitespace().collect();
+        if parts.len() >= 4 {
+            let host = parts[2];
+            let port = parts[3];
+            return i18n.get("platform_detail.listening_on")
+                .replace("{host}", host)
+                .replace("{port}", port);
+        }
+    }
+    detail.to_string()
 }
 
 // ─── .env file management ─────────────────────────────────────────────

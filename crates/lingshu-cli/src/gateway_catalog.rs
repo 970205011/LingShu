@@ -21,6 +21,15 @@ impl PlatformState {
     pub fn include_by_default(self) -> bool {
         !matches!(self, Self::NotConfigured)
     }
+
+    pub fn i18n_key(self) -> &'static str {
+        match self {
+            Self::Ready => "platform_state.enabled",
+            Self::Available => "platform_state.ready_to_enable",
+            Self::Incomplete => "platform_state.needs_attention",
+            Self::NotConfigured => "platform_state.not_configured",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
