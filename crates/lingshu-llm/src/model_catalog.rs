@@ -154,17 +154,63 @@ impl ModelCatalog {
     }
 
     fn load_merged() -> CatalogData {
+        // ============================================================
+        // 方案选择记录：方案 E — 同步初始化 + 后台异步刷新
+        // ============================================================
+        //
+        // 选择理由（2026-07-17）：
+        //
+        // 1. 最小改动原则：不需要修改调用链，保持同步接口
+        //    - ModelCatalog::get() 被大量同步代码调用
+        //    - 改为 async 会影响多个 crate（lingshu-cli, lingshu-core, lingshu-tools 等）
+        //
+        // 2. 性能最优：首次加载只读取本地文件，极快（<1ms）
+        //    - 避免网络延迟阻塞程序启动
+        //    - 避免创建额外线程的开销
+        //
+        // 3. 非阻塞设计：网络请求在后台异步执行
+        //    - 解决 "Cannot drop a runtime" panic 问题
+        //    - 不占用 Tokio worker 线程
+        //    - 用户交互时不会感知到网络延迟
+        //
+        // 4. 渐进更新：后台更新后，后续调用自动获取最新数据
+        //    - 使用 RwLock 保证并发安全
+        //    - 缓存机制已存在（24小时过期）
+        //
+        // 5. 无需新依赖：使用标准库 std::thread 即可实现
+        //    - 避免引入 async_once_cell 等新库
+        //    - 保持依赖简洁
+        //
+        // 权衡取舍：
+        //   - 首次调用可能获取的是过期缓存（最多24小时）
+        //   - 但对于模型目录来说，24小时过期完全可以接受
+        //   - 后台刷新会自动更新缓存，后续调用获取最新数据
+        //
+        // 替代方案对比：
+        //   - 方案 A (spawn_blocking): 需要修改调用链为 async
+        //   - 方案 B (async reqwest): 影响范围大，需要修改 Cargo.toml
+        //   - 方案 C (启动时预加载): 不能完全解决问题
+        //   - 方案 D (async_once_cell): 需要引入新依赖
+        //   - 方案 E (当前): 最优平衡，最小改动 + 最佳性能
+        // ============================================================
+
         let mut catalog: CatalogData =
             serde_yml::from_str(EMBEDDED_CATALOG_YAML).unwrap_or_else(|e| {
                 tracing::error!(error = %e, "failed to parse embedded model catalog");
                 CatalogData::default()
             });
 
-        if let Ok(remote_data) = Self::fetch_remote_catalog() {
-            merge_catalogs(&mut catalog, &remote_data);
-            tracing::debug!("merged remote model catalog");
+        // 第一步：读取本地缓存（同步操作，极快）
+        // 缓存机制：最多24小时过期，过期后重新下载
+        let cache_path = user_catalog_cache_path();
+        if let Ok(content) = std::fs::read_to_string(&cache_path)
+            && let Ok(cached_data) = serde_yml::from_str(&content)
+        {
+            merge_catalogs(&mut catalog, &cached_data);
+            tracing::debug!(path = %cache_path.display(), "loaded cached remote model catalog");
         }
 
+        // 第二步：加载用户配置
         let user_path = user_catalog_path();
         if user_path.exists() {
             match std::fs::read_to_string(&user_path) {
@@ -185,6 +231,43 @@ impl ModelCatalog {
                     tracing::debug!(path = %user_path.display(), error = %e, "no user model catalog");
                 }
             }
+        }
+
+        // 第三步：后台异步刷新远程目录（不阻塞）
+        // 检查缓存是否需要刷新（超过24小时或不存在）
+        let should_fetch = if let Ok(meta) = std::fs::metadata(&cache_path) {
+            if let Ok(mtime) = meta.modified() {
+                if let Ok(age) = SystemTime::now().duration_since(mtime) {
+                    age > Duration::from_hours(24)
+                } else {
+                    true
+                }
+            } else {
+                true
+            }
+        } else {
+            true
+        };
+
+        if should_fetch {
+            std::thread::spawn(|| {
+                match Self::fetch_remote_catalog() {
+                    Ok(remote_data) => {
+                        tracing::debug!("fetched remote model catalog, updating cache");
+                        // 更新全局缓存
+                        if let Some(lock) = CATALOG.get()
+                            && let Ok(mut guard) = lock.write()
+                        {
+                            let mut data = (*guard).clone();
+                            merge_catalogs(&mut data, &remote_data);
+                            *guard = data;
+                        }
+                    }
+                    Err(e) => {
+                        tracing::warn!(error = %e, "failed to fetch remote model catalog, keeping cached data");
+                    }
+                }
+            });
         }
 
         catalog
