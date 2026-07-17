@@ -13,7 +13,6 @@ lingshu-security = { workspace = true }
 lingshu-types = { workspace = true }
 lingshu-state = { workspace = true }
 lingshu-tools = { workspace = true }
-lingshu-mcp = { workspace = true }
 lingshu-llm = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true }

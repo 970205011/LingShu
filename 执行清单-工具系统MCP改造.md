@@ -2,7 +2,7 @@
 
 > 版本：v1.0  
 > 日期：2026-07-17  
-> 依赖方案：[Setup 与工具系统改造协同方案.md](./Setup与工具系统改造协同方案.md)
+> 依赖方案：[Setup 与工具系统改造协同方案.md](file:///home/zhou/edgecrab/Setup与工具系统改造协同方案.md)
 
 ---
 
@@ -36,7 +36,7 @@ cargo test -p lingshu-tools
 
 ### 1.1 更新 workspace Cargo.toml
 
-编辑 [Cargo.toml](./Cargo.toml)：
+编辑 [Cargo.toml](file:///home/zhou/edgecrab/Cargo.toml)：
 
 ```toml
 # 在 members 中添加
@@ -54,7 +54,7 @@ mkdir -p crates/lingshu-mcp/src/ids crates/lingshu-mcp/src/app
 
 ### 1.3 创建 Cargo.toml
 
-创建 [crates/lingshu-mcp/Cargo.toml](./crates/lingshu-mcp/Cargo.toml)：
+创建 [crates/lingshu-mcp/Cargo.toml](file:///home/zhou/edgecrab/crates/lingshu-mcp/Cargo.toml)：
 
 ```toml
 [package]
@@ -293,7 +293,7 @@ pub mod app;
 
 ## 第 2 步：迁移 MCP 实现
 
-将 [mcp_client.rs](./crates/lingshu-tools/src/tools/mcp_client.rs) 的实现逻辑迁移到 `lingshu-mcp/src/app/`：
+将 [mcp_client.rs](file:///home/zhou/edgecrab/crates/lingshu-tools/src/tools/mcp_client.rs) 的实现逻辑迁移到 `lingshu-mcp/src/app/`：
 
 ### 2.1 创建 `src/app/client.rs`
 

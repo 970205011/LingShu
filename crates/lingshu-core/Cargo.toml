@@ -15,7 +15,6 @@ lingshu-types = { workspace = true }
 lingshu-plugins = { workspace = true }
 lingshu-lsp = { workspace = true }
 lingshu-tools = { workspace = true }
-lingshu-mcp = { workspace = true }
 lingshu-state = { workspace = true }
 lingshu-embedding = { workspace = true }
 lingshu-security = { workspace = true }

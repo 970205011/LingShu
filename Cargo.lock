@@ -4314,7 +4314,6 @@ dependencies = [
  "lingshu-cron",
  "lingshu-gateway",
  "lingshu-llm",
- "lingshu-mcp",
  "lingshu-plugins",
  "lingshu-state",
  "lingshu-tools",
@@ -4365,7 +4364,6 @@ dependencies = [
  "lingshu-embedding",
  "lingshu-llm",
  "lingshu-lsp",
- "lingshu-mcp",
  "lingshu-plugins",
  "lingshu-security",
  "lingshu-state",
@@ -4441,7 +4439,6 @@ dependencies = [
  "lingshu-command-catalog",
  "lingshu-core",
  "lingshu-llm",
- "lingshu-mcp",
  "lingshu-security",
  "lingshu-state",
  "lingshu-tools",
@@ -4518,27 +4515,6 @@ dependencies = [
  "url",
  "uuid",
  "which",
-]
-
-[[package]]
-name = "lingshu-mcp"
-version = "0.10.0"
-dependencies = [
- "async-trait",
- "dashmap",
- "lingshu-tools",
- "lingshu-types",
- "reqwest",
- "serde",
- "serde_json",
- "serde_norway",
- "serial_test",
- "shellexpand",
- "tempfile",
- "thiserror 2.0.18",
- "tokio",
- "tokio-util",
- "tracing",
 ]
 
 [[package]]

@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::mcp_oauth::{LoopbackPortMode, analyze_loopback_redirect_url};
-use lingshu_mcp::app::auth::read_mcp_token_status;
-use lingshu_mcp::app::config::{
+use lingshu_tools::tools::mcp_client::{
     ConfiguredMcpServer, configured_servers_with_disabled, probe_configured_server,
+    read_mcp_token_status,
 };
 use lingshu_types::ToolError;
 
@@ -270,10 +270,7 @@ fn contains_unresolved_env_template(value: &str) -> bool {
 }
 
 pub async fn render_mcp_doctor_report(server_name: Option<&str>) -> Result<String, ToolError> {
-    let servers = configured_servers_with_disabled().map_err(|e| ToolError::Unavailable {
-        tool: "mcp_doctor".into(),
-        reason: format!("{}", e),
-    })?;
+    let servers = configured_servers_with_disabled()?;
     if servers.is_empty() {
         return Ok("No MCP servers configured.".into());
     }
@@ -357,6 +354,7 @@ pub async fn render_mcp_doctor_report(server_name: Option<&str>) -> Result<Strin
 #[cfg(test)]
 mod render_detail_tests {
     use super::*;
+    use lingshu_tools::tools::mcp_client::ConfiguredMcpServer;
 
     #[test]
     fn render_configured_server_detail_includes_sorted_metadata() {

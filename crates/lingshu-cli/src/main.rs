@@ -1352,7 +1352,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
     let runtime = load_runtime(args.config.as_deref(), args.model.as_deref(), None)?;
     let mut config = runtime.config;
     match command {
-        McpCommand::List => match lingshu_mcp::app::config::configured_servers() {
+        McpCommand::List => match lingshu_tools::tools::mcp_client::configured_servers() {
             Ok(servers) if !servers.is_empty() => {
                 for server in servers {
                     let transport = if let Some(url) = &server.url {
@@ -1443,7 +1443,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
             let targets = if let Some(name) = name {
                 vec![name]
             } else {
-                lingshu_mcp::app::config::configured_servers()
+                lingshu_tools::tools::mcp_client::configured_servers()
                     .map_err(|e| anyhow::anyhow!(e.to_string()))?
                     .into_iter()
                     .map(|server| server.name)
@@ -1456,7 +1456,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
             }
 
             for target in targets {
-                match lingshu_mcp::app::config::probe_configured_server(&target).await {
+                match lingshu_tools::tools::mcp_client::probe_configured_server(&target).await {
                     Ok(result) => {
                         println!(
                             "{}  ok  transport={} tools={}",
@@ -1509,8 +1509,8 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
         McpCommand::Remove { name } => {
             if config.mcp_servers.remove(&name).is_some() {
                 config.save_to(&runtime.config_path)?;
-                lingshu_mcp::app::auth::remove_mcp_token(&name);
-                lingshu_mcp::app::client::reload_mcp_connections();
+                lingshu_tools::tools::mcp_client::remove_mcp_token(&name);
+                lingshu_tools::tools::mcp_client::reload_mcp_connections();
                 println!("Removed MCP server '{}'", name);
             } else {
                 anyhow::bail!("unknown MCP server '{}'", name);
