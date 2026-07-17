@@ -27,6 +27,7 @@ use crate::vision_models::{
     available_vision_model_options, canonical_provider, current_model_supports_vision,
     parse_selection_spec,
 };
+use crate::i18n::I18n;
 
 /// Environment variable → provider name mappings.
 ///
@@ -166,7 +167,7 @@ pub fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()
             );
         }
         if !is_existing {
-            println!("⚠ No config found. Running full setup first.\n");
+            println!("{}\n", I18n::default().get("common.no_config_found"));
             return run_fresh_setup(&home, &config_path);
         }
         return run_section(sec, &home, &config_path);
@@ -174,7 +175,7 @@ pub fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()
 
     // --force: treat as fresh, even if config exists
     if force {
-        println!("⚠ --force: overwriting existing configuration.\n");
+        println!("{}\n", I18n::default().get("common.force_overwrite"));
         return run_fresh_setup(&home, &config_path);
     }
 
@@ -196,12 +197,15 @@ pub fn run() -> anyhow::Result<()> {
 // ─── Fresh Setup ──────────────────────────────────────────────────────
 
 fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
+    let i18n = I18n::default();
     println!("\n╔══════════════════════════════════════════════════════╗");
-    println!("║         Welcome to Lingshu — AI terminal agent       ║");
+    println!("║         {}       ║", i18n.get("setup.welcome"));
     println!("╚══════════════════════════════════════════════════════╝\n");
-    println!("Step 1 of 2: Model & Provider\n");
-    println!("You can always re-run: lingshu setup");
-    println!("Or edit directly:     {}\n", config_path.display());
+    println!("{}", i18n.get("model.section_title"));
+    println!("{}", i18n.get("model.section_subtitle"));
+    println!();
+    println!("{}: lingshu setup", i18n.get("setup.reconfigure_model"));
+    println!("{}:     {}\n", i18n.get("common.config_path"), config_path.display());
 
     // Detect already-configured providers from environment
     let detected: Vec<(&str, &str, &str)> = PROVIDER_ENV_MAP
@@ -218,17 +222,18 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         .copied()
         .collect();
 
+    let i18n = I18n::default();
     let chosen_provider = if detected.is_empty() {
         choose_provider_interactively()?
     } else {
-        println!("✓ Detected provider(s) from environment variables:");
+        println!("{}", i18n.get("common.detected_providers"));
         for (env, _id, name) in &detected {
             println!("  • {name}  [${env}]");
         }
         println!();
 
         if detected.len() == 1 {
-            println!("Using: {}", detected[0].2);
+            println!("{} {}", i18n.get("common.using_provider"), detected[0].2);
             detected[0].1.to_string()
         } else {
             let options: Vec<String> = detected
@@ -236,7 +241,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
                 .map(|(_env, id, name)| format!("{name} ({id})"))
                 .collect();
             let idx = prompt_select(
-                "Multiple providers detected — choose one",
+                i18n.get("common.multiple_providers"),
                 &options.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
                 0,
             )
@@ -298,34 +303,33 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 
     save_current_config(home, config_path, &config)?;
 
-    println!("\n✅  Step 1 complete: model configured ({chosen_provider} / {model})");
-    println!("   Config written to: {}", config_path.display());
+    let i18n = I18n::default();
+    println!("\n✅  {} ({chosen_provider} / {model})", i18n.get("model.configured"));
+    println!("   {} {}", i18n.get("common.config_path"), config_path.display());
 
-    // ── Step 2: Messaging Platforms (optional) ──────────────────────────────
     println!("\n──────────────────────────────────────────────────────────");
-    println!("Step 2 of 2: Messaging Platforms (optional)\n");
-    println!("  Connect Lingshu to Feishu, WeCom, DingTalk, and other platforms.");
-    println!("  Tip: Nous Hermes 3 (NousResearch) works great inside these channels.");
-    println!("  You can skip this step and run `lingshu gateway configure` later.\n");
+    println!("{} {}\n", i18n.get("gateway.section_title"), i18n.get("gateway.section_subtitle"));
+    println!("  {}", i18n.get("common.tip_nous_hermes"));
+    println!("  {}\n", i18n.get("common.skip_tip"));
 
-    if prompt_yes_no("  Configure messaging platforms now?", false)? {
+    if prompt_yes_no(i18n.get("gateway.configure_web"), false)? {
         crate::gateway_setup::configure_for_path(config_path, None)
             .map_err(|e| anyhow::anyhow!("gateway setup: {e}"))?;
     } else {
-        println!("  Skipped. Run `lingshu gateway configure` when ready.");
+        println!("  {}", i18n.get("common.skipped"));
     }
 
     println!("\n============================================================");
-    println!("  Setup complete!");
+    println!("  {}", i18n.get("common.setup_complete"));
     println!("============================================================");
-    println!("  Quick start:");
+    println!("  {}", i18n.get("common.quick_start"));
     println!("    lingshu                      - interactive chat");
     println!("    lingshu -q \"explain Rust async\"  - headless query");
     println!("    lingshu doctor               - verify configuration");
     println!("    lingshu gateway configure    - add messaging platforms");
     println!("    lingshu migrate              - import from hermes-agent");
     println!();
-    println!("  Using OpenRouter? Try Nous Hermes 3 (NousResearch):");
+    println!("  {}", i18n.get("common.tip_nous_hermes"));
     println!("    model: nousresearch/hermes-3-llama-3.1-405b");
     println!("    Visit https://openrouter.ai/nousresearch for all variants.\n");
 
