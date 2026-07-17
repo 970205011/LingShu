@@ -522,7 +522,7 @@ fn localize_platform_detail(detail: &str, i18n: &I18n) -> String {
     if detail == "disabled in config" {
         return i18n.get("platform_detail.disabled_in_config").to_string();
     }
-    if let Some((host_port, _)) = detail.split_once("listening on ") {
+    if let Some((_host_port, _)) = detail.split_once("listening on ") {
         let parts: Vec<&str> = detail.split_whitespace().collect();
         if parts.len() >= 4 {
             let host = parts[2];

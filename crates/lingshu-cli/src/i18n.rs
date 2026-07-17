@@ -63,7 +63,7 @@ impl I18n {
         Self::from_yaml_content(include_str!("../locales/zh-CN/setup.yml"))
     }
 
-    pub fn get(&self, key: &str) -> &str {
+    pub fn get<'a>(&'a self, key: &'a str) -> &'a str {
         self.translations.get(key).map(|s| s.as_str()).unwrap_or(key)
     }
 
