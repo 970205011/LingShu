@@ -1,0 +1,9 @@
+pub const MCP_PROTOCOL_VERSION: &str = "2024-11-05";
+pub const RPC_METHOD_TOOLS_LIST: &str = "tools/list";
+pub const RPC_METHOD_TOOLS_CALL: &str = "tools/call";
+pub const RPC_METHOD_RESOURCES_LIST: &str = "resources/list";
+pub const RPC_METHOD_RESOURCES_READ: &str = "resources/read";
+pub const RPC_METHOD_PROMPTS_LIST: &str = "prompts/list";
+pub const RPC_METHOD_PROMPTS_GET: &str = "prompts/get";
+pub const RPC_METHOD_INITIALIZE: &str = "initialize";
+pub const RPC_NOTIFICATION_INITIALIZED: &str = "notifications/initialized";

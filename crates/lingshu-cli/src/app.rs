@@ -2762,7 +2762,7 @@ fn mcp_catalog_source_label(entry: &crate::mcp_catalog::OfficialCatalogEntry) ->
     "official-ref"
 }
 
-fn format_mcp_transport(server: &lingshu_tools::tools::mcp_client::ConfiguredMcpServer) -> String {
+fn format_mcp_transport(server: &lingshu_mcp::app::config::ConfiguredMcpServer) -> String {
     mcp_support::transport_summary(server)
 }
 
@@ -2771,7 +2771,7 @@ fn mcp_enabled_label(enabled: bool) -> &'static str {
 }
 
 fn build_configured_mcp_entry(
-    server: &lingshu_tools::tools::mcp_client::ConfiguredMcpServer,
+    server: &lingshu_mcp::app::config::ConfiguredMcpServer,
 ) -> McpPresetEntry {
     let transport = format_mcp_transport(server);
     let state_label = mcp_enabled_label(server.enabled);
@@ -2897,7 +2897,7 @@ fn build_catalog_mcp_entry(
 }
 
 fn build_mcp_selector_entries_from(
-    configured: &[lingshu_tools::tools::mcp_client::ConfiguredMcpServer],
+    configured: &[lingshu_mcp::app::config::ConfiguredMcpServer],
     official_entries: &[crate::mcp_catalog::OfficialCatalogEntry],
 ) -> Vec<McpPresetEntry> {
     let configured_names: std::collections::HashSet<&str> = configured
@@ -7099,7 +7099,7 @@ impl App {
         match crate::mcp_catalog::install_search_entry(&mut config, &search_entry, &cwd) {
             Ok(installed) => match config.save() {
                 Ok(()) => {
-                    lingshu_tools::tools::mcp_client::reload_mcp_connections();
+                    lingshu_mcp::app::client::reload_mcp_connections();
                     let mut message = format!("Configured MCP server '{}'.", installed.name);
                     if !installed.warnings.is_empty() {
                         message.push_str(&format!(
@@ -13763,11 +13763,11 @@ impl App {
     fn configured_mcp_servers(
         &self,
         include_disabled: bool,
-    ) -> Result<Vec<lingshu_tools::tools::mcp_client::ConfiguredMcpServer>, String> {
+    ) -> Result<Vec<lingshu_mcp::app::config::ConfiguredMcpServer>, String> {
         let servers = if include_disabled {
-            lingshu_tools::tools::mcp_client::configured_servers_with_disabled()
+            lingshu_mcp::app::config::configured_servers_with_disabled()
         } else {
-            lingshu_tools::tools::mcp_client::configured_servers()
+            lingshu_mcp::app::config::configured_servers()
         };
         servers.map_err(|err| format!("Failed to read MCP configuration: {err}"))
     }
@@ -13775,7 +13775,7 @@ impl App {
     fn configured_mcp_server(
         &self,
         name: &str,
-    ) -> Result<lingshu_tools::tools::mcp_client::ConfiguredMcpServer, String> {
+    ) -> Result<lingshu_mcp::app::config::ConfiguredMcpServer, String> {
         self.configured_mcp_servers(true)?
             .into_iter()
             .find(|server| server.name == name)
@@ -13804,7 +13804,7 @@ impl App {
         server.enabled = enabled;
         match config.save() {
             Ok(()) => {
-                lingshu_tools::tools::mcp_client::reload_mcp_connections();
+                lingshu_mcp::app::client::reload_mcp_connections();
                 self.push_output(
                     format!(
                         "{} MCP server '{}'.",
@@ -14729,7 +14729,7 @@ impl App {
         self.voice_push_to_talk_key = runtime.config.voice.push_to_talk_key;
         self.voice_continuous_default = runtime.config.voice.continuous;
         self.voice_hallucination_filter = runtime.config.voice.hallucination_filter;
-        lingshu_tools::tools::mcp_client::reload_mcp_connections();
+        lingshu_mcp::app::client::reload_mcp_connections();
         self.refresh_skills_list();
         self.refresh_profiles_list();
         self.profile_selector.active = false;
@@ -17283,7 +17283,7 @@ impl App {
     // restarting Lingshu.
 
     fn handle_reload_mcp(&mut self) {
-        lingshu_tools::tools::mcp_client::reload_mcp_connections();
+        lingshu_mcp::app::client::reload_mcp_connections();
         self.push_output(
             "MCP server connections cleared.  They will be re-established on the next tool call.\n\
              (Configured via the mcp_servers section in ~/.lingshu/config.yaml; legacy ~/.lingshu/mcp.json is fallback-only.)",
@@ -17460,7 +17460,7 @@ impl App {
                 ) {
                     Ok(installed) => match config.save() {
                         Ok(()) => {
-                            lingshu_tools::tools::mcp_client::reload_mcp_connections();
+                            lingshu_mcp::app::client::reload_mcp_connections();
                             let mut message =
                                 format!("Configured MCP server '{}'.", installed.name);
                             if !installed.missing_env.is_empty() {
@@ -17494,7 +17494,7 @@ impl App {
                     let targets = if let Some(name) = name {
                         vec![name]
                     } else {
-                        match lingshu_tools::tools::mcp_client::configured_servers() {
+                        match lingshu_mcp::app::config::configured_servers() {
                             Ok(servers) => servers.into_iter().map(|server| server.name).collect(),
                             Err(err) => {
                                 let _ = tx.send(AgentResponse::Notice(format!(
@@ -17509,7 +17509,7 @@ impl App {
                         return;
                     }
                     for target in targets {
-                        match lingshu_tools::tools::mcp_client::probe_configured_server(&target)
+                        match lingshu_mcp::app::config::probe_configured_server(&target)
                             .await
                         {
                             Ok(result) => {
@@ -17594,8 +17594,8 @@ impl App {
                 }
                 match config.save() {
                     Ok(()) => {
-                        lingshu_tools::tools::mcp_client::remove_mcp_token(name);
-                        lingshu_tools::tools::mcp_client::reload_mcp_connections();
+                        lingshu_mcp::app::auth::remove_mcp_token(name);
+                        lingshu_mcp::app::client::reload_mcp_connections();
                         self.push_output(
                             format!("Removed MCP server '{name}'."),
                             OutputRole::System,
@@ -18206,7 +18206,7 @@ impl App {
     ///   remove \<server\>       — delete stored tokens for a server
     ///   list                  — list servers with stored tokens
     fn handle_mcp_token(&mut self, args: String) {
-        use lingshu_tools::tools::mcp_client::{
+        use lingshu_mcp::app::auth::{
             read_mcp_token_status, remove_mcp_token, write_mcp_refresh_token, write_mcp_token,
         };
 
@@ -20288,7 +20288,7 @@ description = "Demo plugin tool"
     }
 
     fn mcp_selector_builder_merges_configured_and_official_entries() {
-        let configured = vec![lingshu_tools::tools::mcp_client::ConfiguredMcpServer {
+        let configured = vec![lingshu_mcp::app::config::ConfiguredMcpServer {
             name: "local-git".into(),
             enabled: true,
             url: None,
@@ -20394,7 +20394,7 @@ description = "Demo plugin tool"
     #[test]
     fn mcp_selector_builds_rich_detail_view_for_configured_servers() {
         let entries = build_mcp_selector_entries_from(
-            &[lingshu_tools::tools::mcp_client::ConfiguredMcpServer {
+            &[lingshu_mcp::app::config::ConfiguredMcpServer {
                 name: "remote-http".into(),
                 enabled: true,
                 url: Some("https://example.com/mcp".into()),
@@ -20447,7 +20447,7 @@ description = "Demo plugin tool"
     #[test]
     fn mcp_selector_uses_enable_as_default_action_for_disabled_servers() {
         let entries = build_mcp_selector_entries_from(
-            &[lingshu_tools::tools::mcp_client::ConfiguredMcpServer {
+            &[lingshu_mcp::app::config::ConfiguredMcpServer {
                 name: "disabled-http".into(),
                 enabled: false,
                 url: Some("https://example.com/mcp".into()),

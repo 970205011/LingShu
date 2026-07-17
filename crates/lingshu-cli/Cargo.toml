@@ -28,6 +28,7 @@ lingshu-cron = { workspace = true }
 lingshu-acp = { workspace = true }
 lingshu-gateway = { workspace = true }
 lingshu-llm = { workspace = true }
+lingshu-mcp = { workspace = true }
 clap = { workspace = true }
 ratatui = { workspace = true }
 crossterm = { workspace = true }

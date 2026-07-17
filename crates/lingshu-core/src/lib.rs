@@ -23,6 +23,9 @@ use lingshu_lsp as _;
 pub mod ids;
 pub use ids::*;
 
+pub mod app;
+pub use app::orchestrator::{ReActOrchestrator, BrainExecutorOrchestrator};
+
 pub mod agent;
 pub mod auxiliary_model;
 pub mod completion_assessor;
@@ -183,3 +186,4 @@ pub use prompt_builder::{
 };
 pub use sub_agent_runner::CoreSubAgentRunner;
 pub use subagent_registry::{interrupt_subagent, register_subagent, unregister_subagent};
+pub use lingshu_mcp::McpHost;
