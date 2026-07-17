@@ -2,7 +2,7 @@
 
 ## 模块职责
 
-**智能体编排引擎** - 将 LLM 调用与工具执行组合成目标导向的 ReAct 对话循环，负责模型路由、上下文压缩、系统提示组装和会话管理。
+**智能体编排引擎** - 将 LLM 调用与工具执行组合成目标导向的对话循环，负责模型路由、上下文压缩、系统提示组装和会话管理。
 
 ### 核心功能
 
@@ -15,13 +15,99 @@
 - `pricing`：按提供商计算 token 成本
 - `sub_agent_runner`：子代理委托运行器
 
+## 架构演进
+
+### 当前状态
+
+单智能体 ReAct 循环，所有实现直接暴露在 `src/` 顶层，接口通过 `src/ids/` 定义。
+
+### 目标架构
+
+采用真门面模式（True Facade Pattern），与其他 crates 保持一致：
+
+```text
+lingshu-core/
+├── src/
+│   ├── lib.rs              # 公共入口，仅导出 ids
+│   ├── ids/                # 公共接口定义（稳定）
+│   │   ├── agent.rs        # 旧接口（逐步淘汰）
+│   │   ├── conversation.rs # 旧接口（逐步淘汰）
+│   │   ├── orchestrator.rs # 新：编排器抽象
+│   │   ├── capability.rs   # 新：能力注册与调用
+│   │   ├── event.rs        # 新：统一事件模型
+│   │   ├── task.rs         # 新：任务契约
+│   │   └── memory_gateway.rs # 新：记忆读写边界
+│   └── app/                # 内部实现（可替换）
+│       ├── agent/          # Agent 实现
+│       ├── conversation/   # ReAct 循环实现
+│       └── orchestrator/   # 编排器实现
+└── tests/                  # 验收测试
+```
+
+### 演进路线
+
+1. **阶段一**：在 `src/ids/` 新增编排层接口（orchestrator / capability / event / task / memory_gateway）
+2. **阶段二**：在 `src/app/` 新增 `ReActOrchestrator` 实现，包装现有 `execute_loop`
+3. **阶段三**：实现 `BrainExecutorOrchestrator`（大小脑架构）验证新抽象
+4. **阶段四**：将旧实现逐步迁移到 `src/app/`
+5. **阶段五**：淘汰旧 `ids/` 接口
+
 ## 接口定义 (IDS)
 
-所有对外接口通过 `src/` 顶层模块暴露，消费者应仅使用这些接口：
+### 新接口（编排层）
 
 ```rust
-use lingshu_core::*;
+// 统一事件模型
+pub enum Event {
+    UserMessage { text: String },
+    MemoryRecalled { snippets: Vec<String> },
+    ToolCompleted { task_id: String, result: TaskResult },
+    CronTriggered { job_id: String },
+    SubAgentFinished { agent_id: String, result: TaskResult },
+}
 
+// 能力抽象
+#[async_trait]
+pub trait Capability: Send + Sync + 'static {
+    fn name(&self) -> &str;
+    fn supported_tasks(&self) -> Vec<TaskKind>;
+    async fn invoke(&self, task: Task) -> Result<TaskResult, CapabilityError>;
+}
+
+// 编排器抽象
+#[async_trait]
+pub trait Orchestrator: Send + Sync + 'static {
+    fn name(&self) -> &str;
+    async fn handle_event(
+        &self,
+        event: Event,
+        session: &mut SessionState,
+        registry: &CapabilityRegistry,
+    ) -> Result<OrchestratorOutcome, OrchestratorError>;
+}
+
+// 任务契约
+pub struct Task {
+    pub task_id: String,
+    pub kind: TaskKind,
+    pub goal: String,
+    pub expected_output: String,
+    pub tools: Vec<String>,
+    pub termination: Termination,
+    pub context: TaskContext,
+}
+
+pub struct TaskResult {
+    pub summary: String,
+    pub ail: Option<String>,
+    pub traces: Vec<TaskTrace>,
+    pub success: bool,
+}
+```
+
+### 旧接口（逐步淘汰）
+
+```rust
 // 智能体构建
 pub struct AgentBuilder;
 impl AgentBuilder {
@@ -86,18 +172,37 @@ pub struct ModelRouter;
 
 ## 目录结构
 
-```
+```text
 lingshu-core/
 ├── src/
-│   ├── lib.rs              # 公共入口
-│   ├── agent.rs            # AgentBuilder + Agent
-│   ├── conversation.rs     # ReAct 执行循环
-│   ├── prompt_builder.rs   # 系统提示组装
-│   ├── compression.rs      # 上下文压缩
-│   ├── model_catalog.rs    # 模型目录
-│   ├── model_router.rs     # 模型路由
-│   ├── pricing.rs          # 成本计算
-│   └── sub_agent_runner.rs # 子代理运行器
+│   ├── lib.rs              # 公共入口，仅导出 ids
+│   ├── ids/                # 公共接口定义
+│   │   ├── mod.rs          # IDS 总入口
+│   │   ├── agent.rs        # 旧：Agent / AgentBuilder
+│   │   ├── conversation.rs # 旧：ExecuteLoopDelegateCtx
+│   │   ├── config.rs       # 旧：配置接口
+│   │   ├── model_router.rs # 旧：模型路由接口
+│   │   ├── prompt_builder.rs # 旧：提示词构建接口
+│   │   ├── context_engine.rs # 旧：上下文引擎接口
+│   │   ├── goal_judge.rs   # 旧：目标判断接口
+│   │   ├── orchestrator.rs # 新：编排器抽象
+│   │   ├── capability.rs   # 新：能力注册与调用
+│   │   ├── event.rs        # 新：统一事件模型
+│   │   ├── task.rs         # 新：任务契约
+│   │   └── memory_gateway.rs # 新：记忆读写边界
+│   ├── app/                # 内部实现（逐步迁移）
+│   │   └── orchestrator/   # 编排器实现
+│   │       ├── mod.rs
+│   │       ├── react.rs    # ReActOrchestrator
+│   │       └── brain_executor.rs # BrainExecutorOrchestrator
+│   ├── agent.rs            # 旧实现（待迁移）
+│   ├── conversation.rs     # 旧实现（待迁移）
+│   ├── prompt_builder.rs   # 旧实现（待迁移）
+│   ├── compression.rs      # 旧实现（待迁移）
+│   ├── model_catalog.rs    # 旧实现（待迁移）
+│   ├── model_router.rs     # 旧实现（待迁移）
+│   ├── pricing.rs          # 旧实现（待迁移）
+│   └── sub_agent_runner.rs # 旧实现（待迁移）
 ├── tests/                  # 验收测试
 └── README.md               # 任务书
 ```
@@ -115,3 +220,49 @@ lingshu-core/
 
 - 系统提示**每会话仅组装一次**并缓存；会话中**禁止重建或修改**，否则会破坏 Anthropic 的 prompt cache 并大幅增加成本。
 - 唯一允许的会话中压缩操作是 `/compress`。
+- 新功能必须通过 `src/ids/` 定义接口，实现放在 `src/app/`。
+- 旧接口标记为逐步淘汰，不新增功能。
+
+## 演进计划
+
+### 阶段一：定义新 IDS（1-2 周）
+
+| 任务 | 描述 |
+|------|------|
+| ids/event.rs | 定义统一事件模型 |
+| ids/capability.rs | 定义能力抽象与注册表 |
+| ids/orchestrator.rs | 定义编排器抽象 |
+| ids/task.rs | 定义任务契约与结果 |
+| ids/memory_gateway.rs | 定义记忆读写边界 |
+
+### 阶段二：实现 ReActOrchestrator（1-2 周）
+
+| 任务 | 描述 |
+|------|------|
+| app/orchestrator/react.rs | 包装现有 `execute_loop` |
+| 更新 lib.rs | 导出新 IDS |
+| 测试 | 验证 ReActOrchestrator 与现有功能等价 |
+
+### 阶段三：实现 BrainExecutorOrchestrator（2-3 周）
+
+| 任务 | 描述 |
+|------|------|
+| app/orchestrator/brain_executor.rs | 大小脑架构实现 |
+| 测试 | 验证大小脑模式与 ReAct 模式切换 |
+
+### 阶段四：旧实现迁移（持续进行）
+
+| 任务 | 描述 |
+|------|------|
+| app/agent/ | 迁移 Agent 实现 |
+| app/conversation/ | 迁移 ReAct 循环实现 |
+| app/compression/ | 迁移压缩实现 |
+| app/prompt_builder/ | 迁移提示词构建实现 |
+
+### 阶段五：淘汰旧 IDS（持续进行）
+
+| 任务 | 描述 |
+|------|------|
+| 删除 ids/agent.rs | 当上层模块迁移完成后 |
+| 删除 ids/conversation.rs | 当上层模块迁移完成后 |
+| 更新依赖方 | lingshu-cli / lingshu-acp / lingshu-sdk 迁移到新 IDS |

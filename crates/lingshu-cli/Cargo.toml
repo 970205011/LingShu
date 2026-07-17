@@ -24,6 +24,7 @@ lingshu-plugins = { workspace = true }
 lingshu-types = { workspace = true }
 lingshu-state = { workspace = true }
 lingshu-tools = { workspace = true }
+lingshu-mcp = { workspace = true }
 lingshu-cron = { workspace = true }
 lingshu-acp = { workspace = true }
 lingshu-gateway = { workspace = true }

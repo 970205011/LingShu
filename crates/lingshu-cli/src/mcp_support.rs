@@ -8,10 +8,9 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::mcp_oauth::{LoopbackPortMode, analyze_loopback_redirect_url};
-use lingshu_tools::tools::mcp_client::{
-    ConfiguredMcpServer, configured_servers_with_disabled, probe_configured_server,
-    read_mcp_token_status,
-};
+use lingshu_mcp::app::auth::read_mcp_token_status;
+use lingshu_mcp::app::config::{configured_servers_with_disabled, probe_configured_server};
+use lingshu_mcp::ids::config::ConfiguredMcpServer;
 use lingshu_types::ToolError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -354,7 +353,7 @@ pub async fn render_mcp_doctor_report(server_name: Option<&str>) -> Result<Strin
 #[cfg(test)]
 mod render_detail_tests {
     use super::*;
-    use lingshu_tools::tools::mcp_client::ConfiguredMcpServer;
+    use lingshu_mcp::ids::config::ConfiguredMcpServer;
 
     #[test]
     fn render_configured_server_detail_includes_sorted_metadata() {

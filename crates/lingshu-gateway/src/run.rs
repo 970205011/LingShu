@@ -2671,7 +2671,7 @@ impl Gateway {
                                 }
                             }
                             "reload-mcp" | "reload_mcp" => {
-                                lingshu_tools::tools::mcp_client::reload_mcp_connections();
+                                lingshu_mcp::app::client::reload_mcp_connections();
                                 Some("MCP server connections cleared. They will reconnect on the next MCP tool call.".into())
                             }
                             "sethome" | "set-home" => {

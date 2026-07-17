@@ -130,7 +130,7 @@ pub async fn build_tool_registry_with_mcp_discovery(
     config: &lingshu_core::AppConfig,
 ) -> Arc<ToolRegistry> {
     let mut registry = ToolRegistry::new();
-    lingshu_tools::tools::mcp_client::discover_and_register_mcp_tools(&mut registry).await;
+    lingshu_mcp::app::registry::discover_and_register_mcp_tools(&mut registry).await;
     register_plugin_tools(&mut registry, config);
     Arc::new(registry)
 }

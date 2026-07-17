@@ -335,7 +335,7 @@ fn count_installed_skills(root: &Path) -> usize {
 }
 
 fn check_mcp_servers() -> Vec<Check> {
-    let servers = match lingshu_tools::tools::mcp_client::configured_servers() {
+    let servers = match lingshu_mcp::app::config::configured_servers() {
         Ok(servers) => servers,
         Err(lingshu_types::ToolError::Unavailable { .. }) => {
             return vec![Check::warn("MCP", "no MCP servers configured")];
