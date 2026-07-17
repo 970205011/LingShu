@@ -33,6 +33,7 @@ use crate::gateway_catalog::{
     FieldKind, GatewayPlatformDef, PlatformState, SetupKind, all_platforms,
     collect_platform_diagnostics, find_platform,
 };
+use crate::i18n::I18n;
 
 // ─── Public entry points ──────────────────────────────────────────────
 
@@ -52,13 +53,15 @@ pub fn configure_for_path(
         lingshu_core::AppConfig::default()
     };
 
+    let i18n = I18n::default();
+
     if let Some(p) = platform {
         let p_lower = p.to_ascii_lowercase();
         if find_platform(&p_lower).is_none() {
             let available: Vec<&str> = all_platforms().iter().map(|d| d.id).collect();
             anyhow::bail!("Unknown platform: {p}\nAvailable: {}", available.join(", "));
         }
-        configure_single_platform(&p_lower, &mut config)?;
+        configure_single_platform(&p_lower, &mut config, &i18n)?;
     } else {
         run_full_wizard(&mut config)?;
     }
@@ -69,12 +72,12 @@ pub fn configure_for_path(
 
     println!();
     println!(
-        "  Gateway configuration saved to: {}",
-        config_path.display()
+        "  {}",
+        i18n.get("gateway.config_saved").replace("{path}", &config_path.display().to_string())
     );
     println!();
-    println!("  Platform status:");
-    print_platform_status(&config);
+    println!("  {}", i18n.get("gateway.platform_status"));
+    print_platform_status(&config, &i18n);
 
     Ok(())
 }
@@ -87,6 +90,8 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
         lingshu_core::AppConfig::default()
     };
 
+    let i18n = I18n::default();
+
     if let Some(p) = platform {
         let p_lower = p.to_ascii_lowercase();
         if find_platform(&p_lower).is_none() {
@@ -96,12 +101,13 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
         println!();
         println!("╔══════════════════════════════════════════════════════╗");
         println!(
-            "║     Lingshu Gateway — {} Configuration          ║",
+            "║     {} — {}          ║",
+            i18n.get("gateway.banner_title"),
             p_lower.to_ascii_uppercase()
         );
         println!("╚══════════════════════════════════════════════════════╝");
         println!();
-        configure_single_platform(&p_lower, &mut config)?;
+        configure_single_platform(&p_lower, &mut config, &i18n)?;
     } else {
         run_full_wizard(&mut config)?;
     }
@@ -112,25 +118,25 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
 
     println!();
     println!(
-        "✅ Gateway configuration saved to: {}",
-        config_path.display()
+        "{}",
+        i18n.get("gateway.config_saved").replace("{path}", &config_path.display().to_string())
     );
     println!();
-    println!("  Configuration summary:");
-    print_platform_status(&config);
+    println!("  {}", i18n.get("gateway.config_summary"));
+    print_platform_status(&config, &i18n);
     println!();
-    println!("  Next steps:");
+    println!("  {}", i18n.get("gateway.next_steps"));
     if crate::gateway_cmd::snapshot()
         .map(|s| s.running)
         .unwrap_or(false)
     {
-        println!("    lingshu gateway restart         ← apply updates immediately");
+        println!("    {}", i18n.get("gateway.restart_gateway"));
     } else {
-        println!("    lingshu gateway start           ← start the gateway");
+        println!("    {}", i18n.get("gateway.start_gateway"));
     }
-    println!("    lingshu gateway status           ← check gateway status");
-    println!("    lingshu gateway configure <plat> ← reconfigure a platform");
-    println!("    lingshu doctor                   ← verify configuration");
+    println!("    {}", i18n.get("gateway.status_gateway"));
+    println!("    {}", i18n.get("gateway.configure_platform"));
+    println!("    {}", i18n.get("gateway.doctor"));
 
     Ok(())
 }
@@ -138,75 +144,75 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
 // ─── Full wizard ──────────────────────────────────────────────────────
 
 fn run_full_wizard(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
-    print_banner("Lingshu Gateway", "Guided Configuration");
-    println!(
-        "Connect Lingshu to messaging platforms so you can chat with your AI agent from anywhere."
-    );
-    println!(
-        "Use arrows to move, Enter to confirm, and Esc to cancel a menu. Pasted values are normalized automatically."
-    );
+    let i18n = I18n::default();
+    print_banner(&i18n.get("gateway.banner_title"), &i18n.get("gateway.banner_subtitle"));
+    println!("{}", i18n.get("gateway.intro"));
+    println!("{}", i18n.get("gateway.menu_tips"));
     println!();
-    print_platform_status(config);
+    print_platform_status(config, &i18n);
     println!();
 
     let mode = prompt_select(
-        "What do you want to configure?",
+        i18n.get("gateway.configure_choice"),
         &[
-            "Recommended setup  — review bind address and select platforms",
-            "Platforms only     — choose which platforms to review now",
-            "Gateway bind only  — update host and port",
-            "Review only        — keep current settings and exit",
+            i18n.get("gateway.recommended_setup"),
+            i18n.get("gateway.platforms_only"),
+            i18n.get("gateway.bind_only"),
+            i18n.get("gateway.review_only"),
         ],
         0,
     )?;
 
     match mode {
         0 => {
-            configure_gateway_bind(config)?;
-            configure_platforms_menu(config)?;
+            configure_gateway_bind(config, &i18n)?;
+            configure_platforms_menu(config, &i18n)?;
         }
-        1 => configure_platforms_menu(config)?,
-        2 => configure_gateway_bind(config)?,
+        1 => configure_platforms_menu(config, &i18n)?,
+        2 => configure_gateway_bind(config, &i18n)?,
         _ => {
-            println!("  No changes requested. Current settings were left as-is.");
+            println!("  {}", i18n.get("gateway.no_changes"));
         }
     }
 
     Ok(())
 }
 
-fn configure_gateway_bind(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
+fn configure_gateway_bind(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyhow::Result<()> {
     println!();
-    println!("  Network");
+    println!("  {}", i18n.get("gateway.network"));
     println!("  ───────");
     println!(
-        "  Current bind: {}:{}",
-        config.gateway.host, config.gateway.port
+        "  {}",
+        i18n.get("gateway.current_bind")
+            .replace("{host}", &config.gateway.host)
+            .replace("{port}", &config.gateway.port.to_string())
     );
 
-    if !prompt_yes_no("Update the gateway host and port?", false)? {
-        println!("  ✓ Keeping existing bind address");
+    if !prompt_yes_no(&i18n.get("gateway.update_bind"), false)? {
+        println!("  {}", i18n.get("gateway.keeping_bind"));
         return Ok(());
     }
 
-    let host = prompt_nonempty_with_default("Gateway host", &config.gateway.host)?;
-    let port = prompt_port_with_default("Gateway port", config.gateway.port)?;
+    let host = prompt_nonempty_with_default(&i18n.get("gateway.host_prompt"), &config.gateway.host)?;
+    let port = prompt_port_with_default(&i18n.get("gateway.port_prompt"), config.gateway.port)?;
     config.gateway.host = host;
     config.gateway.port = port;
 
     println!(
-        "  ✓ Gateway will bind to {}:{}",
-        config.gateway.host, config.gateway.port
+        "  {}",
+        i18n.get("gateway.bind_to")
+            .replace("{host}", &config.gateway.host)
+            .replace("{port}", &config.gateway.port.to_string())
     );
     Ok(())
 }
 
-fn configure_platforms_menu(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
+fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyhow::Result<()> {
     println!();
-    println!("  Platforms");
+    println!("  {}", i18n.get("gateway.platforms_title"));
     println!("  ─────────");
-    println!("  Press Enter to open the highlighted platform.");
-    println!("  Choose Done when you are finished reviewing platforms.");
+    println!("  {}", i18n.get("gateway.platforms_hint"));
 
     loop {
         let diagnostics = collect_platform_diagnostics(config);
@@ -221,15 +227,16 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig) -> anyhow::Res
                 )
             })
             .collect();
-        items.push("Done".to_string());
+        items.push(i18n.get("common.finish").to_string());
 
         let default_index = diagnostics
             .iter()
             .position(|diagnostic| diagnostic.state.include_by_default())
             .unwrap_or(0);
-        let choice = prompt_select_strings("Platform to configure", &items, default_index)?;
+
+        let choice = prompt_select_strings(&i18n.get("gateway.platform_list"), &items, default_index)?;
         if choice == diagnostics.len() {
-            println!("  Finished reviewing platforms.");
+            println!("  {}", i18n.get("gateway.finished_review"));
             return Ok(());
         }
 
@@ -238,14 +245,15 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig) -> anyhow::Res
         println!("  {}", diagnostic.name);
         println!("  {}", "─".repeat(diagnostic.name.len()));
         println!(
-            "  Status: {} ({})",
+            "  {}: {} ({})",
+            i18n.get("gateway.platform_status"),
             diagnostic.state.label(),
             diagnostic.detail
         );
-        configure_single_platform(diagnostic.id, config)?;
+        configure_single_platform(diagnostic.id, config, i18n)?;
 
-        if !prompt_yes_no("  Review another platform?", true)? {
-            println!("  Finished reviewing platforms.");
+        if !prompt_yes_no(&i18n.get("gateway.review_another"), true)? {
+            println!("  {}", i18n.get("gateway.finished_review"));
             return Ok(());
         }
     }
@@ -256,22 +264,24 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig) -> anyhow::Res
 fn configure_single_platform(
     platform_id: &str,
     config: &mut lingshu_core::AppConfig,
+    i18n: &I18n,
 ) -> anyhow::Result<()> {
     let def = find_platform(platform_id)
         .ok_or_else(|| anyhow::anyhow!("Unknown platform: {platform_id}"))?;
 
     match def.setup_kind {
-        SetupKind::GenericEnv => configure_generic_env_platform(def, config),
-        SetupKind::Webhook => configure_webhook(config),
+        SetupKind::GenericEnv => configure_generic_env_platform(def, config, i18n),
+        SetupKind::Webhook => configure_webhook(config, i18n),
     }
 }
 
 fn configure_generic_env_platform(
     def: &GatewayPlatformDef,
     config: &mut lingshu_core::AppConfig,
+    i18n: &I18n,
 ) -> anyhow::Result<()> {
     println!();
-    println!("  ◆ {} Setup", def.name);
+    println!("  ◆ {} {}", def.name, i18n.get("gateway.webhook_setup"));
     println!("  {}", "─".repeat(def.name.len() + 7));
     for (index, step) in def.instructions.iter().enumerate() {
         println!("  {}. {}", index + 1, step);
@@ -282,17 +292,17 @@ fn configure_generic_env_platform(
 
     if config.gateway.platform_enabled(def.id)
         && prompt_yes_no(
-            &format!("  Disable {} and keep stored credentials?", def.name),
+            &i18n.get("gateway.disable_platform").replace("{platform}", def.name),
             false,
         )?
     {
         config.gateway.disable_platform(def.id);
-        println!("  ✓ {} disabled", def.name);
+        println!("  {}", i18n.get("gateway.platform_disabled").replace("{platform}", def.name));
         return Ok(());
     }
 
     for field in def.env_fields.iter().filter(|field| field.required) {
-        prompt_and_store_env_field(field)?;
+        prompt_and_store_env_field(field, i18n)?;
     }
 
     let optional_fields: Vec<_> = def
@@ -300,14 +310,14 @@ fn configure_generic_env_platform(
         .iter()
         .filter(|field| !field.required)
         .collect();
-    if !optional_fields.is_empty() && prompt_yes_no("  Review optional settings now?", false)? {
+    if !optional_fields.is_empty() && prompt_yes_no(&i18n.get("gateway.review_optional"), false)? {
         for field in optional_fields {
-            prompt_and_store_env_field(field)?;
+            prompt_and_store_env_field(field, i18n)?;
         }
     }
 
     if prompt_yes_no(
-        &format!("  Enable {} now?", def.name),
+        &i18n.get("gateway.enable_platform_now").replace("{platform}", def.name),
         !config.gateway.platform_disabled(def.id),
     )? {
         config.gateway.enable_platform(def.id);
@@ -315,31 +325,33 @@ fn configure_generic_env_platform(
         config.gateway.disable_platform(def.id);
     }
     let diagnostic = crate::gateway_catalog::diagnose_platform(def, config);
-    println!("  ✓ {} status: {}", def.name, diagnostic.detail);
+    println!("  {}", i18n.get("gateway.platform_status_result").replace("{platform}", def.name).replace("{status}", &diagnostic.detail));
     Ok(())
 }
 
-fn configure_webhook(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
+fn configure_webhook(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyhow::Result<()> {
     println!();
-    println!("  ◆ Webhook Setup");
+    println!("  ◆ {}", i18n.get("gateway.webhook_setup"));
     println!("  ───────────────");
-    println!("  Webhook traffic uses the main gateway bind address.");
+    println!("  {}", i18n.get("gateway.webhook_hint"));
     println!(
-        "  Current endpoint base: http://{}:{}",
-        config.gateway.host, config.gateway.port
+        "  {}",
+        i18n.get("gateway.webhook_endpoint")
+            .replace("{host}", &config.gateway.host)
+            .replace("{port}", &config.gateway.port.to_string())
     );
 
-    let enable = prompt_yes_no("  Enable webhook adapter?", config.gateway.webhook_enabled)?;
+    let enable = prompt_yes_no(&i18n.get("gateway.enable_webhook"), config.gateway.webhook_enabled)?;
     config.gateway.webhook_enabled = enable;
     if enable {
-        println!("  ✓ Webhook enabled");
+        println!("  {}", i18n.get("gateway.webhook_enabled"));
     } else {
-        println!("  ✓ Webhook disabled");
+        println!("  {}", i18n.get("gateway.webhook_disabled"));
     }
     Ok(())
 }
 
-fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField) -> anyhow::Result<()> {
+fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, _i18n: &I18n) -> anyhow::Result<()> {
     println!();
     println!("  {}", field.help);
 
@@ -348,20 +360,20 @@ fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField) -> anyho
         FieldKind::Secret => {
             let prompt = if current.is_some() {
                 format!(
-                    "  {} [configured] (enter keeps current, '-' clears)",
+                    "  {} [已配置] (回车保持当前值, '-' 清除)",
                     field.prompt
                 )
             } else {
-                format!("  {} (enter keeps current, '-' clears)", field.prompt)
+                format!("  {} (回车保持当前值, '-' 清除)", field.prompt)
             };
             prompt_secret(&prompt)?
         }
         FieldKind::Port => {
-            let prompt = format!("  {} (enter keeps current, '-' clears)", field.prompt);
+            let prompt = format!("  {} (回车保持当前值, '-' 清除)", field.prompt);
             prompt_optional_port(&prompt, current.as_deref().or(field.default_value))?
         }
         FieldKind::Text => {
-            let prompt = format!("  {} (enter keeps current, '-' clears)", field.prompt);
+            let prompt = format!("  {} (回车保持当前值, '-' 清除)", field.prompt);
             prompt_optional_text(&prompt, current.as_deref().or(field.default_value))?
         }
     };
@@ -369,7 +381,7 @@ fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField) -> anyho
 
     if trimmed == "-" {
         remove_env_key(field.key)?;
-        println!("  ✓ {} cleared", field.key);
+        println!("  ✓ {} 已清除", field.key);
         return Ok(());
     }
     if trimmed.is_empty() {
@@ -377,7 +389,7 @@ fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField) -> anyho
     }
 
     save_env_key(field.key, trimmed)?;
-    println!("  ✓ {} saved", field.key);
+    println!("  ✓ {} 已保存", field.key);
     Ok(())
 }
 
@@ -424,7 +436,7 @@ fn prompt_optional_port(prompt: &str, default: Option<&str>) -> io::Result<Strin
 }
 // ─── Status display ───────────────────────────────────────────────────
 
-fn print_platform_status(config: &lingshu_core::AppConfig) {
+fn print_platform_status(config: &lingshu_core::AppConfig, i18n: &I18n) {
     let diagnostics = collect_platform_diagnostics(config);
     let ready = diagnostics
         .iter()
@@ -439,7 +451,7 @@ fn print_platform_status(config: &lingshu_core::AppConfig) {
         .filter(|diagnostic| diagnostic.state == PlatformState::Incomplete)
         .count();
 
-    println!("  Platform Status:");
+    println!("  {}", i18n.get("gateway.platform_status"));
     println!("  ────────────────");
 
     for diagnostic in &diagnostics {

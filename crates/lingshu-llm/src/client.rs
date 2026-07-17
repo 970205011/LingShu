@@ -8,7 +8,7 @@ use crate::traits::LLMProvider;
 /// 从配置创建 LLM provider。
 pub fn create_provider(config: LlmConfig) -> crate::Result<Arc<dyn LLMProvider>> {
     match config.provider.as_str() {
-        "openai" | "openai-compatible" | "openai_compatible" => {
+        "openai" | "openai-compatible" | "openai_compatible" | "openrouter" => {
             Ok(Arc::new(OpenAiProvider::new(config)?))
         }
         other => Err(LlmError::ProviderError(format!("unknown provider: {other}"))),
