@@ -339,40 +339,41 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 // ─── Reconfigure Menu ─────────────────────────────────────────────────
 
 fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
+    let i18n = I18n::default();
     println!("\n╔══════════════════════════════════════════════════════╗");
-    println!("║         Lingshu — Setup & Reconfiguration            ║");
+    println!("║         {}            ║", i18n.get("setup.reconfigure_title"));
     println!("╚══════════════════════════════════════════════════════╝\n");
-    println!("✓ Config loaded from: {}\n", config_path.display());
+    println!("{} {}\n", i18n.get("setup.config_loaded"), config_path.display());
 
     // Load current config to show current values
     let current = load_current_config(config_path);
 
     if let Some(ref model) = current.model {
-        println!("  Current model:    {model}");
+        println!("  {} {}", i18n.get("setup.current_model"), model);
     }
     if let Some(ref provider) = current.provider {
-        println!("  Current provider: {provider}");
+        println!("  {} {}", i18n.get("setup.current_provider"), provider);
     }
     match (
         current.vision_provider.as_deref(),
         current.vision_model.as_deref(),
     ) {
-        (Some(provider), Some(model)) => println!("  Current vision:   {provider}/{model}"),
-        _ => println!("  Current vision:   auto"),
+        (Some(provider), Some(model)) => println!("  {} {}/{}", i18n.get("setup.current_vision"), provider, model),
+        _ => println!("  {} {}", i18n.get("setup.current_vision"), i18n.get("setup.vision_auto")),
     }
     println!();
 
     let menu = [
-        "Reconfigure model & provider",
-        "Reconfigure toolsets",
-        "Configure web search / extract backend",
-        "Configure messaging platforms (gateway)",
-        "Configure agent settings",
-        "Full setup (reconfigure everything)",
-        "Exit",
+        i18n.get("setup.reconfigure_model"),
+        i18n.get("setup.reconfigure_tools"),
+        i18n.get("setup.reconfigure_web"),
+        i18n.get("setup.reconfigure_gateway"),
+        i18n.get("setup.reconfigure_agent"),
+        i18n.get("setup.full_setup"),
+        i18n.get("setup.exit"),
     ];
 
-    let choice = prompt_select("What would you like to configure?", &menu, 6)
+    let choice = prompt_select(i18n.get("setup.what_configure"), &menu, 6)
         .map_err(anyhow::Error::from)?;
 
     match choice {
@@ -386,7 +387,7 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
             run_fresh_setup(home, config_path)?;
         }
         _ => {
-            println!("✓ No changes made. Run `lingshu setup` again when ready.");
+            println!("{}", i18n.get("setup.no_changes"));
         }
     }
 
@@ -1328,29 +1329,30 @@ fn save_current_config(
 /// than typing an index number. Detected keys are starred so the user can see
 /// what's already set without revealing secrets.
 fn choose_provider_interactively() -> anyhow::Result<String> {
+    let i18n = I18n::default();
     // Build display items: mark detected keys with a star
     let mut items: Vec<String> = PROVIDER_ENV_MAP
         .iter()
         .map(|(env, _id, name)| {
             if std::env::var(env).is_ok() {
-                format!("{name}  [key detected]")
+                format!("{name}{}", i18n.get("model.provider_detected"))
             } else {
                 name.to_string()
             }
         })
         .collect();
     for (_id, name) in LOCAL_PROVIDERS {
-        items.push(format!("{name}  [no key needed]"));
+        items.push(format!("{name}{}", i18n.get("model.no_key_needed")));
     }
-    items.push("Custom OpenAI-compatible endpoint".to_string());
+    items.push(i18n.get("model.custom_endpoint").to_string());
 
     println!();
-    println!("  Nous Hermes 3 (NousResearch) is available via OpenRouter.");
-    println!("  Use openrouter.ai to browse all Nous Research model variants.");
+    println!("  {}", i18n.get("model.nous_hermes_hint"));
+    println!("  {}", i18n.get("model.nous_hermes_hint2"));
     println!();
 
     let choice = prompt_select(
-        "Choose your LLM provider",
+        i18n.get("model.choose_provider"),
         &items.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
         0,
     )
@@ -1358,26 +1360,26 @@ fn choose_provider_interactively() -> anyhow::Result<String> {
 
     if choice < PROVIDER_ENV_MAP.len() {
         let (env_var, provider_id, name) = PROVIDER_ENV_MAP[choice];
-        println!("  Selected: {name}");
+        println!("  {} {}", i18n.get("model.selected").replace("{name}", name), name);
 
         if std::env::var(env_var).is_ok() {
-            println!("  ✓ ${env_var} already set in environment");
+            println!("  {}", i18n.get("model.env_already_set").replace("${env_var}", env_var));
         } else {
             // Per-provider API key format hints
-            let hint: &str = match env_var {
-                "OPENAI_API_KEY" => "starts with sk-proj-... or sk-...",
-                "ANTHROPIC_API_KEY" => "starts with sk-ant-...",
-                "GOOGLE_API_KEY" => "starts with AIza...",
-                "OPENROUTER_API_KEY" => "starts with sk-or-v1-...  (get one free at openrouter.ai)",
-                "GITHUB_TOKEN" => "starts with ghp_ or gho_",
-                "NVIDIA_API_KEY" => "starts with nvapi-...  (get one at build.nvidia.com)",
-                "XAI_API_KEY" => "get one at console.x.ai",
+            let hint_key = match env_var {
+                "OPENAI_API_KEY" => "model.api_key_hint_openai",
+                "ANTHROPIC_API_KEY" => "model.api_key_hint_anthropic",
+                "GOOGLE_API_KEY" => "model.api_key_hint_google",
+                "OPENROUTER_API_KEY" => "model.api_key_hint_openrouter",
+                "GITHUB_TOKEN" => "model.api_key_hint_github",
+                "NVIDIA_API_KEY" => "model.api_key_hint_nvidia",
+                "XAI_API_KEY" => "model.api_key_hint_xai",
                 _ => "",
             };
-            if !hint.is_empty() {
-                println!("  Hint: {hint}");
+            if !hint_key.is_empty() {
+                println!("  Hint: {}", i18n.get(hint_key));
             }
-            let key = prompt_secret(&format!("  {name} API key"))?;
+            let key = prompt_secret(&format!("  {}", i18n.get("model.api_key_prompt").replace("{name}", name)))?;
             if !key.trim().is_empty() {
                 save_env_key(env_var, key.trim())?;
             }
