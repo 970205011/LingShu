@@ -153,7 +153,7 @@ pub fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()
             );
         }
         if !is_existing {
-            println!("{}\n", I18n::default().get("common.no_config_found"));
+            println!("{}\n", I18n::from_env().get("common.no_config_found"));
             return run_fresh_setup(&home, &config_path);
         }
         return run_section(sec, &home, &config_path);
@@ -161,7 +161,7 @@ pub fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()
 
     // --force: treat as fresh, even if config exists
     if force {
-        println!("{}\n", I18n::default().get("common.force_overwrite"));
+        println!("{}\n", I18n::from_env().get("common.force_overwrite"));
         return run_fresh_setup(&home, &config_path);
     }
 
@@ -183,7 +183,7 @@ pub fn run() -> anyhow::Result<()> {
 // ─── Fresh Setup ──────────────────────────────────────────────────────
 
 fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     println!("\n╔══════════════════════════════════════════════════════╗");
     println!("║         {}       ║", i18n.get("setup.welcome"));
     println!("╚══════════════════════════════════════════════════════╝\n");
@@ -208,7 +208,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         })
         .collect();
 
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     let chosen_provider = if detected.is_empty() {
         choose_provider_interactively()?
     } else {
@@ -289,7 +289,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 
     save_current_config(home, config_path, &config)?;
 
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     println!("\n✅  {} ({chosen_provider} / {model})", i18n.get("model.configured"));
     println!("   {} {}", i18n.get("common.config_path"), config_path.display());
 
@@ -325,7 +325,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 // ─── Reconfigure Menu ─────────────────────────────────────────────────
 
 fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     println!("\n╔══════════════════════════════════════════════════════╗");
     println!("║         {}            ║", i18n.get("setup.reconfigure_title"));
     println!("╚══════════════════════════════════════════════════════╝\n");
@@ -383,7 +383,7 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 // ─── Section-specific Reconfiguration ─────────────────────────────────
 
 fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     let label = SETUP_SECTIONS
         .iter()
         .find(|(k, _)| *k == section)
@@ -424,7 +424,7 @@ fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result
 
 /// Setup the model & provider section.
 fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     if let Some(ref provider) = config.provider {
         println!("  {}", i18n.get("model.current_provider").replace("{provider}", provider));
     }
@@ -510,7 +510,7 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 }
 
 fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     let current_model = config.model.as_deref().unwrap_or("unknown");
     let current_supports_vision = current_model_supports_vision(current_model);
     println!();
@@ -630,7 +630,7 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
 /// Setup the toolsets section. Returns true when the web setup wizard should run next.
 fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     let had_web = config.toolsets.iter().any(|t| t == "web");
     let available = [
         "core", "web", "terminal", "memory", "skills", "browser", "voice",
@@ -676,7 +676,7 @@ fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
 /// WHY full catalog: we now use `gateway_catalog::collect_platform_diagnostics`
 /// so the wizard always reflects the actual set of supported adapters.
 fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     // Load AppConfig for rich status display from the full platform catalog.
     let app_config = if config_path.exists() {
         lingshu_core::AppConfig::load_from(config_path).unwrap_or_default()
@@ -766,7 +766,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
 
 /// Setup the agent settings section.
 fn setup_agent_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     println!("  {}", i18n.get("agent.streaming").replace("{value}", &config.streaming.to_string()));
     println!("  {}", i18n.get("agent.save_trajectories").replace("{value}", &config.save_trajectories.to_string()));
     println!("  {}", i18n.get("agent.skip_memory").replace("{value}", &config.skip_memory.to_string()));
@@ -1020,7 +1020,7 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
 
 /// Configure embedding service for vector search
 fn configure_embedding(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     println!("\n{}", i18n.get("embedding.title"));
     println!("   {}\n", i18n.get("embedding.subtitle"));
 
@@ -1323,7 +1323,7 @@ fn save_current_config(
 /// than typing an index number. Detected keys are starred so the user can see
 /// what's already set without revealing secrets.
 fn choose_provider_interactively() -> anyhow::Result<String> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     
     let remote_providers = list_providers_from_catalog();
     let local_providers = list_local_providers();

@@ -221,6 +221,11 @@ platforms:
   homeassistant: "Home Assistant"
   api_server: "API 服务器"
   wechat: "微信"
+  weixin: "微信"
+  whatsapp: "WhatsApp"
+  telegram: "Telegram"
+  discord: "Discord"
+  slack: "Slack"
 
 platform_state:
   enabled: "已启用"
@@ -356,13 +361,3 @@ toolsets:
   moa: "MOA 工具"
   coding: "编程工具集"
   research: "研究工具集"
-
-platforms:
-  feishu: "飞书"
-  wecom: "企业微信"
-  weixin: "微信"
-  whatsapp: "WhatsApp"
-  telegram: "Telegram"
-  discord: "Discord"
-  slack: "Slack"
-  email: "邮件"

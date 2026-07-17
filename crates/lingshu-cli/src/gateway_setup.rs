@@ -53,7 +53,7 @@ pub fn configure_for_path(
         lingshu_core::AppConfig::default()
     };
 
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
 
     if let Some(p) = platform {
         let p_lower = p.to_ascii_lowercase();
@@ -90,7 +90,7 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
         lingshu_core::AppConfig::default()
     };
 
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
 
     if let Some(p) = platform {
         let p_lower = p.to_ascii_lowercase();
@@ -144,7 +144,7 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
 // ─── Full wizard ──────────────────────────────────────────────────────
 
 fn run_full_wizard(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
-    let i18n = I18n::default();
+    let i18n = I18n::from_env();
     print_banner(&i18n.get("gateway.banner_title"), &i18n.get("gateway.banner_subtitle"));
     println!("{}", i18n.get("gateway.intro"));
     println!("{}", i18n.get("gateway.menu_tips"));
