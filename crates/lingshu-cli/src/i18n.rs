@@ -18,6 +18,7 @@ struct TranslationFile {
     platforms: Option<HashMap<String, String>>,
     platform_state: Option<HashMap<String, String>>,
     platform_detail: Option<HashMap<String, String>>,
+    web: Option<HashMap<String, String>>,
 }
 
 #[derive(Debug, Clone)]
@@ -43,6 +44,7 @@ impl I18n {
             Self::merge_section(&mut translations, "platforms", &file.platforms);
             Self::merge_section(&mut translations, "platform_state", &file.platform_state);
             Self::merge_section(&mut translations, "platform_detail", &file.platform_detail);
+            Self::merge_section(&mut translations, "web", &file.web);
         }
 
         Self { translations }

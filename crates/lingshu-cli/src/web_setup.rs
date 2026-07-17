@@ -12,12 +12,7 @@ use dialoguer::{Confirm, Input, Password, Select, theme::ColorfulTheme};
 use serde_json::Value;
 
 use crate::gateway_setup::save_env_key;
-
-const BANNER: &str = r"
-╔══════════════════════════════════════════════════════╗
-║        Lingshu — Web Search & Extract Setup         ║
-╚══════════════════════════════════════════════════════╝
-";
+use crate::i18n::I18n;
 
 fn wizard_theme() -> ColorfulTheme {
     ColorfulTheme::default()
@@ -32,52 +27,60 @@ pub fn status_report_text() -> String {
     lingshu_tools::render_web_dashboard()
 }
 
-fn print_banner_and_status() {
-    println!("{BANNER}");
+fn print_banner_and_status(i18n: &I18n) {
+    println!(
+        "\n╔══════════════════════════════════════════════════════╗\n\
+         ║        {}         ║\n\
+         ╚══════════════════════════════════════════════════════╝",
+        i18n.get("web.banner_title")
+    );
     println!("{}", status_report_text());
     println!();
 }
 
 /// Interactive multi-step wizard — entry point for `lingshu setup web`.
 pub fn run(config_path: &Path) -> anyhow::Result<()> {
+    let i18n = I18n::default();
+    
     loop {
-        print_banner_and_status();
+        print_banner_and_status(&i18n);
         let menu = [
-            "Pick web backend (search / extract / both)",
-            "Split: search backend vs extract backend",
-            "Configure search priority chain",
-            "Reset to auto (clear web + search chain overrides)",
-            "Refresh status",
-            "Done — exit wizard",
+            i18n.get("web.pick_backend"),
+            i18n.get("web.split_backend"),
+            i18n.get("web.configure_chain"),
+            i18n.get("web.reset_auto"),
+            i18n.get("web.refresh_status"),
+            i18n.get("web.done_exit"),
         ];
         let choice = Select::with_theme(&wizard_theme())
-            .with_prompt("What would you like to configure?")
-            .items(menu)
+            .with_prompt(i18n.get("web.configure_prompt"))
+            .items(&menu)
             .default(0)
             .interact()
             .map_err(dialoguer_err)?;
 
         match choice {
-            0 => pick_backend_flow(config_path)?,
-            1 => split_backend_flow(config_path)?,
-            2 => configure_search_chain_flow(config_path)?,
+            0 => pick_backend_flow(config_path, &i18n)?,
+            1 => split_backend_flow(config_path, &i18n)?,
+            2 => configure_search_chain_flow(config_path, &i18n)?,
             3 => {
                 lingshu_tools::reset_web_to_auto(config_path)?;
-                println!("\n  ✓ Auto mode — Lingshu picks the best configured backends.\n");
+                println!("\n  ✓ {} — {}.\n", i18n.get("common.auto"), i18n.get("web.auto_picks"));
             }
             4 => {}
             _ => break,
         }
     }
-    println!("\n✅ Web setup complete.");
-    println!("   Run `lingshu doctor` to verify search + extract readiness.");
+    println!("\n{}", i18n.get("web.setup_complete"));
+    println!("   {}", i18n.get("web.verify_tip"));
     Ok(())
 }
 
-fn configure_search_chain_flow(config_path: &Path) -> anyhow::Result<()> {
+fn configure_search_chain_flow(config_path: &Path, i18n: &I18n) -> anyhow::Result<()> {
     let mut editor = lingshu_tools::WebChainEditor::load_from_disk();
     println!(
-        "\n  Current chain ({}): {}\n",
+        "\n  {} ({}): {}\n",
+        i18n.get("web.current_chain"),
         editor.mode_label(),
         editor.summary_arrow()
     );
@@ -88,7 +91,7 @@ fn configure_search_chain_flow(config_path: &Path) -> anyhow::Result<()> {
 
     let default_chain = editor.order.join(", ");
     let chain_input: String = Input::with_theme(&wizard_theme())
-        .with_prompt("Priority order (comma-separated, tried left → right)")
+        .with_prompt(i18n.get("web.priority_order"))
         .default(default_chain)
         .interact_text()
         .map_err(dialoguer_err)?;
@@ -117,7 +120,7 @@ fn configure_search_chain_flow(config_path: &Path) -> anyhow::Result<()> {
 
     let disk = lingshu_tools::load_web_search_config_from_disk();
     let timeout: u64 = Input::with_theme(&wizard_theme())
-        .with_prompt("Request timeout (seconds)")
+        .with_prompt(i18n.get("web.request_timeout"))
         .default(disk.timeout_secs.max(1))
         .interact_text()
         .map_err(dialoguer_err)?;
@@ -125,12 +128,12 @@ fn configure_search_chain_flow(config_path: &Path) -> anyhow::Result<()> {
     lingshu_tools::persist_search_chain_with_timeout(config_path, &editor.order, timeout)?;
 
     let summary = lingshu_tools::chain_summary_after_save(config_path);
-    println!("\n  ✓ Saved search chain: {summary}");
-    println!("  ✓ Config: {}\n", config_path.display());
+    println!("\n  {}", i18n.get("web.search_chain_saved").replace("{chain}", &summary));
+    println!("  ✓ {}: {}\n", i18n.get("common.config_path"), config_path.display());
     Ok(())
 }
 
-fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
+fn pick_backend_flow(config_path: &Path, i18n: &I18n) -> anyhow::Result<()> {
     let catalog = lingshu_tools::WebPickerCatalog::load();
     if catalog.rows.is_empty() {
         anyhow::bail!("No web search providers registered");
@@ -144,7 +147,7 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
     let label_refs: Vec<&str> = labels.iter().map(String::as_str).collect();
 
     let idx = Select::with_theme(&wizard_theme())
-        .with_prompt("Select web backend")
+        .with_prompt(i18n.get("web.select_backend"))
         .items(&label_refs)
         .default(0)
         .interact()
@@ -161,24 +164,24 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
     let supports_extract = row["supports_extract"].as_bool().unwrap_or(false);
 
     if !Confirm::with_theme(&wizard_theme())
-        .with_prompt(format!("Use {backend_id} as configured?"))
+        .with_prompt(i18n.get("web.use_backend").replace("{backend}", backend_id))
         .default(true)
         .interact()
         .map_err(dialoguer_err)?
     {
-        println!("  Cancelled.\n");
+        println!("  {}.\n", i18n.get("common.cancelled"));
         return Ok(());
     }
 
     let routing = if supports_search && supports_extract {
         let options = [
-            "Both search + extract",
-            "Search only (priority chain)",
-            "Extract only (web.extract_backend)",
+            i18n.get("web.both_search_extract"),
+            i18n.get("web.search_only"),
+            i18n.get("web.extract_only"),
         ];
         Select::with_theme(&wizard_theme())
-            .with_prompt("Apply backend to which tools?")
-            .items(options)
+            .with_prompt(i18n.get("web.apply_to_tools"))
+            .items(&options)
             .default(0)
             .interact()
             .map_err(dialoguer_err)?
@@ -190,7 +193,7 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         0
     };
 
-    prompt_and_save_env_vars(row)?;
+    prompt_and_save_env_vars(row, i18n)?;
 
     match routing {
         1 => {
@@ -219,11 +222,11 @@ fn pick_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         }
     }
 
-    println!("\n  ✓ Saved web configuration to {}", config_path.display());
+    println!("\n  {}", i18n.get("web.config_saved").replace("{path}", &config_path.display().to_string()));
     Ok(())
 }
 
-fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
+fn split_backend_flow(config_path: &Path, i18n: &I18n) -> anyhow::Result<()> {
     let catalog = lingshu_tools::WebPickerCatalog::load();
     let search_rows: Vec<_> = catalog
         .rows
@@ -242,7 +245,7 @@ fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         .collect();
     let search_refs: Vec<&str> = search_labels.iter().map(String::as_str).collect();
     let search_idx = Select::with_theme(&wizard_theme())
-        .with_prompt("Search backend (priority chain)")
+        .with_prompt(i18n.get("web.search_backend"))
         .items(&search_refs)
         .default(0)
         .interact()
@@ -257,7 +260,7 @@ fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         .collect();
     let extract_refs: Vec<&str> = extract_labels.iter().map(String::as_str).collect();
     let extract_idx = Select::with_theme(&wizard_theme())
-        .with_prompt("Extract backend (web.extract_backend)")
+        .with_prompt(i18n.get("web.extract_backend"))
         .items(&extract_refs)
         .default(0)
         .interact()
@@ -266,9 +269,9 @@ fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         .as_str()
         .ok_or_else(|| anyhow::anyhow!("missing extract backend id"))?;
 
-    prompt_and_save_env_vars(search_rows[search_idx])?;
+    prompt_and_save_env_vars(search_rows[search_idx], i18n)?;
     if search_id != extract_id {
-        prompt_and_save_env_vars(extract_rows[extract_idx])?;
+        prompt_and_save_env_vars(extract_rows[extract_idx], i18n)?;
     }
 
     lingshu_tools::persist_search_backend_as_chain(config_path, search_id)?;
@@ -281,16 +284,16 @@ fn split_backend_flow(config_path: &Path) -> anyhow::Result<()> {
         },
     )?;
     let chain = lingshu_tools::chain_summary_after_save(config_path);
-    println!("\n  ✓ search chain: {chain}  extract={extract_id}\n");
+    println!("\n  ✓ {}: {}  extract={extract_id}\n", i18n.get("web.search_chain"), chain);
     Ok(())
 }
 
-fn prompt_and_save_env_vars(row: &Value) -> anyhow::Result<()> {
+fn prompt_and_save_env_vars(row: &Value, i18n: &I18n) -> anyhow::Result<()> {
     let Some(env_vars) = row["env_vars"].as_array() else {
         return Ok(());
     };
     if env_vars.is_empty() {
-        println!("  ✓ No API keys required.");
+        println!("  {}", i18n.get("web.no_api_keys_required"));
         return Ok(());
     }
 
@@ -304,11 +307,11 @@ fn prompt_and_save_env_vars(row: &Value) -> anyhow::Result<()> {
             .map(|v| !v.trim().is_empty())
             .unwrap_or(false)
         {
-            println!("  ✓ {key} already set");
+            println!("  {}", i18n.get("web.key_already_set").replace("{key}", key));
             continue;
         }
         if let Some(url) = var["url"].as_str().filter(|u| !u.is_empty()) {
-            println!("  Get a key: {url}");
+            println!("  {}", i18n.get("web.get_key").replace("{url}", url));
         }
         let value = Password::with_theme(&wizard_theme())
             .with_prompt(prompt)
@@ -316,7 +319,7 @@ fn prompt_and_save_env_vars(row: &Value) -> anyhow::Result<()> {
             .map_err(dialoguer_err)?;
         let value = value.trim();
         if value.is_empty() {
-            println!("  ⚠ Skipped {key} — add to ~/.lingshu/.env later");
+            println!("  {}", i18n.get("web.skipped_key").replace("{key}", key));
             continue;
         }
         save_env_key(key, value)?;
