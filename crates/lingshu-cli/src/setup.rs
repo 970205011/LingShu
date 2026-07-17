@@ -522,24 +522,25 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 }
 
 fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
+    let i18n = I18n::default();
     let current_model = config.model.as_deref().unwrap_or("unknown");
     let current_supports_vision = current_model_supports_vision(current_model);
     println!();
-    println!("  Vision & image analysis");
+    println!("  {}", i18n.get("vision.title"));
     if current_supports_vision {
-        println!("  ✓ Your current chat model already supports vision.");
+        println!("  {}", i18n.get("vision.supports_vision"));
     } else {
-        println!("  ! Your current chat model is not known to support vision directly.");
-        println!("    A dedicated multimodal backend is recommended if you rely on images.");
+        println!("  {}", i18n.get("vision.no_vision"));
+        println!("    {}", i18n.get("vision.recommend_dedicated"));
     }
 
     let choices = [
-        "Auto — use the current chat model when it supports vision",
-        "Select a dedicated vision model",
-        "Custom OpenAI-compatible endpoint",
+        i18n.get("vision.auto_choice"),
+        i18n.get("vision.dedicated_choice"),
+        i18n.get("vision.custom_choice"),
     ];
     let default_idx = if current_supports_vision { 0 } else { 1 };
-    let choice = prompt_select("Choose vision routing", &choices, default_idx)
+    let choice = prompt_select(i18n.get("vision.choose_routing"), &choices, default_idx)
         .map_err(|e| anyhow::anyhow!("vision routing selection: {e}"))?;
 
     match choice {
@@ -548,7 +549,7 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
             config.vision_model = None;
             config.vision_base_url = None;
             config.vision_api_key_env = None;
-            println!("  ✓ Vision routing set to auto.");
+            println!("  {}", i18n.get("vision.routing_auto"));
         }
         1 => {
             let options = available_vision_model_options();
@@ -556,9 +557,9 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
                 .iter()
                 .map(|option| format!("{}  —  {}", option.selection_spec, option.detail))
                 .collect();
-            labels.push("Enter provider/model manually".to_string());
+            labels.push(i18n.get("vision.enter_manually").to_string());
             let idx = prompt_select(
-                "Select dedicated vision model",
+                i18n.get("vision.select_dedicated"),
                 &labels
                     .iter()
                     .map(|label| label.as_str())
@@ -580,7 +581,7 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
                 let prompt = if current.is_empty() {
                     "  Vision model [provider/model]: ".to_string()
                 } else {
-                    format!("  Vision model [{current}]: ")
+                    format!("  {}", i18n.get("vision.vision_model_prompt").replace("{current}", &current))
                 };
                 let input = prompt_line(&prompt)?;
                 let manual = if input.trim().is_empty() && !current.is_empty() {
@@ -589,7 +590,7 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
                     input.trim().to_string()
                 };
                 if manual.is_empty() {
-                    anyhow::bail!("vision model cannot be empty");
+                    anyhow::bail!("{}", i18n.get("vision.vision_model_empty"));
                 }
                 manual
             };
@@ -600,28 +601,28 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
             config.vision_model = Some(model);
             config.vision_base_url = None;
             config.vision_api_key_env = None;
-            println!("  ✓ Dedicated vision model configured: {selected}");
+            println!("  {}", i18n.get("vision.vision_model_configured").replace("{selected}", &selected));
         }
         2 => {
-            let base_url = prompt_line("  Base URL [https://api.openai.com/v1]: ")?;
+            let base_url = prompt_line(&format!("  {}", i18n.get("vision.base_url_prompt")))?;
             let base_url = if base_url.trim().is_empty() {
                 "https://api.openai.com/v1".to_string()
             } else {
                 sanitize_input(base_url.trim().to_string())
             };
-            let provider = prompt_line("  Provider label [openai]: ")?;
+            let provider = prompt_line(&format!("  {}", i18n.get("vision.provider_label_prompt")))?;
             let provider = if provider.trim().is_empty() {
                 "openai".to_string()
             } else {
                 sanitize_input(provider.trim().to_string())
             };
-            let model = prompt_line("  Vision model [gpt-4o]: ")?;
+            let model = prompt_line(&format!("  {}", i18n.get("vision.vision_model_prompt2")))?;
             let model = if model.trim().is_empty() {
                 "gpt-4o".to_string()
             } else {
                 sanitize_input(model.trim().to_string())
             };
-            let api_key_env = prompt_line("  API key env var [OPENAI_API_KEY]: ")?;
+            let api_key_env = prompt_line(&format!("  {}", i18n.get("vision.api_key_env_prompt")))?;
             let api_key_env = if api_key_env.trim().is_empty() {
                 Some("OPENAI_API_KEY".to_string())
             } else {
@@ -631,7 +632,7 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
             config.vision_model = Some(model);
             config.vision_base_url = Some(base_url);
             config.vision_api_key_env = api_key_env;
-            println!("  ✓ Custom vision endpoint configured.");
+            println!("  {}", i18n.get("vision.custom_configured"));
         }
         _ => unreachable!("dialoguer select returned out-of-range index"),
     }
@@ -641,20 +642,23 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
 /// Setup the toolsets section. Returns true when the web setup wizard should run next.
 fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
+    let i18n = I18n::default();
     let had_web = config.toolsets.iter().any(|t| t == "web");
     let available = [
         "core", "web", "terminal", "memory", "skills", "browser", "voice",
     ];
-    println!("  Available toolsets: {}", available.join(", "));
-    println!("  Currently enabled: {}", config.toolsets.join(", "));
+    let available_labels: Vec<String> = available.iter().map(|ts| i18n.get_toolset(ts).to_string()).collect();
+    let enabled_labels: Vec<String> = config.toolsets.iter().map(|ts| i18n.get_toolset(ts).to_string()).collect();
+    println!("  {}", i18n.get("tools.available_list").replace("{list}", &available_labels.join(", ")));
+    println!("  {}", i18n.get("tools.currently_enabled").replace("{list}", &enabled_labels.join(", ")));
     println!();
 
-    let change = prompt_yes_no("Reconfigure enabled toolsets?", true)?;
+    let change = prompt_yes_no(i18n.get("tools.reconfigure"), true)?;
     if change {
         let mut enabled = Vec::new();
         for ts in &available {
             let is_on = config.toolsets.iter().any(|t| t == ts);
-            let on = prompt_yes_no(&format!("  Enable {ts}?"), is_on)?;
+            let on = prompt_yes_no(&format!("  {}", i18n.get("tools.enable_toolset").replace("{toolset}", ts)), is_on)?;
             if on {
                 enabled.push(ts.to_string());
             }
@@ -667,12 +671,9 @@ fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
         return Ok(false);
     }
     let run_wizard = if !had_web {
-        prompt_yes_no(
-            "Web toolset enabled — configure search/extract backends now?",
-            true,
-        )?
+        prompt_yes_no(i18n.get("tools.web_enabled_first"), true)?
     } else {
-        prompt_yes_no("Configure web search & extract backends now?", false)?
+        prompt_yes_no(i18n.get("tools.web_configure_now"), false)?
     };
     Ok(run_wizard)
 }
@@ -687,6 +688,7 @@ fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
 /// WHY full catalog: we now use `gateway_catalog::collect_platform_diagnostics`
 /// so the wizard always reflects the actual set of supported adapters.
 fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyhow::Result<()> {
+    let i18n = I18n::default();
     // Load AppConfig for rich status display from the full platform catalog.
     let app_config = if config_path.exists() {
         lingshu_core::AppConfig::load_from(config_path).unwrap_or_default()
@@ -696,25 +698,26 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
 
     // Show all platforms using the full catalog (not a hardcoded subset).
     let diagnostics = crate::gateway_catalog::collect_platform_diagnostics(&app_config);
-    println!("  Platform Status:");
+    println!("  {}", i18n.get("gateway.platform_status"));
     println!("  ────────────────");
     for d in &diagnostics {
-        println!("    {:<10} {:<20} {}", d.name, d.state.label(), d.detail);
+        let platform_name = i18n.get_platform(&d.id);
+        println!("    {:<10} {:<20} {}", platform_name, d.state.label(), d.detail);
     }
     println!();
     println!(
-        "  Gateway bind: {}:{}",
-        app_config.gateway.host, app_config.gateway.port
+        "  {}",
+        i18n.get("gateway.gateway_bind").replace("{host}", &app_config.gateway.host).replace("{port}", &app_config.gateway.port.to_string())
     );
     println!();
 
     let action = prompt_select(
-        "What do you want to do?",
+        i18n.get("gateway.what_do"),
         &[
-            "Configure platforms in detail  (recommended — full per-platform wizard)",
-            "Quick enable/disable platforms (toggle on/off, no credential prompts)",
-            "Update gateway host/port only",
-            "Done — skip gateway setup",
+            i18n.get("gateway.configure_detail"),
+            i18n.get("gateway.quick_toggle"),
+            i18n.get("gateway.update_host_port"),
+            i18n.get("gateway.done_skip"),
         ],
         0,
     )?;
@@ -741,23 +744,24 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
                     continue;
                 }
                 let is_on = config.gateway_platforms.iter().any(|p| p == d.id);
-                let on = prompt_yes_no(&format!("  Enable {}?", d.name), is_on)?;
+                let platform_name = i18n.get_platform(&d.id);
+                let on = prompt_yes_no(&format!("  {}", i18n.get("gateway.enable_platform").replace("{platform}", &platform_name)), is_on)?;
                 if on {
                     enabled.push(d.id.to_string());
                 }
             }
             config.gateway_platforms = enabled;
             println!();
-            println!("  For tokens and detailed settings, run:");
+            println!("  {}", i18n.get("gateway.for_tokens"));
             println!("    lingshu gateway configure");
         }
         2 => {
-            let new_host = prompt_line(&format!("  Gateway host [{}]", config.gateway_host))?;
+            let new_host = prompt_line(&format!("  {}", i18n.get("gateway.host_prompt").replace("{host}", &config.gateway_host)))?;
             let trimmed = new_host.trim();
             if !trimmed.is_empty() {
                 config.gateway_host = trimmed.to_string();
             }
-            let new_port = prompt_line(&format!("  Gateway port [{}]", config.gateway_port))?;
+            let new_port = prompt_line(&format!("  {}", i18n.get("gateway.port_prompt").replace("{port}", &config.gateway_port.to_string())))?;
             if let Ok(p) = new_port.trim().parse::<u16>()
                 && p > 0
             {
@@ -765,7 +769,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
             }
         }
         _ => {
-            println!("  ✓ Gateway setup skipped. Run `lingshu gateway configure` later.");
+            println!("  {}", i18n.get("gateway.skipped"));
         }
     }
 
@@ -774,22 +778,23 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
 
 /// Setup the agent settings section.
 fn setup_agent_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    println!("  streaming:       {}", config.streaming);
-    println!("  save_trajectories: {}", config.save_trajectories);
-    println!("  skip_memory:     {}", config.skip_memory);
-    println!("  skip_context:    {}", config.skip_context);
+    let i18n = I18n::default();
+    println!("  {}", i18n.get("agent.streaming").replace("{value}", &config.streaming.to_string()));
+    println!("  {}", i18n.get("agent.save_trajectories").replace("{value}", &config.save_trajectories.to_string()));
+    println!("  {}", i18n.get("agent.skip_memory").replace("{value}", &config.skip_memory.to_string()));
+    println!("  {}", i18n.get("agent.skip_context").replace("{value}", &config.skip_context.to_string()));
     println!();
 
-    let streaming = prompt_yes_no("Enable streaming?", config.streaming)?;
+    let streaming = prompt_yes_no(i18n.get("agent.enable_streaming"), config.streaming)?;
     config.streaming = streaming;
 
-    let trajectories = prompt_yes_no("Save trajectories?", config.save_trajectories)?;
+    let trajectories = prompt_yes_no(i18n.get("agent.enable_trajectories"), config.save_trajectories)?;
     config.save_trajectories = trajectories;
 
-    let memory = prompt_yes_no("Enable memory?", !config.skip_memory)?;
+    let memory = prompt_yes_no(i18n.get("agent.enable_memory"), !config.skip_memory)?;
     config.skip_memory = !memory;
 
-    let context = prompt_yes_no("Load context files?", !config.skip_context)?;
+    let context = prompt_yes_no(i18n.get("agent.load_context"), !config.skip_context)?;
     config.skip_context = !context;
 
     Ok(())
@@ -1027,48 +1032,49 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
 
 /// Configure embedding service for vector search
 fn configure_embedding(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    println!("\n📝 Embedding Service Configuration");
-    println!("   This enables semantic search using vector embeddings.\n");
+    let i18n = I18n::default();
+    println!("\n{}", i18n.get("embedding.title"));
+    println!("   {}\n", i18n.get("embedding.subtitle"));
 
     // Endpoint
-    println!("Common endpoints:");
-    println!("  • SiliconFlow: https://api.siliconflow.cn/v1/embeddings");
-    println!("  • OpenAI:      https://api.openai.com/v1/embeddings");
-    println!("  • Ollama:      http://localhost:11434/api/embeddings\n");
+    println!("{}", i18n.get("embedding.common_endpoints"));
+    println!("  {}", i18n.get("embedding.siliconflow"));
+    println!("  {}", i18n.get("embedding.openai"));
+    println!("  {}\n", i18n.get("embedding.ollama"));
 
     let endpoint = prompt_input(
-        "Embedding endpoint URL",
+        i18n.get("embedding.endpoint_prompt"),
         Some("https://api.siliconflow.cn/v1/embeddings"),
     )?;
     config.embedding_endpoint = Some(endpoint);
 
     // Model
-    println!("\nCommon models:");
-    println!("  • BAAI/bge-reranker-v2-m3 (1024 dims, recommended for Chinese/English)");
-    println!("  • text-embedding-3-small  (1536 dims, OpenAI)");
-    println!("  • nomic-embed-text        (768 dims, Ollama)\n");
+    println!("\n{}", i18n.get("embedding.common_models"));
+    println!("  {}", i18n.get("embedding.bge_model"));
+    println!("  {}", i18n.get("embedding.openai_model"));
+    println!("  {}\n", i18n.get("embedding.nomic_model"));
 
     let model = prompt_input(
-        "Model name",
+        i18n.get("embedding.model_prompt"),
         Some("BAAI/bge-reranker-v2-m3"),
     )?;
     config.embedding_model = Some(model);
 
     // Dimension
     let dimension_str = prompt_input(
-        "Vector dimension",
+        i18n.get("embedding.dimension_prompt"),
         Some("1024"),
     )?;
     config.embedding_dimension = dimension_str.parse().ok();
 
     // API Key
-    println!("\n💡 Tip: Use env reference format: ${{SILICONFLOW_API_KEY}}");
-    let api_key = prompt_input_optional("API key (or env reference, optional for local)")?;
+    println!("\n{}", i18n.get("embedding.api_key_hint"));
+    let api_key = prompt_input_optional(i18n.get("embedding.api_key_prompt"))?;
     config.embedding_api_key = api_key;
 
     config.embedding_enabled = true;
 
-    println!("\n✓ Embedding service configured");
+    println!("\n{}", i18n.get("embedding.configured"));
     Ok(())
 }
 
