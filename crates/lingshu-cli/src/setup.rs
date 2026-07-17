@@ -135,6 +135,14 @@ fn sanitize_input(s: String) -> String {
         .collect()
 }
 
+/// Prompt the user for the UI language.
+/// Display is bilingual because the user has not selected a language yet.
+fn prompt_language() -> io::Result<String> {
+    let languages = ["English (en-US)", "简体中文 (zh-CN)"];
+    let idx = prompt_select("Select language / 选择语言", &languages, 0)?;
+    Ok(if idx == 0 { "en-US".into() } else { "zh-CN".into() })
+}
+
 /// Main entry point — dispatches to the right workflow based on options.
 ///
 /// Called from `main.rs` with the parsed CLI args.
@@ -183,7 +191,13 @@ pub fn run() -> anyhow::Result<()> {
 // ─── Fresh Setup ──────────────────────────────────────────────────────
 
 fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let language = if config_path.exists() {
+        let current = load_current_config(config_path);
+        current.language
+    } else {
+        prompt_language().map_err(|e| anyhow::anyhow!("language selection: {e}"))?
+    };
+    let i18n = I18n::for_language(&language);
     println!("\n╔══════════════════════════════════════════════════════╗");
     println!("║         {}       ║", i18n.get("setup.welcome"));
     println!("╚══════════════════════════════════════════════════════╝\n");
@@ -208,9 +222,9 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         })
         .collect();
 
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&language);
     let chosen_provider = if detected.is_empty() {
-        choose_provider_interactively()?
+        choose_provider_interactively(&language)?
     } else {
         println!("{}", i18n.get("common.detected_providers"));
         for (env, _id, name) in &detected {
@@ -269,6 +283,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         embedding_model: None,
         embedding_api_key: None,
         embedding_dimension: None,
+        language,
         raw: serde_yml::Value::Mapping(Default::default()),
     };
 
@@ -289,7 +304,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 
     save_current_config(home, config_path, &config)?;
 
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&config.language);
     println!("\n✅  {} ({chosen_provider} / {model})", i18n.get("model.configured"));
     println!("   {} {}", i18n.get("common.config_path"), config_path.display());
 
@@ -325,15 +340,15 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 // ─── Reconfigure Menu ─────────────────────────────────────────────────
 
 fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let current = load_current_config(config_path);
+    let i18n = I18n::for_language(&current.language);
     println!("\n╔══════════════════════════════════════════════════════╗");
     println!("║         {}            ║", i18n.get("setup.reconfigure_title"));
     println!("╚══════════════════════════════════════════════════════╝\n");
     println!("{} {}\n", i18n.get("setup.config_loaded"), config_path.display());
 
-    // Load current config to show current values
-    let current = load_current_config(config_path);
-
+    let language_display = if current.language == "zh-CN" { "简体中文" } else { "English" };
+    println!("  {} {}", i18n.get("setup.current_language"), language_display);
     if let Some(ref model) = current.model {
         println!("  {} {}", i18n.get("setup.current_model"), model);
     }
@@ -350,6 +365,7 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     println!();
 
     let menu = [
+        i18n.get("setup.reconfigure_language"),
         i18n.get("setup.reconfigure_model"),
         i18n.get("setup.reconfigure_tools"),
         i18n.get("setup.reconfigure_web"),
@@ -359,16 +375,29 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         i18n.get("setup.exit"),
     ];
 
-    let choice = prompt_select(i18n.get("setup.what_configure"), &menu, 6)
+    let choice = prompt_select(i18n.get("setup.what_configure"), &menu, 7)
         .map_err(anyhow::Error::from)?;
 
     match choice {
-        0 => run_section("model", home, config_path)?,
-        1 => run_section("tools", home, config_path)?,
-        2 => run_section("web", home, config_path)?,
-        3 => run_section("gateway", home, config_path)?,
-        4 => run_section("agent", home, config_path)?,
-        5 => {
+        0 => {
+            let new_language = prompt_language().map_err(|e| anyhow::anyhow!("language selection: {e}"))?;
+            if new_language != current.language {
+                let mut updated = current.clone();
+                updated.language = new_language.clone();
+                save_current_config(home, config_path, &updated)?;
+                let new_i18n = I18n::for_language(&new_language);
+                let display = if new_language == "zh-CN" { "简体中文" } else { "English" };
+                println!("{}", new_i18n.get("setup.language_changed").replace("{language}", display));
+            } else {
+                println!("{}", i18n.get("setup.language_unchanged"));
+            }
+        }
+        1 => run_section("model", home, config_path)?,
+        2 => run_section("tools", home, config_path)?,
+        3 => run_section("web", home, config_path)?,
+        4 => run_section("gateway", home, config_path)?,
+        5 => run_section("agent", home, config_path)?,
+        6 => {
             println!();
             run_fresh_setup(home, config_path)?;
         }
@@ -383,7 +412,8 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 // ─── Section-specific Reconfiguration ─────────────────────────────────
 
 fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let mut current = load_current_config(config_path);
+    let i18n = I18n::for_language(&current.language);
     let label = SETUP_SECTIONS
         .iter()
         .find(|(k, _)| *k == section)
@@ -391,8 +421,6 @@ fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result
         .unwrap_or(section);
 
     println!("\n◆ {}\n", i18n.get("setup.section_title"));
-
-    let mut current = load_current_config(config_path);
 
     match section {
         "model" => setup_model_section(&mut current)?,
@@ -424,7 +452,7 @@ fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result
 
 /// Setup the model & provider section.
 fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&config.language);
     if let Some(ref provider) = config.provider {
         println!("  {}", i18n.get("model.current_provider").replace("{provider}", provider));
     }
@@ -435,7 +463,7 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
     let choice = prompt_yes_no(i18n.get("model.change_provider"), true)?;
     if choice {
-        let provider = choose_provider_interactively()?;
+        let provider = choose_provider_interactively(&config.language)?;
         let model = default_model(&provider);
         config.provider = Some(provider);
         config.model = Some(model);
@@ -510,7 +538,7 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 }
 
 fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&config.language);
     let current_model = config.model.as_deref().unwrap_or("unknown");
     let current_supports_vision = current_model_supports_vision(current_model);
     println!();
@@ -630,7 +658,7 @@ fn configure_vision_backend(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
 /// Setup the toolsets section. Returns true when the web setup wizard should run next.
 fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&config.language);
     let had_web = config.toolsets.iter().any(|t| t == "web");
     let available = [
         "core", "web", "terminal", "memory", "skills", "browser", "voice",
@@ -676,7 +704,7 @@ fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
 /// WHY full catalog: we now use `gateway_catalog::collect_platform_diagnostics`
 /// so the wizard always reflects the actual set of supported adapters.
 fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&config.language);
     // Load AppConfig for rich status display from the full platform catalog.
     let app_config = if config_path.exists() {
         lingshu_core::AppConfig::load_from(config_path).unwrap_or_default()
@@ -766,7 +794,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
 
 /// Setup the agent settings section.
 fn setup_agent_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&config.language);
     println!("  {}", i18n.get("agent.streaming").replace("{value}", &config.streaming.to_string()));
     println!("  {}", i18n.get("agent.save_trajectories").replace("{value}", &config.save_trajectories.to_string()));
     println!("  {}", i18n.get("agent.skip_memory").replace("{value}", &config.skip_memory.to_string()));
@@ -794,6 +822,7 @@ fn setup_agent_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 ///
 /// WHY not AppConfig directly: setup.rs lives in lingshu-cli and we
 /// want a lightweight YAML round-trip that preserves unknown keys.
+#[derive(Clone)]
 struct CurrentConfig {
     model: Option<String>,
     provider: Option<String>,
@@ -818,6 +847,8 @@ struct CurrentConfig {
     embedding_model: Option<String>,
     embedding_api_key: Option<String>,
     embedding_dimension: Option<usize>,
+    /// UI language tag
+    language: String,
     /// Raw YAML for round-tripping fields we don't edit.
     raw: serde_yml::Value,
 }
@@ -991,6 +1022,13 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
         .and_then(|v| v.as_u64())
         .map(|d| d as usize);
 
+    let language = raw
+        .get("display")
+        .and_then(|d| d.get("language"))
+        .and_then(|v| v.as_str())
+        .map(String::from)
+        .unwrap_or_else(|| "en-US".to_string());
+
     CurrentConfig {
         model,
         provider,
@@ -1014,13 +1052,14 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
         embedding_model,
         embedding_api_key,
         embedding_dimension,
+        language,
         raw,
     }
 }
 
 /// Configure embedding service for vector search
 fn configure_embedding(config: &mut CurrentConfig) -> anyhow::Result<()> {
-    let i18n = I18n::from_env();
+    let i18n = I18n::for_language(&config.language);
     println!("\n{}", i18n.get("embedding.title"));
     println!("   {}\n", i18n.get("embedding.subtitle"));
 
@@ -1303,6 +1342,20 @@ fn save_current_config(
         root.remove(&embedding_key);
     }
 
+    let mut display_map = root
+        .get(serde_yml::Value::String("display".into()))
+        .and_then(|v| v.as_mapping())
+        .cloned()
+        .unwrap_or_default();
+    display_map.insert(
+        serde_yml::Value::String("language".into()),
+        serde_yml::Value::String(config.language.clone()),
+    );
+    root.insert(
+        serde_yml::Value::String("display".into()),
+        serde_yml::Value::Mapping(display_map),
+    );
+
     let yaml = serde_yml::to_string(&serde_yml::Value::Mapping(root))
         .map_err(|e| anyhow::anyhow!("failed to serialize config: {e}"))?;
 
@@ -1322,8 +1375,8 @@ fn save_current_config(
 /// WHY Select: Arrow-key navigation is significantly faster for 11+ options
 /// than typing an index number. Detected keys are starred so the user can see
 /// what's already set without revealing secrets.
-fn choose_provider_interactively() -> anyhow::Result<String> {
-    let i18n = I18n::from_env();
+fn choose_provider_interactively(language: &str) -> anyhow::Result<String> {
+    let i18n = I18n::for_language(language);
     
     let remote_providers = list_providers_from_catalog();
     let local_providers = list_local_providers();
@@ -1665,6 +1718,7 @@ mod tests {
             embedding_model: None,
             embedding_api_key: None,
             embedding_dimension: None,
+            language: "en-US".into(),
             raw: serde_yml::Value::Mapping(Default::default()),
         };
 

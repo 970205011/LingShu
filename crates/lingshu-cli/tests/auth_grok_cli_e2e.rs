@@ -1,4 +1,4 @@
-//! E2E: `lingshu auth` CLI for Grok / xAI OAuth (non-interactive).
+//! E2E: `lingshu auth` CLI for Grok / xAI (env-based API key).
 
 use std::fs;
 use std::process::Command;
@@ -9,26 +9,6 @@ fn lingshu(home: &std::path::Path) -> Command {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_lingshu"));
     cmd.env("HOME", home);
     cmd
-}
-
-fn write_xai_oauth_auth(home: &std::path::Path) {
-    let path = home.join(".lingshu").join("auth.json");
-    fs::create_dir_all(path.parent().expect("parent")).expect("dir");
-    let doc = serde_json::json!({
-        "providers": {
-            "xai-oauth": {
-                "auth_mode": "oauth_pkce",
-                "tokens": {
-                    "access_token": "at-test",
-                    "refresh_token": "rt-test"
-                },
-                "discovery": {
-                    "token_endpoint": "https://auth.x.ai/oauth2/token"
-                }
-            }
-        }
-    });
-    fs::write(path, serde_json::to_string_pretty(&doc).expect("json")).expect("write");
 }
 
 #[test]
@@ -74,11 +54,12 @@ fn auth_status_grok_without_credentials() {
 }
 
 #[test]
-fn auth_status_grok_with_mock_auth_json() {
+fn auth_status_grok_with_env_key() {
     let home = tempdir().expect("home");
-    write_xai_oauth_auth(home.path());
+    fs::create_dir_all(home.path().join(".lingshu")).expect("dir");
 
     let output = lingshu(home.path())
+        .env("XAI_API_KEY", "test-key")
         .args(["auth", "status", "grok"])
         .output()
         .expect("run");
@@ -89,28 +70,25 @@ fn auth_status_grok_with_mock_auth_json() {
         String::from_utf8_lossy(&output.stderr)
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(
-        stdout.to_ascii_lowercase().contains("ready") || stdout.contains("oauth"),
-        "expected ready/oauth hint:\n{stdout}"
-    );
+    assert!(stdout.contains("configured: yes"));
 }
 
 #[test]
-fn auth_add_grok_rejects_static_token() {
+fn auth_add_grok_accepts_static_token() {
     let home = tempdir().expect("home");
     fs::create_dir_all(home.path().join(".lingshu")).expect("dir");
 
     let output = lingshu(home.path())
-        .args(["auth", "add", "grok", "--token", "not-valid"])
+        .args(["auth", "add", "grok", "--token", "test-key"])
         .output()
         .expect("run");
 
-    assert!(!output.status.success());
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    let combined = format!("{stderr}{stdout}");
     assert!(
-        combined.contains("OAuth") || combined.contains("browser"),
-        "expected OAuth hint: {combined}"
+        output.status.success(),
+        "expected success, stderr: {}, stdout: {}",
+        String::from_utf8_lossy(&output.stderr),
+        String::from_utf8_lossy(&output.stdout)
     );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("XAI_API_KEY"));
 }

@@ -1717,6 +1717,8 @@ pub struct DisplayConfig {
     pub shelf_details: ShelfDetailsConfig,
     /// Busy status-bar indicator style (`/indicator`): kaomoji, emoji, unicode, ascii.
     pub status_indicator: String,
+    /// UI language tag (`en-US` or `zh-CN`).
+    pub language: String,
 }
 
 /// Persisted shelf section disclosure (`display.shelf_details` in config.yaml).
@@ -1758,6 +1760,7 @@ impl Default for DisplayConfig {
             activity_shelf: true,
             shelf_details: ShelfDetailsConfig::default(),
             status_indicator: "kaomoji".into(),
+            language: "en-US".into(),
         }
     }
 }

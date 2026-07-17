@@ -6,6 +6,8 @@ setup:
   current_provider: "当前提供者:"
   current_vision: "当前视觉:"
   vision_auto: "自动"
+  current_language: "当前语言:"
+  reconfigure_language: "切换语言"
   reconfigure_model: "重新配置模型 & 提供者"
   reconfigure_tools: "重新配置工具集"
   reconfigure_gateway: "重新配置网关"
@@ -24,6 +26,8 @@ setup:
   full_setup: "完整设置（重新配置所有选项）"
   no_changes: "✓ 未做任何更改。准备好后运行 `lingshu setup`。"
   what_configure: "您想配置什么?"
+  language_changed: "✓ 语言已切换为 {language}。请重新运行 lingshu setup 以使更改生效。"
+  language_unchanged: "✓ 语言保持不变。"
 
 model:
   section_title: "📦 模型配置"

@@ -12,6 +12,7 @@ members = [
     "crates/lingshu-lsp",
     "crates/lingshu-llm",
     "crates/lingshu-tools",
+    "crates/lingshu-skills",
     "crates/lingshu-mcp",
     "crates/lingshu-core",
     "crates/lingshu-cli",
@@ -43,6 +44,7 @@ lingshu-cron = { path = "crates/lingshu-cron", version = "0.10.0" }
 lingshu-lsp = { path = "crates/lingshu-lsp", version = "0.10.0" }
 lingshu-llm = { path = "crates/lingshu-llm", version = "0.10.0" }
 lingshu-tools = { path = "crates/lingshu-tools", version = "0.10.0" }
+lingshu-skills = { path = "crates/lingshu-skills", version = "0.10.0" }
 lingshu-mcp = { path = "crates/lingshu-mcp", version = "0.10.0" }
 lingshu-core = { path = "crates/lingshu-core", version = "0.10.0" }
 lingshu-cli = { path = "crates/lingshu-cli", version = "0.10.0" }

@@ -58,7 +58,7 @@ pub mod read_tracker;
 pub mod recovery_catalog;
 pub mod registry;
 mod shell_syntax;
-pub mod skills;
+pub use lingshu_skills::skills;
 mod smart_approval;
 mod subagent_ids;
 pub mod tool_call_pipeline;

@@ -6,6 +6,8 @@ setup:
   current_provider: "Current provider:"
   current_vision: "Current vision:"
   vision_auto: "Auto"
+  current_language: "Current language:"
+  reconfigure_language: "Change language"
   reconfigure_model: "Reconfigure model & provider"
   reconfigure_tools: "Reconfigure toolsets"
   reconfigure_gateway: "Reconfigure gateway"
@@ -24,6 +26,8 @@ setup:
   full_setup: "Full setup (reconfigure all options)"
   no_changes: "✓ No changes made. Run `lingshu setup` when ready."
   what_configure: "What would you like to configure?"
+  language_changed: "✓ Language changed to {language}. Please restart lingshu or re-run setup to apply."
+  language_unchanged: "✓ Language remains unchanged."
 
 model:
   section_title: "📦 Model Configuration"

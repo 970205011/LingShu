@@ -67,7 +67,7 @@ const PROVIDER_AUTH_SPECS: &[ProviderAuthSpec] = &[
     },
     ProviderAuthSpec {
         canonical: "xai",
-        aliases: &[],
+        aliases: &["grok"],
         env_vars: &["XAI_API_KEY"],
         description: "xAI API key",
         interactive_login: false,
@@ -346,10 +346,16 @@ fn list_targets() -> anyhow::Result<String> {
     writeln!(out, "Provider auth targets:")?;
     for spec in PROVIDER_AUTH_SPECS {
         let env_set = spec.env_vars.iter().any(|v| env_var_is_set(v));
+        let aliases = if spec.aliases.is_empty() {
+            String::new()
+        } else {
+            format!(" (aliases: {})", spec.aliases.join(", "))
+        };
         writeln!(
             out,
-            "  {} ({}) [{}]",
+            "  {}{} ({}) [{}]",
             spec.canonical,
+            aliases,
             spec.description,
             yes_no(env_set)
         )?;
@@ -364,7 +370,7 @@ fn list_targets() -> anyhow::Result<String> {
     }
 
     writeln!(out)?;
-    writeln!(out, "Note: OAuth-based authentication (grok, claude-pro, chatgpt-pro, nous) has been removed per ADR-003.")?;
+    writeln!(out, "Note: OAuth-based authentication (claude-pro, chatgpt-pro, nous) has been removed per ADR-003.")?;
     writeln!(out, "      Use environment variables for API keys instead (e.g., OPENAI_API_KEY, ANTHROPIC_API_KEY).")?;
 
     Ok(out.trim_end().to_string())
@@ -372,10 +378,22 @@ fn list_targets() -> anyhow::Result<String> {
 
 fn show_provider_status(spec: &ProviderAuthSpec) -> anyhow::Result<String> {
     let mut out = String::new();
-    writeln!(out, "{} ({})", spec.canonical, spec.description)?;
+    let aliases = if spec.aliases.is_empty() {
+        String::new()
+    } else {
+        format!(" (aliases: {})", spec.aliases.join(", "))
+    };
+    writeln!(out, "{}{} ({})", spec.canonical, aliases, spec.description)?;
     writeln!(out)?;
     writeln!(out, "env-vars:   {}", spec.env_vars.join(", "))?;
     writeln!(out, "configured: {}", yes_no(spec.env_vars.iter().any(|v| env_var_is_set(v))))?;
+    writeln!(out)?;
+    writeln!(out, "add: lingshu auth add {} --token <secret>", spec.canonical)?;
+    if !spec.aliases.is_empty() {
+        for alias in spec.aliases {
+            writeln!(out, "     lingshu auth add {} --token <secret>", alias)?;
+        }
+    }
     Ok(out.trim_end().to_string())
 }
 
@@ -466,7 +484,7 @@ fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
     if matches!(target, "nous" | "nous-portal" | "nous_portal") {
         return Ok(AuthTarget::NousPortal);
     }
-    if matches!(target, "grok" | "xai" | "xai-oauth" | "super-grok" | "super_grok") {
+    if matches!(target, "xai-oauth" | "super-grok" | "super_grok") {
         return Ok(AuthTarget::OauthRemoved);
     }
     if matches!(target, "claude-pro" | "anthropic" | "claude" | "copilot-plus") {
