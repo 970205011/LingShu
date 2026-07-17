@@ -39,6 +39,7 @@ mod gateway_cmd;
 mod gateway_presentation;
 mod gateway_setup;
 mod grok_auth_tui;
+mod i18n;
 mod image_models;
 mod live_progress;
 mod logging;
