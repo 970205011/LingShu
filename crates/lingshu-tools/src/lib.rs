@@ -104,11 +104,12 @@ pub use tools::computer_use::{
 };
 pub use tools::todo::TodoStore;
 pub use tools::web::{
-    ResolvedChain, SearchResult, WebChainEditor, WebPickerCatalog, WebSearchBackend,
-    WebSearchChainUpdate, WebSearchTool, WebSectionUpdate, active_search_section_override,
-    capability_label, chain_summary_after_save, clear_web_search_chain_in_config,
-    clear_web_search_section_overrides, clear_web_section_overrides, collect_web_diagnostics,
-    default_chain_for_backend, effective_web_search_config, ensure_web_search_config_coherence,
+    ResolvedChain, SearchResult, WebChainEditor, WebDiagnosticsReport, WebPickerCatalog,
+    WebProviderStatus, WebSearchBackend, WebSearchChainUpdate, WebSearchTool, WebSectionUpdate,
+    active_search_section_override, capability_label, chain_summary_after_save,
+    clear_web_search_chain_in_config, clear_web_search_section_overrides,
+    clear_web_section_overrides, collect_web_diagnostics, default_chain_for_backend,
+    effective_web_search_config, ensure_web_search_config_coherence,
     ensure_web_search_config_coherence_at, format_extract_doctor_detail, format_picker_label,
     format_saved_chain_summary, format_search_chain_summary, format_search_doctor_detail,
     format_web_search_result_count, format_web_search_status_line, format_web_setup_report,

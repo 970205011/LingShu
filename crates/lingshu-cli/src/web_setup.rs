@@ -13,6 +13,7 @@ use serde_json::Value;
 
 use crate::gateway_setup::save_env_key;
 use crate::i18n::I18n;
+use crate::web_dashboard::render_web_dashboard;
 
 fn wizard_theme() -> ColorfulTheme {
     ColorfulTheme::default()
@@ -22,11 +23,6 @@ fn dialoguer_err(e: impl std::fmt::Display) -> io::Error {
     io::Error::other(e.to_string())
 }
 
-/// Rich status block for wizard header (shared with `/web` overlay).
-pub fn status_report_text() -> String {
-    lingshu_tools::render_web_dashboard()
-}
-
 fn print_banner_and_status(i18n: &I18n) {
     println!(
         "\n╔══════════════════════════════════════════════════════╗\n\
@@ -34,7 +30,7 @@ fn print_banner_and_status(i18n: &I18n) {
          ╚══════════════════════════════════════════════════════╝",
         i18n.get("web.banner_title")
     );
-    println!("{}", status_report_text());
+    println!("{}", render_web_dashboard(i18n));
     println!();
 }
 

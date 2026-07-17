@@ -96,6 +96,7 @@ mod vision_models;
 mod web_command;
 mod web_setup;
 mod web_setup_tui;
+mod web_dashboard;
 mod webhook_cmd;
 mod worktree;
 
