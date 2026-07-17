@@ -132,6 +132,7 @@ gateway:
   host_prompt: "网关主机 [{host}]: "
   port_prompt: "网关端口 [{port}]: "
   skipped: "✓ 网关设置已跳过。稍后运行 `lingshu gateway configure`。"
+  configure_web: "现在配置消息平台?"
 
 agent:
   section_title: "🤖 代理配置"

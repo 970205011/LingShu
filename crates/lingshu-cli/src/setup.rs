@@ -323,15 +323,15 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     println!("  {}", i18n.get("common.setup_complete"));
     println!("============================================================");
     println!("  {}", i18n.get("common.quick_start"));
-    println!("    lingshu                      - interactive chat");
-    println!("    lingshu -q \"explain Rust async\"  - headless query");
-    println!("    lingshu doctor               - verify configuration");
-    println!("    lingshu gateway configure    - add messaging platforms");
-    println!("    lingshu migrate              - import from hermes-agent");
+    println!("    lingshu                      - 交互式聊天");
+    println!("    lingshu -q \"explain Rust async\"  - 无头查询");
+    println!("    lingshu doctor               - 验证配置");
+    println!("    lingshu gateway configure    - 添加消息平台");
+    println!("    lingshu migrate              - 从 hermes-agent 导入");
     println!();
     println!("  {}", i18n.get("common.tip_nous_hermes"));
     println!("    model: nousresearch/hermes-3-llama-3.1-405b");
-    println!("    Visit https://openrouter.ai/nousresearch for all variants.\n");
+    println!("    访问 https://openrouter.ai/nousresearch 查看所有模型变体。\n");
 
     Ok(())
 }
@@ -1368,7 +1368,7 @@ fn choose_provider_interactively() -> anyhow::Result<String> {
 
     if choice < PROVIDER_ENV_MAP.len() {
         let (env_var, provider_id, name) = PROVIDER_ENV_MAP[choice];
-        println!("  {} {}", i18n.get("model.selected").replace("{name}", name), name);
+        println!("  {}", i18n.get("model.selected").replace("{name}", name));
 
         if std::env::var(env_var).is_ok() {
             println!("  {}", i18n.get("model.env_already_set").replace("${env_var}", env_var));
