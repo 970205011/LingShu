@@ -27,8 +27,8 @@ use lingshu_plugins::{discover_plugins, hermes_supports_hook, invoke_hermes_hook
 use lingshu_state::SessionDb;
 use lingshu_tools::ProcessTable;
 use lingshu_tools::TodoStore;
-use lingshu_tools::config_ref::{AppConfigRef, LspServerConfigRef};
-use lingshu_tools::registry::{GatewaySender, ToolInventoryEntry, ToolRegistry};
+use lingshu_tools::{AppConfigRef, LspServerConfigRef};
+use lingshu_tools::{GatewaySender, ToolInventoryEntry, ToolRegistry};
 use lingshu_types::{
     AgentError, ApiMode, Cost, Message, OriginChat, Platform, Role, RunOutcome, Usage,
 };
@@ -205,12 +205,12 @@ pub struct AgentConfig {
     pub computer_use_confirm_destructive: bool,
     pub computer_use_cua_cmd: String,
     /// Active terminal backend and backend-specific configuration.
-    pub terminal_backend: lingshu_tools::tools::backends::BackendKind,
-    pub terminal_docker: lingshu_tools::tools::backends::DockerBackendConfig,
-    pub terminal_ssh: lingshu_tools::tools::backends::SshBackendConfig,
-    pub terminal_modal: lingshu_tools::tools::backends::ModalBackendConfig,
-    pub terminal_daytona: lingshu_tools::tools::backends::DaytonaBackendConfig,
-    pub terminal_singularity: lingshu_tools::tools::backends::SingularityBackendConfig,
+    pub terminal_backend: lingshu_tools::BackendKind,
+    pub terminal_docker: lingshu_tools::DockerBackendConfig,
+    pub terminal_ssh: lingshu_tools::SshBackendConfig,
+    pub terminal_modal: lingshu_tools::ModalBackendConfig,
+    pub terminal_daytona: lingshu_tools::DaytonaBackendConfig,
+    pub terminal_singularity: lingshu_tools::SingularityBackendConfig,
     /// Context-compression policy copied from AppConfig at session start.
     pub compression: crate::config::CompressionConfig,
     /// Auxiliary side-task routing (vision, compression, other helper calls).
@@ -306,13 +306,13 @@ impl Default for AgentConfig {
             computer_use_keep_last_n_screenshots: 1,
             computer_use_confirm_destructive: true,
             computer_use_cua_cmd: "cua-driver".into(),
-            terminal_backend: lingshu_tools::tools::backends::BackendKind::Local,
-            terminal_docker: lingshu_tools::tools::backends::DockerBackendConfig::default(),
-            terminal_ssh: lingshu_tools::tools::backends::SshBackendConfig::default(),
-            terminal_modal: lingshu_tools::tools::backends::ModalBackendConfig::default(),
-            terminal_daytona: lingshu_tools::tools::backends::DaytonaBackendConfig::default(),
+            terminal_backend: lingshu_tools::BackendKind::Local,
+            terminal_docker: lingshu_tools::DockerBackendConfig::default(),
+            terminal_ssh: lingshu_tools::SshBackendConfig::default(),
+            terminal_modal: lingshu_tools::ModalBackendConfig::default(),
+            terminal_daytona: lingshu_tools::DaytonaBackendConfig::default(),
             terminal_singularity:
-                lingshu_tools::tools::backends::SingularityBackendConfig::default(),
+                lingshu_tools::SingularityBackendConfig::default(),
             compression: crate::config::CompressionConfig::default(),
             auxiliary: crate::config::AuxiliaryConfig::default(),
             shadow_judge: crate::config::ShadowJudgeConfig::default(),
@@ -332,7 +332,7 @@ impl Default for AgentConfig {
             max_write_payload_kib: None,
             local_write_create_dirs: true,
             local_max_tool_turn_tokens:
-                lingshu_tools::mutation_turn_policy::LOCAL_TOOL_TURN_ABS_MAX_TOKENS,
+                lingshu_tools::LOCAL_TOOL_TURN_ABS_MAX_TOKENS,
             file_mutation_verifier: true,
             cache: crate::config::CacheConfig::default(),
             web_search: crate::config::WebSearchConfig::default(),
@@ -349,11 +349,11 @@ pub(crate) struct ResolvedToolPolicy {
 }
 
 pub(crate) fn resolve_tool_policy(config: &AgentConfig) -> ResolvedToolPolicy {
-    let expanded_enabled = lingshu_tools::toolsets::expand_toolset_names(&config.enabled_toolsets);
+    let expanded_enabled = lingshu_tools::expand_toolset_names(&config.enabled_toolsets);
     let expanded_disabled =
-        lingshu_tools::toolsets::expand_toolset_names(&config.disabled_toolsets);
+        lingshu_tools::expand_toolset_names(&config.disabled_toolsets);
     let parent_active_toolsets = if config.enabled_toolsets.is_empty()
-        || lingshu_tools::toolsets::contains_all_sentinel(&config.enabled_toolsets)
+        || lingshu_tools::contains_all_sentinel(&config.enabled_toolsets)
         || expanded_enabled.is_empty()
     {
         Vec::new()
@@ -493,7 +493,7 @@ impl AgentConfig {
             result_spill_preview_lines: self.result_spill_preview_lines,
             result_turn_budget_chars: self.result_turn_budget_chars,
             max_write_payload_kib: self.max_write_payload_kib.map_or(
-                lingshu_tools::edit_contract::DEFAULT_MAX_MUTATION_PAYLOAD_KIB,
+                lingshu_tools::DEFAULT_MAX_MUTATION_PAYLOAD_KIB,
                 |kib| kib as usize,
             ),
             local_write_create_dirs: crate::local_provider_policy::effective_local_write_create_dirs(
@@ -501,7 +501,7 @@ impl AgentConfig {
                 &self.model,
             ),
             local_max_tool_turn_tokens: self.local_max_tool_turn_tokens,
-            web_search: lingshu_tools::config_ref::WebSearchConfigRef {
+            web_search: lingshu_tools::WebSearchConfigRef {
                 primary: self.web_search.primary.clone(),
                 fallbacks: self.web_search.fallbacks.clone(),
                 timeout_secs: self.web_search.timeout_secs,
@@ -512,7 +512,7 @@ impl AgentConfig {
                     .map(|(k, v)| {
                         (
                             k.clone(),
-                            lingshu_tools::config_ref::WebSearchBackendConfigRef {
+                            lingshu_tools::WebSearchBackendConfigRef {
                                 api_key: v.api_key.clone(),
                                 endpoint: v.endpoint.clone(),
                                 rps: v.rps,
@@ -522,7 +522,7 @@ impl AgentConfig {
                     })
                     .collect(),
             },
-            web: lingshu_tools::config_ref::WebToolsConfigRef {
+            web: lingshu_tools::WebToolsConfigRef {
                 search_backend: self.web.search_backend.clone(),
                 extract_backend: self.web.extract_backend.clone(),
                 backend: self.web.backend.clone(),
@@ -1094,9 +1094,9 @@ impl Agent {
         // config-level passthrough entries immediately so they remain
         // available for the new session's very first PersistentShell spawn.
         let passthrough = { config.terminal_env_passthrough.clone() };
-        lingshu_tools::tools::backends::local::clear_env_passthrough();
+        lingshu_tools::clear_env_passthrough();
         if !passthrough.is_empty() {
-            lingshu_tools::tools::backends::local::register_env_passthrough(&passthrough);
+            lingshu_tools::register_env_passthrough(&passthrough);
         }
 
         let mut session = self.session.write().await;
@@ -1226,7 +1226,7 @@ impl Agent {
             && let Some(session_id) = self.session.read().await.session_id.as_deref()
         {
             // FP17: compression discards prior read_file results — same reset as in-loop compression.
-            lingshu_tools::read_tracker::reset_read_dedup(session_id);
+            lingshu_tools::reset_read_dedup(session_id);
         }
 
         if let Some(db) = &self.state_db
@@ -1860,7 +1860,7 @@ impl Agent {
         let config = self.config.read().await.clone();
         let tool_policy = resolve_tool_policy(&config);
         let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
-        let ctx = lingshu_tools::registry::ToolContext {
+        let ctx = lingshu_tools::ToolContext {
             task_id: "tool-inventory".into(),
             cwd,
             session_id: config
@@ -2738,7 +2738,7 @@ impl Drop for Agent {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use lingshu_tools::registry::GatewaySender;
+    use lingshu_tools::GatewaySender;
     use lingshu_llm::{
         ChatMessage, CompletionOptions, StreamChunk, ToolChoice, ToolDefinition,
     };

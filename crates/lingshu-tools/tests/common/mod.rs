@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::sync::Arc;
 
-use lingshu_tools::tools::web::search::registry::{reset_registry_for_tests, test_registry_lock};
+use lingshu_tools::test_support::{reset_registry_for_tests, test_registry_lock};
 use lingshu_tools::{AppConfigRef, ToolContext};
 use lingshu_types::Platform;
 use tokio_util::sync::CancellationToken;
@@ -116,17 +116,17 @@ pub fn lingshu_home_guard(path: &std::path::Path) -> EdgecrabHomeGuard {
 
 pub fn register_mock(
     name: &'static str,
-    mode: lingshu_tools::tools::web::search::backends::mock::MockMode,
+    mode: lingshu_tools::test_support::MockMode,
 ) {
     use lingshu_tools::register_web_search_backend;
-    use lingshu_tools::tools::web::search::backends::mock::MockBackend;
+    use lingshu_tools::test_support::MockBackend;
     register_web_search_backend(Arc::new(MockBackend::new(name, mode)));
 }
 
 /// Replace live DDGS with a deterministic mock (avoids bot-challenge flakes).
 pub fn register_ddgs_mock_success() {
-    use lingshu_tools::tools::web::search::backend::SearchResult;
-    use lingshu_tools::tools::web::search::backends::mock::MockMode;
+    use lingshu_tools::test_support::SearchResult;
+    use lingshu_tools::test_support::MockMode;
     register_mock(
         "ddgs",
         MockMode::Success(vec![SearchResult::new(
@@ -141,7 +141,7 @@ pub fn register_ddgs_mock_success() {
 
 /// Mock DDGS as unavailable so chain tests do not hit the live network.
 pub fn register_ddgs_mock_fail() {
-    use lingshu_tools::tools::web::search::backends::mock::MockMode;
+    use lingshu_tools::test_support::MockMode;
     register_mock("ddgs", MockMode::Network);
 }
 
@@ -149,8 +149,8 @@ pub fn register_ddgs_mock_fail() {
 pub fn many_mock_results(
     n: usize,
     source: &str,
-) -> Vec<lingshu_tools::tools::web::search::backend::SearchResult> {
-    use lingshu_tools::tools::web::search::backend::SearchResult;
+) -> Vec<lingshu_tools::test_support::SearchResult> {
+    use lingshu_tools::test_support::SearchResult;
     (1..=n)
         .map(|i| {
             SearchResult::new(

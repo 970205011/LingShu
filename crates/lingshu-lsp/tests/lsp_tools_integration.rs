@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use lingshu_lsp::EdgecrabLspGate;
-use lingshu_tools::config_ref::LspServerConfigRef;
+use lingshu_tools::LspServerConfigRef;
 use lingshu_tools::{ToolContext, ToolRegistry};
 use lingshu_types::Platform;
 use lingshu_llm::{LLMProvider, MockProvider};

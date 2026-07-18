@@ -772,6 +772,8 @@ mod tests {
             ProviderEntry {
                 label: "Test".into(),
                 default_model: Some("test-model".into()),
+                api_key_env: None,
+                base_url: None,
                 models: vec![ModelEntry {
                     model: "test-model".into(),
                     context: 8000,
@@ -792,6 +794,8 @@ mod tests {
             ProviderEntry {
                 label: "".into(),
                 default_model: None,
+                api_key_env: None,
+                base_url: None,
                 models: vec![ModelEntry {
                     model: "m1".into(),
                     context: 1000,
@@ -806,6 +810,8 @@ mod tests {
             ProviderEntry {
                 label: "Override".into(),
                 default_model: None,
+                api_key_env: None,
+                base_url: None,
                 models: vec![ModelEntry {
                     model: "m1".into(),
                     context: 99999,

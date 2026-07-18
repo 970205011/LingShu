@@ -350,10 +350,10 @@ impl SessionDb {
             .take(0)
             .map_err(|e| AgentError::Database(format!("Failed to parse message count: {}", e)))?;
 
-        if let Some(v) = result.into_iter().next() {
-            if let Some(c) = v.get("c").and_then(|c| c.as_i64()) {
-                return Ok(c);
-            }
+        if let Some(v) = result.into_iter().next()
+            && let Some(c) = v.get("c").and_then(|c| c.as_i64())
+        {
+            return Ok(c);
         }
         Ok(0)
     }

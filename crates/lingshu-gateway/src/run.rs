@@ -27,9 +27,9 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use lingshu_command_catalog::{SlashSurface, slash_commands_for_surface};
-use lingshu_tools::tools::transcribe::TranscribeAudioTool;
-use lingshu_tools::tools::tts::TextToSpeechTool;
-use lingshu_tools::tools::vision::VisionAnalyzeTool;
+use lingshu_tools::TranscribeAudioTool;
+use lingshu_tools::TextToSpeechTool;
+use lingshu_tools::VisionAnalyzeTool;
 use lingshu_tools::{AppConfigRef, ToolContext, ToolHandler};
 use lingshu_types::OriginChat;
 use futures::FutureExt;
@@ -962,7 +962,7 @@ async fn maybe_send_voice_reply(
     else {
         return;
     };
-    let Some(text) = lingshu_tools::tools::tts::sanitize_text_for_tts(text.trim(), 4000) else {
+    let Some(text) = lingshu_tools::sanitize_text_for_tts(text.trim(), 4000) else {
         return;
     };
 
@@ -1022,7 +1022,7 @@ async fn maybe_send_voice_reply(
         }
     };
 
-    let Some(audio_path) = lingshu_tools::tools::tts::extract_audio_path_from_tts_output(&result)
+    let Some(audio_path) = lingshu_tools::extract_audio_path_from_tts_output(&result)
     else {
         tracing::warn!("gateway auto TTS returned no usable audio path");
         return;
@@ -1667,7 +1667,7 @@ impl Gateway {
     /// `GatewaySenderBridge` that implements the `GatewaySender` trait.
     ///
     /// Call this AFTER all `add_adapter()` calls and BEFORE spawning the cron tick.
-    pub async fn build_sender(&self) -> Arc<dyn lingshu_tools::registry::GatewaySender> {
+    pub async fn build_sender(&self) -> Arc<dyn lingshu_tools::GatewaySender> {
         let mut router = DeliveryRouter::new();
         for adapter in &self.adapters {
             router.register(adapter.clone());
@@ -2704,7 +2704,7 @@ impl Gateway {
                             }
                             "yolo" => {
                                 let currently_enabled =
-                                    lingshu_tools::approval_runtime::yolo_enabled_for_session(
+                                    lingshu_tools::yolo_enabled_for_session(
                                         &session_key,
                                     );
                                 match msg
@@ -2718,21 +2718,21 @@ impl Gateway {
                                         if currently_enabled { "ON" } else { "OFF" }
                                     )),
                                     "on" | "enable" | "enabled" => {
-                                        lingshu_tools::approval_runtime::set_yolo_for_session(
+                                        lingshu_tools::set_yolo_for_session(
                                             &session_key,
                                             true,
                                         );
                                         Some("YOLO mode enabled for this chat session.".into())
                                     }
                                     "off" | "disable" | "disabled" => {
-                                        lingshu_tools::approval_runtime::set_yolo_for_session(
+                                        lingshu_tools::set_yolo_for_session(
                                             &session_key,
                                             false,
                                         );
                                         Some("YOLO mode disabled for this chat session.".into())
                                     }
                                     "" | "toggle" => {
-                                        lingshu_tools::approval_runtime::set_yolo_for_session(
+                                        lingshu_tools::set_yolo_for_session(
                                             &session_key,
                                             !currently_enabled,
                                         );
@@ -3196,14 +3196,14 @@ impl Gateway {
                                     Some(reply)
                                 } else if let Some(reply) = {
                                     let hub_url = config.skills.hub_url.clone();
-                                    lingshu_tools::tools::skills_hub::handle_skills_hub_slash(
+                                    lingshu_tools::handle_skills_hub_slash(
                                         args,
                                         &home.join("skills"),
                                         hub_url.as_deref(),
                                     )
                                     .await
                                 } {
-                                    if lingshu_tools::tools::skills_hub::hub_slash_mutates_skills(args)
+                                    if lingshu_tools::hub_slash_mutates_skills(args)
                                     {
                                         lingshu_tools::skills::invalidate_discovery_caches();
                                         lingshu_core::prompt_builder::invalidate_skills_cache();
@@ -3964,7 +3964,7 @@ impl Gateway {
             tracing::warn!("gateway shutdown timed out waiting for running sessions to drain");
         }
         self.session_manager.finalize_all().await;
-        let _ = lingshu_tools::tools::terminal::cleanup_all_backends().await;
+        let _ = lingshu_tools::cleanup_all_backends().await;
         Ok(())
     }
 }
@@ -4847,13 +4847,13 @@ def register(ctx):
     #[test]
     fn extract_audio_path_from_tts_output_supports_media_and_legacy_output() {
         assert_eq!(
-            lingshu_tools::tools::tts::extract_audio_path_from_tts_output(
+            lingshu_tools::extract_audio_path_from_tts_output(
                 "Generated audio.\nMEDIA:/tmp/reply.mp3"
             ),
             Some("/tmp/reply.mp3".into())
         );
         assert_eq!(
-            lingshu_tools::tools::tts::extract_audio_path_from_tts_output(
+            lingshu_tools::extract_audio_path_from_tts_output(
                 "Audio saved to: /tmp/reply.mp3"
             ),
             Some("/tmp/reply.mp3".into())

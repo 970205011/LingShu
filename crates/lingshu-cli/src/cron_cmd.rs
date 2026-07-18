@@ -24,7 +24,7 @@ use lingshu_cron::{
     TickLock, advance_next_run_past_now, advance_pre_exec, create_job, format_ts, load_store,
     mark_job_run, resolve_job_index, save_output, save_store, scan_cron_prompt, schedule_display,
 };
-use lingshu_tools::registry::GatewaySender;
+use lingshu_tools::GatewaySender;
 use lingshu_types::Platform;
 use std::sync::Arc;
 use tokio::sync::mpsc;

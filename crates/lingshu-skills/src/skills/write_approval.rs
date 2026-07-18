@@ -297,6 +297,7 @@ pub async fn apply_skill_manage_payload(home: &Path, payload: &Value) -> Result<
     }
 }
 
+#[allow(clippy::result_large_err)]
 fn validate_supporting_path(fp: &str) -> Result<(), ToolError> {
     if fp.contains("..") {
         return Err(ToolError::PermissionDenied(

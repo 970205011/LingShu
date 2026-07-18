@@ -15,8 +15,8 @@ use common::{
     searxng_json_api_ready, test_ctx,
 };
 use lingshu_tools::config_ref::WebSearchBackendConfigRef;
-use lingshu_tools::tools::web::search::backend::SearchResult;
-use lingshu_tools::tools::web::search::backends::mock::MockMode;
+use lingshu_tools::test_support::SearchResult;
+use lingshu_tools::test_support::MockMode;
 use lingshu_tools::{AppConfigRef, ToolHandler, ToolRegistry, WebSearchTool};
 use serde_json::json;
 

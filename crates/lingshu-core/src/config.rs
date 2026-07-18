@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 pub use lingshu_plugins::config::PluginsConfig;
 use serde::{Deserialize, Deserializer, Serialize};
 
-use lingshu_tools::tools::backends::{
+use lingshu_tools::{
     BackendKind, DaytonaBackendConfig, DockerBackendConfig, ModalBackendConfig,
     SingularityBackendConfig, SshBackendConfig,
 };
@@ -100,7 +100,7 @@ impl Default for LocalInferenceConfig {
     fn default() -> Self {
         Self {
             write_create_dirs: true,
-            max_tool_turn_tokens: lingshu_tools::mutation_turn_policy::LOCAL_TOOL_TURN_ABS_MAX_TOKENS,
+            max_tool_turn_tokens: lingshu_tools::LOCAL_TOOL_TURN_ABS_MAX_TOKENS,
         }
     }
 }
@@ -455,9 +455,9 @@ impl AppConfig {
         }
         if let Ok(val) = std::env::var("LINGSHU_TERMINAL_MODAL_MODE") {
             self.terminal.modal.mode = match val.trim().to_ascii_lowercase().as_str() {
-                "auto" => lingshu_tools::tools::backends::ModalTransportMode::Auto,
-                "direct" => lingshu_tools::tools::backends::ModalTransportMode::Direct,
-                "managed" => lingshu_tools::tools::backends::ModalTransportMode::Managed,
+                "auto" => lingshu_tools::ModalTransportMode::Auto,
+                "direct" => lingshu_tools::ModalTransportMode::Direct,
+                "managed" => lingshu_tools::ModalTransportMode::Managed,
                 _ => self.terminal.modal.mode.clone(),
             };
         }
@@ -677,7 +677,7 @@ fn normalize_model_keys(root: &mut serde_yml::Value) {
     if let Some(provider) = provider {
         let provider_key = serde_yml::Value::String("provider".into());
         model_map.insert(provider_key, serde_yml::Value::String(provider));
-        root_map.remove(&serde_yml::Value::String("provider".into()));
+        root_map.remove(serde_yml::Value::String("provider".into()));
     }
 }
 
@@ -2571,8 +2571,8 @@ impl Default for MoaConfig {
     fn default() -> Self {
         Self {
             enabled: true,
-            reference_models: lingshu_tools::tools::mixture_of_agents::default_reference_models(),
-            aggregator_model: lingshu_tools::tools::mixture_of_agents::DEFAULT_AGGREGATOR_MODEL
+            reference_models: lingshu_tools::default_reference_models(),
+            aggregator_model: lingshu_tools::DEFAULT_AGGREGATOR_MODEL
                 .to_string(),
         }
     }
@@ -2580,7 +2580,7 @@ impl Default for MoaConfig {
 
 impl MoaConfig {
     pub fn sanitized(&self) -> Self {
-        let effective = lingshu_tools::tools::mixture_of_agents::sanitize_moa_config(
+        let effective = lingshu_tools::sanitize_moa_config(
             self.enabled,
             &self.reference_models,
             &self.aggregator_model,
@@ -3065,11 +3065,11 @@ model:
         assert!(moa.enabled);
         assert_eq!(
             moa.aggregator_model,
-            lingshu_tools::tools::mixture_of_agents::DEFAULT_AGGREGATOR_MODEL
+            lingshu_tools::DEFAULT_AGGREGATOR_MODEL
         );
         assert_eq!(
             moa.reference_models,
-            lingshu_tools::tools::mixture_of_agents::default_reference_models()
+            lingshu_tools::default_reference_models()
         );
     }
 

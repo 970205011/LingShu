@@ -274,7 +274,7 @@ impl GatewayEventProcessor {
 
                 StreamEvent::ToolGenerating { name, partial_args, .. } => {
                     if self.cfg.tool_progress {
-                        let status = lingshu_tools::tool_progress_tail::format_tool_generating_status(
+                        let status = lingshu_tools::format_tool_generating_status(
                             &name,
                             &partial_args,
                         );
@@ -286,7 +286,7 @@ impl GatewayEventProcessor {
                     if self.cfg.tool_progress {
                         last_throttled_status_at = None;
                         let status =
-                            lingshu_tools::tool_progress_tail::format_gateway_tool_exec(&name);
+                            lingshu_tools::format_gateway_tool_exec(&name);
                         self.send_status(&status).await;
                     }
                 }
@@ -294,13 +294,13 @@ impl GatewayEventProcessor {
                 StreamEvent::ToolProgress { name, message, .. } => {
                     if self.cfg.tool_progress {
                         let now = Instant::now();
-                        if lingshu_tools::tool_progress_tail::should_emit_progress(
+                        if lingshu_tools::should_emit_progress(
                             last_throttled_status_at,
                             now,
                         ) {
                             last_throttled_status_at = Some(now);
                             let status =
-                                lingshu_tools::tool_progress_tail::format_gateway_tool_progress(
+                                lingshu_tools::format_gateway_tool_progress(
                                     &name, &message,
                                 );
                             self.send_status(&status).await;
@@ -572,11 +572,11 @@ impl GatewayEventProcessor {
                     context_length,
                     prefill_pct,
                 } => {
-                    let text = lingshu_tools::tool_progress_tail::llm_wait_progress_label(
+                    let text = lingshu_tools::llm_wait_progress_label(
                         &provider,
                         elapsed_secs,
                         has_tools,
-                        lingshu_tools::tool_progress_tail::LlmWaitContext {
+                        lingshu_tools::LlmWaitContext {
                             prompt_tokens_estimated,
                             context_length,
                             prefill_pct,
@@ -591,13 +591,13 @@ impl GatewayEventProcessor {
                     tail,
                 } => {
                     let now = Instant::now();
-                    if lingshu_tools::tool_progress_tail::should_emit_progress(
+                    if lingshu_tools::should_emit_progress(
                         last_throttled_status_at,
                         now,
                     ) {
                         last_throttled_status_at = Some(now);
                         let text =
-                            lingshu_tools::tool_progress_tail::format_background_process_monitor_budget(
+                            lingshu_tools::format_background_process_monitor_budget(
                                 &process_id,
                                 &command_preview,
                                 &tail,
@@ -612,7 +612,7 @@ impl GatewayEventProcessor {
                     exit_code,
                 } => {
                     let status =
-                        lingshu_tools::tool_progress_tail::format_process_exit_status(exit_code);
+                        lingshu_tools::format_process_exit_status(exit_code);
                     self.send_status(&format!("📟 {process_id} {status}")).await;
                 }
 

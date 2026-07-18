@@ -239,12 +239,12 @@ impl TurnActivityState {
         provider: &str,
         elapsed_secs: u64,
         has_tools: bool,
-        ctx: lingshu_tools::tool_progress_tail::LlmWaitContext,
+        ctx: lingshu_tools::LlmWaitContext,
     ) {
-        let detail = lingshu_tools::tool_progress_tail::llm_wait_progress_label(
+        let detail = lingshu_tools::llm_wait_progress_label(
             provider, elapsed_secs, has_tools, ctx,
         );
-        self.llm_wait_compact = Some(lingshu_tools::tool_progress_tail::llm_wait_status_compact(
+        self.llm_wait_compact = Some(lingshu_tools::llm_wait_status_compact(
             provider, has_tools, ctx,
         ));
         self.llm_wait_detail = Some(detail.clone());
@@ -624,7 +624,7 @@ impl TurnActivityState {
             Some(p) => format!("preparing {label} · {p}{elapsed_suffix}"),
             None => format!(
                 "preparing {label} · {}{elapsed_suffix}",
-                lingshu_tools::tool_progress_tail::format_streaming_args_progress(
+                lingshu_tools::format_streaming_args_progress(
                     self.generating_args_bytes
                 )
             ),
@@ -669,7 +669,7 @@ impl TurnActivityState {
                     .generating_preview
                     .clone()
                     .unwrap_or_else(|| {
-                        lingshu_tools::tool_progress_tail::format_streaming_args_progress(
+                        lingshu_tools::format_streaming_args_progress(
                             self.generating_args_bytes,
                         )
                     }),

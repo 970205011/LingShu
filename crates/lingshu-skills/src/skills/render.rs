@@ -1,6 +1,4 @@
-use std::path::{Path, PathBuf};
-
-use serde::Deserialize;
+use std::path::Path;
 
 use super::preprocess::{preprocess_options_from_config, preprocess_skill_content};
 use super::invocation_extras::list_supporting_files;

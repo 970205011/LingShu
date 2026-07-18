@@ -3,7 +3,7 @@ use serde_json::json;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use lingshu_tools::config_ref::resolve_lingshu_home;
+use lingshu_tools::resolve_lingshu_home;
 use lingshu_types::ToolError;
 
 use crate::app::auth::read_mcp_token;

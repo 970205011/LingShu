@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 
 use lingshu_tools::AppConfigRef;
-use lingshu_tools::path_utils::jail_write_path;
+use lingshu_tools::jail_write_path;
 use ratatui::{
     style::{Color, Modifier, Style},
     text::Span,

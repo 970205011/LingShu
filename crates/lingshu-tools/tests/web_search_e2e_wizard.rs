@@ -7,7 +7,7 @@ mod common;
 use common::registry_guard;
 use lingshu_tools::{
     WebSectionUpdate, persist_search_backend_as_chain, persist_web_section_in_config,
-    tools::web::search::{load_web_search_config_from_path, load_web_tools_config_from_path},
+    test_support::{load_web_search_config_from_path, load_web_tools_config_from_path},
 };
 use tempfile::TempDir;
 

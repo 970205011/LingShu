@@ -5,9 +5,8 @@
 mod common;
 
 use common::registry_guard;
-use lingshu_tools::tools::web::search::{
-    get_web_search_backend, list_web_provider_setup_schemas,
-    provider_capabilities::{supports_crawl, supports_extract, supports_search},
+use lingshu_tools::test_support::{
+    get_web_search_backend, list_web_provider_setup_schemas, supports_crawl, supports_extract, supports_search,
 };
 
 #[test]

@@ -4578,6 +4578,7 @@ dependencies = [
  "chrono",
  "dirs 5.0.1",
  "lingshu-security",
+ "lingshu-skills",
  "lingshu-state",
  "lingshu-tools",
  "lingshu-types",

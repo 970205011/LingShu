@@ -717,7 +717,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
     println!("  {}", i18n.get("gateway.platform_status"));
     println!("  ────────────────");
     for d in &diagnostics {
-        let platform_name = i18n.get_platform(&d.id).to_string();
+        let platform_name = i18n.get_platform(d.id).to_string();
         println!("    {:<10} {:<20} {}", platform_name, d.state.label(), d.detail);
     }
     println!();
@@ -760,7 +760,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
                     continue;
                 }
                 let is_on = config.gateway_platforms.iter().any(|p| p == d.id);
-                let platform_name = i18n.get_platform(&d.id).to_string();
+                let platform_name = i18n.get_platform(d.id).to_string();
                 let on = prompt_yes_no(&format!("  {}", i18n.get("gateway.enable_platform").replace("{platform}", &platform_name)), is_on)?;
                 if on {
                     enabled.push(d.id.to_string());

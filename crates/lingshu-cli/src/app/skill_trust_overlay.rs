@@ -9,7 +9,7 @@ use ratatui::{
     widgets::{Block, Borders, Clear, List, ListItem, Paragraph, Wrap},
 };
 
-use lingshu_tools::tools::skills_hub::{BundleFilePreview, InstallScanPreview};
+use lingshu_tools::{BundleFilePreview, InstallScanPreview};
 
 use crate::skill_trust_overlay::{
     SkillTrustFilesFocus, SkillTrustKeyContext, SkillTrustOverlayAction, SkillTrustPane,
@@ -522,10 +522,10 @@ impl App {
         let id = identifier.to_string();
         let skills_dir = lingshu_core::lingshu_home().join("skills");
         let review_only = skills_dir.join(identifier).is_dir()
-            && !lingshu_tools::tools::skills_hub::is_remote_skill_identifier(identifier);
+            && !lingshu_tools::is_remote_skill_identifier(identifier);
         self.rt_handle.spawn(async move {
-            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
-            match lingshu_tools::tools::skills_hub::preview_skill_scan(
+            let optional_dir = lingshu_tools::optional_skills_dir();
+            match lingshu_tools::preview_skill_scan(
                 &id,
                 &skills_dir,
                 optional_dir.as_deref(),
@@ -729,7 +729,7 @@ impl App {
         if review_only {
             if needs_trust && choice == 0 {
                 let preview = state.preview.clone();
-                if let Err(e) = lingshu_tools::tools::skills_hub::record_guard_approval(
+                if let Err(e) = lingshu_tools::record_guard_approval(
                     &preview.identifier,
                     &preview.skill_name,
                     &preview.content_hash,
@@ -758,7 +758,7 @@ impl App {
 
         if needs_trust && choice == 1 {
             let preview = state.preview.clone();
-            if let Err(e) = lingshu_tools::tools::skills_hub::record_guard_approval(
+            if let Err(e) = lingshu_tools::record_guard_approval(
                 &preview.identifier,
                 &preview.skill_name,
                 &preview.content_hash,
@@ -781,12 +781,12 @@ impl App {
         }
 
         let gate = if needs_trust {
-            lingshu_tools::tools::skills_hub::InstallGate {
+            lingshu_tools::InstallGate {
                 force: false,
                 trust: true,
             }
         } else {
-            lingshu_tools::tools::skills_hub::InstallGate {
+            lingshu_tools::InstallGate {
                 force: true,
                 trust: false,
             }

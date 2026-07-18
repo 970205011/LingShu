@@ -9,7 +9,7 @@ use lingshu_core::{
     goal_judge::parse_judge_response, is_goal_continuation_text,
     prompt_queue_has_real_user_message,
 };
-use lingshu_tools::registry::ToolRegistry;
+use lingshu_tools::ToolRegistry;
 use lingshu_types::Platform;
 use lingshu_llm::{
     ChatMessage, CompletionOptions, LLMProvider, LLMResponse, Result as LlmResult, StreamChunk, ToolChoice, ToolDefinition,

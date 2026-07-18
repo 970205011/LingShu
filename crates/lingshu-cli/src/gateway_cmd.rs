@@ -7,7 +7,7 @@ use std::sync::Arc;
 use anyhow::Context;
 use lingshu_gateway::platform::PlatformAdapter;
 use lingshu_state::SessionDb;
-use lingshu_tools::registry::GatewaySender;
+use lingshu_tools::GatewaySender;
 use tokio_util::sync::CancellationToken;
 
 use crate::cli_args::CliArgs;

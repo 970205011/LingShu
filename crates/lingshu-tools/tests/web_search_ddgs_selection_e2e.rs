@@ -16,7 +16,7 @@ fn bing_li(title: &str, url: &str, snippet: &str) -> String {
 fn parse_bing_blocks(
     blocks: &str,
     max: usize,
-) -> Vec<lingshu_tools::tools::web::search::backend::SearchResult> {
+) -> Vec<lingshu_tools::test_support::SearchResult> {
     parse_bing_html(blocks, max, "ddgs").expect("bing parse")
 }
 
@@ -24,14 +24,14 @@ fn select_ranked_query(
     query: &str,
     html: &str,
     max: usize,
-) -> Vec<lingshu_tools::tools::web::search::backend::SearchResult> {
+) -> Vec<lingshu_tools::test_support::SearchResult> {
     select_ranked(query, parse_bing_blocks(html, max), max)
 }
 
 fn select_raw_html(
     html: &str,
     max: usize,
-) -> Vec<lingshu_tools::tools::web::search::backend::SearchResult> {
+) -> Vec<lingshu_tools::test_support::SearchResult> {
     select_raw(parse_bing_blocks(html, max), max)
 }
 
@@ -92,7 +92,7 @@ fn e2e_edge_ddg_ad_url_filtered_on_html_backend_only() {
         </div>
     "#;
     let results =
-        lingshu_tools::tools::web::search::backends::ddgs::parse_ddg_html(html, 5, "ddgs")
+        lingshu_tools::test_support::parse_ddg_html(html, 5, "ddgs")
             .expect("parse");
     assert!(results.is_empty());
 }

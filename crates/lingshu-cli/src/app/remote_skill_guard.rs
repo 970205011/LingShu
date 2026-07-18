@@ -5,7 +5,7 @@ use ratatui::{
     text::{Line, Span},
 };
 
-use lingshu_tools::tools::skills_hub::InstallScanPreview;
+use lingshu_tools::InstallScanPreview;
 
 use super::*;
 
@@ -52,8 +52,8 @@ impl App {
 
         let tx = self.response_tx.clone();
         self.rt_handle.spawn(async move {
-            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
-            match lingshu_tools::tools::skills_hub::preview_install_scan(
+            let optional_dir = lingshu_tools::optional_skills_dir();
+            match lingshu_tools::preview_install_scan(
                 &identifier,
                 optional_dir.as_deref(),
             )

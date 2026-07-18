@@ -29,7 +29,7 @@ impl McpHost for McpHostImpl {
     }
 
     async fn register_dynamic_tools(&self) {
-        let mut registry = lingshu_tools::registry::ToolRegistry::new();
+        let mut registry = lingshu_tools::ToolRegistry::new();
         discover_and_register_mcp_tools(&mut registry).await;
     }
 

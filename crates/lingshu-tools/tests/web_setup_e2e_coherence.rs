@@ -9,7 +9,7 @@ use lingshu_tools::{
     WebSectionUpdate, default_chain_for_backend, ensure_web_search_config_coherence_at,
     persist_search_backend_as_chain, persist_search_chain_order, persist_web_section_in_config,
     search_section_override_from_path,
-    tools::web::search::{load_web_search_config_from_path, load_web_tools_config_from_path},
+    test_support::{load_web_search_config_from_path, load_web_tools_config_from_path},
     web_command_overlay,
 };
 use tempfile::TempDir;

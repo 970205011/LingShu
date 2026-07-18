@@ -1,4 +1,4 @@
-use lingshu_tools::registry::ToolContext;
+use lingshu_tools::ToolContext;
 use lingshu_llm::{ChatMessage, CompletionOptions};
 use lsp_types::Uri;
 use lsp_types::{Diagnostic, DiagnosticSeverity};

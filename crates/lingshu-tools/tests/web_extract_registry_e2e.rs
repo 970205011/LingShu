@@ -8,9 +8,9 @@ use std::sync::Arc;
 
 use common::test_ctx;
 use lingshu_tools::ToolHandler;
-use lingshu_tools::tools::web::WebExtractTool;
+use lingshu_tools::test_support::WebExtractTool;
 use lingshu_tools::tools::web::search::backends::mock::{MockBackend, MockExtractMode, MockMode};
-use lingshu_tools::tools::web::search::content_extract::RawExtractPage;
+use lingshu_tools::test_support::RawExtractPage;
 use lingshu_tools::tools::web::search::registry::{
     register_web_search_backend, reset_registry_for_tests, test_registry_lock,
 };

@@ -10,11 +10,11 @@ use lingshu_core::local_provider_policy::{
     local_tool_turn_plan, LocalToolTurnPlan,
 };
 use lingshu_tools::{AppConfigRef, ToolContext, ToolRegistry};
-use lingshu_tools::mutation_turn_policy::{
+use lingshu_tools::{
     local_default_max_tool_argument_bytes, local_max_tool_argument_bytes_for_output_tokens,
     LOCAL_TOOL_TURN_ABS_MAX_TOKENS,
 };
-use lingshu_tools::registry::{annotate_llm_definitions_for_local_turn, to_llm_definitions};
+use lingshu_tools::{annotate_llm_definitions_for_local_turn, to_llm_definitions};
 use lingshu_types::{Platform, ToolError};
 use lingshu_llm::{CompletionOptions, LLMProvider};
 use lingshu_llm::{StreamChunk, ToolDefinition, ToolChoice};

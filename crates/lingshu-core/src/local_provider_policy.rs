@@ -123,7 +123,7 @@ pub fn blocks_streaming_fallback(provider: &dyn LLMProvider, error: &LlmError) -
 
 /// Shelf notice when a local provider transport call stalls or times out.
 pub fn transport_stall_user_notice(provider: &dyn LLMProvider) -> String {
-    lingshu_tools::tool_progress_tail::format_local_transport_stall_notice(provider.name())
+    lingshu_tools::format_local_transport_stall_notice(provider.name())
 }
 
 /// User-facing suffix appended to the final LLM error for local transport stalls.
@@ -173,7 +173,7 @@ pub fn local_tool_turn_absolute_max_tokens(config_value: usize) -> usize {
 /// Compile-time default when no session config is available (prompt assembly).
 pub fn local_tool_turn_absolute_max_tokens_default() -> usize {
     local_tool_turn_absolute_max_tokens(
-        lingshu_tools::mutation_turn_policy::LOCAL_TOOL_TURN_ABS_MAX_TOKENS,
+        lingshu_tools::LOCAL_TOOL_TURN_ABS_MAX_TOKENS,
     )
 }
 
@@ -183,7 +183,7 @@ pub fn local_tool_turn_max_tokens(
     max_mutation_payload_bytes: usize,
     config_absolute_max: usize,
 ) -> usize {
-    lingshu_tools::mutation_turn_policy::output_token_budget_for_tool_turn(
+    lingshu_tools::output_token_budget_for_tool_turn(
         max_mutation_payload_bytes,
         provider,
         local_tool_turn_absolute_max_tokens(config_absolute_max),
@@ -268,7 +268,7 @@ pub fn local_tool_turn_plan(
         http_timeout_secs: local_http_timeout_secs(provider.name()),
         context_length: provider.max_context_length(),
         prompt_tokens_estimated,
-        max_tool_argument_bytes: lingshu_tools::mutation_turn_policy::max_tool_argument_bytes(
+        max_tool_argument_bytes: lingshu_tools::max_tool_argument_bytes(
             max_mutation_payload_bytes,
             Some(provider),
         ),
@@ -659,7 +659,7 @@ mod tests {
     }
 
     const TEST_MUTATION_BYTES: usize = 32 * 1024;
-    const TEST_ABS_MAX: usize = lingshu_tools::mutation_turn_policy::LOCAL_TOOL_TURN_ABS_MAX_TOKENS;
+    const TEST_ABS_MAX: usize = lingshu_tools::LOCAL_TOOL_TURN_ABS_MAX_TOKENS;
 
     #[test]
     fn lh60_local_tool_turn_absolute_max_tokens_honors_config_before_default() {
@@ -1001,7 +1001,7 @@ mod tests {
             TEST_ABS_MAX,
         )
         .expect("plan");
-        let expected = lingshu_tools::mutation_turn_policy::max_tool_argument_bytes(
+        let expected = lingshu_tools::max_tool_argument_bytes(
             TEST_MUTATION_BYTES,
             Some(provider.as_ref()),
         );

@@ -14,8 +14,8 @@ use common::{
     ctx_with_config, many_mock_results, register_ddgs_mock_success, register_mock, registry_guard,
     test_ctx,
 };
-use lingshu_tools::tools::web::search::backend::SearchResult;
-use lingshu_tools::tools::web::search::backends::mock::MockMode;
+use lingshu_tools::test_support::SearchResult;
+use lingshu_tools::test_support::MockMode;
 use lingshu_tools::{AppConfigRef, ToolHandler, WebSearchTool};
 use serde_json::json;
 
@@ -124,9 +124,8 @@ async fn e2e_explicit_backend_override_skips_chain() {
 #[tokio::test]
 async fn e2e_brave_free_alias_resolves() {
     let _lock = registry_guard();
-    use lingshu_tools::config_ref::WebSearchBackendConfigRef;
-    use lingshu_tools::tools::web::search::backend::SearchResult;
-    use lingshu_tools::tools::web::search::backends::mock::MockMode;
+    use lingshu_tools::WebSearchBackendConfigRef;
+    use lingshu_tools::test_support::{MockMode, SearchResult};
 
     let prev_brave = std::env::var("BRAVE_API_KEY").ok();
     let prev_brave2 = std::env::var("BRAVE_SEARCH_API_KEY").ok();

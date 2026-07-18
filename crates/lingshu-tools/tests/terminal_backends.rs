@@ -28,10 +28,10 @@
 use lingshu_tools::{
     AppConfigRef, ProcessTable,
     registry::{ToolContext, ToolHandler},
-    tools::{
-        backends::{BackendKind, ExecOutput, ModalTransportMode},
-        process::{GetProcessOutputTool, KillProcessTool, RunProcessTool, WaitForProcessTool},
-        terminal::{TerminalTool, cleanup_backend_for_task},
+    test_support::{
+        BackendKind, ExecOutput, ModalTransportMode,
+        GetProcessOutputTool, KillProcessTool, RunProcessTool, WaitForProcessTool,
+        TerminalTool, cleanup_backend_for_task,
     },
 };
 use lingshu_types::Platform;

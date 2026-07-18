@@ -141,7 +141,7 @@ impl App {
                         &provider,
                         elapsed_secs,
                         has_tools,
-                        lingshu_tools::tool_progress_tail::LlmWaitContext {
+                        lingshu_tools::LlmWaitContext {
                             prompt_tokens_estimated,
                             context_length,
                             prefill_pct,
@@ -415,7 +415,7 @@ impl App {
                             let preview = extract_tool_preview(&tool_name, &args_json);
                             let elapsed = self.turn_activity.tool_elapsed_secs(&tool_call_id);
                             self.output[line_idx].text =
-                                lingshu_tools::tool_progress_tail::format_minimal_tool_indicator(
+                                lingshu_tools::format_minimal_tool_indicator(
                                     &tool_name, &preview, elapsed, &detail,
                                 );
                             self.output[line_idx].invalidate_render_cache();

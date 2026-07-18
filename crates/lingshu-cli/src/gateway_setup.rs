@@ -145,7 +145,7 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
 
 fn run_full_wizard(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     let i18n = I18n::from_env();
-    print_banner(&i18n.get("gateway.banner_title"), &i18n.get("gateway.banner_subtitle"));
+    print_banner(i18n.get("gateway.banner_title"), i18n.get("gateway.banner_subtitle"));
     println!("{}", i18n.get("gateway.intro"));
     println!("{}", i18n.get("gateway.menu_tips"));
     println!();
@@ -189,13 +189,13 @@ fn configure_gateway_bind(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> 
             .replace("{port}", &config.gateway.port.to_string())
     );
 
-    if !prompt_yes_no(&i18n.get("gateway.update_bind"), false)? {
+    if !prompt_yes_no(i18n.get("gateway.update_bind"), false)? {
         println!("  {}", i18n.get("gateway.keeping_bind"));
         return Ok(());
     }
 
-    let host = prompt_nonempty_with_default(&i18n.get("gateway.host_prompt"), &config.gateway.host)?;
-    let port = prompt_port_with_default(&i18n.get("gateway.port_prompt"), config.gateway.port)?;
+    let host = prompt_nonempty_with_default(i18n.get("gateway.host_prompt"), &config.gateway.host)?;
+    let port = prompt_port_with_default(i18n.get("gateway.port_prompt"), config.gateway.port)?;
     config.gateway.host = host;
     config.gateway.port = port;
 
@@ -246,7 +246,7 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -
             .position(|diagnostic| diagnostic.state.include_by_default())
             .unwrap_or(0);
 
-        let choice = prompt_select_strings(&i18n.get("gateway.platform_list"), &items, default_index)?;
+        let choice = prompt_select_strings(i18n.get("gateway.platform_list"), &items, default_index)?;
         if choice == diagnostics.len() {
             println!("  {}", i18n.get("gateway.finished_review"));
             return Ok(());
@@ -277,7 +277,7 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -
         );
         configure_single_platform(diagnostic.id, config, i18n)?;
 
-        if !prompt_yes_no(&i18n.get("gateway.review_another"), true)? {
+        if !prompt_yes_no(i18n.get("gateway.review_another"), true)? {
             println!("  {}", i18n.get("gateway.finished_review"));
             return Ok(());
         }
@@ -335,7 +335,7 @@ fn configure_generic_env_platform(
         .iter()
         .filter(|field| !field.required)
         .collect();
-    if !optional_fields.is_empty() && prompt_yes_no(&i18n.get("gateway.review_optional"), false)? {
+    if !optional_fields.is_empty() && prompt_yes_no(i18n.get("gateway.review_optional"), false)? {
         for field in optional_fields {
             prompt_and_store_env_field(field, i18n)?;
         }
@@ -366,7 +366,7 @@ fn configure_webhook(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyho
             .replace("{port}", &config.gateway.port.to_string())
     );
 
-    let enable = prompt_yes_no(&i18n.get("gateway.enable_webhook"), config.gateway.webhook_enabled)?;
+    let enable = prompt_yes_no(i18n.get("gateway.enable_webhook"), config.gateway.webhook_enabled)?;
     config.gateway.webhook_enabled = enable;
     if enable {
         println!("  {}", i18n.get("gateway.webhook_enabled"));

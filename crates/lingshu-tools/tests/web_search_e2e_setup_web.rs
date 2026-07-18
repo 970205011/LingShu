@@ -5,8 +5,9 @@
 mod common;
 
 use common::registry_guard;
-use lingshu_tools::tools::web::search::{
-    load_web_tools_config_from_path, persist_web_backend_in_config,
+use lingshu_tools::{
+    persist_web_backend_in_config,
+    test_support::load_web_tools_config_from_path,
 };
 use tempfile::TempDir;
 

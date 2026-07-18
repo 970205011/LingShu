@@ -10,6 +10,7 @@ license.workspace = true
 lingshu-security = { workspace = true }
 lingshu-state = { workspace = true }
 lingshu-tools = { workspace = true }
+lingshu-skills = { workspace = true }
 lingshu-types = { workspace = true }
 anyhow = { workspace = true }
 async-trait = { workspace = true }

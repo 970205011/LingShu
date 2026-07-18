@@ -28,46 +28,49 @@
 #![deny(clippy::unwrap_used)]
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 #![allow(clippy::result_large_err)]
+#![allow(hidden_glob_reexports)]
+#![allow(unused_imports)]
+#![allow(dead_code)]
 
 pub mod ids;
-pub mod app;
+pub(crate) mod app;
 
-pub mod approval_runtime;
-pub mod artifact_spill;
+pub(crate) mod approval_runtime;
+pub(crate) mod artifact_spill;
 mod command_interaction;
-pub mod config_ref;
-pub mod delegation_state;
-pub mod edit_contract;
-pub mod execution_fs;
+pub(crate) mod config_ref;
+pub(crate) mod delegation_state;
+pub(crate) mod edit_contract;
+pub(crate) mod execution_fs;
 mod execution_tmp;
 mod fuzzy_match;
 mod local_pty;
 mod kanban_gating;
-pub mod lsp_gate;
+pub(crate) mod lsp_gate;
 #[cfg(target_os = "macos")]
 mod macos_permissions;
 #[cfg(not(target_os = "macos"))]
 #[path = "macos_permissions_stub.rs"]
 mod macos_permissions;
-pub mod mutations;
-pub mod mutation_turn_policy;
-pub mod path_utils;
-pub mod process_table;
-pub mod provider_factory;
-pub mod read_tracker;
-pub mod recovery_catalog;
-pub mod registry;
+pub(crate) mod mutations;
+pub(crate) mod mutation_turn_policy;
+pub(crate) mod path_utils;
+pub(crate) mod process_table;
+pub(crate) mod provider_factory;
+pub(crate) mod read_tracker;
+pub(crate) mod recovery_catalog;
+pub(crate) mod registry;
 mod shell_syntax;
 pub use lingshu_skills::skills;
-mod smart_approval;
+pub(crate) mod smart_approval;
 mod subagent_ids;
-pub mod tool_call_pipeline;
-pub mod tool_argument_pipeline;
-pub mod tool_name_repair;
-pub mod tool_progress_tail;
-pub mod tools;
-pub mod toolsets;
-pub mod vision_models;
+pub(crate) mod tool_call_pipeline;
+pub(crate) mod tool_argument_pipeline;
+pub(crate) mod tool_name_repair;
+pub(crate) mod tool_progress_tail;
+pub(crate) mod tools;
+pub(crate) mod toolsets;
+pub(crate) mod vision_models;
 
 /// Truncate `s` to at most `max_bytes` bytes, always stopping at a valid UTF-8
 /// char boundary so that multi-byte / emoji characters are never split.
@@ -84,45 +87,6 @@ pub(crate) fn safe_truncate(s: &str, max_bytes: usize) -> &str {
 }
 
 pub use ids::*;
-pub use execution_fs::{ExecutionFilesystemView, describe_execution_filesystem};
-pub use provider_factory::{create_copilot_provider_for_model, create_provider_for_model};
-pub use smart_approval::handle_approvals_slash;
-pub use lingshu_security::approval::ApprovalMode;
-pub use tools::checkpoint::{
-    AutoPruneResult, CheckpointConfig, CheckpointManager, PruneCounts, RollbackOutcome,
-    checkpoint_new_turn, clear_all, clear_legacy, format_checkpoint_list, format_store_status,
-    handle_rollback_command, maybe_auto_prune_checkpoints, prune_checkpoints, store_status,
-};
-pub use tools::computer_use::permissions_status;
-pub use tools::computer_use::{
-    COMPUTER_USE_GUIDANCE_COMPACT, ComputerUseReportContext, ComputerUseStatusConfig,
-    collect_snapshot, computer_command_overlay, computer_command_usage, computer_status_one_liner,
-    format_computer_command, format_computer_enable_result, format_computer_setup_report,
-    install_cua_driver, is_computer_use_toolset_active, open_computer_use_settings,
-    parse_install_args, provider_accepts_multimodal_tool_result, render_install_report,
-    should_route_capture_to_aux_vision,
-};
-pub use tools::todo::TodoStore;
-pub use tools::web::{
-    ResolvedChain, SearchResult, WebChainEditor, WebDiagnosticsReport, WebPickerCatalog,
-    WebProviderStatus, WebSearchBackend, WebSearchChainUpdate, WebSearchTool, WebSectionUpdate,
-    active_search_section_override, capability_label, chain_summary_after_save,
-    clear_web_search_chain_in_config, clear_web_search_section_overrides,
-    clear_web_section_overrides, collect_web_diagnostics, default_chain_for_backend,
-    effective_web_search_config, ensure_web_search_config_coherence,
-    ensure_web_search_config_coherence_at, format_extract_doctor_detail, format_picker_label,
-    format_saved_chain_summary, format_search_chain_summary, format_search_doctor_detail,
-    format_web_search_result_count, format_web_search_status_line, format_web_setup_report,
-    gateway_web_command_reply, get_web_search_backend, list_web_search_backends,
-    load_web_search_config_from_disk, load_web_search_config_from_path,
-    migrate_legacy_search_override, persist_search_backend_as_chain, persist_search_chain_order,
-    persist_search_chain_with_timeout, persist_web_backend_in_config,
-    persist_web_search_chain_in_config, persist_web_section_in_config, print_provider_detail_cli,
-    provider_detail_lines, register_web_search_backend, render_web_dashboard, reset_web_to_auto,
-    search_override_warning, search_section_override_from_path, summarize_web_search_backend,
-    web_command_overlay, web_command_usage, web_menu_status_hint, web_provider_picker_rows,
-    web_search_is_available, web_search_result_note, web_status_one_liner,
-};
 
 
 

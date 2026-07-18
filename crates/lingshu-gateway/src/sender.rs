@@ -17,7 +17,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use lingshu_state::SessionDb;
-use lingshu_tools::registry::GatewaySender;
+use lingshu_tools::GatewaySender;
 use lingshu_types::Platform;
 
 use crate::channel_directory::{load_directory, resolve_channel_name};

@@ -48,8 +48,8 @@ use lingshu_plugins::{
     build_plugin_skill_prompt, discover_plugins, extract_pre_llm_context, hermes_supports_hook,
     invoke_hermes_hook,
 };
-use lingshu_tools::config_ref::AppConfigRef;
-use lingshu_tools::registry::{
+use lingshu_tools::AppConfigRef;
+use lingshu_tools::{
     ApprovalRequest, ApprovalResponse, DelegationEvent, ToolContext, ToolRegistry,
     to_llm_definitions,
 };
@@ -106,11 +106,11 @@ const STREAM_INTER_CHUNK_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// Emit a shelf notice when a provider names a tool but stops sending arg deltas.
 const TOOL_ARGS_STALL_NOTICE_SECS: u64 =
-    lingshu_tools::tool_progress_tail::TOOL_ARGS_STALL_NOTICE_SECS;
+    lingshu_tools::TOOL_ARGS_STALL_NOTICE_SECS;
 
 /// Abort streamed tool drafting when args stall — independent of thinking keepalive.
 const TOOL_ARGS_STALL_BREAK_SECS: u64 =
-    lingshu_tools::tool_progress_tail::TOOL_ARGS_STALL_BREAK_SECS;
+    lingshu_tools::TOOL_ARGS_STALL_BREAK_SECS;
 
 /// Minimum tool-call count in a session before the end-of-session
 /// learning reflection fires. Mirrors hermes-agent's "5+ tool calls" rule.
@@ -316,10 +316,10 @@ pub(crate) fn should_use_native_streaming(
 }
 
 fn forward_process_watch_event(
-    event: lingshu_tools::process_table::WatchEvent,
+    event: lingshu_tools::WatchEvent,
     ev_tx: &tokio::sync::mpsc::UnboundedSender<crate::StreamEvent>,
 ) {
-    use lingshu_tools::process_table::WatchEventType;
+    use lingshu_tools::WatchEventType;
     match event.event_type {
         WatchEventType::TailPreview => {
             let command_preview = crate::safe_truncate(&event.command, 80).to_string();
@@ -336,7 +336,7 @@ fn forward_process_watch_event(
             });
         }
         _ => {
-            let notice = lingshu_tools::process_table::format_watch_activity_notice(&event);
+            let notice = lingshu_tools::format_watch_activity_notice(&event);
             let _ = ev_tx.send(crate::StreamEvent::ActivityNotice(notice));
         }
     }
@@ -368,16 +368,16 @@ fn build_tool_context(
     sub_agent_runner: Option<Arc<dyn lingshu_tools::SubAgentRunner>>,
     delegation_event_tx: Option<tokio::sync::mpsc::UnboundedSender<DelegationEvent>>,
     clarify_tx: Option<
-        tokio::sync::mpsc::UnboundedSender<lingshu_tools::registry::ClarifyRequest>,
+        tokio::sync::mpsc::UnboundedSender<lingshu_tools::ClarifyRequest>,
     >,
     approval_tx: Option<tokio::sync::mpsc::UnboundedSender<ApprovalRequest>>,
     tool_progress_tx: Option<
         tokio::sync::mpsc::UnboundedSender<lingshu_tools::ToolProgressUpdate>,
     >,
     watch_notification_tx: Option<
-        tokio::sync::mpsc::UnboundedSender<lingshu_tools::process_table::WatchEvent>,
+        tokio::sync::mpsc::UnboundedSender<lingshu_tools::WatchEvent>,
     >,
-    gateway_sender: Option<Arc<dyn lingshu_tools::registry::GatewaySender>>,
+    gateway_sender: Option<Arc<dyn lingshu_tools::GatewaySender>>,
     origin_chat: Option<lingshu_types::OriginChat>,
     current_tool_call_id: Option<String>,
     current_tool_name: Option<String>,
@@ -590,13 +590,13 @@ struct DispatchContext {
     platform: lingshu_types::Platform,
     process_table: Arc<lingshu_tools::ProcessTable>,
     provider: Option<Arc<dyn lingshu_llm::LLMProvider>>,
-    gateway_sender: Option<Arc<dyn lingshu_tools::registry::GatewaySender>>,
+    gateway_sender: Option<Arc<dyn lingshu_tools::GatewaySender>>,
     sub_agent_runner: Option<Arc<dyn lingshu_tools::SubAgentRunner>>,
     event_tx: Option<tokio::sync::mpsc::UnboundedSender<crate::StreamEvent>>,
     delegation_event_tx: Option<tokio::sync::mpsc::UnboundedSender<DelegationEvent>>,
     /// Channel for interactive clarify requests (None in batch/gateway modes).
     clarify_tx:
-        Option<tokio::sync::mpsc::UnboundedSender<lingshu_tools::registry::ClarifyRequest>>,
+        Option<tokio::sync::mpsc::UnboundedSender<lingshu_tools::ClarifyRequest>>,
     /// Channel for interactive dangerous-command approval requests.
     approval_tx: Option<tokio::sync::mpsc::UnboundedSender<ApprovalRequest>>,
     /// Origin chat context from gateway sessions.
@@ -629,7 +629,7 @@ struct DispatchContext {
         Option<tokio::sync::mpsc::UnboundedSender<lingshu_tools::ToolProgressUpdate>>,
     /// Forward background process watch hits to the UI stream.
     watch_notification_tx:
-        Option<tokio::sync::mpsc::UnboundedSender<lingshu_tools::process_table::WatchEvent>>,
+        Option<tokio::sync::mpsc::UnboundedSender<lingshu_tools::WatchEvent>>,
     /// Child delegation identity when this loop runs inside a sub-agent.
     delegate_ctx: Option<ExecuteLoopDelegateCtx>,
     kanban_task_id: Option<String>,
@@ -772,7 +772,7 @@ impl Agent {
 
         let mutation_turn = Arc::new(lingshu_tools::MutationTurnState::new());
         mutation_turn.clear();
-        lingshu_tools::tools::checkpoint::checkpoint_new_turn();
+        lingshu_tools::checkpoint_new_turn();
 
         // Snapshot config and provider at loop start so in-flight
         // conversations are not affected by a /model hot-swap.
@@ -818,7 +818,7 @@ impl Agent {
         // Apply config-based env passthrough so it is available to every
         // PersistentShell::spawn() call within this session.
         if !config.terminal_env_passthrough.is_empty() {
-            lingshu_tools::tools::backends::local::register_env_passthrough(
+            lingshu_tools::register_env_passthrough(
                 &config.terminal_env_passthrough,
             );
         }
@@ -863,7 +863,7 @@ impl Agent {
 
                 // "all" sentinel / genuinely empty → pass None (no filtering).
                 let enabled_filter = if config.enabled_toolsets.is_empty()
-                    || lingshu_tools::toolsets::contains_all_sentinel(&config.enabled_toolsets)
+                    || lingshu_tools::contains_all_sentinel(&config.enabled_toolsets)
                     || expanded_enabled.is_empty()
                 {
                     None
@@ -1264,7 +1264,7 @@ impl Agent {
             effective_provider.name(),
             !active_tool_defs.is_empty(),
         ) {
-            lingshu_tools::tool_call_pipeline::log_pipeline_activated();
+            lingshu_tools::log_pipeline_activated();
         }
 
         // Scan user input for prompt injection attempts.
@@ -1335,7 +1335,7 @@ impl Agent {
         // then stores the oneshot sender and routes the user's next Enter
         // key press back to the waiting tool.
         let (clarify_req_tx, mut clarify_req_rx) =
-            tokio::sync::mpsc::unbounded_channel::<lingshu_tools::registry::ClarifyRequest>();
+            tokio::sync::mpsc::unbounded_channel::<lingshu_tools::ClarifyRequest>();
         let (approval_req_tx, mut approval_req_rx) =
             tokio::sync::mpsc::unbounded_channel::<ApprovalRequest>();
         let (delegation_req_tx, mut delegation_req_rx) =
@@ -1373,7 +1373,7 @@ impl Agent {
                 while let Some(req) = approval_req_rx.recv().await {
                     pending_approvals.fetch_add(1, Ordering::Relaxed);
                     let _ = approval_ev_tx.send(crate::StreamEvent::ActivityNotice(
-                        lingshu_tools::tool_progress_tail::format_approval_waiting(&req.command),
+                        lingshu_tools::format_approval_waiting(&req.command),
                     ));
                     let (decision_tx, decision_rx) =
                         tokio::sync::oneshot::channel::<crate::ApprovalChoice>();
@@ -1543,7 +1543,7 @@ impl Agent {
         let turn_tool_progress_tx = make_tool_progress_tx(event_tx);
         let watch_notification_tx = if let Some(ev_tx) = event_tx.cloned() {
             let (tx, mut rx) =
-                tokio::sync::mpsc::unbounded_channel::<lingshu_tools::process_table::WatchEvent>();
+                tokio::sync::mpsc::unbounded_channel::<lingshu_tools::WatchEvent>();
             tokio::spawn(async move {
                 while let Some(event) = rx.recv().await {
                     forward_process_watch_event(event, &ev_tx);
@@ -1585,7 +1585,7 @@ impl Agent {
                         config.kanban_task_id.clone(),
                     );
                     let enabled_filter = if config.enabled_toolsets.is_empty()
-                        || lingshu_tools::toolsets::contains_all_sentinel(&config.enabled_toolsets)
+                        || lingshu_tools::contains_all_sentinel(&config.enabled_toolsets)
                         || expanded_enabled.is_empty()
                     {
                         None
@@ -1627,7 +1627,7 @@ impl Agent {
             // building the next provider payload.
             sanitize_orphaned_tool_results(&mut session.messages);
             if let Some(ref reg) = tool_registry {
-                lingshu_tools::tool_call_pipeline::sanitize_assistant_tool_calls_for_api(
+                lingshu_tools::sanitize_assistant_tool_calls_for_api(
                     &mut session.messages,
                     reg,
                 );
@@ -1686,7 +1686,7 @@ impl Agent {
                 CompressionStatus::NeedsCompression => {
                     if let Some(tx) = event_tx {
                         let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                            lingshu_tools::tool_progress_tail::format_compression_started(),
+                            lingshu_tools::format_compression_started(),
                         ));
                     }
                     tracing::info!(
@@ -1710,7 +1710,7 @@ impl Agent {
                     if compression_llm_failures >= MAX_COMPRESSION_LLM_FAILURES {
                         if let Some(tx) = event_tx {
                             let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                                lingshu_tools::tool_progress_tail::format_compression_circuit_breaker(
+                                lingshu_tools::format_compression_circuit_breaker(
                                     compression_llm_failures,
                                 ),
                             ));
@@ -1780,14 +1780,14 @@ impl Agent {
                     // suppress necessary re-reads on the next turn.
                     //
                     // Cross-ref: Hermes reset_file_dedup() in context_compressor.py.
-                    lingshu_tools::read_tracker::reset_read_dedup(&conversation_session_id);
+                    lingshu_tools::reset_read_dedup(&conversation_session_id);
                     tracing::debug!(
                         session_id = %conversation_session_id,
                         "read dedup cache cleared after compression (FP17)"
                     );
                     if let Some(tx) = event_tx {
                         let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                            lingshu_tools::tool_progress_tail::format_compression_done(
+                            lingshu_tools::format_compression_done(
                                 session.messages.len(),
                             ),
                         ));
@@ -1860,10 +1860,10 @@ impl Agent {
                         tokens_after,
                     );
                     session.messages = compressed;
-                    lingshu_tools::read_tracker::reset_read_dedup(&conversation_session_id);
+                    lingshu_tools::reset_read_dedup(&conversation_session_id);
                     if let Some(tx) = event_tx {
                         let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                            lingshu_tools::tool_progress_tail::format_local_structural_compress_notice(
+                            lingshu_tools::format_local_structural_compress_notice(
                                 effective_provider.name(),
                                 tokens_before,
                                 tokens_after,
@@ -1906,10 +1906,10 @@ impl Agent {
                         "preflight",
                     );
                     session.messages = pruned_messages;
-                    lingshu_tools::read_tracker::reset_read_dedup(&conversation_session_id);
+                    lingshu_tools::reset_read_dedup(&conversation_session_id);
                     if let Some(tx) = event_tx {
                         let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                            lingshu_tools::tool_progress_tail::format_local_prefill_prune_notice(
+                            lingshu_tools::format_local_prefill_prune_notice(
                                 effective_provider.name(),
                                 prompt_before,
                                 prompt_after,
@@ -1976,7 +1976,7 @@ impl Agent {
                 crate::local_provider_policy::log_local_tool_turn_plan(plan);
                 if let Some(tx) = event_tx {
                     let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                        lingshu_tools::tool_progress_tail::format_local_tool_turn_preflight(
+                        lingshu_tools::format_local_tool_turn_preflight(
                             &plan.log_line(),
                         ),
                     ));
@@ -2020,7 +2020,7 @@ impl Agent {
             let local_turn_budget = local_tool_turn_plan
                 .as_ref()
                 .map(|plan| (plan.max_tool_argument_bytes, plan.max_tokens));
-            let api_tool_defs = lingshu_tools::registry::annotate_llm_definitions_for_local_turn(
+            let api_tool_defs = lingshu_tools::annotate_llm_definitions_for_local_turn(
                 active_tool_defs.clone(),
                 effective_provider.name(),
                 local_turn_budget,
@@ -2214,7 +2214,7 @@ impl Agent {
                                         local_abs_max,
                                     );
                                 let fb_tool_defs =
-                                    lingshu_tools::registry::annotate_llm_definitions_for_local_turn(
+                                    lingshu_tools::annotate_llm_definitions_for_local_turn(
                                         active_tool_defs.clone(),
                                         fb_prov.name(),
                                         local_turn_budget,
@@ -2344,7 +2344,7 @@ impl Agent {
                     && let Some(tx) = event_tx.as_ref()
                 {
                     let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                        lingshu_tools::tool_progress_tail::format_local_length_without_tools_notice(
+                        lingshu_tools::format_local_length_without_tools_notice(
                             provider.name(),
                             response.completion_tokens() as usize,
                             thinking_tokens as usize,
@@ -2378,10 +2378,10 @@ impl Agent {
                             "length_recovery",
                         );
                         session.messages = pruned_messages;
-                        lingshu_tools::read_tracker::reset_read_dedup(&conversation_session_id);
+                        lingshu_tools::reset_read_dedup(&conversation_session_id);
                         if let Some(tx) = event_tx.as_ref() {
                             let _ = tx.send(crate::StreamEvent::ActivityNotice(
-                                lingshu_tools::tool_progress_tail::format_local_prefill_prune_notice(
+                                lingshu_tools::format_local_prefill_prune_notice(
                                     provider.name(),
                                     prompt_before,
                                     prompt_after,
@@ -2393,7 +2393,7 @@ impl Agent {
                     }
                 }
                 let recovery =
-                    lingshu_tools::mutation_turn_policy::length_without_tools_recovery_message(
+                    lingshu_tools::length_without_tools_recovery_message(
                         app_config_ref.max_write_payload_bytes(),
                         Some(provider.as_ref()),
                     );
@@ -2417,7 +2417,7 @@ impl Agent {
                             .into(),
                     ));
                 }
-                let recovery = lingshu_tools::mutation_turn_policy::stream_interrupted_recovery_message(
+                let recovery = lingshu_tools::stream_interrupted_recovery_message(
                     &[],
                     app_config_ref.max_write_payload_bytes(),
                     Some(provider.as_ref()),
@@ -2501,7 +2501,7 @@ impl Agent {
                             ));
                         }
                         let recovery =
-                            lingshu_tools::mutation_turn_policy::stream_interrupted_recovery_message(
+                            lingshu_tools::stream_interrupted_recovery_message(
                                 &[],
                                 app_config_ref.max_write_payload_bytes(),
                                 Some(provider.as_ref()),
@@ -3048,7 +3048,7 @@ fn build_api_chat_messages(
     messages_for_api: &[Message],
     cache_cfg: Option<&CachePromptConfig>,
     provider: &dyn LLMProvider,
-    app_cfg: &lingshu_tools::config_ref::AppConfigRef,
+    app_cfg: &lingshu_tools::AppConfigRef,
 ) -> Vec<lingshu_llm::ChatMessage> {
     let messages_for_api =
         crate::compression::ensure_api_safe_tool_pairs(messages_for_api.to_vec());
@@ -3839,7 +3839,7 @@ fn finalize_streamed_tool_calls(
             }
 
             let repaired =
-                lingshu_tools::tool_argument_pipeline::repair_stream_tool_arguments(arguments_raw);
+                lingshu_tools::repair_stream_tool_arguments(arguments_raw);
             let parsed: serde_json::Value = serde_json::from_str(&repaired).map_err(|err| {
                 lingshu_llm::LlmError::ApiError(format!(
                     "streamed tool call {id} ({function_name}) produced invalid JSON arguments: \
@@ -3852,7 +3852,7 @@ fn finalize_streamed_tool_calls(
                 )));
             }
             let arguments =
-                lingshu_tools::tool_argument_pipeline::canonical_tool_args_json(&parsed);
+                lingshu_tools::canonical_tool_args_json(&parsed);
             Ok(lingshu_llm::ToolCall {
                 id,
                 call_type: Some("function".to_string()),
@@ -3875,7 +3875,7 @@ fn emit_tool_generating_progress(
         let Some(name) = entry.function_name.clone() else {
             continue;
         };
-        if !lingshu_tools::tool_progress_tail::should_emit_progress(entry.last_generating_emit, now)
+        if !lingshu_tools::should_emit_progress(entry.last_generating_emit, now)
         {
             continue;
         }
@@ -3944,7 +3944,7 @@ async fn api_call_streaming(
     let first_chunk_deadline = tokio::time::Instant::now() + STREAM_FIRST_CHUNK_TIMEOUT;
     let mut saw_meaningful_chunk = false;
     let stream_started = std::time::Instant::now();
-    let wait_ctx_base = lingshu_tools::tool_progress_tail::LlmWaitContext {
+    let wait_ctx_base = lingshu_tools::LlmWaitContext {
         prompt_tokens_estimated: Some(estimate_stream_prompt_tokens(messages, tool_defs) as u64),
         context_length: Some(provider.max_context_length() as u64),
         prefill_pct: None,
@@ -3963,7 +3963,7 @@ async fn api_call_streaming(
                                 .as_deref()
                                 .unwrap_or("tool");
                             let _ = event_tx.send(crate::StreamEvent::ActivityNotice(
-                                lingshu_tools::tool_progress_tail::format_tool_args_stream_stall(
+                                lingshu_tools::format_tool_args_stream_stall(
                                     name,
                                     entry.arguments.len(),
                                     STREAM_INTER_CHUNK_TIMEOUT.as_secs(),
@@ -4066,7 +4066,7 @@ async fn api_call_streaming(
                 let now = std::time::Instant::now();
                 if name_just_arrived
                     || (args_just_arrived
-                        && lingshu_tools::tool_progress_tail::should_emit_progress(
+                        && lingshu_tools::should_emit_progress(
                             entry.last_generating_emit,
                             now,
                         ))
@@ -4086,7 +4086,7 @@ async fn api_call_streaming(
                 {
                     entry.stall_notice_sent = true;
                     let _ = event_tx.send(crate::StreamEvent::ActivityNotice(
-                        lingshu_tools::tool_progress_tail::format_tool_args_stream_stall(
+                        lingshu_tools::format_tool_args_stream_stall(
                             &emit_name,
                             0,
                             TOOL_ARGS_STALL_NOTICE_SECS,
@@ -4109,10 +4109,10 @@ async fn api_call_streaming(
         emit_tool_generating_progress(&mut tool_calls, event_tx);
 
         if let Some((stalled_name, arg_bytes)) = tool_arg_stall_break(&tool_calls) {
-            let notice = lingshu_tools::mutation_turn_policy::tool_draft_stall_recovery_notice(
+            let notice = lingshu_tools::tool_draft_stall_recovery_notice(
                 &stalled_name,
                 arg_bytes,
-                lingshu_tools::edit_contract::DEFAULT_MAX_MUTATION_PAYLOAD_BYTES,
+                lingshu_tools::DEFAULT_MAX_MUTATION_PAYLOAD_BYTES,
                 Some(provider.as_ref()),
             );
             let _ = event_tx.send(crate::StreamEvent::ActivityNotice(notice));
@@ -4231,7 +4231,7 @@ fn build_prune_spill_context<'a>(
 }
 
 fn local_prune_spill_config(
-    app_config_ref: &lingshu_tools::config_ref::AppConfigRef,
+    app_config_ref: &lingshu_tools::AppConfigRef,
 ) -> crate::tool_result_spill::SpillConfig {
     crate::tool_result_spill::SpillConfig {
         enabled: app_config_ref.result_spill,
@@ -4373,7 +4373,7 @@ async fn invoke_post_api_request_hooks(
 }
 
 fn available_toolsets_for_prompt(
-    registry: &lingshu_tools::registry::ToolRegistry,
+    registry: &lingshu_tools::ToolRegistry,
     tool_names: &[String],
 ) -> Vec<String> {
     let mut toolsets: Vec<String> = tool_names
@@ -4419,7 +4419,7 @@ fn spawn_nonstreaming_wait_heartbeat(
     cancel: &tokio_util::sync::CancellationToken,
     provider: &dyn LLMProvider,
     has_tools: bool,
-    wait_ctx: lingshu_tools::tool_progress_tail::LlmWaitContext,
+    wait_ctx: lingshu_tools::LlmWaitContext,
     http_timeout_secs: u64,
 ) -> Option<tokio::task::JoinHandle<()>> {
     let tx = event_tx.cloned()?;
@@ -4450,7 +4450,7 @@ fn spawn_nonstreaming_wait_heartbeat(
                     "local_llm: approaching HTTP timeout while composing tool call"
                 );
                 let notice =
-                    lingshu_tools::tool_progress_tail::format_local_timeout_proximity_notice(
+                    lingshu_tools::format_local_timeout_proximity_notice(
                         &provider_name,
                         elapsed,
                         http_timeout_secs,
@@ -4656,7 +4656,7 @@ async fn api_call_with_retry(
             };
 
             let heartbeat = if !use_native_streaming_this_attempt {
-                let wait_ctx = lingshu_tools::tool_progress_tail::LlmWaitContext {
+                let wait_ctx = lingshu_tools::LlmWaitContext {
                     prompt_tokens_estimated: Some(prompt_tokens_est as u64),
                     context_length: Some(provider.max_context_length() as u64),
                     prefill_pct: None,
@@ -5198,7 +5198,7 @@ fn append_tool_result_to_session(
         .as_ref()
         .map(|p| (p.name().to_string(), p.model().to_string()))
         .unwrap_or_else(|| {
-            if let Some((p, m)) = lingshu_tools::vision_models::parse_provider_model_spec(
+            if let Some((p, m)) = lingshu_tools::parse_provider_model_spec(
                 &dctx.app_config_ref.active_model,
             ) {
                 (p, m)
@@ -5250,7 +5250,7 @@ async fn process_response(
             .map(|tc| {
                 dctx.registry.as_ref().map_or_else(
                     || lingshu_llm::tool_call_to_types(tc),
-                    |reg| lingshu_tools::tool_call_pipeline::normalize_incoming_tool_call(reg, tc),
+                    |reg| lingshu_tools::normalize_incoming_tool_call(reg, tc),
                 )
             })
             .collect();
@@ -5264,7 +5264,7 @@ async fn process_response(
         session.session_tool_call_count += effective_tool_calls.len() as u32;
 
         if let Some(reg) = dctx.registry.as_ref() {
-            let batch = lingshu_tools::tool_call_pipeline::classify_unknown_tool_batch(
+            let batch = lingshu_tools::classify_unknown_tool_batch(
                 reg,
                 &dctx.engine_tool_names,
                 &our_tool_calls,
@@ -5288,7 +5288,7 @@ async fn process_response(
                     batch.unknown_names.into_iter().collect();
                 for tc in &our_tool_calls {
                     let tool_result = if unknown_set.contains(&tc.function.name) {
-                        lingshu_tools::tool_call_pipeline::unknown_tool_error_response(
+                        lingshu_tools::unknown_tool_error_response(
                             reg,
                             &tc.function.name,
                         )
@@ -5339,7 +5339,7 @@ async fn process_response(
         let mut claimed_paths: std::collections::HashSet<String> = std::collections::HashSet::new();
 
         for tc in &dispatch_calls {
-            if let Err(violation) = lingshu_tools::mutation_turn_policy::check_tool_argument_budget(
+            if let Err(violation) = lingshu_tools::check_tool_argument_budget(
                 &tc.function.name,
                 tc.function.arguments.as_deref().unwrap_or_default(),
                 dctx.app_config_ref.max_write_payload_bytes(),
@@ -5351,7 +5351,7 @@ async fn process_response(
                     max_bytes = violation.max_bytes,
                     "rejecting tool call before dispatch — argument exceeds one-completion budget"
                 );
-                let tool_err = lingshu_tools::recovery_catalog::tool_argument_budget_exceeded(
+                let tool_err = lingshu_tools::tool_argument_budget_exceeded(
                     &violation.tool_name,
                     violation.argument_bytes,
                     violation.max_bytes,
@@ -5830,7 +5830,7 @@ async fn dispatch_single_tool(
         );
     }
 
-    let prepared = match lingshu_tools::tool_call_pipeline::prepare_tool_call(reg, name, args_json) {
+    let prepared = match lingshu_tools::prepare_tool_call(reg, name, args_json) {
         Ok(prepared) => {
             if prepared.name_repaired || prepared.original_name.trim() != prepared.name {
                 tracing::info!(
@@ -6123,7 +6123,7 @@ struct BackgroundReflectionCtx {
     platform: lingshu_types::Platform,
     process_table: Arc<lingshu_tools::ProcessTable>,
     provider: Arc<dyn lingshu_llm::LLMProvider>,
-    gateway_sender: Option<Arc<dyn lingshu_tools::registry::GatewaySender>>,
+    gateway_sender: Option<Arc<dyn lingshu_tools::GatewaySender>>,
     sub_agent_runner: Option<Arc<dyn lingshu_tools::SubAgentRunner>>,
     app_config_ref: AppConfigRef,
     conversation_session_id: String,
@@ -7800,7 +7800,7 @@ def register(ctx):
             .tool_result_image_downgrades
             .insert(("anthropic".into(), "claude-opus-4.6".into()));
 
-        let cfg = lingshu_tools::config_ref::AppConfigRef::default();
+        let cfg = lingshu_tools::AppConfigRef::default();
         let attach = crate::multimodal_tool_content::should_attach_computer_use_screenshot(
             "anthropic",
             "claude-opus-4.6",
@@ -7967,7 +7967,7 @@ def register(ctx):
 
     #[test]
     fn available_toolsets_for_prompt_deduplicates_registry_matches() {
-        let registry = lingshu_tools::registry::ToolRegistry::new();
+        let registry = lingshu_tools::ToolRegistry::new();
         let toolsets = available_toolsets_for_prompt(
             &registry,
             &[

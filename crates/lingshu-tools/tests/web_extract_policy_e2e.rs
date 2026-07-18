@@ -7,7 +7,7 @@ mod common;
 use common::test_ctx;
 use lingshu_security::website_policy::invalidate_cache;
 use lingshu_tools::ToolHandler;
-use lingshu_tools::tools::web::WebExtractTool;
+use lingshu_tools::test_support::WebExtractTool;
 use serde_json::json;
 use std::sync::Mutex;
 use tempfile::TempDir;

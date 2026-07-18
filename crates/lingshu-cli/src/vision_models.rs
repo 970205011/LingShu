@@ -8,7 +8,7 @@
 use std::collections::BTreeSet;
 
 use lingshu_core::ModelCatalog;
-use lingshu_tools::vision_models::{
+use lingshu_tools::{
     VisionSupportLevel, model_supports_vision, parse_provider_model_spec, vision_support_level,
 };
 use lingshu_types::display_provider_name;

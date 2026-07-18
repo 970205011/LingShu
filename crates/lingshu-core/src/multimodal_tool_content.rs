@@ -5,8 +5,8 @@
 
 use std::collections::HashSet;
 
-use lingshu_tools::config_ref::AppConfigRef;
-use lingshu_tools::vision_models::model_supports_vision;
+use lingshu_tools::AppConfigRef;
+use lingshu_tools::model_supports_vision;
 use lingshu_tools::{provider_accepts_multimodal_tool_result, should_route_capture_to_aux_vision};
 use lingshu_types::{Content, ContentPart, Message, Role};
 

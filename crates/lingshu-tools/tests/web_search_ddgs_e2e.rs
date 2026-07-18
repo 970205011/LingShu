@@ -5,10 +5,9 @@
 mod common;
 
 use common::registry_guard;
-use lingshu_tools::tools::web::search::backends::ddgs::{
-    normalize_ddg_url, parse_bing_html, parse_ddg_html,
+use lingshu_tools::test_support::{
+    get_web_search_backend, normalize_ddg_url, parse_bing_html, parse_ddg_html,
 };
-use lingshu_tools::tools::web::search::get_web_search_backend;
 
 #[test]
 fn e2e_ddgs_backend_display_name_and_always_available() {

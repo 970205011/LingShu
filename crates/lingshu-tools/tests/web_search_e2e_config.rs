@@ -5,7 +5,7 @@
 mod common;
 
 use common::registry_guard;
-use lingshu_tools::tools::web::search::config::load_web_search_config_from_path;
+use lingshu_tools::test_support::load_web_search_config_from_path;
 use std::io::Write;
 use tempfile::TempDir;
 

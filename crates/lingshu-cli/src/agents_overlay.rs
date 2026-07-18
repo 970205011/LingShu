@@ -354,7 +354,7 @@ pub fn render_agents_overlay(frame: &mut Frame, area: Rect, params: &AgentsRende
             params.history.turn_count()
         )
     } else {
-        let pause = lingshu_tools::delegation_state::is_spawn_paused();
+        let pause = lingshu_tools::is_spawn_paused();
         format!(
             "{} live{}",
             params.rows.len(),
@@ -507,7 +507,7 @@ pub fn render_agents_overlay(frame: &mut Frame, area: Rect, params: &AgentsRende
         Span::styled("STOP  ", Style::default().fg(dim)),
     ];
     if params.overlay.history_index == 0 && !params.rows.is_empty() {
-        let pause = lingshu_tools::delegation_state::is_spawn_paused();
+        let pause = lingshu_tools::is_spawn_paused();
         footer_spans.extend([
             Span::styled("x ", Style::default().fg(accent)),
             Span::styled("kill  ", Style::default().fg(dim)),

@@ -50,7 +50,7 @@ pub fn run(config_path: &Path) -> anyhow::Result<()> {
         ];
         let choice = Select::with_theme(&wizard_theme())
             .with_prompt(i18n.get("web.configure_prompt"))
-            .items(&menu)
+            .items(menu)
             .default(0)
             .interact()
             .map_err(dialoguer_err)?;
@@ -177,7 +177,7 @@ fn pick_backend_flow(config_path: &Path, i18n: &I18n) -> anyhow::Result<()> {
         ];
         Select::with_theme(&wizard_theme())
             .with_prompt(i18n.get("web.apply_to_tools"))
-            .items(&options)
+            .items(options)
             .default(0)
             .interact()
             .map_err(dialoguer_err)?

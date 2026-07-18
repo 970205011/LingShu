@@ -2,7 +2,7 @@
 
 use anyhow::{Context, Result, bail};
 use lingshu_core::lingshu_home;
-use lingshu_tools::tools::checkpoint::{
+use lingshu_tools::{
     clear_all, clear_legacy, format_store_status, store_status,
 };
 
@@ -25,7 +25,7 @@ pub fn run(command: Option<CheckpointsCommand>) -> Result<()> {
             println!("  delete_orphans:  {}", !keep_orphans);
             println!("  max_total_size_mb: {max_size_mb}");
             println!();
-            let counts = lingshu_tools::tools::checkpoint::prune_checkpoints(
+            let counts = lingshu_tools::prune_checkpoints(
                 &lingshu_home(),
                 retention_days,
                 !keep_orphans,
@@ -37,7 +37,7 @@ pub fn run(command: Option<CheckpointsCommand>) -> Result<()> {
             println!("Errors:          {}", counts.errors);
             println!(
                 "Bytes reclaimed: {}",
-                lingshu_tools::tools::checkpoint::format_bytes(counts.bytes_freed)
+                lingshu_tools::format_bytes(counts.bytes_freed)
             );
             Ok(())
         }
@@ -53,7 +53,7 @@ pub fn run(command: Option<CheckpointsCommand>) -> Result<()> {
             );
             println!(
                 "  size:        {}",
-                lingshu_tools::tools::checkpoint::format_bytes(status.total_size_bytes)
+                lingshu_tools::format_bytes(status.total_size_bytes)
             );
             println!("  projects:    {}", status.project_count);
             println!("  legacy dirs: {}", status.legacy_archives.len());
@@ -66,7 +66,7 @@ pub fn run(command: Option<CheckpointsCommand>) -> Result<()> {
             if result.deleted {
                 println!(
                     "Cleared. Reclaimed {}.",
-                    lingshu_tools::tools::checkpoint::format_bytes(result.bytes_freed)
+                    lingshu_tools::format_bytes(result.bytes_freed)
                 );
             } else {
                 bail!("Could not clear checkpoint base.");
@@ -83,13 +83,13 @@ pub fn run(command: Option<CheckpointsCommand>) -> Result<()> {
             println!(
                 "Found {} legacy archive(s), total {}:",
                 status.legacy_archives.len(),
-                lingshu_tools::tools::checkpoint::format_bytes(total)
+                lingshu_tools::format_bytes(total)
             );
             for arch in &status.legacy_archives {
                 println!(
                     "  {:<40}  {:>10}",
                     arch.name,
-                    lingshu_tools::tools::checkpoint::format_bytes(arch.size_bytes)
+                    lingshu_tools::format_bytes(arch.size_bytes)
                 );
             }
             println!();
@@ -101,7 +101,7 @@ pub fn run(command: Option<CheckpointsCommand>) -> Result<()> {
             println!(
                 "Deleted {} archive(s), reclaimed {}.",
                 result.deleted,
-                lingshu_tools::tools::checkpoint::format_bytes(result.bytes_freed)
+                lingshu_tools::format_bytes(result.bytes_freed)
             );
             Ok(())
         }

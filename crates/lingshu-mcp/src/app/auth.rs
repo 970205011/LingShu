@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use lingshu_tools::config_ref::resolve_lingshu_home;
+use lingshu_tools::resolve_lingshu_home;
 
 const MCP_TOKENS_DIR: &str = "mcp-tokens";
 const OAUTH_EXPIRY_SKEW_SECS: u64 = 60;

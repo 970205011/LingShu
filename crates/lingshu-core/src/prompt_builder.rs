@@ -20,7 +20,7 @@ use std::sync::{Mutex, OnceLock};
 
 use regex::Regex;
 
-use lingshu_tools::tools::skills::load_skill_prompt_bundle;
+use lingshu_tools::load_skill_prompt_bundle;
 use lingshu_types::Platform;
 
 // ─── Skills cache ─────────────────────────────────────────────────────
@@ -581,15 +581,15 @@ Operational rules:
 Lingshu's LSP surface exceeds the common 9-operation baseline: it includes navigation plus code actions, rename, formatting, inlay hints, semantic tokens, signature help, type hierarchy, diagnostics pull, linked editing, LLM-enriched diagnostics, guided action selection, and workspace-wide type-error scans.";
 
 fn code_editing_guidance() -> String {
-    lingshu_tools::mutation_turn_policy::default_code_editing_guidance()
+    lingshu_tools::default_code_editing_guidance()
 }
 
 fn code_editing_guidance_for_model(model_str: &str) -> String {
     let provider = model_str.split('/').next().unwrap_or(model_str);
     if matches!(provider, "lmstudio" | "ollama") {
-        let max_bytes = lingshu_tools::mutation_turn_policy::local_default_max_tool_argument_bytes();
+        let max_bytes = lingshu_tools::local_default_max_tool_argument_bytes();
         let max_kib = max_bytes.div_ceil(1024);
-        lingshu_tools::mutation_turn_policy::code_editing_guidance(max_bytes, max_kib)
+        lingshu_tools::code_editing_guidance(max_bytes, max_kib)
     } else {
         code_editing_guidance()
     }
@@ -1283,11 +1283,11 @@ impl PromptBuilder {
         {
             let max_tokens = crate::local_provider_policy::local_tool_turn_absolute_max_tokens_default();
             let max_arg =
-                lingshu_tools::mutation_turn_policy::local_max_tool_argument_bytes_for_output_tokens(
+                lingshu_tools::local_max_tool_argument_bytes_for_output_tokens(
                     max_tokens,
                 );
             dynamic.push(Cow::Owned(
-                lingshu_tools::mutation_turn_policy::local_inference_geometry_guidance(
+                lingshu_tools::local_inference_geometry_guidance(
                     max_arg, max_tokens,
                 ),
             ));

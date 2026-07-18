@@ -13,7 +13,7 @@ use lingshu_core::local_provider_policy::{
     should_structural_prefill_prune, try_apply_structural_tool_output_prune,
     LocalStructuralPrunePhase, LOCAL_PREFILL_CONTEXT_DIVISOR, LOCAL_PREFILL_PRUNE_TOKEN_BUDGET,
 };
-use lingshu_tools::mutation_turn_policy::length_without_tools_recovery_message;
+use lingshu_tools::length_without_tools_recovery_message;
 use lingshu_types::Message;
 
 const LMSTUDIO_SYNCED_CTX: usize = 262_144;

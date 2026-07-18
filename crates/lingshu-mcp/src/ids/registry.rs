@@ -1,4 +1,4 @@
-use lingshu_tools::registry::ToolRegistry;
+use lingshu_tools::ToolRegistry;
 
 use crate::ids::host::McpHost;
 

@@ -603,14 +603,14 @@ pub fn extract_streaming_tool_preview_width(
     if !complete.is_empty() {
         return complete;
     }
-    let partial = lingshu_tools::tool_progress_tail::streaming_tool_field_preview(
+    let partial = lingshu_tools::streaming_tool_field_preview(
         tool_name,
         partial_args,
     );
     if !partial.is_empty() {
         return unicode_trunc(&partial, max_preview_cols);
     }
-    lingshu_tools::tool_progress_tail::format_streaming_args_progress(partial_args.len())
+    lingshu_tools::format_streaming_args_progress(partial_args.len())
 }
 
 pub fn extract_tool_preview_width(

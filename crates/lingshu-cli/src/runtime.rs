@@ -12,7 +12,7 @@ use lingshu_plugins::tool_server::client::ToolServerClient;
 use lingshu_plugins::{DiscoveredPlugin, PluginKind, PluginStatus, discover_plugins};
 use lingshu_state::SessionDb;
 use lingshu_tools::ToolRegistry;
-use lingshu_tools::registry::{ToolContext, ToolHandler, normalize_json_schema};
+use lingshu_tools::{ToolContext, ToolHandler, normalize_json_schema};
 use lingshu_types::{Message, ToolError, ToolSchema};
 use lingshu_llm::LLMProvider;
 use serde_json::{Value, json};
@@ -83,7 +83,7 @@ fn schedule_startup_skills_sync() {
         // Skills sync can scan and hash a non-trivial tree. Run it off the
         // blocking startup path so the CLI can render sooner.
         std::thread::spawn(|| {
-            if let Some(report) = lingshu_tools::tools::skills_sync::sync_on_startup() {
+            if let Some(report) = lingshu_tools::sync_on_startup() {
                 let summary = report.summary();
                 if summary != "No changes" {
                     tracing::info!(skills_sync = %summary, "bundled skills synced");

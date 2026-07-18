@@ -101,10 +101,10 @@ pub fn resolve_skill_directories(base_dir: &Path, external_dirs: &[String]) -> V
 }
 
 fn parse_frontmatter(content: &str) -> (&str, &str) {
-    if content.starts_with("---\n") {
-        if let Some(end) = content.find("\n---\n") {
-            return (&content[4..end], &content[end + 5..]);
-        }
+    if content.starts_with("---\n")
+        && let Some(end) = content.find("\n---\n")
+    {
+        return (&content[4..end], &content[end + 5..]);
     }
     ("", content)
 }

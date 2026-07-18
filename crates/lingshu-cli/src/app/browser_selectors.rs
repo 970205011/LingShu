@@ -1226,7 +1226,7 @@ impl App {
                     .fg(Color::Rgb(110, 220, 210))
                     .add_modifier(Modifier::BOLD),
             )));
-            for source in lingshu_tools::tools::skills_hub::curated_source_summaries() {
+            for source in lingshu_tools::curated_source_summaries() {
                 detail_lines.push(Line::from(format!(
                     "- {} [{}]",
                     source.label, source.trust_level

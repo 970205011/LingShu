@@ -80,7 +80,7 @@ pub fn apply_llm_wait_progress(
     provider: &str,
     elapsed_secs: u64,
     has_tools: bool,
-    ctx: lingshu_tools::tool_progress_tail::LlmWaitContext,
+    ctx: lingshu_tools::LlmWaitContext,
 ) {
     state.on_llm_wait_progress(provider, elapsed_secs, has_tools, ctx);
 }
@@ -292,7 +292,7 @@ mod tests {
     /// Anti-stuck invariant: shelf detail receives tail-3 from `tool_progress_tail` formatter.
     #[test]
     fn tool_progress_applies_tail_three_detail() {
-        use lingshu_tools::tool_progress_tail::format_tail_from_text;
+        use lingshu_tools::format_tail_from_text;
 
         let stdout = "line1\nline2\nline3\nline4\n   Compiling lingshu v0.9.0";
         let tail = format_tail_from_text(stdout);

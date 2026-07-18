@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use serde_json::json;
 
-use lingshu_tools::registry::{ToolContext, ToolHandler};
+use lingshu_tools::{ToolContext, ToolHandler};
 use lingshu_types::{ToolError, ToolSchema};
 
 use crate::app::client::{get_or_connect, rpc_call};
@@ -137,7 +137,7 @@ impl ToolHandler for McpDynamicTool {
     }
 }
 
-pub async fn discover_and_register_mcp_tools(registry: &mut lingshu_tools::registry::ToolRegistry) {
+pub async fn discover_and_register_mcp_tools(registry: &mut lingshu_tools::ToolRegistry) {
     let config = match load_mcp_config(false) {
         Ok(c) => c,
         Err(e) => {

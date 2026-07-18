@@ -105,7 +105,6 @@ use std::sync::Arc;
 
 use anyhow::{Context, anyhow};
 use clap::{CommandFactory, Parser};
-use dotenvy;
 use lingshu_plugins::{discover_plugins, invoke_hermes_cli_command};
 use shell_words::split as shell_split;
 use tokio_util::sync::CancellationToken;
@@ -457,7 +456,7 @@ async fn main() -> anyhow::Result<()> {
             .try_session_snapshot()
             .and_then(|snap| snap.session_id)
     {
-        lingshu_tools::approval_runtime::set_yolo_for_session(&session_id, true);
+        lingshu_tools::set_yolo_for_session(&session_id, true);
     }
 
     // Quiet mode: send prompt, print response, exit
@@ -470,7 +469,7 @@ async fn main() -> anyhow::Result<()> {
             std::process::exit(1);
         }
         agent.finalize_session().await;
-        let _ = lingshu_tools::tools::terminal::cleanup_all_backends().await;
+        let _ = lingshu_tools::cleanup_all_backends().await;
         return Ok(());
     }
 
@@ -537,7 +536,7 @@ async fn main() -> anyhow::Result<()> {
     // Stop the background cron scheduler when the TUI exits
     cron_stop.cancel();
     agent.finalize_session().await;
-    let _ = lingshu_tools::tools::terminal::cleanup_all_backends().await;
+    let _ = lingshu_tools::cleanup_all_backends().await;
 
     Ok(())
 }
@@ -1648,11 +1647,11 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
                 })
                 .collect();
 
-            let optional_root = lingshu_tools::tools::skills_sync::optional_skills_dir()
+            let optional_root = lingshu_tools::optional_skills_dir()
                 .unwrap_or_else(|| lingshu_core::lingshu_home().join("optional-skills"));
             let official_matches =
-                lingshu_tools::tools::skills_hub::search_optional_skills(&optional_root, &query);
-            let remote_report = lingshu_tools::tools::skills_hub::search_hub(
+                lingshu_tools::search_optional_skills(&optional_root, &query);
+            let remote_report = lingshu_tools::search_hub(
                 &query,
                 None,
                 8,
@@ -1689,7 +1688,7 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
                 if has_remote_matches {
                     println!(
                         "\n{}",
-                        lingshu_tools::tools::skills_hub::render_search_report(
+                        lingshu_tools::render_search_report(
                             &query,
                             &remote_report
                         )
@@ -1703,10 +1702,10 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
             if source_path.exists() {
                 let bundle = build_local_skill_bundle(source_path, name.as_deref())?;
                 let skill_name = bundle.name.clone();
-                let message = lingshu_tools::tools::skills_hub::install_skill(
+                let message = lingshu_tools::install_skill(
                     &bundle,
                     &skills_dir,
-                    lingshu_tools::tools::skills_hub::InstallGate::default(),
+                    lingshu_tools::InstallGate::default(),
                 )
                 .map_err(|e| anyhow::anyhow!(e))?;
                 println!("{message}");
@@ -1714,11 +1713,11 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
                 return Ok(());
             }
 
-            let outcome = lingshu_tools::tools::skills_hub::install_identifier(
+            let outcome = lingshu_tools::install_identifier(
                 &source,
                 &skills_dir,
-                lingshu_tools::tools::skills_sync::optional_skills_dir().as_deref(),
-                lingshu_tools::tools::skills_hub::InstallGate::default(),
+                lingshu_tools::optional_skills_dir().as_deref(),
+                lingshu_tools::InstallGate::default(),
             )
             .await
             .map_err(|e| anyhow::anyhow!(e))?;
@@ -1727,29 +1726,29 @@ async fn run_skills(command: SkillsCommand) -> anyhow::Result<()> {
         }
 
         SkillsCommand::Update { name } => {
-            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
+            let optional_dir = lingshu_tools::optional_skills_dir();
             if let Some(name) = name {
-                let outcome = lingshu_tools::tools::skills_hub::update_installed_skill(
+                let outcome = lingshu_tools::update_installed_skill(
                     &name,
                     &skills_dir,
                     optional_dir.as_deref(),
-                    lingshu_tools::tools::skills_hub::InstallGate::default(),
+                    lingshu_tools::InstallGate::default(),
                 )
                 .await
                 .map_err(|e| anyhow::anyhow!(e))?;
                 println!("{}", outcome.message);
                 println!("Activate with: lingshu skills view {}", outcome.skill_name);
             } else {
-                let outcomes = lingshu_tools::tools::skills_hub::update_all_installed_skills(
+                let outcomes = lingshu_tools::update_all_installed_skills(
                     &skills_dir,
                     optional_dir.as_deref(),
-                    lingshu_tools::tools::skills_hub::InstallGate::default(),
+                    lingshu_tools::InstallGate::default(),
                 )
                 .await
                 .map_err(|e| anyhow::anyhow!(e))?;
                 println!(
                     "{}",
-                    lingshu_tools::tools::skills_hub::render_update_outcomes(&outcomes)
+                    lingshu_tools::render_update_outcomes(&outcomes)
                 );
             }
         }
@@ -1891,7 +1890,7 @@ fn extract_skill_description(content: &str) -> String {
 fn build_local_skill_bundle(
     source_path: &std::path::Path,
     name_override: Option<&str>,
-) -> anyhow::Result<lingshu_tools::tools::skills_hub::SkillBundle> {
+) -> anyhow::Result<lingshu_tools::SkillBundle> {
     let skill_name = name_override
         .map(str::to_string)
         .unwrap_or_else(|| derive_skill_name(source_path));
@@ -1919,7 +1918,7 @@ fn build_local_skill_bundle(
         collect_local_skill_files(source_path, source_path, &mut files)?;
     }
 
-    Ok(lingshu_tools::tools::skills_hub::SkillBundle {
+    Ok(lingshu_tools::SkillBundle {
         name: skill_name.clone(),
         files,
         source: "local".into(),

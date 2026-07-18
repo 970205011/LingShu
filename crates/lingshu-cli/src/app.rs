@@ -132,9 +132,9 @@ use lingshu_core::{
     discovery_provider_statuses, live_discovery_availability, live_discovery_providers,
     merge_grouped_catalog_with_dynamic, normalize_discovery_provider,
 };
-use lingshu_tools::registry::{ToolHandler, ToolInventoryEntry};
-use lingshu_tools::tools::transcribe::TranscribeAudioTool;
-use lingshu_tools::tools::tts::{TextToSpeechTool, sanitize_text_for_tts};
+use lingshu_tools::{ToolHandler, ToolInventoryEntry};
+use lingshu_tools::TranscribeAudioTool;
+use lingshu_tools::{TextToSpeechTool, sanitize_text_for_tts};
 use lingshu_tools::{AppConfigRef, ToolContext};
 use lingshu_types::display_provider_name;
 use tokio_util::sync::CancellationToken;
@@ -1690,7 +1690,7 @@ fn toolset_entries_referencing(target_toolset: &str, entries: &[String]) -> Vec<
             if entry.as_str() == target_toolset {
                 return true;
             }
-            lingshu_tools::toolsets::resolve_alias(entry)
+            lingshu_tools::resolve_alias(entry)
                 .is_some_and(|expanded| expanded.contains(&target_toolset))
         })
         .cloned()
@@ -2427,7 +2427,7 @@ impl RemoteSkillAction {
 #[derive(Clone)]
 struct SkillTrustPromptState {
     entry: RemoteSkillEntry,
-    preview: lingshu_tools::tools::skills_hub::InstallScanPreview,
+    preview: lingshu_tools::InstallScanPreview,
     review_only: bool,
     pane: crate::skill_trust_overlay::SkillTrustPane,
     files_focus: crate::skill_trust_overlay::SkillTrustFilesFocus,
@@ -4402,7 +4402,7 @@ enum AgentResponse {
     RemoteSkillSearchReady {
         request_id: u64,
         query: String,
-        report: lingshu_tools::tools::skills_hub::SearchReport,
+        report: lingshu_tools::SearchReport,
     },
     /// A remote plugin search completed for the given request id and query.
     RemotePluginSearchReady {
@@ -4430,13 +4430,13 @@ enum AgentResponse {
     /// A remote skill install/update needs guard review before proceeding.
     RemoteSkillGuardPrompt {
         entry: RemoteSkillEntry,
-        preview: Box<lingshu_tools::tools::skills_hub::InstallScanPreview>,
+        preview: Box<lingshu_tools::InstallScanPreview>,
         review_only: bool,
     },
     /// Proactive guard scan completed for the selected remote skill.
     RemoteSkillGuardPreviewReady {
         identifier: String,
-        preview: Box<lingshu_tools::tools::skills_hub::InstallScanPreview>,
+        preview: Box<lingshu_tools::InstallScanPreview>,
     },
     /// Proactive guard scan failed for the selected remote skill.
     RemoteSkillGuardPreviewFailed {
@@ -4844,7 +4844,7 @@ impl App {
 
     /// Toggle global delegation spawn pause from `/agents` (Hermes `delegation.pause`).
     fn toggle_spawn_pause_from_agents_overlay(&mut self) {
-        let paused = lingshu_tools::delegation_state::toggle_spawn_paused();
+        let paused = lingshu_tools::toggle_spawn_paused();
         self.push_output(
             if paused {
                 "⏸ delegation spawning paused — running subagents continue".to_string()
@@ -5562,7 +5562,7 @@ impl App {
     }
 
     fn upsert_bg_process_line(&mut self, process_id: &str, command_preview: &str, tail: &str) {
-        let text = lingshu_tools::tool_progress_tail::format_background_process_monitor(
+        let text = lingshu_tools::format_background_process_monitor(
             process_id,
             command_preview,
             tail,
@@ -5605,13 +5605,13 @@ impl App {
                     .trim()
                     .to_string();
                 self.output[line_idx].text =
-                    lingshu_tools::tool_progress_tail::format_background_process_finished(
+                    lingshu_tools::format_background_process_finished(
                         &headline, process_id, exit_code,
                     );
                 self.output[line_idx].invalidate_render_cache();
             }
         } else {
-            let text = lingshu_tools::tool_progress_tail::format_background_process_finished(
+            let text = lingshu_tools::format_background_process_finished(
                 "", process_id, exit_code,
             );
             self.output
@@ -6786,10 +6786,10 @@ impl App {
     }
 
     fn build_remote_skill_entries(
-        report: &lingshu_tools::tools::skills_hub::SearchReport,
+        report: &lingshu_tools::SearchReport,
     ) -> (Vec<RemoteSkillEntry>, Vec<String>) {
         let skills_dir = Self::skills_dir();
-        let lock = lingshu_tools::tools::skills_hub::read_lock();
+        let lock = lingshu_tools::read_lock();
         let mut installed_by_identifier = HashMap::new();
         for (installed_name, entry) in lock {
             installed_by_identifier.insert(
@@ -7175,7 +7175,7 @@ impl App {
         let tx = self.response_tx.clone();
         self.rt_handle.spawn(async move {
             let config = lingshu_core::AppConfig::load().unwrap_or_default();
-            let report = lingshu_tools::tools::skills_hub::search_hub(
+            let report = lingshu_tools::search_hub(
                 &query,
                 None,
                 12,
@@ -7359,7 +7359,7 @@ impl App {
         &mut self,
         request_id: u64,
         query: String,
-        report: lingshu_tools::tools::skills_hub::SearchReport,
+        report: lingshu_tools::SearchReport,
     ) {
         if self.remote_skill_browser.inflight_request_id != Some(request_id) {
             return;
@@ -7412,9 +7412,9 @@ impl App {
         let entry_for_task = entry.clone();
         self.rt_handle.spawn(async move {
             let skills_dir = lingshu_core::lingshu_home().join("skills");
-            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
+            let optional_dir = lingshu_tools::optional_skills_dir();
 
-            let preview_result = lingshu_tools::tools::skills_hub::preview_install_scan(
+            let preview_result = lingshu_tools::preview_install_scan(
                 &entry_for_task.identifier,
                 optional_dir.as_deref(),
             )
@@ -7462,7 +7462,7 @@ impl App {
     fn begin_remote_skill_install(
         &mut self,
         entry: RemoteSkillEntry,
-        gate: lingshu_tools::tools::skills_hub::InstallGate,
+        gate: lingshu_tools::InstallGate,
     ) {
         let action_label = entry.action.label().to_string();
         self.remote_skill_browser.action_in_flight =
@@ -7471,7 +7471,7 @@ impl App {
         let tx = self.response_tx.clone();
         self.rt_handle.spawn(async move {
             let skills_dir = lingshu_core::lingshu_home().join("skills");
-            let optional_dir = lingshu_tools::tools::skills_sync::optional_skills_dir();
+            let optional_dir = lingshu_tools::optional_skills_dir();
             match App::finish_remote_skill_install_async(
                 &entry,
                 &skills_dir,
@@ -7501,11 +7501,11 @@ impl App {
         entry: &RemoteSkillEntry,
         skills_dir: &std::path::Path,
         optional_dir: Option<&std::path::Path>,
-        gate: lingshu_tools::tools::skills_hub::InstallGate,
+        gate: lingshu_tools::InstallGate,
     ) -> Result<(String, String), String> {
         match entry.action {
             RemoteSkillAction::Install | RemoteSkillAction::Replace => {
-                lingshu_tools::tools::skills_hub::install_identifier(
+                lingshu_tools::install_identifier(
                     &entry.identifier,
                     skills_dir,
                     optional_dir,
@@ -7519,7 +7519,7 @@ impl App {
                     .installed_name
                     .clone()
                     .unwrap_or_else(|| entry.name.clone());
-                lingshu_tools::tools::skills_hub::update_installed_skill(
+                lingshu_tools::update_installed_skill(
                     &skill_name,
                     skills_dir,
                     optional_dir,
@@ -7533,7 +7533,7 @@ impl App {
 
     fn build_skill_trust_prompt_state(
         entry: RemoteSkillEntry,
-        preview: lingshu_tools::tools::skills_hub::InstallScanPreview,
+        preview: lingshu_tools::InstallScanPreview,
         review_only: bool,
     ) -> SkillTrustPromptState {
         SkillTrustPromptState {
@@ -10753,7 +10753,7 @@ impl App {
             let total_tools = tools.len();
             let selected_tools = tools.iter().filter(|tool| tool.policy_enabled).count();
             let exposed_tools = tools.iter().filter(|tool| tool.exposed()).count();
-            let toolset_enabled = lingshu_tools::toolsets::toolset_enabled(
+            let toolset_enabled = lingshu_tools::toolset_enabled(
                 Some(&enabled_toolsets),
                 Some(&disabled_toolsets),
                 &toolset,
@@ -10786,7 +10786,7 @@ impl App {
                     ToolPolicySource::ExplicitDisable
                 } else if toolset_enabled
                     && !enabled_toolsets.is_empty()
-                    && !lingshu_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
+                    && !lingshu_tools::contains_all_sentinel(&enabled_toolsets)
                 {
                     ToolPolicySource::ExplicitEnable
                 } else {
@@ -10939,7 +10939,7 @@ impl App {
 
         match entry.kind {
             ToolManagerItemKind::Toolset => {
-                let is_enabled = lingshu_tools::toolsets::toolset_enabled(
+                let is_enabled = lingshu_tools::toolset_enabled(
                     Some(&enabled_toolsets),
                     Some(&disabled_toolsets),
                     &entry.toolset,
@@ -10951,7 +10951,7 @@ impl App {
                         (!enabled_toolsets.is_empty()).then_some(enabled_toolsets);
                     let mut disabled_option =
                         (!disabled_toolsets.is_empty()).then_some(disabled_toolsets);
-                    lingshu_tools::toolsets::ensure_literal_toolset_enabled(
+                    lingshu_tools::ensure_literal_toolset_enabled(
                         &mut enabled_option,
                         &mut disabled_option,
                         &entry.toolset,
@@ -10963,7 +10963,7 @@ impl App {
                 normalize_tool_policy_list(&mut disabled_toolsets);
             }
             ToolManagerItemKind::Tool => {
-                let is_enabled = lingshu_tools::toolsets::tool_enabled(
+                let is_enabled = lingshu_tools::tool_enabled(
                     Some(&enabled_toolsets),
                     Some(&disabled_toolsets),
                     Some(&enabled_tools),
@@ -11292,7 +11292,7 @@ impl App {
         let (enabled_toolsets, disabled_toolsets) = self.current_toolset_filters();
         MoaAvailability {
             feature_enabled: moa.enabled,
-            toolset_enabled: lingshu_tools::toolsets::toolset_enabled(
+            toolset_enabled: lingshu_tools::toolset_enabled(
                 Some(&enabled_toolsets),
                 Some(&disabled_toolsets),
                 "moa",
@@ -11310,12 +11310,12 @@ impl App {
             ));
         }
 
-        if !lingshu_tools::toolsets::toolset_enabled(
+        if !lingshu_tools::toolset_enabled(
             Some(&enabled_toolsets),
             Some(&disabled_toolsets),
             "moa",
         ) && !enabled_toolsets.is_empty()
-            && !lingshu_tools::toolsets::contains_all_sentinel(&enabled_toolsets)
+            && !lingshu_tools::contains_all_sentinel(&enabled_toolsets)
         {
             return Some(
                 "`tools.enabled_toolsets` still excludes `moa`. Add the literal `moa` entry or use an alias that expands to it."
@@ -11330,12 +11330,12 @@ impl App {
         &mut self,
         moa: lingshu_core::config::MoaConfig,
         ensure_toolset_reachable: bool,
-    ) -> Result<lingshu_tools::toolsets::ToolsetEnableSync, String> {
+    ) -> Result<lingshu_tools::ToolsetEnableSync, String> {
         let moa = moa.sanitized();
         let sync = if ensure_toolset_reachable && moa.enabled {
             self.ensure_moa_toolset_is_reachable()?
         } else {
-            lingshu_tools::toolsets::ToolsetEnableSync::default()
+            lingshu_tools::ToolsetEnableSync::default()
         };
 
         if let Some(agent) = self.agent.as_ref() {
@@ -11353,7 +11353,7 @@ impl App {
     fn emit_moa_enabled_feedback(
         &mut self,
         base_message: String,
-        sync: lingshu_tools::toolsets::ToolsetEnableSync,
+        sync: lingshu_tools::ToolsetEnableSync,
     ) {
         let availability = self.current_moa_availability();
         if availability.effective() {
@@ -11387,7 +11387,7 @@ impl App {
 
     fn ensure_moa_toolset_is_reachable(
         &mut self,
-    ) -> Result<lingshu_tools::toolsets::ToolsetEnableSync, String> {
+    ) -> Result<lingshu_tools::ToolsetEnableSync, String> {
         let (enabled_toolsets, disabled_toolsets) = self.current_toolset_filters();
         let mut enabled_option = if enabled_toolsets.is_empty() {
             None
@@ -11399,7 +11399,7 @@ impl App {
         } else {
             Some(disabled_toolsets)
         };
-        let sync = lingshu_tools::toolsets::ensure_literal_toolset_enabled(
+        let sync = lingshu_tools::ensure_literal_toolset_enabled(
             &mut enabled_option,
             &mut disabled_option,
             "moa",
@@ -11608,7 +11608,7 @@ impl App {
         moa.enabled = true;
         if matches!(trimmed.to_ascii_lowercase().as_str(), "default" | "reset") {
             moa.aggregator_model =
-                lingshu_tools::tools::mixture_of_agents::DEFAULT_AGGREGATOR_MODEL.to_string();
+                lingshu_tools::DEFAULT_AGGREGATOR_MODEL.to_string();
         } else {
             let Some((provider, model)) = parse_selection_spec(trimmed) else {
                 self.push_output(
@@ -11754,7 +11754,7 @@ impl App {
         };
         let current_model = self.rt_handle.block_on(agent.model());
         let recommended =
-            lingshu_tools::tools::mixture_of_agents::recommended_moa_config_for_model_spec(
+            lingshu_tools::recommended_moa_config_for_model_spec(
                 &current_model,
             );
         let moa = lingshu_core::config::MoaConfig {
@@ -13939,7 +13939,7 @@ impl App {
                 self.yolo_enabled = snap
                     .session_id
                     .as_deref()
-                    .map(lingshu_tools::approval_runtime::yolo_enabled_for_session)
+                    .map(lingshu_tools::yolo_enabled_for_session)
                     .unwrap_or(false);
                 self.update_context_window();
                 self.total_tokens = prompt_tokens;
@@ -14294,7 +14294,7 @@ impl App {
             }
         }
 
-        lingshu_tools::approval_runtime::set_yolo_for_session(&session_key, self.yolo_enabled);
+        lingshu_tools::set_yolo_for_session(&session_key, self.yolo_enabled);
         self.push_output(
             format!(
                 "YOLO mode {} for session {}.",
@@ -14334,7 +14334,7 @@ impl App {
             let provider = agent.provider_handle().await;
             let child = match lingshu_core::AgentBuilder::new(&agent.session_snapshot().await.model)
                 .provider(provider)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .platform(lingshu_types::Platform::Cli)
                 .streaming(false)
                 .quiet_mode(true)
@@ -14989,7 +14989,7 @@ impl App {
         if trimmed.starts_with("inspect ") {
             let operand = trimmed.trim_start_matches("inspect ").trim();
             let (identifier, scan) =
-                lingshu_tools::tools::skills_hub::parse_inspect_operand(operand);
+                lingshu_tools::parse_inspect_operand(operand);
             if scan && !identifier.is_empty() {
                 self.open_skill_guard_review(identifier);
                 return;
@@ -15027,7 +15027,7 @@ impl App {
             && let Some(reply) = {
                 let config = lingshu_core::AppConfig::load().unwrap_or_default();
                 self.rt_handle.block_on(
-                    lingshu_tools::tools::skills_hub::handle_skills_hub_slash(
+                    lingshu_tools::handle_skills_hub_slash(
                         trimmed,
                         &skills_dir,
                         config.skills.hub_url.as_deref(),
@@ -15035,7 +15035,7 @@ impl App {
                 )
             }
         {
-            if lingshu_tools::tools::skills_hub::hub_slash_mutates_skills(trimmed) {
+            if lingshu_tools::hub_slash_mutates_skills(trimmed) {
                 lingshu_tools::skills::invalidate_discovery_caches();
                 lingshu_core::prompt_builder::invalidate_skills_cache();
                 self.refresh_skills_completion_names();
@@ -16449,7 +16449,7 @@ impl App {
             {
                 Ok(output) => {
                     let Some(audio_path) =
-                        lingshu_tools::tools::tts::extract_audio_path_from_tts_output(&output)
+                        lingshu_tools::extract_audio_path_from_tts_output(&output)
                     else {
                         let _ = tx.send(AgentResponse::Error(
                             "TTS generated output without a playable audio path.".into(),
@@ -18362,7 +18362,7 @@ impl App {
     /// - `/browser tabs` lists all open Chrome tabs with title + URL
     /// - `/browser recording on|off` toggles session recording at runtime
     fn handle_browser_command(&mut self, args: String) {
-        use lingshu_tools::tools::browser::{
+        use lingshu_tools::{
             auto_detect_running_chrome_cdp, cdp_override_status, chrome_launch_command,
             clear_cdp_override, close_all_sessions, get_chrome_info, get_recording_override,
             launch_chrome_for_debugging, list_cdp_tabs, probe_cdp_port, set_cdp_override,
@@ -19364,7 +19364,7 @@ mod tests {
         Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         )
@@ -19376,7 +19376,7 @@ mod tests {
         Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .state_db(db)
                 .build()
                 .expect("build agent"),
@@ -20014,7 +20014,7 @@ description = "Demo plugin tool"
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         );
@@ -20127,7 +20127,7 @@ description = "Demo plugin tool"
         let agent = Arc::new(
             lingshu_core::AgentBuilder::new("mock")
                 .provider(provider_dyn)
-                .tools(Arc::new(lingshu_tools::registry::ToolRegistry::new()))
+                .tools(Arc::new(lingshu_tools::ToolRegistry::new()))
                 .build()
                 .expect("build agent"),
         );
@@ -20703,16 +20703,16 @@ description = "Demo plugin tool"
         )
         .expect("write lock");
 
-        let report = lingshu_tools::tools::skills_hub::SearchReport {
-            groups: vec![lingshu_tools::tools::skills_hub::SearchGroup {
-                source: lingshu_tools::tools::skills_hub::HubSourceInfo {
+        let report = lingshu_tools::SearchReport {
+            groups: vec![lingshu_tools::SearchGroup {
+                source: lingshu_tools::HubSourceInfo {
                     id: "lingshu".into(),
                     label: "Lingshu".into(),
                     origin: "https://github.com/970205011/lingshu".into(),
                     trust_level: "trusted".into(),
                 },
                 results: vec![
-                    lingshu_tools::tools::skills_hub::SkillMeta {
+                    lingshu_tools::SkillMeta {
                         name: "native-mcp".into(),
                         description: "Native MCP skill".into(),
                         source: "lingshu".into(),
@@ -20724,7 +20724,7 @@ description = "Demo plugin tool"
                         url: None,
                         tags: vec!["mcp".into()],
                     },
-                    lingshu_tools::tools::skills_hub::SkillMeta {
+                    lingshu_tools::SkillMeta {
                         name: "local-only".into(),
                         description: "Would replace a local skill".into(),
                         source: "lingshu".into(),
@@ -20736,7 +20736,7 @@ description = "Demo plugin tool"
                         url: None,
                         tags: vec!["tools".into()],
                     },
-                    lingshu_tools::tools::skills_hub::SkillMeta {
+                    lingshu_tools::SkillMeta {
                         name: "fresh-remote".into(),
                         description: "Brand new remote skill".into(),
                         source: "lingshu".into(),

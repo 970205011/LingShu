@@ -10,7 +10,7 @@ use common::{
 use lingshu_tools::{
     AppConfigRef, ToolHandler, WebSearchChainUpdate, WebSearchTool, effective_web_search_config,
     format_saved_chain_summary, format_search_chain_summary, persist_web_search_chain_in_config,
-    tools::web::search::backend::SearchResult, tools::web::search::backends::mock::MockMode,
+    test_support::{SearchResult, MockMode},
 };
 use serde_json::json;
 use tempfile::TempDir;
@@ -152,7 +152,7 @@ async fn e2e_homelab_chain_parallel_tool_arg_degrades() {
     cfg.web_search.fallbacks = vec!["brave".into(), "ddgs".into(), "firecrawl".into()];
     cfg.web_search.backends.insert(
         "tavily".into(),
-        lingshu_tools::config_ref::WebSearchBackendConfigRef {
+        lingshu_tools::WebSearchBackendConfigRef {
             api_key: Some("mock-tavily".into()),
             ..Default::default()
         },
@@ -176,7 +176,7 @@ async fn e2e_homelab_chain_parallel_tool_arg_degrades() {
 
 #[test]
 fn e2e_saved_vs_effective_chain_summary() {
-    let cfg = lingshu_tools::config_ref::WebSearchConfigRef {
+    let cfg = lingshu_tools::WebSearchConfigRef {
         primary: "searxng".into(),
         fallbacks: vec!["brave".into(), "ddgs".into()],
         timeout_secs: 12,

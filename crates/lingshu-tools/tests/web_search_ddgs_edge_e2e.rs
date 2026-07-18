@@ -5,7 +5,7 @@
 mod common;
 
 use common::registry_guard;
-use lingshu_tools::tools::web::search::backends::ddgs::{
+use lingshu_tools::test_support::{
     DdgsEngine, bing_page_reports_no_results, engine_reports_no_results, is_bot_challenge,
     is_engine_blocked, normalize_bing_url, normalize_ddg_url, parse_bing_html, parse_ddg_lite,
     parse_engine_html, rank_and_select,

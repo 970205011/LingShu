@@ -61,7 +61,7 @@ pub use lingshu_state::{SessionRecord, SessionSearchHit, SessionStats, SessionSu
 pub use lingshu_core::config::{lingshu_home, ensure_lingshu_home};
 
 // Re-export tool handler trait and context for custom tools
-pub use lingshu_tools::registry::{ToolContext, ToolHandler};
+pub use lingshu_tools::{ToolContext, ToolHandler};
 
 // Re-export the provider factory for advanced usage
 pub use lingshu_tools::create_provider_for_model;

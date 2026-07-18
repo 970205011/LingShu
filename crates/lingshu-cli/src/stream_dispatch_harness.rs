@@ -11,7 +11,7 @@ use crate::stream_bridge::{
 };
 use crate::tool_display::extract_tool_preview;
 use crate::turn_activity::{ActivityTone, TurnActivityState};
-use lingshu_tools::tool_progress_tail::format_tail_from_text;
+use lingshu_tools::format_tail_from_text;
 
 /// Test harness: `StreamEvent` → shelf activity (Hermes `turnController` unit tests).
 #[allow(dead_code)] // consumed by `#[cfg(test)]` module in this binary crate
@@ -139,7 +139,7 @@ impl TurnStreamHarness {
                     &provider,
                     elapsed_secs,
                     has_tools,
-                    lingshu_tools::tool_progress_tail::LlmWaitContext {
+                    lingshu_tools::LlmWaitContext {
                         prompt_tokens_estimated,
                         context_length,
                         prefill_pct,
