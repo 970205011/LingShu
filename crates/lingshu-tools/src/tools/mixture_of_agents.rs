@@ -819,8 +819,8 @@ mod tests {
     #[test]
     fn normalize_reference_models_filters_invalid_and_duplicates() {
         let models = vec![
-            " google/gemini-2.5-pro ".to_string(),
-            "google/gemini-2.5-pro".to_string(),
+            " gemini/gemini-2.5-pro ".to_string(),
+            "gemini/gemini-2.5-pro".to_string(),
             "".to_string(),
             "invalid".to_string(),
             "anthropic/claude-opus-4.6".to_string(),

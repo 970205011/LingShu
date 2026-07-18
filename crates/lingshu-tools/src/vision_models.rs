@@ -198,7 +198,7 @@ mod tests {
         let models = ModelsConfig::load().expect("built-in models");
         assert_eq!(
             vision_support_level(Some(&models), "openai", "gpt-4o"),
-            VisionSupportLevel::Declared
+            VisionSupportLevel::Likely
         );
         assert_eq!(
             vision_support_level(Some(&models), "openai", "text-embedding-3-small"),
