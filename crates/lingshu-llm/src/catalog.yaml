@@ -69,6 +69,17 @@ providers:
         tier: fast
         pricing: { input: 0.15, output: 0.60, cache_read: 0.075 }
 
+  # ─── OpenAI-Compatible ──────────────────────────────────────────
+  openai-compatible:
+    label: "OpenAI-Compatible"
+    api_key_env: "OPENAI_API_KEY"
+    auth:
+      aliases: ["openai_compatible"]
+      env_vars: ["OPENAI_API_KEY"]
+      description: "Custom OpenAI-compatible API key"
+      interactive_login: false
+    models: []
+
   # ─── Anthropic ──────────────────────────────────────────────────
   anthropic:
     label: "Anthropic"

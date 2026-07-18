@@ -4,14 +4,16 @@
 //! below the 50% LLM-compression threshold on synced LM Studio context, but above
 //! the deterministic prefill prune budget — without requiring a live LM Studio server.
 
-use lingshu_core::compression::{
-    apply_structural_tool_output_prune, count_long_tool_outputs, estimate_tokens,
-    structural_prefill_prune,
-};
-use lingshu_core::local_provider_policy::{
+use lingshu_core::{
+    CompressionParams, estimate_tokens,
     gate_local_structural_prune, local_prefill_prune_token_budget,
     should_structural_prefill_prune, try_apply_structural_tool_output_prune,
+    local_structural_compress_token_threshold, should_local_structural_compress,
     LocalStructuralPrunePhase, LOCAL_PREFILL_CONTEXT_DIVISOR, LOCAL_PREFILL_PRUNE_TOKEN_BUDGET,
+};
+use lingshu_core::{
+    apply_structural_tool_output_prune, count_long_tool_outputs, structural_prefill_prune,
+    check_compression_status_for_estimate, CompressionStatus,
 };
 use lingshu_tools::length_without_tools_recovery_message;
 use lingshu_types::Message;
@@ -201,8 +203,8 @@ fn high_band_messages() -> Vec<Message> {
     messages
 }
 
-fn lmstudio_compression_params() -> lingshu_core::compression::CompressionParams {
-    lingshu_core::compression::CompressionParams {
+fn lmstudio_compression_params() -> CompressionParams {
+    CompressionParams {
         context_window: LMSTUDIO_SYNCED_CTX,
         threshold: 0.5,
         target_ratio: 0.20,
@@ -213,13 +215,6 @@ fn lmstudio_compression_params() -> lingshu_core::compression::CompressionParams
 /// **LH-32** — ~57k band triggers local structural compress, not LLM compress @ 50%.
 #[test]
 fn lh32_high_band_triggers_local_structural_compress_not_llm() {
-    use lingshu_core::compression::{
-        check_compression_status_for_estimate, CompressionStatus,
-    };
-    use lingshu_core::local_provider_policy::{
-        local_structural_compress_token_threshold, should_local_structural_compress,
-    };
-
     let messages = high_band_messages();
     let before = estimate_tokens(&messages);
     let mid = local_structural_compress_token_threshold(LMSTUDIO_SYNCED_CTX);
@@ -245,7 +240,7 @@ fn lh32_high_band_triggers_local_structural_compress_not_llm() {
 /// **LH-33** — mid-band structural compress shrinks high-band fixture without LLM.
 #[test]
 fn lh33_local_structural_compress_reduces_high_band_tokens() {
-    use lingshu_core::local_provider_policy::try_local_midband_structural_compress;
+    use lingshu_core::try_local_midband_structural_compress;
 
     let messages = high_band_messages();
     let before = estimate_tokens(&messages);
@@ -268,10 +263,6 @@ fn lh33_local_structural_compress_reduces_high_band_tokens() {
 /// **LH-63** — homelab ~57k signature must exceed 20% mid-band threshold (was gap @ 0.22).
 #[test]
 fn lh63_homelab_57k_band_triggers_structural_compress_at_20pct() {
-    use lingshu_core::local_provider_policy::{
-        local_structural_compress_token_threshold, should_local_structural_compress,
-    };
-
     let messages = high_band_messages();
     let before = estimate_tokens(&messages);
     let mid = local_structural_compress_token_threshold(LMSTUDIO_SYNCED_CTX);

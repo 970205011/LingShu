@@ -24,7 +24,7 @@
 
 use std::path::Path;
 
-use lingshu_gateway::hooks::{HookContext, HookRegistry, HookResult, LoadedHookInfo};
+use lingshu_gateway::{HookContext, HookRegistry, HookResult, LoadedHookInfo};
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

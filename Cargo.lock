@@ -4328,6 +4328,7 @@ dependencies = [
  "lingshu-gateway",
  "lingshu-llm",
  "lingshu-mcp",
+ "lingshu-platform-registry",
  "lingshu-plugins",
  "lingshu-state",
  "lingshu-tools",
@@ -4567,6 +4568,19 @@ dependencies = [
  "serde_json",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "lingshu-platform-registry"
+version = "0.10.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "reqwest",
+ "serde",
+ "serde_norway",
+ "serial_test",
+ "tokio",
 ]
 
 [[package]]

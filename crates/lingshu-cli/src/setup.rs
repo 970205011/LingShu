@@ -217,6 +217,8 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
         api_key_env: selection.api_key_env,
         max_iterations: 90,
         streaming: true,
+        max_tokens: None,
+        temperature: None,
         toolsets: vec![
             "core".into(),
             "web".into(),
@@ -493,6 +495,41 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
         if let Ok(n) = input.trim().parse::<u32>() {
             config.max_iterations = n;
         }
+    }
+
+    // Max tokens
+    let current_max_tokens = config.max_tokens.map(|n| n.to_string()).unwrap_or_else(|| "auto".to_string());
+    let change_max_tokens = prompt_yes_no(&format!("{} ({})", i18n.get("model.change_max_tokens"), current_max_tokens), false)?;
+    if change_max_tokens {
+        let input = prompt_line(&format!("  {}", i18n.get("model.max_tokens_prompt").replace("{default}", "4096")))?;
+        if let Ok(n) = input.trim().parse::<u32>() {
+            config.max_tokens = Some(n);
+        } else if input.trim().is_empty() {
+            config.max_tokens = None;
+        }
+    }
+
+    // Temperature
+    let current_temp = config.temperature.map(|n| format!("{:.2}", n)).unwrap_or_else(|| "auto".to_string());
+    let change_temp = prompt_yes_no(&format!("{} ({})", i18n.get("model.change_temperature"), current_temp), false)?;
+    if change_temp {
+        let input = prompt_line(&format!("  {}", i18n.get("model.temperature_prompt").replace("{default}", "0.7")))?;
+        if let Ok(n) = input.trim().parse::<f32>() {
+            if n >= 0.0 && n <= 2.0 {
+                config.temperature = Some(n);
+            } else {
+                println!("  ! Temperature must be between 0.0 and 2.0. Using default.");
+                config.temperature = None;
+            }
+        } else if input.trim().is_empty() {
+            config.temperature = None;
+        }
+    }
+
+    // Streaming toggle
+    let change_streaming = prompt_yes_no(&format!("{} ({})", i18n.get("model.change_streaming"), if config.streaming { "enabled" } else { "disabled" }), false)?;
+    if change_streaming {
+        config.streaming = prompt_yes_no(i18n.get("model.streaming_prompt"), config.streaming)?;
     }
 
     Ok(())
@@ -791,6 +828,8 @@ struct CurrentConfig {
     api_key_env: Option<String>,
     max_iterations: u32,
     streaming: bool,
+    max_tokens: Option<u32>,
+    temperature: Option<f32>,
     toolsets: Vec<String>,
     gateway_platforms: Vec<String>,
     gateway_host: String,
@@ -862,6 +901,18 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
         .and_then(|m| m.get("streaming"))
         .and_then(|v| v.as_bool())
         .unwrap_or(true);
+
+    let max_tokens = raw
+        .get("model")
+        .and_then(|m| m.get("max_tokens"))
+        .and_then(|v| v.as_u64())
+        .map(|n| n as u32);
+
+    let temperature = raw
+        .get("model")
+        .and_then(|m| m.get("temperature"))
+        .and_then(|v| v.as_f64())
+        .map(|n| n as f32);
 
     let toolsets = raw
         .get("tools")
@@ -997,6 +1048,8 @@ fn load_current_config(config_path: &Path) -> CurrentConfig {
         api_key_env,
         max_iterations,
         streaming,
+        max_tokens,
+        temperature,
         toolsets,
         gateway_platforms,
         gateway_host,
@@ -1102,6 +1155,18 @@ fn save_current_config(
         serde_yml::Value::String("streaming".into()),
         serde_yml::Value::Bool(config.streaming),
     );
+    if let Some(max_tokens) = config.max_tokens {
+        model_map.insert(
+            serde_yml::Value::String("max_tokens".into()),
+            serde_yml::Value::Number(max_tokens.into()),
+        );
+    }
+    if let Some(temp) = config.temperature {
+        model_map.insert(
+            serde_yml::Value::String("temperature".into()),
+            serde_yml::Value::Number(serde_yml::Number::from(temp as f64)),
+        );
+    }
     if let Some(ref base_url) = config.base_url {
         model_map.insert(
             serde_yml::Value::String("base_url".into()),
@@ -1743,6 +1808,8 @@ mod tests {
             provider: Some("openai".into()),
             base_url: None,
             api_key_env: None,
+            max_tokens: None,
+            temperature: None,
             max_iterations: 50,
             streaming: false,
             toolsets: vec!["core".into(), "web".into()],

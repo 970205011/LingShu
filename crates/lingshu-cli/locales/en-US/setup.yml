@@ -69,6 +69,12 @@ model:
   configure_vision: "Configure vision routing?"
   change_max_iterations: "Change maximum iterations?"
   max_iterations_prompt: "Maximum iterations [{current}]: "
+  change_max_tokens: "Change max output tokens?"
+  max_tokens_prompt: "Max output tokens [{default}]: "
+  change_temperature: "Change temperature parameter?"
+  temperature_prompt: "Temperature (0.0-2.0) [{default}]: "
+  change_streaming: "Change streaming output setting?"
+  streaming_prompt: "Enable streaming output?"
 
 vision:
   section_title: "👁️ Vision Model Configuration"
@@ -260,6 +266,16 @@ feishu:
   callback_url_hint: "💡 Configure the following callback URL in Feishu admin 'Event Subscription':"
   callback_url_format: "  http://<your-server-ip>:{port}/feishu/webhook"
   enable_events_hint: "  Enable these events: im.message.receive_v1, im.message.reaction.created_v1, im.message.reaction.deleted_v1"
+  auto_registration: "🚀 Auto-create Feishu App"
+  scan_qr_hint: "Will automatically fetch QR code, scan with Feishu to complete configuration"
+  qr_code_title: "📱 Please scan the following QR code with Feishu:"
+  qr_expire_hint: "⏱️ QR code expires in {seconds} seconds"
+  waiting_scan: "Waiting for scan confirmation... (Ctrl+C to cancel)"
+  registration_success: "✅ Feishu app created successfully!"
+  app_id_saved: "✓ App ID saved: {id}"
+  user_info: "✓ User info: open_id={open_id}, brand={brand}"
+  registration_failed: "❌ Registration failed: {error}"
+  fallback_manual: "Falling back to manual configuration..."
 
 web:
   banner_title: "Lingshu — Web Search & Extract Setup"

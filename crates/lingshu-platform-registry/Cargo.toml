@@ -1,0 +1,19 @@
+[package]
+name = "lingshu-platform-registry"
+description = "Platform registration SDK for Lingshu - unified interface for Feishu, Weixin, WeCom etc."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+reqwest = { workspace = true, features = ["json"] }
+serde = { workspace = true, features = ["derive"] }
+serde_yml = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+serial_test = "3"

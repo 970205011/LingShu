@@ -26,12 +26,12 @@
 #![allow(clippy::await_holding_lock)]
 
 use lingshu_tools::{
-    AppConfigRef, ProcessTable,
-    registry::{ToolContext, ToolHandler},
+    AppConfigRef, ProcessTable, ToolContext,
     test_support::{
         BackendKind, ExecOutput, ModalTransportMode,
-        GetProcessOutputTool, KillProcessTool, RunProcessTool, WaitForProcessTool,
-        TerminalTool, cleanup_backend_for_task,
+        cleanup_backend_for_task,
+        terminal_execute, run_process_execute, kill_process_execute,
+        get_process_output_execute, wait_for_process_execute,
     },
 };
 use lingshu_types::Platform;
@@ -620,8 +620,7 @@ fn configure_direct_modal_ctx(ctx: &mut ToolContext, task_id: &str) {
 async fn e2e_basic_echo() {
     let dir = TempDir::new().expect("tmpdir");
     let ctx = make_ctx(dir.path());
-    let result = TerminalTool
-        .execute(json!({"command": "echo hello-e2e"}), &ctx)
+    let result = terminal_execute(json!({"command": "echo hello-e2e"}), &ctx)
         .await
         .expect("execute");
     assert!(
@@ -634,8 +633,7 @@ async fn e2e_basic_echo() {
 async fn e2e_exit_code_in_output() {
     let dir = TempDir::new().expect("tmpdir");
     let ctx = make_ctx(dir.path());
-    let result = TerminalTool
-        .execute(json!({"command": "exit 99"}), &ctx)
+    let result = terminal_execute(json!({"command": "exit 99"}), &ctx)
         .await
         .expect("execute");
     assert!(
@@ -648,8 +646,7 @@ async fn e2e_exit_code_in_output() {
 async fn e2e_stderr_captured() {
     let dir = TempDir::new().expect("tmpdir");
     let ctx = make_ctx(dir.path());
-    let result = TerminalTool
-        .execute(
+    let result = terminal_execute(
             json!({"command": "echo stdoutval && echo stderrval >&2"}),
             &ctx,
         )
@@ -664,8 +661,7 @@ async fn e2e_working_directory_respected() {
     let dir = TempDir::new().expect("tmpdir");
     std::fs::write(dir.path().join("probe.txt"), "probe-content").expect("write");
     let ctx = make_ctx(dir.path());
-    let result = TerminalTool
-        .execute(json!({"command": "cat probe.txt"}), &ctx)
+    let result = terminal_execute(json!({"command": "cat probe.txt"}), &ctx)
         .await
         .expect("execute");
     assert!(
@@ -691,8 +687,7 @@ async fn e2e_modal_backend_respects_working_directory_via_fake_http_api() {
     unsafe { std::env::set_var("LINGSHU_HOME", lingshu_home.path()) };
     unsafe { std::env::set_var("LINGSHU_MODAL_BASE_URL", &server.base_url) };
 
-    TerminalTool
-        .execute(
+    terminal_execute(
             json!({"command": "mkdir -p /modal-sandbox/workspace && echo modal-probe >/modal-sandbox/workspace/probe.txt"}),
             &ctx,
         )
@@ -700,8 +695,7 @@ async fn e2e_modal_backend_respects_working_directory_via_fake_http_api() {
         .expect("seed remote workspace");
 
     ctx.cwd = PathBuf::from("/modal-sandbox/workspace");
-    let result = TerminalTool
-        .execute(json!({"command": "cat probe.txt"}), &ctx)
+    let result = terminal_execute(json!({"command": "cat probe.txt"}), &ctx)
         .await
         .expect("execute");
     assert!(result.contains("modal-probe"), "got: {result}");
@@ -752,8 +746,7 @@ async fn e2e_modal_direct_syncs_auth_skills_and_cache_files() {
         )
     };
 
-    let result = TerminalTool
-        .execute(
+    let result = terminal_execute(
             json!({"command": "cat /root/.lingshu/auth.json && cat /root/.lingshu/skills/demo-skill/SKILL.md && cat /root/.lingshu/image_cache/upload.txt"}),
             &ctx,
         )
@@ -774,8 +767,7 @@ async fn e2e_modal_direct_syncs_auth_skills_and_cache_files() {
         r#"{"providers":{"nous":{"access_token":"sync-token-v2"}}}"#,
     )
     .expect("rewrite auth");
-    let updated = TerminalTool
-        .execute(json!({"command": "cat /root/.lingshu/auth.json"}), &ctx)
+    let updated = terminal_execute(json!({"command": "cat /root/.lingshu/auth.json"}), &ctx)
         .await
         .expect("execute updated sync");
     assert!(updated.contains("sync-token-v2"), "got: {updated}");
@@ -807,8 +799,7 @@ async fn e2e_modal_direct_persists_filesystem_snapshots_across_backend_rebuilds(
     let mut first_ctx = make_ctx(dir.path());
     configure_direct_modal_ctx(&mut first_ctx, &task_id);
     first_ctx.cwd = PathBuf::from(".");
-    let first = TerminalTool
-        .execute(
+    let first = terminal_execute(
             json!({"command": "mkdir -p /root/work && echo persisted-state >/root/work/state.txt"}),
             &first_ctx,
         )
@@ -834,8 +825,7 @@ async fn e2e_modal_direct_persists_filesystem_snapshots_across_backend_rebuilds(
     let mut second_ctx = make_ctx(dir.path());
     configure_direct_modal_ctx(&mut second_ctx, &task_id);
     second_ctx.cwd = PathBuf::from(".");
-    let restored = TerminalTool
-        .execute(json!({"command": "cat /root/work/state.txt"}), &second_ctx)
+    let restored = terminal_execute(json!({"command": "cat /root/work/state.txt"}), &second_ctx)
         .await
         .expect("restore snapshot state");
     assert!(restored.contains("persisted-state"), "got: {restored}");
@@ -873,8 +863,7 @@ async fn e2e_modal_direct_invalid_snapshot_falls_back_to_base_image() {
     let mut ctx = make_ctx(dir.path());
     configure_direct_modal_ctx(&mut ctx, &task_id);
     ctx.cwd = PathBuf::from(".");
-    let result = TerminalTool
-        .execute(json!({"command": "echo fallback-ok"}), &ctx)
+    let result = terminal_execute(json!({"command": "echo fallback-ok"}), &ctx)
         .await
         .expect("fallback execute");
     assert!(result.contains("fallback-ok"), "got: {result}");
@@ -909,8 +898,7 @@ async fn e2e_managed_modal_backend_respects_working_directory_via_fake_gateway()
     ctx.config.terminal_modal.managed_gateway_url = Some(gateway_origin);
     ctx.config.terminal_modal.managed_user_token = Some("managed-user-token".into());
 
-    let err = TerminalTool
-        .execute(json!({"command": "cat probe.txt"}), &ctx)
+    let err = terminal_execute(json!({"command": "cat probe.txt"}), &ctx)
         .await
         .expect_err("managed modal should reject host workspace cwd");
     match err {
@@ -942,8 +930,7 @@ async fn e2e_modal_auto_mode_falls_back_to_managed_gateway() {
     unsafe { std::env::set_var("MODAL_GATEWAY_URL", &gateway_origin) };
     unsafe { std::env::set_var("TOOL_GATEWAY_USER_TOKEN", "managed-user-token") };
 
-    let result = TerminalTool
-        .execute(json!({"command": "echo auto-managed-probe"}), &ctx)
+    let result = terminal_execute(json!({"command": "echo auto-managed-probe"}), &ctx)
         .await
         .expect("execute");
     assert!(result.contains("auto-managed-probe"), "got: {result}");
@@ -965,8 +952,7 @@ async fn e2e_modal_direct_mode_without_credentials_fails_descriptively() {
     ctx.config.terminal_modal.token_secret.clear();
     ctx.cwd = PathBuf::from(".");
 
-    let err = TerminalTool
-        .execute(json!({"command": "echo nope"}), &ctx)
+    let err = terminal_execute(json!({"command": "echo nope"}), &ctx)
         .await
         .expect_err("direct mode without creds should fail");
 
@@ -987,8 +973,7 @@ async fn e2e_env_var_blocklist_openai() {
     // Use a unique env var name to avoid test interference
     unsafe { std::env::set_var("OPENAI_API_KEY", "sk-test-secret-12345-e2e") };
 
-    let result = TerminalTool
-        .execute(
+    let result = terminal_execute(
             json!({"command": "echo \"KEY=${OPENAI_API_KEY:-NOT_SET}\""}),
             &ctx,
         )
@@ -1009,8 +994,7 @@ async fn e2e_env_var_blocklist_anthropic() {
     let ctx = make_ctx(dir.path());
     unsafe { std::env::set_var("ANTHROPIC_API_KEY", "sk-ant-secret-99999") };
 
-    let result = TerminalTool
-        .execute(
+    let result = terminal_execute(
             json!({"command": "echo \"KEY=${ANTHROPIC_API_KEY:-NOT_SET}\""}),
             &ctx,
         )
@@ -1031,8 +1015,7 @@ async fn e2e_env_var_blocklist_modal() {
     let ctx = make_ctx(dir.path());
     unsafe { std::env::set_var("MODAL_TOKEN_SECRET", "super-secret-modal") };
 
-    let result = TerminalTool
-        .execute(
+    let result = terminal_execute(
             json!({"command": "echo \"SECRET=${MODAL_TOKEN_SECRET:-NOT_SET}\""}),
             &ctx,
         )
@@ -1055,13 +1038,11 @@ async fn e2e_persistent_shell_state_export() {
     let mut ctx = make_ctx(dir.path());
     ctx.task_id = format!("e2e-persistent-{}", uuid::Uuid::new_v4().simple());
 
-    TerminalTool
-        .execute(json!({"command": "export MY_E2E_VAR=golden"}), &ctx)
+    terminal_execute(json!({"command": "export MY_E2E_VAR=golden"}), &ctx)
         .await
         .expect("export");
 
-    let result = TerminalTool
-        .execute(
+    let result = terminal_execute(
             json!({"command": "echo \"value=${MY_E2E_VAR:-NOT_SET}\""}),
             &ctx,
         )
@@ -1080,8 +1061,7 @@ async fn e2e_timeout_produces_correct_exit_code() {
     let mut ctx = make_ctx(dir.path());
     ctx.task_id = format!("e2e-timeout-{}", uuid::Uuid::new_v4().simple());
 
-    let result = TerminalTool
-        .execute(json!({"command": "sleep 300", "timeout_seconds": 1}), &ctx)
+    let result = terminal_execute(json!({"command": "sleep 300", "timeout_seconds": 1}), &ctx)
         .await
         .expect("execute");
 
@@ -1100,8 +1080,7 @@ async fn e2e_security_scanner_blocks_dangerous_command() {
     let ctx = make_ctx(dir.path());
 
     // lingshu-security scanner should block `rm -rf /`
-    let result = TerminalTool
-        .execute(json!({"command": "rm -rf /"}), &ctx)
+    let result = terminal_execute(json!({"command": "rm -rf /"}), &ctx)
         .await;
 
     // Expect either PermissionDenied error or blocked output
@@ -1123,9 +1102,7 @@ async fn e2e_multi_call_caching() {
 
     let start = std::time::Instant::now();
     for i in 0..10u32 {
-        let r = TerminalTool
-            .execute(json!({"command": format!("echo iter-{i}")}), &ctx)
-            .await
+        let r = terminal_execute(json!({"command": format!("echo iter-{i}")}), &ctx).await
             .expect("execute");
         assert!(r.contains(&format!("iter-{i}")));
     }
@@ -1146,16 +1123,14 @@ async fn e2e_idle_backend_cleanup_rebuilds_fresh_shell() {
     let mut ctx = make_ctx(dir.path());
     ctx.task_id = format!("e2e-idle-cleanup-{}", uuid::Uuid::new_v4().simple());
 
-    TerminalTool
-        .execute(json!({"command": "export LINGSHU_IDLE_PROBE=warm"}), &ctx)
+    terminal_execute(json!({"command": "export LINGSHU_IDLE_PROBE=warm"}), &ctx)
         .await
         .expect("export");
 
     let cleaned = cleanup_backend_for_task(&ctx.task_id).await;
     assert!(cleaned, "expected cached backend for task to be cleaned");
 
-    let result = TerminalTool
-        .execute(
+    let result = terminal_execute(
             json!({"command": "echo \"probe=${LINGSHU_IDLE_PROBE:-NOT_SET}\""}),
             &ctx,
         )
@@ -1181,8 +1156,7 @@ async fn e2e_daytona_backend_via_fake_helper() {
     ctx.cwd = PathBuf::from(".");
     unsafe { std::env::set_var("LINGSHU_DAYTONA_PYTHON", &fake) };
 
-    let result = TerminalTool
-        .execute(json!({"command": "echo hello-daytona"}), &ctx)
+    let result = terminal_execute(json!({"command": "echo hello-daytona"}), &ctx)
         .await
         .expect("execute");
     assert!(result.contains("hello-daytona"), "got: {result}");
@@ -1203,8 +1177,7 @@ async fn e2e_daytona_remote_run_process_waits_and_collects_output() {
     ctx.process_table = Some(Arc::new(ProcessTable::new()));
     unsafe { std::env::set_var("LINGSHU_DAYTONA_PYTHON", &fake) };
 
-    let started = RunProcessTool
-        .execute(
+    let started = run_process_execute(
             json!({"command": "printf 'alpha\\n'; sleep 1; printf 'omega\\n'"}),
             &ctx,
         )
@@ -1212,8 +1185,7 @@ async fn e2e_daytona_remote_run_process_waits_and_collects_output() {
         .expect("run_process");
     let process_id = extract_process_id(&started);
 
-    let waited = WaitForProcessTool
-        .execute(json!({"process_id": process_id, "timeout_secs": 10}), &ctx)
+    let waited = wait_for_process_execute(json!({"process_id": process_id, "timeout_secs": 10}), &ctx)
         .await
         .expect("wait_for_process");
 
@@ -1238,24 +1210,21 @@ async fn e2e_daytona_remote_run_process_can_be_killed() {
     ctx.process_table = Some(Arc::new(ProcessTable::new()));
     unsafe { std::env::set_var("LINGSHU_DAYTONA_PYTHON", &fake) };
 
-    let started = RunProcessTool
-        .execute(json!({"command": "printf 'start\\n'; sleep 30"}), &ctx)
+    let started = run_process_execute(json!({"command": "printf 'start\\n'; sleep 30"}), &ctx)
         .await
         .expect("run_process");
     let process_id = extract_process_id(&started);
 
     tokio::time::sleep(Duration::from_secs(1)).await;
 
-    let killed = KillProcessTool
-        .execute(json!({"process_id": process_id.clone()}), &ctx)
+    let killed = kill_process_execute(json!({"process_id": process_id.clone()}), &ctx)
         .await
         .expect("kill_process");
     assert!(killed.contains("has been killed"), "got: {killed}");
 
     tokio::time::sleep(Duration::from_secs(1)).await;
 
-    let output = GetProcessOutputTool
-        .execute(json!({"process_id": process_id}), &ctx)
+    let output = get_process_output_execute(json!({"process_id": process_id}), &ctx)
         .await
         .expect("get_process_output");
     assert!(output.contains("killed"), "got: {output}");
@@ -1288,8 +1257,7 @@ async fn e2e_managed_modal_remote_run_process_waits_and_collects_output() {
     ctx.config.terminal_modal.managed_user_token = Some("managed-user-token".into());
     ctx.process_table = Some(Arc::new(ProcessTable::new()));
 
-    let started = RunProcessTool
-        .execute(
+    let started = run_process_execute(
             json!({"command": "printf 'alpha\\n'; sleep 1; printf 'omega\\n'"}),
             &ctx,
         )
@@ -1297,8 +1265,7 @@ async fn e2e_managed_modal_remote_run_process_waits_and_collects_output() {
         .expect("run_process");
     let process_id = extract_process_id(&started);
 
-    let waited = WaitForProcessTool
-        .execute(json!({"process_id": process_id, "timeout_secs": 10}), &ctx)
+    let waited = wait_for_process_execute(json!({"process_id": process_id, "timeout_secs": 10}), &ctx)
         .await
         .expect("wait_for_process");
 
@@ -1335,8 +1302,7 @@ esac
     ctx.config.terminal_backend = BackendKind::Singularity;
     unsafe { std::env::set_var("LINGSHU_SINGULARITY_BIN", &fake) };
 
-    let result = TerminalTool
-        .execute(json!({"command": "echo hello-singularity"}), &ctx)
+    let result = terminal_execute(json!({"command": "echo hello-singularity"}), &ctx)
         .await
         .expect("execute");
     assert!(
@@ -1390,8 +1356,7 @@ esac
     ctx.process_table = Some(Arc::new(ProcessTable::new()));
     unsafe { std::env::set_var("LINGSHU_SINGULARITY_BIN", &fake) };
 
-    let started = RunProcessTool
-        .execute(
+    let started = run_process_execute(
             json!({"command": "printf 'alpha\\n'; sleep 1; printf 'omega\\n'"}),
             &ctx,
         )
@@ -1399,8 +1364,7 @@ esac
         .expect("run_process");
     let process_id = extract_process_id(&started);
 
-    let waited = WaitForProcessTool
-        .execute(json!({"process_id": process_id, "timeout_secs": 10}), &ctx)
+    let waited = wait_for_process_execute(json!({"process_id": process_id, "timeout_secs": 10}), &ctx)
         .await
         .expect("wait_for_process");
 
@@ -1447,24 +1411,21 @@ esac
     ctx.process_table = Some(Arc::new(ProcessTable::new()));
     unsafe { std::env::set_var("LINGSHU_SINGULARITY_BIN", &fake) };
 
-    let started = RunProcessTool
-        .execute(json!({"command": "printf 'start\\n'; sleep 30"}), &ctx)
+    let started = run_process_execute(json!({"command": "printf 'start\\n'; sleep 30"}), &ctx)
         .await
         .expect("run_process");
     let process_id = extract_process_id(&started);
 
     tokio::time::sleep(Duration::from_secs(1)).await;
 
-    let killed = KillProcessTool
-        .execute(json!({"process_id": process_id}), &ctx)
+    let killed = kill_process_execute(json!({"process_id": process_id}), &ctx)
         .await
         .expect("kill_process");
     assert!(killed.contains("has been killed"), "got: {killed}");
 
     tokio::time::sleep(Duration::from_secs(1)).await;
 
-    let output = GetProcessOutputTool
-        .execute(json!({"process_id": process_id}), &ctx)
+    let output = get_process_output_execute(json!({"process_id": process_id}), &ctx)
         .await
         .expect("get_process_output");
     assert!(output.contains("killed"), "got: {output}");

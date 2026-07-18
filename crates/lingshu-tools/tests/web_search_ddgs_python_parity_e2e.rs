@@ -7,12 +7,11 @@ mod common;
 use std::process::Command;
 
 use common::registry_guard;
-use lingshu_tools::tools::web::search::backends::ddgs::{
+use lingshu_tools::test_support::{
     DdgsEngine, DdgsSelectionMode, DdgsSettings, ImpersonateOs, metasearch_text, parse_bing_html,
     parse_ddg_html, pick_random_profile, resolve_profile, resolve_profile_with, select_ranked,
-    select_raw,
+    select_raw, SearchOptions,
 };
-use lingshu_tools::tools::web::search::config::SearchOptions;
 
 const BING_RUST_FIXTURE: &str = include_str!("fixtures/ddgs/bing_rust_programming.html");
 const BING_PERSON_FIXTURE: &str = include_str!("fixtures/ddgs/bing_person_mixed.html");

@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use lingshu_core::{
     AgentBuilder, GoalContinuationDecision, GoalJudgeConfig, GoalStatus, GoalStore, GoalsConfig,
     InMemoryGoalStore, drain_goal_continuations_from_queue, evaluate_goal_after_turn,
-    goal_judge::parse_judge_response, is_goal_continuation_text,
+    parse_judge_response, is_goal_continuation_text,
     prompt_queue_has_real_user_message,
 };
 use lingshu_tools::ToolRegistry;

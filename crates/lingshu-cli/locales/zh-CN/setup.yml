@@ -69,6 +69,12 @@ model:
   configure_vision: "配置视觉路由?"
   change_max_iterations: "更改最大迭代次数?"
   max_iterations_prompt: "最大迭代次数 [{current}]: "
+  change_max_tokens: "更改最大输出 token 数?"
+  max_tokens_prompt: "最大输出 token 数 [{default}]: "
+  change_temperature: "更改温度参数?"
+  temperature_prompt: "温度参数 (0.0-2.0) [{default}]: "
+  change_streaming: "更改流式输出设置?"
+  streaming_prompt: "启用流式输出?"
 
 vision:
   section_title: "👁️ 视觉模型配置"
@@ -260,6 +266,16 @@ feishu:
   callback_url_hint: "💡 在飞书后台「事件订阅」中配置以下回调 URL："
   callback_url_format: "  http://<你的服务器地址>:{port}/feishu/webhook"
   enable_events_hint: "  请启用以下事件：im.message.receive_v1、im.message.reaction.created_v1、im.message.reaction.deleted_v1"
+  auto_registration: "🚀 自动创建飞书应用"
+  scan_qr_hint: "将自动获取二维码，使用飞书扫码即可完成配置"
+  qr_code_title: "📱 请使用飞书扫描以下二维码："
+  qr_expire_hint: "⏱️ 二维码有效期 {seconds} 秒"
+  waiting_scan: "等待扫码确认中...（按 Ctrl+C 取消）"
+  registration_success: "✅ 飞书应用创建成功！"
+  app_id_saved: "✓ App ID 已保存: {id}"
+  user_info: "✓ 用户信息: open_id={open_id}, 品牌={brand}"
+  registration_failed: "❌ 注册失败: {error}"
+  fallback_manual: "将使用手动方式配置..."
 
 web:
   banner_title: "灵枢 — 网络搜索与提取设置"
@@ -344,8 +360,8 @@ common:
   skipped: "已跳过。准备好后运行 `lingshu gateway configure`。"
   setup_complete: "配置完成！"
   quick_start: "快速开始:"
-  tip_nous_hermes: "提示: Nous Hermes 3 (NousResearch) 在这些渠道中运行良好。"
-  skip_tip: "可以跳过此步骤，稍后运行 `lingshu gateway configure`。"
+  tip_nous_hermes: "提示: 本项目基于 EdgeCrab 修改，在架构、记忆层及多语言适配等方面进行了优化。"
+  skip_tip: "可以跳过此步骤，随时可以运行 `lingshu gateway configure` 配置消息网关。"
   no_config_found: "⚠ 未找到配置文件。先运行完整配置。"
   force_overwrite: "⚠ --force: 覆盖现有配置。"
 

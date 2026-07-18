@@ -21,6 +21,7 @@ members = [
     "crates/lingshu-sdk-core",
     "crates/lingshu-sdk-macros",
     "crates/lingshu-sdk",
+    "crates/lingshu-platform-registry",
     "sdks/python",
     "sdks/nodejs-native",
 ]
@@ -48,6 +49,7 @@ lingshu-skills = { path = "crates/lingshu-skills", version = "0.10.0" }
 lingshu-mcp = { path = "crates/lingshu-mcp", version = "0.10.0" }
 lingshu-core = { path = "crates/lingshu-core", version = "0.10.0" }
 lingshu-cli = { path = "crates/lingshu-cli", version = "0.10.0" }
+lingshu-platform-registry = { path = "crates/lingshu-platform-registry", version = "0.10.0" }
 lingshu-gateway = { path = "crates/lingshu-gateway", version = "0.10.0" }
 lingshu-acp = { path = "crates/lingshu-acp", version = "0.10.0" }
 lingshu-sdk-core = { path = "crates/lingshu-sdk-core", version = "0.10.0" }

@@ -34,6 +34,7 @@ use crate::gateway_catalog::{
     collect_platform_diagnostics, find_platform,
 };
 use crate::i18n::I18n;
+use lingshu_platform_registry::build_registry;
 
 // ─── Public entry points ──────────────────────────────────────────────
 
@@ -326,8 +327,12 @@ fn configure_generic_env_platform(
         return Ok(());
     }
 
-    for field in def.env_fields.iter().filter(|field| field.required) {
-        prompt_and_store_env_field(field, i18n)?;
+    if def.id == "feishu" {
+        configure_feishu_with_mode(def, i18n)?;
+    } else {
+        for field in def.env_fields.iter().filter(|field| field.required) {
+            prompt_and_store_env_field(field, i18n)?;
+        }
     }
 
     let optional_fields: Vec<_> = def
@@ -382,6 +387,50 @@ fn configure_webhook(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyho
     } else {
         println!("  {}", i18n.get("gateway.webhook_disabled"));
     }
+    Ok(())
+}
+
+fn configure_feishu_with_mode(def: &GatewayPlatformDef, i18n: &I18n) -> anyhow::Result<()> {
+    println!();
+    println!("  {}", i18n.get("feishu.auto_registration"));
+    println!("  {}", i18n.get("feishu.scan_qr_hint"));
+    println!();
+
+    let registry = build_registry();
+    let registrar = registry.get("feishu");
+
+    if let Some(registrar) = registrar {
+        let result = tokio::runtime::Handle::current().block_on(async {
+            registrar.register().await
+        });
+
+        match result {
+            Ok(r) => {
+                save_env_key("FEISHU_APP_ID", &r.app_id)?;
+                save_env_key("FEISHU_APP_SECRET", &r.app_secret)?;
+                println!();
+                println!("  {}", i18n.get("feishu.registration_success"));
+                println!("  {}", i18n.get("feishu.app_id_saved").replace("{id}", &r.app_id));
+                
+                if let Some(user) = r.user_info {
+                    println!("  {}", i18n.get("feishu.user_info").replace("{open_id}", &user.open_id).replace("{brand}", &user.tenant_brand));
+                }
+            }
+            Err(e) => {
+                println!();
+                println!("  {}", i18n.get("feishu.registration_failed").replace("{error}", &e.to_string()));
+                println!("  {}", i18n.get("feishu.fallback_manual"));
+                for field in def.env_fields.iter().filter(|field| field.required) {
+                    prompt_and_store_env_field(field, i18n)?;
+                }
+            }
+        }
+    } else {
+        for field in def.env_fields.iter().filter(|field| field.required) {
+            prompt_and_store_env_field(field, i18n)?;
+        }
+    }
+
     Ok(())
 }
 
