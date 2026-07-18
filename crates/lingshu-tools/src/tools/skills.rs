@@ -12,10 +12,11 @@ use std::path::{Path, PathBuf};
 use lingshu_types::{ToolError, ToolSchema};
 
 use crate::registry::{ToolContext, ToolHandler};
-use crate::skills::{
+use lingshu_skills::ids::{
     check_missing_env_vars, ConditionalActivation, EnvVarSpec, SkillCredentialRequirement,
     SkillMeta, find_skill_dir, find_skill_dir_in_roots, parse_skill_frontmatter,
     resolve_skill_directories, skill_missing_env_specs as skills_missing_env_specs,
+    skill_matches_platform, skill_matches_environment,
 };
 
 fn collect_available_skill_names(roots: &[PathBuf], limit: usize) -> Vec<String> {
