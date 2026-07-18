@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use dirs;
 use serde::Deserialize;
 
+use super::credential_files::CredentialFileSpec;
+
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ConditionalActivation {
     #[serde(default)]
@@ -22,13 +24,19 @@ pub struct SkillMeta {
     pub description: Option<String>,
     pub category: Option<String>,
     #[serde(default)]
+    pub version: Option<String>,
+    #[serde(default)]
+    pub license: Option<String>,
+    #[serde(default)]
     pub platforms: Vec<String>,
+    #[serde(default)]
+    pub environments: Vec<String>,
     #[serde(default)]
     pub read_files: Vec<String>,
     #[serde(default)]
     pub required_env_vars: Vec<EnvVarSpec>,
     #[serde(default)]
-    pub required_credential_files: Vec<String>,
+    pub required_credential_files: Vec<CredentialFileSpec>,
     #[serde(default)]
     pub fallback_for_toolsets: Vec<String>,
     #[serde(default)]
@@ -201,13 +209,7 @@ pub fn skill_missing_env_specs(skill_dir: &Path) -> Vec<EnvVarSpec> {
     check_missing_env_vars(&meta)
 }
 
-#[derive(Debug, Clone)]
-pub struct SkillCredentialRequirement {
-    pub path: String,
-    pub description: Option<String>,
-}
-
-pub fn skill_missing_credential_files(skill_dir: &Path) -> Vec<SkillCredentialRequirement> {
+pub fn skill_missing_credential_files(skill_dir: &Path) -> Vec<crate::skills::credential_files::SkillCredentialRequirement> {
     let skill_path = skill_dir.join("SKILL.md");
     let content = match std::fs::read_to_string(&skill_path) {
         Ok(c) => c,
@@ -217,10 +219,10 @@ pub fn skill_missing_credential_files(skill_dir: &Path) -> Vec<SkillCredentialRe
     let home = lingshu_types::lingshu_home();
     meta.required_credential_files
         .iter()
-        .filter(|path| !home.join(path).exists())
-        .map(|path| SkillCredentialRequirement {
-            path: path.clone(),
-            description: None,
+        .filter(|spec| !home.join(&spec.path).exists())
+        .map(|spec| crate::skills::credential_files::SkillCredentialRequirement {
+            path: spec.path.clone(),
+            description: spec.description.clone(),
         })
         .collect()
 }

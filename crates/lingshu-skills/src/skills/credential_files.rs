@@ -6,9 +6,10 @@
 use std::path::{Component, Path};
 
 use lingshu_security::path_jail::resolve_safe_path;
+use serde::Deserialize;
 
 /// Declared in SKILL.md frontmatter (`required_credential_files`).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct CredentialFileSpec {
     pub path: String,
     pub description: Option<String>,

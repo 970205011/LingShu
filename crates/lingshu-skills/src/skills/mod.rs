@@ -93,7 +93,7 @@ pub use shared::{
     ConditionalActivation, EnvVarSpec, SkillMeta, check_missing_env_vars,
     find_skill_dir, find_skill_dir_in_roots, find_skill_dir_public,
     hub_installed_skill_names, is_bundled_skill, parse_skill_frontmatter,
-    resolve_skill_directories, skill_missing_env_specs,
+    resolve_skill_directories, skill_missing_env_specs, skill_missing_credential_files,
 };
 pub use render::load_skill_prompt_bundle;
 

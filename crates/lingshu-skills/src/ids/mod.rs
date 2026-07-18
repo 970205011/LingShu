@@ -42,6 +42,7 @@ pub use crate::skills::CredentialFileSpec;
 pub use crate::skills::SkillCredentialRequirement;
 pub use crate::skills::credential_file_present;
 pub use crate::skills::missing_credential_files;
+pub use crate::skills::skill_missing_credential_files;
 
 pub use crate::skills::CuratorSettings;
 pub use crate::skills::StaleReason;
