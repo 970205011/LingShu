@@ -7768,10 +7768,6 @@ impl App {
             // ── Models live discovery ─────────────────────────────────────────
             "models" => &[
                 ("refresh", "Force-refresh model list from providers"),
-                ("openai", "List OpenAI models"),
-                ("anthropic", "List Anthropic models"),
-                ("google", "List Google models"),
-                ("ollama", "List locally running Ollama models"),
             ],
             "cheap_model" | "cheap-model" => &[
                 ("status", "Show the current cheap-model routing policy"),

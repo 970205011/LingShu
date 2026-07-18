@@ -1,3 +1,5 @@
+use lingshu_llm::ids::model::ModelCatalog;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImageModelOption {
     pub selection_spec: String,
@@ -7,14 +9,14 @@ pub struct ImageModelOption {
 }
 
 pub fn canonical_provider(provider: &str) -> String {
-    match provider.trim().to_ascii_lowercase().as_str() {
-        "google" | "gemini" => "gemini".to_string(),
-        "vertex" | "vertexai" | "vertex-gemini" => "vertexai".to_string(),
-        "imagen" | "vertex-imagen" => "imagen".to_string(),
-        "fal" | "fal-ai" => "fal".to_string(),
-        "openai" => "openai".to_string(),
-        other => other.to_string(),
+    let catalog = ModelCatalog::get();
+    for (canonical, provider_entry) in catalog.providers.iter() {
+        if canonical.eq_ignore_ascii_case(provider) || 
+           provider_entry.auth.aliases.iter().any(|alias| alias.eq_ignore_ascii_case(provider)) {
+            return canonical.clone();
+        }
     }
+    provider.to_ascii_lowercase()
 }
 
 pub fn parse_selection_spec(spec: &str) -> Option<(String, String)> {
@@ -32,12 +34,19 @@ pub fn default_selection_spec() -> String {
 }
 
 pub fn available_image_model_options() -> Vec<ImageModelOption> {
-    let mut options = vec![ImageModelOption {
-        selection_spec: "openai/dall-e-3".into(),
-        provider: "openai".into(),
-        model: "dall-e-3".into(),
-        detail: "OpenAI DALL-E image generation".into(),
-    }];
+    let catalog = ModelCatalog::get();
+    let mut options = Vec::new();
+
+    for (canonical, provider) in catalog.providers.iter() {
+        for model in &provider.models {
+            options.push(ImageModelOption {
+                selection_spec: format!("{canonical}/{}", model.model),
+                provider: canonical.clone(),
+                model: model.model.clone(),
+                detail: format!("{} {}", provider.label, model.model),
+            });
+        }
+    }
 
     options.sort_by(|left, right| {
         image_model_rank(&left.selection_spec)

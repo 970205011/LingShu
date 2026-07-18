@@ -7,7 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use lingshu_core::ModelCatalog;
+use lingshu_llm::ids::model::ModelCatalog;
 use lingshu_tools::{
     VisionSupportLevel, model_supports_vision, parse_provider_model_spec, vision_support_level,
 };
@@ -27,7 +27,14 @@ pub fn display_provider(provider: &str) -> String {
 }
 
 pub fn canonical_provider(provider: &str) -> String {
-    lingshu_types::normalize_provider_name(provider)
+    let catalog = ModelCatalog::get();
+    for (canonical, provider_entry) in catalog.providers.iter() {
+        if canonical.eq_ignore_ascii_case(provider) || 
+           provider_entry.auth.aliases.iter().any(|alias| alias.eq_ignore_ascii_case(provider)) {
+            return canonical.clone();
+        }
+    }
+    provider.to_ascii_lowercase()
 }
 
 pub fn parse_selection_spec(spec: &str) -> Option<(String, String)> {
