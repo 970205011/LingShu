@@ -5,7 +5,9 @@
 pub use self::protocol::*;
 pub use self::session::*;
 pub use self::permission::*;
+pub use self::server::*;
 
 pub mod protocol;
 pub mod session;
 pub mod permission;
+pub mod server;

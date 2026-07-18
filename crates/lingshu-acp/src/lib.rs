@@ -21,7 +21,7 @@
 pub mod ids;
 pub use ids::*;
 
-pub mod permission;
-pub mod protocol;
-pub mod server;
-pub mod session;
+pub(crate) mod permission;
+pub(crate) mod protocol;
+pub(crate) mod server;
+pub(crate) mod session;

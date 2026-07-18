@@ -1049,7 +1049,7 @@ fn format_insights_report(report: &lingshu_state::InsightsReport) -> String {
 
 /// Start the ACP stdio server for editor integration.
 async fn run_acp(args: &CliArgs) -> anyhow::Result<()> {
-    use lingshu_acp::server::AcpServer;
+    use lingshu_acp::ids::AcpServer;
 
     let runtime = load_runtime(
         args.config.as_deref(),
