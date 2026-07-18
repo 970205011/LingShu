@@ -32,6 +32,7 @@ use lingshu_command_catalog::{
     SlashCommandSpec, SlashSurface, grouped_slash_commands_for_surface, slash_commands_for_surface,
 };
 use lingshu_core::{DiscoveryAvailability, live_discovery_availability};
+use lingshu_llm::ids::model::ModelCatalog;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ToolManagerMode {
@@ -1009,16 +1010,16 @@ impl CommandRegistry {
             aliases: &["diag"],
             description: "Run diagnostics",
             handler: |_| {
-                let api_key_status = if std::env::var("OPENAI_API_KEY").is_ok()
-                    || std::env::var("ANTHROPIC_API_KEY")
-                        .ok()
-                        .is_some_and(|value| !value.trim().is_empty())
-                    || std::env::var("ANTHROPIC_AUTH_TOKEN")
-                        .ok()
-                        .is_some_and(|value| !value.trim().is_empty())
-                    || std::env::var("GEMINI_API_KEY").is_ok()
-                    || std::env::var("GITHUB_COPILOT_TOKEN").is_ok()
-                {
+                let catalog = ModelCatalog::get();
+                let api_key_status = catalog.providers.iter().any(|(_, provider)| {
+                    provider.auth.env_vars.iter().any(|env_var| {
+                        std::env::var(env_var)
+                            .ok()
+                            .is_some_and(|value| !value.trim().is_empty())
+                    })
+                }) || std::env::var("GITHUB_COPILOT_TOKEN").is_ok();
+
+                if api_key_status {
                     "✓ API key: detected"
                 } else {
                     "⚠ API key: none detected (run `lingshu setup` to configure)"
@@ -1605,42 +1606,37 @@ fn provider_help_text() -> String {
         }
     }
 
-    format!(
-        "Available providers (set via env vars):\n\
-         \n\
-         openai           — OpenAI (OPENAI_API_KEY, {})\n\
-         anthropic        — Anthropic Claude (ANTHROPIC_API_KEY, {})\n\
-         google           — Google Gemini AI Studio (GEMINI_API_KEY or GOOGLE_API_KEY, {})\n\
-         vertexai         — Google VertexAI / Gemini (gcloud ADC + GOOGLE_CLOUD_PROJECT, {})\n\
-                            GOOGLE_CLOUD_PROJECT is auto-detected from `gcloud config` if unset.\n\
-                            Usage: vertexai/gemini-2.5-flash\n\
-         bedrock          — AWS Bedrock (AWS credential chain + AWS_REGION, {})\n\
-         nvidia           — NVIDIA NIM (NVIDIA_API_KEY, {})\n\
-         azure            — Azure OpenAI (AZURE_OPENAI_API_KEY + endpoint, static catalog)\n\
-         xai              — xAI Grok (XAI_API_KEY, {})\n\
-         mistral          — Mistral (MISTRAL_API_KEY, {})\n\
-         groq             — Groq (GROQ_API_KEY, {})\n\
-         cohere           — Cohere (COHERE_API_KEY, static catalog)\n\
-         perplexity       — Perplexity (PERPLEXITY_API_KEY, static catalog)\n\
-         deepseek         — DeepSeek (DEEPSEEK_API_KEY, {})\n\
-         ollama           — Ollama (local, OLLAMA_BASE_URL or OLLAMA_HOST, {})\n\
-         lmstudio         — LM Studio (local, LMSTUDIO_BASE_URL or LMSTUDIO_HOST, {})\n\
-         openrouter       — OpenRouter (OPENROUTER_API_KEY, {})\n\
-         \nUsage: /model <provider>/<model-name>",
-        discovery_note("openai"),
-        discovery_note("anthropic"),
-        discovery_note("google"),
-        discovery_note("vertexai"),
-        discovery_note("bedrock"),
-        discovery_note("nvidia"),
-        discovery_note("xai"),
-        discovery_note("mistral"),
-        discovery_note("groq"),
-        discovery_note("deepseek"),
-        discovery_note("ollama"),
-        discovery_note("lmstudio"),
-        discovery_note("openrouter"),
-    )
+    let catalog = ModelCatalog::get();
+    let mut lines = Vec::new();
+
+    lines.push("Available providers (set via env vars):".to_string());
+    lines.push("".to_string());
+
+    for (canonical, provider) in catalog.providers.iter() {
+        let env_vars = provider.auth.env_vars.join(" or ");
+        let note = if env_vars.is_empty() {
+            match canonical.as_str() {
+                "bedrock" => "AWS credential chain + AWS_REGION".to_string(),
+                "vertexai" => "gcloud ADC + GOOGLE_CLOUD_PROJECT".to_string(),
+                "azure" => "AZURE_OPENAI_API_KEY + endpoint".to_string(),
+                _ => "no API key needed".to_string(),
+            }
+        } else {
+            env_vars.to_string()
+        };
+
+        lines.push(format!("         {:<16} — {} ({}, {})", canonical, provider.label, note, discovery_note(canonical)));
+
+        if canonical == "vertexai" {
+            lines.push("                            GOOGLE_CLOUD_PROJECT is auto-detected from `gcloud config` if unset.".to_string());
+            lines.push("                            Usage: vertexai/gemini-2.5-flash".to_string());
+        }
+    }
+
+    lines.push("".to_string());
+    lines.push("Usage: /model <provider>/<model-name>".to_string());
+
+    lines.join("\n")
 }
 
 fn format_help_section(commands: &[&SlashCommandSpec]) -> String {

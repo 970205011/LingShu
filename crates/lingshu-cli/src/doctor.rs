@@ -11,7 +11,7 @@
 //!   ✓ Config file:      ~/.lingshu/config.yaml
 //!   ✓ State directory:  ~/.lingshu/
 //!   ✓ Memories:         ~/.lingshu/memories/ (3 files)
-//!   ✗ API key:          OPENAI_API_KEY not set
+//!   ✗ API key:          provider API key not set
 //!   ✓ Provider ping:    openai/gpt-4o-mini → ok (140ms)
 //! ```
 
@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use lingshu_core::{AppConfig, lingshu_home};
-use lingshu_llm::create_provider;
+use lingshu_llm::{create_provider, ids::model::ModelCatalog};
 
 use crate::runtime::load_dot_env;
 use crate::apply_provider_config_env;
@@ -469,20 +469,18 @@ fn dirs_home() -> Option<std::path::PathBuf> {
 /// WHY multiple checks: Users may have some keys set and others not.
 /// We report each separately for clarity.
 fn check_provider_keys() -> Vec<Check> {
-    let providers = [
-        ("OPENAI_API_KEY", "OpenAI"),
-        ("ANTHROPIC_API_KEY", "Anthropic"),
-        ("ANTHROPIC_AUTH_TOKEN", "Anthropic-compatible"),
-        ("GOOGLE_API_KEY", "Google Gemini"),
-        ("NVIDIA_API_KEY", "NVIDIA NIM"),
-        ("OPENROUTER_API_KEY", "OpenRouter"),
-        ("XAI_API_KEY", "xAI Grok"),
-        ("MISTRAL_API_KEY", "Mistral AI"),
-        ("DEEPSEEK_API_KEY", "DeepSeek"),
-        ("GROQ_API_KEY", "Groq"),
-    ];
+    let catalog = ModelCatalog::get();
+    let mut env_providers = Vec::new();
 
-    let found: Vec<_> = providers
+    for provider in catalog.providers.values() {
+        for env_var in &provider.auth.env_vars {
+            if !env_var.is_empty() {
+                env_providers.push((env_var.clone(), provider.label.clone()));
+            }
+        }
+    }
+
+    let found: Vec<_> = env_providers
         .iter()
         .filter(|(env, _)| {
             std::env::var(env)

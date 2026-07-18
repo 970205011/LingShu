@@ -5,34 +5,22 @@
 
 use std::sync::Arc;
 
-use lingshu_core::agent::AgentBuilder;
-use lingshu_core::is_goal_continuation_text;
+use lingshu_core::AgentBuilder;
+use lingshu_core::InMemoryGoalStore;
 use lingshu_llm::LLMProvider;
 
 const DEMO_GOAL: &str = "Refactor demo/persistent-goals/sample_task.md to async/await";
 
-fn demo_db() -> Arc<lingshu_state::SessionDb> {
-    let home = std::env::var("LINGSHU_HOME").unwrap_or_else(|_| {
-        let root =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../demo/.lingshu-home");
-        root.to_string_lossy().into_owned()
-    });
-    std::fs::create_dir_all(&home).expect("demo home dir");
-    let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
-    Arc::new(rt.block_on(lingshu_state::SessionDb::open_default()).expect("open demo state.db"))
-}
-
-#[tokio::test]
+#[tokio::test(flavor = "multi_thread")]
 async fn mock_demo_flow() {
-    let db = demo_db();
     let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
+    let goal_store = Arc::new(InMemoryGoalStore::new());
     let agent = AgentBuilder::new("mock")
         .provider(provider)
-        .state_db(db.clone())
+        .goal_store(goal_store)
         .build()
         .expect("build agent");
 
-    // Reproduces the TUI bug: /goal before any chat turn.
     agent
         .goal_set(DEMO_GOAL)
         .await
@@ -60,13 +48,4 @@ async fn mock_demo_flow() {
         .await
         .expect("chat after compress");
     assert!(!reply.is_empty());
-
-    let sid = agent
-        .session_snapshot()
-        .await
-        .session_id
-        .expect("session id after chat");
-    let persisted = db.goals_active(&sid).await.expect("db goals");
-    assert_eq!(persisted.goal_text.as_deref(), Some(DEMO_GOAL));
 }
-

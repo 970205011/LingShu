@@ -68,6 +68,18 @@ fn default_context() -> u64 {
     128_000
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+pub struct AuthConfig {
+    #[serde(default)]
+    pub aliases: Vec<String>,
+    #[serde(default)]
+    pub env_vars: Vec<String>,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub interactive_login: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ProviderEntry {
     #[serde(default)]
@@ -78,6 +90,8 @@ pub struct ProviderEntry {
     pub api_key_env: Option<String>,
     #[serde(default)]
     pub base_url: Option<String>,
+    #[serde(default)]
+    pub auth: AuthConfig,
     pub models: Vec<ModelEntry>,
 }
 
@@ -366,6 +380,7 @@ impl ModelCatalog {
                         default_model: None,
                         api_key_env: None,
                         base_url: None,
+                        auth: AuthConfig::default(),
                         models: Vec::new(),
                     }
                 });
@@ -611,6 +626,7 @@ fn merge_catalogs(base: &mut CatalogData, user: &CatalogData) {
                 default_model: None,
                 api_key_env: None,
                 base_url: None,
+                auth: AuthConfig::default(),
                 models: Vec::new(),
             });
 

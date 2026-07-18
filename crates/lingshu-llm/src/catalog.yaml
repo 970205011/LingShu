@@ -11,6 +11,11 @@
 #       default_model: "model-name"        # optional
 #       api_key_env: "ENV_VAR_NAME"       # optional, defaults to ${PROVIDER}_API_KEY
 #       base_url: "https://api.example.com/v1"  # optional, defaults to OpenAI
+#       auth:                              # optional, auth configuration
+#         aliases: ["alias1", "alias2"]    # alternative names for this provider
+#         env_vars: ["ENV_VAR1", "ENV_VAR2"]  # all supported API key env vars
+#         description: "Human-readable description"
+#         interactive_login: false         # whether interactive OAuth login is supported
 #       models:
 #         - model: "model-name"
 #           context: 200000                 # tokens
@@ -29,6 +34,11 @@ providers:
     default_model: "gpt-4o-mini"
     api_key_env: "OPENAI_API_KEY"
     base_url: "https://api.openai.com/v1"
+    auth:
+      aliases: []
+      env_vars: ["OPENAI_API_KEY"]
+      description: "OpenAI API key"
+      interactive_login: false
     models:
       - model: "gpt-3.5-turbo"
         context: 16000
@@ -65,6 +75,11 @@ providers:
     default_model: "claude-sonnet-5"
     api_key_env: "ANTHROPIC_API_KEY"
     base_url: "https://api.anthropic.com/v1"
+    auth:
+      aliases: []
+      env_vars: ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]
+      description: "Anthropic-compatible API key"
+      interactive_login: false
     models:
       - model: "claude-fable-5"
         context: 1048576
@@ -93,6 +108,11 @@ providers:
     default_model: "kimi-k2.6"
     api_key_env: "MOONSHOT_API_KEY"
     base_url: "https://api.moonshot.cn/v1"
+    auth:
+      aliases: []
+      env_vars: ["MOONSHOT_API_KEY"]
+      description: "Moonshot AI API key"
+      interactive_login: false
     models:
       - model: "kimi-k2.7-code"
         context: 262144
@@ -134,6 +154,11 @@ providers:
     default_model: "deepseek-v4-flash"
     api_key_env: "DEEPSEEK_API_KEY"
     base_url: "https://api.deepseek.com/v1"
+    auth:
+      aliases: []
+      env_vars: ["DEEPSEEK_API_KEY"]
+      description: "DeepSeek API key"
+      interactive_login: false
     models:
       - model: "deepseek-v4-pro"
         context: 1048576
@@ -158,6 +183,11 @@ providers:
     default_model: "glm-5"
     api_key_env: "ZAI_API_KEY"
     base_url: "https://api.z-ai.cn/v1"
+    auth:
+      aliases: []
+      env_vars: ["ZAI_API_KEY"]
+      description: "Z.AI / GLM API key"
+      interactive_login: false
     models:
       - model: "glm-5"
         context: 128000
@@ -184,6 +214,11 @@ providers:
     default_model: "deepseek-ai/DeepSeek-V4-Flash"
     api_key_env: "SILICONFLOW_API_KEY"
     base_url: "https://api.siliconflow.cn/v1"
+    auth:
+      aliases: []
+      env_vars: ["SILICONFLOW_API_KEY"]
+      description: "SiliconFlow API key"
+      interactive_login: false
     models:
       - model: "deepseek-ai/DeepSeek-V4-Pro"
         context: 1048576
@@ -235,6 +270,11 @@ providers:
     default_model: "qwen3.7-plus"
     api_key_env: "BAILIAN_API_KEY"
     base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    auth:
+      aliases: []
+      env_vars: ["BAILIAN_API_KEY"]
+      description: "Alibaba Bailian API key"
+      interactive_login: false
     models:
       - model: "qwen3.7-max"
         context: 32768
@@ -259,6 +299,11 @@ providers:
     default_model: "doubao-seed-2-1-pro-260628"
     api_key_env: "VOLCENGINE_API_KEY"
     base_url: "https://ark.cn-beijing.volces.com/api/v3"
+    auth:
+      aliases: []
+      env_vars: ["VOLCENGINE_API_KEY"]
+      description: "Volcengine API key"
+      interactive_login: false
     models:
       - model: "doubao-seed-evolving"
         context: 262144
@@ -285,6 +330,11 @@ providers:
     default_model: "Qwen/Qwen3.5-397B-A17B"
     api_key_env: "HUGGING_FACE_HUB_TOKEN"
     base_url: "https://api-inference.huggingface.co/models"
+    auth:
+      aliases: ["hf"]
+      env_vars: ["HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_API_KEY"]
+      description: "Hugging Face token"
+      interactive_login: false
     models:
       - model: "Qwen/Qwen3.5-397B-A17B"
         context: 1000000
@@ -317,6 +367,11 @@ providers:
     default_model: "mistral-large-latest"
     api_key_env: "MISTRAL_API_KEY"
     base_url: "https://api.mistral.ai/v1"
+    auth:
+      aliases: []
+      env_vars: ["MISTRAL_API_KEY"]
+      description: "Mistral API key"
+      interactive_login: false
     models:
       - model: "mistral-large-latest"
         context: 128000
@@ -337,6 +392,11 @@ providers:
     default_model: "nvidia/llama-3.3-nemotron-super-49b-v1"
     api_key_env: "NVIDIA_API_KEY"
     base_url: "https://ai.api.nvidia.com/v1"
+    auth:
+      aliases: ["nim", "nvidia-nim"]
+      env_vars: ["NVIDIA_API_KEY"]
+      description: "NVIDIA NIM API key"
+      interactive_login: false
     models:
       - model: "nvidia/llama-3.3-nemotron-super-49b-v1"
         context: 131072
@@ -360,6 +420,11 @@ providers:
     default_model: "llama-3.3-70b-versatile"
     api_key_env: "GROQ_API_KEY"
     base_url: "https://api.groq.com/openai/v1"
+    auth:
+      aliases: []
+      env_vars: ["GROQ_API_KEY"]
+      description: "Groq API key"
+      interactive_login: false
     models:
       - model: "llama-3.3-70b-versatile"
         context: 131000
@@ -376,6 +441,11 @@ providers:
     default_model: "openai/gpt-4o-mini"
     api_key_env: "OPENROUTER_API_KEY"
     base_url: "https://openrouter.ai/api/v1"
+    auth:
+      aliases: []
+      env_vars: ["OPENROUTER_API_KEY"]
+      description: "OpenRouter API key"
+      interactive_login: false
     models:
       - model: "openai/gpt-4o"
         context: 128000
@@ -432,6 +502,11 @@ providers:
     default_model: "gemma4:latest"
     api_key_env: ""
     base_url: "http://localhost:11434/v1"
+    auth:
+      aliases: []
+      env_vars: []
+      description: "Ollama local server"
+      interactive_login: false
     models:
       - model: "gemma4:latest"
         context: 128000
@@ -458,6 +533,11 @@ providers:
     default_model: "default"
     api_key_env: ""
     base_url: "http://localhost:1234/v1"
+    auth:
+      aliases: []
+      env_vars: []
+      description: "LM Studio local server"
+      interactive_login: false
     models:
       - model: "default"
         context: 128000
@@ -469,6 +549,11 @@ providers:
     default_model: "anthropic.claude-sonnet-5"
     api_key_env: ""
     base_url: "https://bedrock-runtime.us-east-1.amazonaws.com"
+    auth:
+      aliases: ["aws"]
+      env_vars: []
+      description: "AWS Bedrock (uses AWS credentials)"
+      interactive_login: false
     models:
       - model: "anthropic.claude-sonnet-5"
         context: 1048576
@@ -489,4 +574,72 @@ providers:
         context: 8192
         tier: standard
 
+  # ─── Google Gemini ───────────────────────────────────────────────
+  gemini:
+    label: "Google Gemini"
+    default_model: "gemini-1.5-pro"
+    api_key_env: "GEMINI_API_KEY"
+    base_url: "https://generativelanguage.googleapis.com/v1"
+    auth:
+      aliases: ["google"]
+      env_vars: ["GEMINI_API_KEY", "GOOGLE_API_KEY"]
+      description: "Google Gemini API key"
+      interactive_login: false
+    models:
+      - model: "gemini-1.5-pro"
+        context: 1048576
+        tier: standard
+      - model: "gemini-1.5-flash"
+        context: 1048576
+        tier: fast
 
+  # ─── xAI (Grok) ─────────────────────────────────────────────────
+  xai:
+    label: "xAI (Grok)"
+    default_model: "grok-beta"
+    api_key_env: "XAI_API_KEY"
+    base_url: "https://api.x.ai/v1"
+    auth:
+      aliases: ["grok"]
+      env_vars: ["XAI_API_KEY"]
+      description: "xAI API key"
+      interactive_login: false
+    models:
+      - model: "grok-beta"
+        context: 128000
+        tier: standard
+
+  # ─── Cohere ──────────────────────────────────────────────────────
+  cohere:
+    label: "Cohere"
+    default_model: "command-r-plus"
+    api_key_env: "COHERE_API_KEY"
+    base_url: "https://api.cohere.com/v1"
+    auth:
+      aliases: []
+      env_vars: ["COHERE_API_KEY"]
+      description: "Cohere API key"
+      interactive_login: false
+    models:
+      - model: "command-r-plus"
+        context: 128000
+        tier: standard
+      - model: "command-r"
+        context: 128000
+        tier: fast
+
+  # ─── Perplexity ──────────────────────────────────────────────────
+  perplexity:
+    label: "Perplexity"
+    default_model: "llama-3.3-sonar-large-128k-chat"
+    api_key_env: "PERPLEXITY_API_KEY"
+    base_url: "https://api.perplexity.ai"
+    auth:
+      aliases: []
+      env_vars: ["PERPLEXITY_API_KEY"]
+      description: "Perplexity API key"
+      interactive_login: false
+    models:
+      - model: "llama-3.3-sonar-large-128k-chat"
+        context: 128000
+        tier: standard

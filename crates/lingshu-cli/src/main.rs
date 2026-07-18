@@ -122,6 +122,7 @@ use lingshu_core::McpServerConfig;
 use lingshu_state::SessionDb;
 use lingshu_types::normalize_provider_name;
 use lingshu_tools::{ToolRegistry, create_provider_for_model, resolve_alias};
+use lingshu_llm::ids::model::ModelCatalog;
 use runtime::{
     build_agent, build_tool_registry, build_tool_registry_with_mcp_discovery, default_export_path,
     load_runtime, open_state_db, render_markdown_export,
@@ -206,10 +207,18 @@ pub(crate) async fn create_provider_with_config_async(
     let (provider_name, model_name) = if let Some((p, m)) = explicit_provider_request(model) {
         (normalize_provider_name(p), m.to_string())
     } else {
+        let catalog = ModelCatalog::get();
         let provider = std::env::var("OPENAI_COMPATIBLE_API_KEY")
             .ok()
             .map(|_| "openai-compatible".to_string())
-            .or_else(|| std::env::var("OPENAI_API_KEY").ok().map(|_| "openai".to_string()))
+            .or_else(|| {
+                for (canonical, p) in catalog.providers.iter() {
+                    if p.auth.env_vars.iter().any(|env_var| std::env::var(env_var).is_ok()) {
+                        return Some(canonical.to_string());
+                    }
+                }
+                None
+            })
             .unwrap_or_else(|| {
                 tracing::warn!("no provider configured, using default openai-compatible");
                 "openai-compatible".to_string()

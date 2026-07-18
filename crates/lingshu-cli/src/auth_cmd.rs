@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use anyhow::{Context, anyhow, bail};
 use chrono::Utc;
 use lingshu_core::AppConfig;
+use lingshu_llm::ids::model::{AuthConfig, ModelCatalog};
 use lingshu_mcp::{read_mcp_token_status, remove_mcp_token, write_mcp_token};
 use serde::{Deserialize, Serialize};
 
@@ -17,111 +18,8 @@ enum AuthTarget {
     Mcp(String),
     NousPortal,
     OauthRemoved,
-    Provider(&'static ProviderAuthSpec),
+    Provider(String, AuthConfig),
 }
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct ProviderAuthSpec {
-    canonical: &'static str,
-    aliases: &'static [&'static str],
-    env_vars: &'static [&'static str],
-    description: &'static str,
-    interactive_login: bool,
-}
-
-const PROVIDER_AUTH_SPECS: &[ProviderAuthSpec] = &[
-    ProviderAuthSpec {
-        canonical: "openai",
-        aliases: &[],
-        env_vars: &["OPENAI_API_KEY"],
-        description: "OpenAI API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "anthropic",
-        aliases: &[],
-        env_vars: &["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"],
-        description: "Anthropic-compatible API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "gemini",
-        aliases: &["google"],
-        env_vars: &["GEMINI_API_KEY", "GOOGLE_API_KEY"],
-        description: "Google Gemini API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "openrouter",
-        aliases: &[],
-        env_vars: &["OPENROUTER_API_KEY"],
-        description: "OpenRouter API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "nvidia",
-        aliases: &["nim", "nvidia-nim"],
-        env_vars: &["NVIDIA_API_KEY"],
-        description: "NVIDIA NIM API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "xai",
-        aliases: &["grok"],
-        env_vars: &["XAI_API_KEY"],
-        description: "xAI API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "mistral",
-        aliases: &[],
-        env_vars: &["MISTRAL_API_KEY"],
-        description: "Mistral API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "groq",
-        aliases: &[],
-        env_vars: &["GROQ_API_KEY"],
-        description: "Groq API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "cohere",
-        aliases: &[],
-        env_vars: &["COHERE_API_KEY"],
-        description: "Cohere API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "perplexity",
-        aliases: &[],
-        env_vars: &["PERPLEXITY_API_KEY"],
-        description: "Perplexity API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "deepseek",
-        aliases: &[],
-        env_vars: &["DEEPSEEK_API_KEY"],
-        description: "DeepSeek API key",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "huggingface",
-        aliases: &["hf"],
-        env_vars: &["HUGGING_FACE_HUB_TOKEN", "HUGGINGFACE_API_KEY"],
-        description: "Hugging Face token",
-        interactive_login: false,
-    },
-    ProviderAuthSpec {
-        canonical: "zai",
-        aliases: &[],
-        env_vars: &["ZAI_API_KEY"],
-        description: "Z.AI / GLM API key",
-        interactive_login: false,
-    },
-];
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct AuthStore {
@@ -200,11 +98,11 @@ pub async fn login_target_capture(
         AuthTarget::OauthRemoved => {
             bail!("OAuth-based authentication has been removed per ADR-003. Use environment variables for API keys instead.")
         }
-        AuthTarget::Provider(spec) => {
+        AuthTarget::Provider(canonical, _spec) => {
             bail!(
-                "'{}' uses env-backed credentials. Use `lingshu auth add provider/{} --token <secret>`",
-                spec.canonical,
-                spec.canonical,
+                "'{}' uses env-backed credentials. Use `lingshu auth add {} --token <secret>`",
+                canonical,
+                canonical,
             )
         }
     }
@@ -236,14 +134,14 @@ async fn add_target(
                 .with_context(|| format!("failed to write token for MCP server '{name}'"))?;
             Ok(format!("Stored bearer token for MCP server '{name}'."))
         }
-        AuthTarget::Provider(spec) => {
+        AuthTarget::Provider(canonical, spec) => {
             let token = token.as_deref().ok_or_else(|| {
                 anyhow!(
-                    "`lingshu auth add provider/{}` requires `--token <secret>`",
-                    spec.canonical,
+                    "`lingshu auth add {}` requires `--token <secret>`",
+                    canonical,
                 )
             })?;
-            for env_var in spec.env_vars {
+            for env_var in &spec.env_vars {
                 gateway_setup::save_env_key(env_var, token.trim()).with_context(|| {
                     format!(
                         "failed to write {env_var} to {}",
@@ -252,14 +150,10 @@ async fn add_target(
                 })?;
             }
             write_provider_auth_state(
-                spec.canonical,
+                &canonical,
                 ProviderAuthState {
                     auth_type: "api_key".into(),
-                    env_vars: spec
-                        .env_vars
-                        .iter()
-                        .map(|value| (*value).to_string())
-                        .collect(),
+                    env_vars: spec.env_vars.clone(),
                     api_key: Some(token.trim().to_string()),
                     source: "lingshu-auth".into(),
                     updated_at: Utc::now().to_rfc3339(),
@@ -290,8 +184,8 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
         AuthTarget::OauthRemoved => {
             Ok("OAuth-based authentication has been removed per ADR-003. No credentials to remove.".to_string())
         }
-        AuthTarget::Provider(spec) => {
-            for env_var in spec.env_vars {
+        AuthTarget::Provider(canonical, spec) => {
+            for env_var in &spec.env_vars {
                 gateway_setup::remove_env_key(env_var).with_context(|| {
                     format!(
                         "failed to remove {env_var} from {}",
@@ -299,7 +193,7 @@ async fn remove_target(raw_target: &str) -> anyhow::Result<String> {
                     )
                 })?;
             }
-            remove_provider_auth_state(spec.canonical)?;
+            remove_provider_auth_state(&canonical)?;
             Ok(format!(
                 "Removed {} from {} and {}.",
                 spec.description,
@@ -314,23 +208,27 @@ async fn reset_target(raw_target: Option<&str>) -> anyhow::Result<String> {
     if let Some(target) = raw_target {
         remove_target(target).await
     } else {
-        let _ = reset_all_oauth();
+        reset_all_oauth()?;
         Ok("Reset all auth targets.".to_string())
     }
 }
 
 fn reset_all_oauth() -> anyhow::Result<()> {
+    let path = auth_store_path();
+    if path.exists() {
+        std::fs::remove_file(&path)?;
+    }
     Ok(())
 }
 
-async fn status_target(raw_target: Option<&str>) -> anyhow::Result<String> {
-    if let Some(target) = raw_target {
+async fn status_target(target: Option<&str>) -> anyhow::Result<String> {
+    if let Some(target) = target {
         match resolve_target(target)? {
             AuthTarget::Copilot => Ok("GitHub Copilot authentication has been removed per ADR-003.".to_string()),
             AuthTarget::Mcp(name) => mcp_support::render_mcp_auth_guide(&name),
             AuthTarget::NousPortal => Ok("OAuth-based authentication has been removed per ADR-003.".to_string()),
             AuthTarget::OauthRemoved => Ok("OAuth-based authentication has been removed per ADR-003.".to_string()),
-            AuthTarget::Provider(spec) => show_provider_status(spec),
+            AuthTarget::Provider(canonical, spec) => show_provider_status(&canonical, &spec),
         }
     } else {
         list_targets()
@@ -344,19 +242,23 @@ fn list_targets() -> anyhow::Result<String> {
     writeln!(out)?;
 
     writeln!(out, "Provider auth targets:")?;
-    for spec in PROVIDER_AUTH_SPECS {
-        let env_set = spec.env_vars.iter().any(|v| env_var_is_set(v));
-        let aliases = if spec.aliases.is_empty() {
+    let catalog = ModelCatalog::get();
+    for (canonical, provider) in catalog.providers.iter() {
+        if provider.auth.env_vars.is_empty() {
+            continue;
+        }
+        let env_set = provider.auth.env_vars.iter().any(|v| env_var_is_set(v));
+        let aliases = if provider.auth.aliases.is_empty() {
             String::new()
         } else {
-            format!(" (aliases: {})", spec.aliases.join(", "))
+            format!(" (aliases: {})", provider.auth.aliases.join(", "))
         };
         writeln!(
             out,
             "  {}{} ({}) [{}]",
-            spec.canonical,
+            canonical,
             aliases,
-            spec.description,
+            provider.auth.description,
             yes_no(env_set)
         )?;
     }
@@ -376,21 +278,21 @@ fn list_targets() -> anyhow::Result<String> {
     Ok(out.trim_end().to_string())
 }
 
-fn show_provider_status(spec: &ProviderAuthSpec) -> anyhow::Result<String> {
+fn show_provider_status(canonical: &str, spec: &AuthConfig) -> anyhow::Result<String> {
     let mut out = String::new();
     let aliases = if spec.aliases.is_empty() {
         String::new()
     } else {
         format!(" (aliases: {})", spec.aliases.join(", "))
     };
-    writeln!(out, "{}{} ({})", spec.canonical, aliases, spec.description)?;
+    writeln!(out, "{}{} ({})", canonical, aliases, spec.description)?;
     writeln!(out)?;
     writeln!(out, "env-vars:   {}", spec.env_vars.join(", "))?;
     writeln!(out, "configured: {}", yes_no(spec.env_vars.iter().any(|v| env_var_is_set(v))))?;
     writeln!(out)?;
-    writeln!(out, "add: lingshu auth add {} --token <secret>", spec.canonical)?;
+    writeln!(out, "add: lingshu auth add {} --token <secret>", canonical)?;
     if !spec.aliases.is_empty() {
-        for alias in spec.aliases {
+        for alias in &spec.aliases {
             writeln!(out, "     lingshu auth add {} --token <secret>", alias)?;
         }
     }
@@ -459,18 +361,8 @@ pub fn command_from_slash_args(args: &str) -> Result<AuthCommand, String> {
             let target = parts.get(1).cloned();
             Ok(AuthCommand::Reset { target })
         }
-        other => Err(format!("Unknown auth subcommand `{other}`. Try: list, status, add, remove, login, reset")),
+        _ => Err(format!("unknown auth command: {first}")),
     }
-}
-
-pub fn login_target_from_slash_args(args: &str) -> Result<String, String> {
-    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
-    parts.first().cloned().ok_or_else(|| "missing target for /login".to_string())
-}
-
-pub fn logout_target_from_slash_args(args: &str) -> Result<Option<String>, String> {
-    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
-    Ok(parts.first().cloned())
 }
 
 fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
@@ -478,6 +370,7 @@ fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
     if target.is_empty() {
         bail!("auth target cannot be empty");
     }
+
     if target.eq_ignore_ascii_case("copilot") {
         return Ok(AuthTarget::Copilot);
     }
@@ -502,8 +395,8 @@ fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
         bail!("unknown MCP server '{name}'");
     }
 
-    if let Some(spec) = resolve_provider(target) {
-        return Ok(AuthTarget::Provider(spec));
+    if let Some((canonical, spec)) = resolve_provider(target) {
+        return Ok(AuthTarget::Provider(canonical, spec));
     }
 
     bail!(
@@ -511,14 +404,17 @@ fn resolve_target(raw_target: &str) -> anyhow::Result<AuthTarget> {
     )
 }
 
-fn resolve_provider(name: &str) -> Option<&'static ProviderAuthSpec> {
-    PROVIDER_AUTH_SPECS.iter().find(|spec| {
-        spec.canonical.eq_ignore_ascii_case(name)
-            || spec
-                .aliases
-                .iter()
-                .any(|alias| alias.eq_ignore_ascii_case(name))
-    })
+fn resolve_provider(name: &str) -> Option<(String, AuthConfig)> {
+    let catalog = ModelCatalog::get();
+    for (canonical, provider) in catalog.providers.iter() {
+        if canonical.eq_ignore_ascii_case(name) {
+            return Some((canonical.to_string(), provider.auth.clone()));
+        }
+        if provider.auth.aliases.iter().any(|alias| alias.eq_ignore_ascii_case(name)) {
+            return Some((canonical.to_string(), provider.auth.clone()));
+        }
+    }
+    None
 }
 
 fn parse_named_token_arg(parts: &[String], key: &str) -> Result<Option<String>, String> {
@@ -586,6 +482,16 @@ fn remove_provider_auth_state(canonical: &str) -> anyhow::Result<()> {
     store.providers.remove(canonical);
     std::fs::write(&path, serde_json::to_string(&store)?)?;
     Ok(())
+}
+
+pub fn login_target_from_slash_args(args: &str) -> Result<String, String> {
+    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
+    parts.first().cloned().ok_or_else(|| "missing target for /login".to_string())
+}
+
+pub fn logout_target_from_slash_args(args: &str) -> Result<Option<String>, String> {
+    let parts = crate::mcp_support::parse_inline_command_tokens(args.trim())?;
+    Ok(parts.first().cloned())
 }
 
 pub fn provider_disconnect_supported(_catalog_provider: &str) -> bool {
