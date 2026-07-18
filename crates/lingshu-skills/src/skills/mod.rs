@@ -78,8 +78,8 @@ pub use hub::{
     record_guard_approval, render_search_report, render_sources_catalog,
     render_update_outcomes, revoke_guard_approval, search_hub, search_optional_skills,
     update_all_installed_skills, update_installed_skill,
-    BundleFilePreview, HubSourceInfo, InstallGate, InstallOutcome, InstallScanPreview,
-    LockEntry, SearchGroup, SearchReport, SkillBundle, SkillMeta, Tap,
+    BundleFilePreview, HubSourceInfo, HubSkillMeta, InstallGate, InstallOutcome, InstallScanPreview,
+    LockEntry, SearchGroup, SearchReport, SkillBundle, Tap,
 };
 pub use invocation::{
     SlashInvocation, SlashInvocationKind, build_skill_invocation_message,
@@ -116,7 +116,7 @@ pub use write_approval::{
     maybe_gate_skill_manage, skills_write_approval_enabled,
 };
 pub use shared::{
-    ConditionalActivation, EnvVarSpec, check_missing_env_vars,
+    ConditionalActivation, EnvVarSpec, SkillMeta, check_missing_env_vars,
     find_skill_dir, find_skill_dir_in_roots, find_skill_dir_public,
     is_bundled_skill, parse_skill_frontmatter,
     resolve_skill_directories, skill_missing_env_specs, skill_missing_credential_files,

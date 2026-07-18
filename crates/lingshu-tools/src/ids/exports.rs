@@ -43,8 +43,8 @@ pub use lingshu_skills::ids::{
     read_bundled_manifest, sync_on_startup,
 };
 pub use lingshu_skills::ids::{
-    BundleFilePreview, HubSourceInfo, InstallGate, InstallOutcome, InstallScanPreview,
-    LockEntry, SearchGroup, SearchReport, SkillBundle, SkillMeta, Tap,
+    BundleFilePreview, HubSourceInfo, HubSkillMeta, InstallGate, InstallOutcome, InstallScanPreview,
+    LockEntry, SearchGroup, SearchReport, SkillBundle, Tap,
     append_audit_log, audit_installed_hub_skills, curated_source_summaries,
     format_audit_log_tail, format_guard_approvals_list, format_installed_lock,
     format_preview_text_report, format_taps_list, handle_skills_hub_slash,

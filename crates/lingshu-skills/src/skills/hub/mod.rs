@@ -176,7 +176,7 @@ pub fn append_audit_log(
 
 /// Minimal metadata returned by search results.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SkillMeta {
+pub struct HubSkillMeta {
     pub name: String,
     pub description: String,
     pub source: String,
@@ -232,7 +232,7 @@ pub struct HubSourceInfo {
 pub struct SearchGroup {
     pub source: HubSourceInfo,
     #[serde(default)]
-    pub results: Vec<SkillMeta>,
+    pub results: Vec<HubSkillMeta>,
     #[serde(default)]
     pub notice: Option<String>,
 }
@@ -750,7 +750,7 @@ pub async fn inspect_hub_skill(identifier: &str) -> Result<String, String> {
         && let Some((repo, path)) = parse_github_identifier(&resolved)
         && let Ok(bundle) = fetch_github_bundle(&client, &repo, &path, &normalized).await
     {
-        let meta = SkillMeta {
+        let meta = HubSkillMeta {
             name: bundle.name.clone(),
             description: extract_description(
                 bundle
@@ -774,7 +774,7 @@ pub async fn inspect_hub_skill(identifier: &str) -> Result<String, String> {
     Err(format!("No hub metadata found for '{identifier}'"))
 }
 
-fn format_inspect_report(meta: &SkillMeta, bundle: Option<&SkillBundle>) -> String {
+fn format_inspect_report(meta: &HubSkillMeta, bundle: Option<&SkillBundle>) -> String {
     let mut out = format!(
         "📋 {}\n\nSource: {} [{}]\nIdentifier: {}\nTrust: {}\n",
         meta.name, meta.source, meta.origin, meta.identifier, meta.trust_level
@@ -938,7 +938,7 @@ async fn search_github_source(
     };
     let results = ranked
         .into_iter()
-        .map(|entry| SkillMeta {
+        .map(|entry| HubSkillMeta {
             name: entry.name,
             description: entry.description,
             source: source.id.to_string(),
@@ -1028,7 +1028,7 @@ async fn search_well_known_source(
     }
 }
 
-pub fn search_optional_skills(optional_dir: &Path, query: &str) -> Vec<SkillMeta> {
+pub fn search_optional_skills(optional_dir: &Path, query: &str) -> Vec<HubSkillMeta> {
     let mut results = Vec::new();
     let query_lower = query.to_lowercase();
 
@@ -1050,7 +1050,7 @@ pub fn search_optional_skills(optional_dir: &Path, query: &str) -> Vec<SkillMeta
                 || skill.name.to_lowercase().contains(&query_lower)
                 || description.to_lowercase().contains(&query_lower)
             {
-                results.push(SkillMeta {
+                results.push(HubSkillMeta {
                     name: leaf_name,
                     description,
                     source: "official".into(),
@@ -1098,7 +1098,7 @@ pub fn search_optional_skills(optional_dir: &Path, query: &str) -> Vec<SkillMeta
                     || rel.to_lowercase().contains(&query_lower)
                     || description.to_lowercase().contains(&query_lower)
                 {
-                    results.push(SkillMeta {
+                    results.push(HubSkillMeta {
                         name: leaf_name,
                         description,
                         source: "official".into(),
@@ -1939,7 +1939,7 @@ async fn search_repo_cached_index(
     });
     ranked.truncate(limit);
 
-    let results: Vec<SkillMeta> = ranked
+    let results: Vec<HubSkillMeta> = ranked
         .into_iter()
         .map(|entry| cached_entry_to_meta(&entry, source_id, repo, root, &summary.trust_level))
         .collect();
@@ -1957,9 +1957,9 @@ fn cached_entry_to_meta(
     repo: &str,
     root: &str,
     trust: &str,
-) -> SkillMeta {
+) -> HubSkillMeta {
     let github_path = format!("{root}/{}", entry.relative_path);
-    SkillMeta {
+    HubSkillMeta {
         name: entry.name.clone(),
         description: entry.description.clone(),
         source: source_id.into(),
@@ -2172,7 +2172,7 @@ pub(crate) async fn search_skills_sh_registry(
     client: &reqwest::Client,
     query: &str,
     limit: usize,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let encoded_query: String = url::form_urlencoded::byte_serialize(query.as_bytes()).collect();
     let search_url = format!("https://skills.sh/api/search?q={encoded_query}&limit={limit}");
     ensure_safe_url(&search_url)?;
@@ -2206,7 +2206,7 @@ pub(crate) async fn search_skills_sh_registry(
                 .get("id")
                 .and_then(|value| value.as_str())
                 .unwrap_or("");
-            Some(SkillMeta {
+            Some(HubSkillMeta {
                 name,
                 description: item
                     .get("description")
@@ -2233,7 +2233,7 @@ pub(crate) async fn search_skills_sh_registry(
 async fn discover_well_known_skills(
     client: &reqwest::Client,
     base_url: &str,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let well_known_url = format!(
         "{}/.well-known/skills/index.json",
         base_url.trim_end_matches('/')
@@ -2268,7 +2268,7 @@ async fn discover_well_known_skills(
         .into_iter()
         .filter_map(|item| {
             let name = item.get("name").and_then(|n| n.as_str())?.to_string();
-            Some(SkillMeta {
+            Some(HubSkillMeta {
                 name: name.clone(),
                 description: item
                     .get("description")

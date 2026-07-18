@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use zip::ZipArchive;
 
 use super::{
-    HubSourceInfo, SOURCE_TIMEOUT_SECS, SearchGroup, SkillBundle, SkillMeta, ensure_safe_url,
+    HubSourceInfo, SOURCE_TIMEOUT_SECS, SearchGroup, SkillBundle, HubSkillMeta, ensure_safe_url,
     fetch_github_bundle, hub_client,
 };
 
@@ -237,7 +237,7 @@ pub async fn fetch_registry_bundle(identifier: &str) -> Result<SkillBundle, Stri
 }
 
 /// Inspect metadata for a registry identifier (zero install).
-pub async fn inspect_registry_skill(identifier: &str) -> Option<SkillMeta> {
+pub async fn inspect_registry_skill(identifier: &str) -> Option<HubSkillMeta> {
     let client = hub_client().ok()?;
     let normalized = strip_registry_prefix(identifier);
 
@@ -353,7 +353,7 @@ async fn search_clawhub(
     client: &reqwest::Client,
     query: &str,
     limit: usize,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let query = query.trim();
     if query.is_empty() {
         return search_clawhub_listing(client, limit).await;
@@ -390,8 +390,8 @@ async fn search_clawhub(
 async fn search_clawhub_listing(
     client: &reqwest::Client,
     limit: usize,
-) -> Result<Vec<SkillMeta>, String> {
-    if let Some(cache) = read_registry_cache::<Vec<SkillMeta>>("clawhub_listing")
+) -> Result<Vec<HubSkillMeta>, String> {
+    if let Some(cache) = read_registry_cache::<Vec<HubSkillMeta>>("clawhub_listing")
         && cache_fresh(cache.fetched_at)
     {
         return Ok(cache.items.into_iter().take(limit).collect());
@@ -413,12 +413,12 @@ async fn search_clawhub_listing(
         .and_then(|v| v.as_array())
         .cloned()
         .unwrap_or_default();
-    let metas: Vec<SkillMeta> = items.into_iter().filter_map(clawhub_item_to_meta).collect();
+    let metas: Vec<HubSkillMeta> = items.into_iter().filter_map(clawhub_item_to_meta).collect();
     write_registry_cache("clawhub_listing", metas.clone());
     Ok(metas.into_iter().take(limit).collect())
 }
 
-fn clawhub_item_to_meta(item: serde_json::Value) -> Option<SkillMeta> {
+fn clawhub_item_to_meta(item: serde_json::Value) -> Option<HubSkillMeta> {
     let slug = item.get("slug")?.as_str()?.to_string();
     let name = item
         .get("displayName")
@@ -432,7 +432,7 @@ fn clawhub_item_to_meta(item: serde_json::Value) -> Option<SkillMeta> {
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
-    Some(SkillMeta {
+    Some(HubSkillMeta {
         name,
         description,
         source: "clawhub".into(),
@@ -446,7 +446,7 @@ fn clawhub_item_to_meta(item: serde_json::Value) -> Option<SkillMeta> {
     })
 }
 
-async fn inspect_clawhub(client: &reqwest::Client, slug: &str) -> Option<SkillMeta> {
+async fn inspect_clawhub(client: &reqwest::Client, slug: &str) -> Option<HubSkillMeta> {
     let slug = slug.split('/').next_back().unwrap_or(slug);
     let url = format!("{CLAWHUB_BASE}/skills/{slug}");
     ensure_safe_url(&url).ok()?;
@@ -457,7 +457,7 @@ async fn inspect_clawhub(client: &reqwest::Client, slug: &str) -> Option<SkillMe
     let data: serde_json::Value = resp.json().await.ok()?;
     let skill = data.get("skill").unwrap_or(&data);
     clawhub_item_to_meta(skill.clone()).or_else(|| {
-        Some(SkillMeta {
+        Some(HubSkillMeta {
             name: slug.to_string(),
             description: skill
                 .get("summary")
@@ -682,7 +682,7 @@ async fn search_browse_sh(
     client: &reqwest::Client,
     query: &str,
     limit: usize,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let catalog = load_browse_sh_catalog(client).await?;
     let q = query.trim().to_lowercase();
     Ok(catalog
@@ -738,7 +738,7 @@ async fn load_browse_sh_catalog(client: &reqwest::Client) -> Result<Vec<BrowseSh
     Ok(items)
 }
 
-fn browse_sh_to_meta(item: BrowseShItem) -> Option<SkillMeta> {
+fn browse_sh_to_meta(item: BrowseShItem) -> Option<HubSkillMeta> {
     if item.slug.is_empty() {
         return None;
     }
@@ -747,7 +747,7 @@ fn browse_sh_to_meta(item: BrowseShItem) -> Option<SkillMeta> {
     } else {
         item.description.clone()
     };
-    Some(SkillMeta {
+    Some(HubSkillMeta {
         name: if item.name.is_empty() {
             item.slug.clone()
         } else {
@@ -765,7 +765,7 @@ fn browse_sh_to_meta(item: BrowseShItem) -> Option<SkillMeta> {
     })
 }
 
-async fn inspect_browse_sh(client: &reqwest::Client, identifier: &str) -> Option<SkillMeta> {
+async fn inspect_browse_sh(client: &reqwest::Client, identifier: &str) -> Option<HubSkillMeta> {
     let slug = browse_sh_slug(identifier);
     let catalog = load_browse_sh_catalog(client).await.ok()?;
     catalog.into_iter().find_map(|item| {
@@ -837,7 +837,7 @@ fn browse_sh_slug(identifier: &str) -> String {
 
 // ─── skills.sh install ─────────────────────────────────────────
 
-async fn inspect_skills_sh(client: &reqwest::Client, canonical: &str) -> Option<SkillMeta> {
+async fn inspect_skills_sh(client: &reqwest::Client, canonical: &str) -> Option<HubSkillMeta> {
     let results = super::search_skills_sh_registry(client, canonical, 5)
         .await
         .ok()?;
@@ -895,7 +895,7 @@ async fn search_claude_marketplace(
     client: &reqwest::Client,
     query: &str,
     limit: usize,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let q = query.trim().to_lowercase();
     let mut results = Vec::new();
     for repo in CLAUDE_MARKETPLACES {
@@ -980,7 +980,7 @@ pub(crate) fn marketplace_trust_level(github_id: &str) -> &'static str {
 fn marketplace_plugin_to_meta(
     marketplace_repo: &str,
     plugin: &serde_json::Value,
-) -> Option<SkillMeta> {
+) -> Option<HubSkillMeta> {
     let name = plugin.get("name")?.as_str()?.to_string();
     let description = plugin
         .get("description")
@@ -990,7 +990,7 @@ fn marketplace_plugin_to_meta(
     let source_path = plugin.get("source").and_then(|v| v.as_str()).unwrap_or("");
     let github_id = resolve_marketplace_github_id(marketplace_repo, source_path);
     let (repo, path) = super::parse_github_identifier(&github_id)?;
-    Some(SkillMeta {
+    Some(HubSkillMeta {
         name,
         description: description.chars().take(200).collect(),
         source: "claude-marketplace".into(),
@@ -1007,10 +1007,10 @@ fn marketplace_plugin_to_meta(
 async fn inspect_claude_marketplace(
     client: &reqwest::Client,
     identifier: &str,
-) -> Option<SkillMeta> {
+) -> Option<HubSkillMeta> {
     let github_id = claude_marketplace_github_id(identifier);
     if let Some((repo, path)) = super::parse_github_identifier(&github_id) {
-        return Some(SkillMeta {
+        return Some(HubSkillMeta {
             name: path.rsplit('/').next().unwrap_or(&github_id).to_string(),
             description: String::new(),
             source: "claude-marketplace".into(),
@@ -1072,7 +1072,7 @@ async fn search_lobehub(
     client: &reqwest::Client,
     query: &str,
     limit: usize,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let index = load_lobehub_index(client).await?;
     let q = query.trim().to_lowercase();
     Ok(index
@@ -1089,8 +1089,8 @@ async fn search_lobehub(
         .collect())
 }
 
-async fn load_lobehub_index(client: &reqwest::Client) -> Result<Vec<SkillMeta>, String> {
-    if let Some(cache) = read_registry_cache::<Vec<SkillMeta>>("lobehub_index")
+async fn load_lobehub_index(client: &reqwest::Client) -> Result<Vec<HubSkillMeta>, String> {
+    if let Some(cache) = read_registry_cache::<Vec<HubSkillMeta>>("lobehub_index")
         && cache_fresh(cache.fetched_at)
     {
         return Ok(cache.items);
@@ -1111,7 +1111,7 @@ async fn load_lobehub_index(client: &reqwest::Client) -> Result<Vec<SkillMeta>, 
         .and_then(|v| v.as_array())
         .cloned()
         .unwrap_or_default();
-    let metas: Vec<SkillMeta> = agents
+    let metas: Vec<HubSkillMeta> = agents
         .into_iter()
         .filter_map(lobehub_agent_to_meta)
         .collect();
@@ -1119,7 +1119,7 @@ async fn load_lobehub_index(client: &reqwest::Client) -> Result<Vec<SkillMeta>, 
     Ok(metas)
 }
 
-fn lobehub_agent_to_meta(agent: serde_json::Value) -> Option<SkillMeta> {
+fn lobehub_agent_to_meta(agent: serde_json::Value) -> Option<HubSkillMeta> {
     let meta = agent.get("meta").unwrap_or(&agent);
     let identifier = agent
         .get("identifier")
@@ -1132,7 +1132,7 @@ fn lobehub_agent_to_meta(agent: serde_json::Value) -> Option<SkillMeta> {
         .unwrap_or("")
         .to_string();
     let tags = normalize_tags(meta.get("tags"));
-    Some(SkillMeta {
+    Some(HubSkillMeta {
         name: identifier.clone(),
         description: description.chars().take(200).collect(),
         source: "lobehub".into(),
@@ -1146,7 +1146,7 @@ fn lobehub_agent_to_meta(agent: serde_json::Value) -> Option<SkillMeta> {
     })
 }
 
-async fn inspect_lobehub(client: &reqwest::Client, identifier: &str) -> Option<SkillMeta> {
+async fn inspect_lobehub(client: &reqwest::Client, identifier: &str) -> Option<HubSkillMeta> {
     let agent_id = lobehub_slug(identifier);
     let index = load_lobehub_index(client).await.ok()?;
     index.into_iter().find(|m| {
@@ -1225,7 +1225,7 @@ async fn search_agentskills_federation(
     client: &reqwest::Client,
     query: &str,
     limit: usize,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let mut all = Vec::new();
     for base in FEDERATION_ENDPOINTS {
         if let Ok(mut items) = fetch_well_known_index(client, base).await {
@@ -1248,12 +1248,12 @@ async fn search_agentskills_federation(
 async fn fetch_well_known_index(
     client: &reqwest::Client,
     base_url: &str,
-) -> Result<Vec<SkillMeta>, String> {
+) -> Result<Vec<HubSkillMeta>, String> {
     let cache_key = format!(
         "federation_{}",
         base_url.replace("https://", "").replace('/', "_")
     );
-    if let Some(cache) = read_registry_cache::<Vec<SkillMeta>>(&cache_key)
+    if let Some(cache) = read_registry_cache::<Vec<HubSkillMeta>>(&cache_key)
         && cache_fresh(cache.fetched_at)
     {
         return Ok(cache.items);
@@ -1273,11 +1273,11 @@ async fn fetch_well_known_index(
         .and_then(|v| v.as_array())
         .cloned()
         .unwrap_or_default();
-    let metas: Vec<SkillMeta> = skills
+    let metas: Vec<HubSkillMeta> = skills
         .into_iter()
         .filter_map(|item| {
             let name = item.get("name")?.as_str()?.to_string();
-            Some(SkillMeta {
+            Some(HubSkillMeta {
                 name: name.clone(),
                 description: item
                     .get("description")
@@ -1303,7 +1303,7 @@ async fn fetch_well_known_index(
     Ok(metas)
 }
 
-async fn inspect_agentskills(client: &reqwest::Client, name: &str) -> Option<SkillMeta> {
+async fn inspect_agentskills(client: &reqwest::Client, name: &str) -> Option<HubSkillMeta> {
     let name = name.split('/').next_back().unwrap_or(name);
     for base in FEDERATION_ENDPOINTS {
         if let Ok(items) = fetch_well_known_index(client, base).await

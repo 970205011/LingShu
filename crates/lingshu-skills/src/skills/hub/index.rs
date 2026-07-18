@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use super::{HubSourceInfo, SearchGroup, SearchReport, SkillBundle, SkillMeta};
+use super::{HubSourceInfo, SearchGroup, SearchReport, SkillBundle, HubSkillMeta};
 
 /// Public Hermes CI-built catalog (resolved install paths). Best-effort fetch.
 const REMOTE_INDEX_URL: &str = "https://hermes-agent.nousresearch.com/docs/api/skills-index.json";
@@ -78,8 +78,8 @@ fn index_is_fresh(index: &UnifiedIndexFile) -> bool {
     chrono::Utc::now().timestamp() - index.fetched_at <= INDEX_TTL_SECS
 }
 
-fn entry_to_meta(entry: &IndexEntry) -> SkillMeta {
-    SkillMeta {
+fn entry_to_meta(entry: &IndexEntry) -> HubSkillMeta {
+    HubSkillMeta {
         name: entry.name.clone(),
         description: entry.description.clone(),
         source: if entry.source.is_empty() {
@@ -101,7 +101,7 @@ fn entry_to_meta(entry: &IndexEntry) -> SkillMeta {
     }
 }
 
-fn meta_to_entry(meta: &SkillMeta, resolved_github_id: Option<String>) -> IndexEntry {
+fn meta_to_entry(meta: &HubSkillMeta, resolved_github_id: Option<String>) -> IndexEntry {
     IndexEntry {
         name: meta.name.clone(),
         description: meta.description.clone(),
@@ -197,7 +197,7 @@ pub fn search_unified_index(query: &str, limit: usize) -> SearchGroup {
         .filter(|entry| query.trim().is_empty() || index_entry_matches(entry, query))
         .collect();
     ranked.sort_by_key(|entry| index_entry_score(entry, query));
-    let results: Vec<SkillMeta> = ranked.into_iter().take(limit).map(entry_to_meta).collect();
+    let results: Vec<HubSkillMeta> = ranked.into_iter().take(limit).map(entry_to_meta).collect();
 
     let notice = if index_is_fresh(&index) {
         None
@@ -645,7 +645,7 @@ fn seed_index_from_embedded_catalog(merged: &mut std::collections::HashMap<Strin
 }
 
 /// Inspect via unified index (zero network).
-pub fn inspect_index_identifier(identifier: &str) -> Option<SkillMeta> {
+pub fn inspect_index_identifier(identifier: &str) -> Option<HubSkillMeta> {
     find_index_entry(identifier).map(|entry| index_entry_as_meta(&entry))
 }
 
@@ -655,7 +655,7 @@ pub async fn try_fetch_from_index(identifier: &str) -> Option<SkillBundle> {
     fetch_bundle_from_entry(&entry, identifier).await.ok()
 }
 
-pub fn index_entry_as_meta(entry: &IndexEntry) -> SkillMeta {
+pub fn index_entry_as_meta(entry: &IndexEntry) -> HubSkillMeta {
     entry_to_meta(entry)
 }
 
