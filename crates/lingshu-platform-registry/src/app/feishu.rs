@@ -65,6 +65,16 @@ impl PlatformRegistrar for FeishuRegistrar {
         "Feishu"
     }
 
+    fn capabilities(&self) -> PlatformCapabilities {
+        PlatformCapabilities {
+            platform_type: PlatformType::WebSocket,
+            supports_real_time: true,
+            requires_public_ip: false,
+            requires_cli_install: false,
+            cli_name: Some("lark-cli".to_string()),
+        }
+    }
+
     async fn register(&self) -> Result<RegistrationResult> {
         let device_code = self.get_device_code().await?;
         let qr_url = format!(

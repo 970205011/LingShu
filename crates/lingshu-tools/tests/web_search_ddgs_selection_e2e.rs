@@ -5,8 +5,8 @@
 mod common;
 
 use common::registry_guard;
-use lingshu_tools::tools::web::search::backends::ddgs::{
-    extend_pool, parse_bing_html, select_ranked, select_raw,
+use lingshu_tools::test_support::{
+    extend_pool, parse_bing_html, select_ranked, select_raw, SearchResult,
 };
 
 fn bing_li(title: &str, url: &str, snippet: &str) -> String {
@@ -16,7 +16,7 @@ fn bing_li(title: &str, url: &str, snippet: &str) -> String {
 fn parse_bing_blocks(
     blocks: &str,
     max: usize,
-) -> Vec<lingshu_tools::test_support::SearchResult> {
+) -> Vec<SearchResult> {
     parse_bing_html(blocks, max, "ddgs").expect("bing parse")
 }
 

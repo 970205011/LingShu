@@ -1,7 +1,7 @@
 use anyhow::Result;
 use async_trait::async_trait;
 
-use crate::ids::{common::RegistrationResult, registrar::PlatformRegistrar};
+use crate::ids::{common::*, registrar::PlatformRegistrar};
 
 pub struct ApiServerRegistrar;
 
@@ -19,6 +19,16 @@ impl PlatformRegistrar for ApiServerRegistrar {
 
     fn platform_name(&self) -> &str {
         "API Server"
+    }
+
+    fn capabilities(&self) -> PlatformCapabilities {
+        PlatformCapabilities {
+            platform_type: PlatformType::LongPoll,
+            supports_real_time: false,
+            requires_public_ip: false,
+            requires_cli_install: false,
+            cli_name: None,
+        }
     }
 
     async fn register(&self) -> Result<RegistrationResult> {

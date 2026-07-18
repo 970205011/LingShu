@@ -11,3 +11,20 @@ pub struct UserInfo {
     pub open_id: String,
     pub tenant_brand: String,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PlatformType {
+    LongPoll,
+    Webhook,
+    WebSocket,
+    BotApi,
+}
+
+#[derive(Debug, Clone)]
+pub struct PlatformCapabilities {
+    pub platform_type: PlatformType,
+    pub supports_real_time: bool,
+    pub requires_public_ip: bool,
+    pub requires_cli_install: bool,
+    pub cli_name: Option<String>,
+}

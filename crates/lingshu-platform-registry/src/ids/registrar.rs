@@ -1,7 +1,7 @@
 use anyhow::Result;
 use async_trait::async_trait;
 
-use crate::ids::common::RegistrationResult;
+use crate::ids::common::{PlatformCapabilities, RegistrationResult};
 
 #[async_trait]
 pub trait PlatformRegistrar: Send + Sync {
@@ -11,4 +11,5 @@ pub trait PlatformRegistrar: Send + Sync {
     fn requires_manual_config(&self) -> bool {
         false
     }
+    fn capabilities(&self) -> PlatformCapabilities;
 }
