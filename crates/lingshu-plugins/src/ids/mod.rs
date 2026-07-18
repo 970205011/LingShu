@@ -16,19 +16,25 @@
 //! - `types.rs` - Shared types
 
 pub use self::config::*;
+pub use self::context::*;
 pub use self::discovery::*;
 pub use self::error::*;
 pub use self::guard::*;
 pub use self::hermes::*;
 pub use self::hub::*;
 pub use self::manifest::*;
+pub use self::script::*;
+pub use self::tool_server::*;
 pub use self::types::*;
 
 pub mod config;
+pub mod context;
 pub mod discovery;
 pub mod error;
 pub mod guard;
 pub mod hermes;
 pub mod hub;
 pub mod manifest;
+pub mod script;
+pub mod tool_server;
 pub mod types;

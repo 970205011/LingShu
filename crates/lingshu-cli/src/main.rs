@@ -105,7 +105,7 @@ use std::sync::Arc;
 
 use anyhow::{Context, anyhow};
 use clap::{CommandFactory, Parser};
-use lingshu_plugins::{discover_plugins, invoke_hermes_cli_command};
+use lingshu_plugins::ids::{discover_plugins, invoke_hermes_cli_command};
 use shell_words::split as shell_split;
 use tokio_util::sync::CancellationToken;
 

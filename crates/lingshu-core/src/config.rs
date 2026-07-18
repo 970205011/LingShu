@@ -14,7 +14,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-pub use lingshu_plugins::config::PluginsConfig;
+pub use lingshu_plugins::ids::PluginsConfig;
 use serde::{Deserialize, Deserializer, Serialize};
 
 use lingshu_tools::{

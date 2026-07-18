@@ -3,12 +3,10 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Context;
 use chrono::Utc;
-use lingshu_plugins::{
-    InstallSourceKind, PluginAuditEntry, append_audit_entry, clear_hub_cache,
+use lingshu_plugins::ids::{InstallSourceKind, PluginAuditEntry, PluginError, append_audit_entry, clear_hub_cache,
     ensure_installable_manifest, hub_source_names, install_shared_files, materialize_source_to_dir,
     parse_plugin_manifest, read_audit_entries, resolve_install_source, scan_plugin_bundle,
-    search_hub, sha256_dir, should_allow_install, write_install_metadata,
-};
+    search_hub, sha256_dir, should_allow_install, write_install_metadata, ScanResult, PluginsConfig, TrustLevel};
 
 use crate::plugins::PluginManager;
 
@@ -19,7 +17,7 @@ pub(crate) struct PluginActionOutcome {
 
 fn block_on_plugin_future<F, T>(future: F, runtime_context: &str) -> anyhow::Result<T>
 where
-    F: Future<Output = Result<T, lingshu_plugins::PluginError>>,
+    F: Future<Output = Result<T, PluginError>>,
 {
     let output = if let Ok(handle) = tokio::runtime::Handle::try_current() {
         tokio::task::block_in_place(|| handle.block_on(future))
@@ -731,7 +729,7 @@ fn safe_plugin_path(plugins_dir: &Path, name: &str) -> anyhow::Result<PathBuf> {
     Ok(plugins_dir.join(name))
 }
 
-fn resolved_trust_level(name: &str) -> lingshu_plugins::TrustLevel {
+fn resolved_trust_level(name: &str) -> TrustLevel {
     let mut manager = PluginManager::new();
     manager.discover_all();
     manager
@@ -739,11 +737,11 @@ fn resolved_trust_level(name: &str) -> lingshu_plugins::TrustLevel {
         .iter()
         .find(|plugin| plugin.name == name)
         .map(|plugin| plugin.trust_level)
-        .unwrap_or(lingshu_plugins::TrustLevel::Unverified)
+        .unwrap_or(TrustLevel::Unverified)
 }
 
 fn update_plugin_from_source(
-    config: &lingshu_plugins::PluginsConfig,
+    config: &PluginsConfig,
     target: &Path,
     plugin_name: &str,
     source: &str,
@@ -880,7 +878,7 @@ fn parse_search_action(input: &str) -> PluginAction {
     PluginAction::Search { query, source }
 }
 
-fn render_scan_block(scan: &lingshu_plugins::ScanResult) -> String {
+fn render_scan_block(scan: &ScanResult) -> String {
     let mut text = format!(
         "Installation blocked. Security scan verdict: {:?}\n",
         scan.verdict
@@ -902,18 +900,19 @@ fn render_scan_block(scan: &lingshu_plugins::ScanResult) -> String {
 mod tests {
     use super::*;
     use crate::plugins::{Plugin, PluginSource, PluginTool};
+    use lingshu_plugins::ids::{ScanVerdict, ScanFinding, Severity, ThreatCategory, PluginKind, PluginStatus, TrustLevel};
 
     #[test]
     fn render_scan_block_lists_findings() {
-        let scan = lingshu_plugins::ScanResult {
+        let scan = ScanResult {
             plugin_name: "demo".into(),
             source: "local".into(),
-            trust_level: lingshu_plugins::TrustLevel::Unverified,
-            verdict: lingshu_plugins::ScanVerdict::Dangerous,
-            findings: vec![lingshu_plugins::ScanFinding {
+            trust_level: TrustLevel::Unverified,
+            verdict: ScanVerdict::Dangerous,
+            findings: vec![ScanFinding {
                 pattern_id: "x".into(),
-                severity: lingshu_plugins::Severity::High,
-                category: lingshu_plugins::ThreatCategory::Execution,
+                severity: Severity::High,
+                category: ThreatCategory::Execution,
                 file: PathBuf::from("plugin.py"),
                 line: 4,
                 excerpt: "subprocess.run".into(),
@@ -943,13 +942,13 @@ mod tests {
             description: "GitHub issue management".into(),
             compatibility: Some("Requires gh CLI".into()),
             source: PluginSource::User,
-            kind: lingshu_plugins::PluginKind::Skill,
-            status: lingshu_plugins::PluginStatus::Available,
+            kind: PluginKind::Skill,
+            status: PluginStatus::Available,
             enabled: true,
             tools: vec![PluginTool {
                 name: "github_issue_create".into(),
             }],
-            trust_level: lingshu_plugins::TrustLevel::Unverified,
+            trust_level: TrustLevel::Unverified,
             install_source: None,
             missing_env: vec!["GITHUB_TOKEN".into()],
             related_skills: vec!["github-auth".into(), "github-pr-workflow".into()],

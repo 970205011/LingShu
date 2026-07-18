@@ -214,7 +214,7 @@ pub fn plugin_toggle_text_fallback(entries: &[PluginToggleEntry]) -> String {
 mod tests {
     use super::*;
     use crate::plugins::{Plugin, PluginSource, PluginTool};
-    use lingshu_plugins::{PluginKind, PluginStatus, TrustLevel};
+    use lingshu_plugins::ids::{PluginKind, PluginStatus, TrustLevel};
 
     #[test]
     fn status_line_sums_enabled_tokens() {

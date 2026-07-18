@@ -44,9 +44,9 @@ use std::sync::{
 };
 use std::time::Duration;
 
-use lingshu_plugins::{
+use lingshu_plugins::ids::{
     build_plugin_skill_prompt, discover_plugins, extract_pre_llm_context, hermes_supports_hook,
-    invoke_hermes_hook,
+    invoke_hermes_hook, PluginDiscovery,
 };
 use lingshu_tools::AppConfigRef;
 use lingshu_tools::{
@@ -174,7 +174,7 @@ struct ApiCallContext<'a> {
     cancel: &'a CancellationToken,
     event_tx: Option<&'a tokio::sync::mpsc::UnboundedSender<crate::StreamEvent>>,
     use_native_streaming: bool,
-    discovered_plugins: Option<&'a lingshu_plugins::PluginDiscovery>,
+    discovered_plugins: Option<&'a PluginDiscovery>,
     conversation_session_id: &'a str,
     platform: lingshu_types::Platform,
     api_call_count: u32,
@@ -612,7 +612,7 @@ struct DispatchContext {
     /// Hard capability failures already observed in this conversation.
     capability_suppressions: Arc<Mutex<HashMap<String, ToolErrorResponse>>>,
     /// Snapshot of discovered runtime plugins for Hermes hook dispatch.
-    discovered_plugins: Option<Arc<lingshu_plugins::PluginDiscovery>>,
+    discovered_plugins: Option<Arc<PluginDiscovery>>,
     /// Per-session sequence counter for artifact file naming.
     spill_seq: Arc<crate::tool_result_spill::SpillSequence>,
     /// Active context engine for routing engine-provided tool calls.
@@ -6312,6 +6312,7 @@ mod tests {
     use async_trait::async_trait;
     use lingshu_tools::{ProcessTable, ToolRegistry};
     use lingshu_llm::{ChatMessage, CompletionOptions, FunctionCall, StreamUsage, ToolChoice, ToolDefinition};
+    use lingshu_plugins::ids::{DiscoveredPlugin, PluginKind, PluginStatus, TrustLevel, SkillSource, parse_hermes_manifest, synthesize_hermes_manifest};
     use serde_json::json;
     use tempfile::TempDir;
 
@@ -6880,24 +6881,24 @@ def register(ctx):
         .expect("plugin");
     }
 
-    fn api_hook_plugin(dir: &std::path::Path) -> lingshu_plugins::DiscoveredPlugin {
-        let manifest = lingshu_plugins::parse_hermes_manifest(dir).expect("manifest");
-        lingshu_plugins::DiscoveredPlugin {
+    fn api_hook_plugin(dir: &std::path::Path) -> DiscoveredPlugin {
+        let manifest = parse_hermes_manifest(dir).expect("manifest");
+        DiscoveredPlugin {
             name: manifest.name.clone(),
             version: manifest.version.clone(),
             description: manifest.description.clone(),
             compatibility: None,
-            kind: lingshu_plugins::PluginKind::Hermes,
-            status: lingshu_plugins::PluginStatus::Available,
+            kind: PluginKind::Hermes,
+            status: PluginStatus::Available,
             path: dir.to_path_buf(),
-            manifest: Some(lingshu_plugins::synthesize_hermes_manifest(dir, &manifest)),
+            manifest: Some(synthesize_hermes_manifest(dir, &manifest)),
             skill: None,
             tools: Vec::new(),
             hooks: vec!["post_api_request".into(), "pre_api_request".into()],
-            trust_level: lingshu_plugins::TrustLevel::Unverified,
+            trust_level: TrustLevel::Unverified,
             install_source: None,
             enabled: true,
-            source: lingshu_plugins::SkillSource::User,
+            source: SkillSource::User,
             missing_env: Vec::new(),
             related_skills: Vec::new(),
             cli_commands: Vec::new(),
@@ -7384,7 +7385,7 @@ def register(ctx):
         write_api_hook_plugin(temp.path());
         let provider: Arc<dyn LLMProvider> = Arc::new(StaticResponseProvider);
         let cancel = CancellationToken::new();
-        let discovery = lingshu_plugins::PluginDiscovery {
+        let discovery = PluginDiscovery {
             plugins: vec![api_hook_plugin(temp.path())],
         };
 

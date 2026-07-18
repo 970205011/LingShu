@@ -136,6 +136,7 @@ use lingshu_tools::{ToolHandler, ToolInventoryEntry};
 use lingshu_tools::TranscribeAudioTool;
 use lingshu_tools::{TextToSpeechTool, sanitize_text_for_tts};
 use lingshu_tools::{AppConfigRef, ToolContext};
+use lingshu_plugins::ids::{PluginSearchReport, search_hub_report, hub_source_summaries};
 use lingshu_types::display_provider_name;
 use tokio_util::sync::CancellationToken;
 
@@ -4408,7 +4409,7 @@ enum AgentResponse {
     RemotePluginSearchReady {
         request_id: u64,
         query: String,
-        report: lingshu_plugins::PluginSearchReport,
+        report: PluginSearchReport,
     },
     /// A remote MCP search completed for the given request id and query.
     RemoteMcpSearchReady {
@@ -6851,7 +6852,7 @@ impl App {
     }
 
     fn build_remote_plugin_entries(
-        report: &lingshu_plugins::PluginSearchReport,
+        report: &PluginSearchReport,
     ) -> (Vec<RemotePluginEntry>, Vec<String>) {
         let mut manager = crate::plugins::PluginManager::new();
         manager.discover_all();
@@ -7251,7 +7252,7 @@ impl App {
         self.rt_handle.spawn(async move {
             let config_path = lingshu_core::lingshu_home().join("config.yaml");
             let config = lingshu_core::AppConfig::load_from(&config_path).unwrap_or_default();
-            let report = lingshu_plugins::search_hub_report(
+            let report = search_hub_report(
                 &config.plugins,
                 &query,
                 source_filter.as_deref(),
@@ -7272,7 +7273,7 @@ impl App {
         &mut self,
         request_id: u64,
         query: String,
-        report: lingshu_plugins::PluginSearchReport,
+        report: PluginSearchReport,
     ) {
         if self.remote_plugin_browser.inflight_request_id != Some(request_id) {
             return;
@@ -19204,6 +19205,7 @@ mod tests {
     use crate::status_summaries::{
         format_background_status_summary, format_subagent_status_summary,
     };
+    use lingshu_plugins::ids::{PluginSearchGroup, PluginHubSourceInfo, PluginMeta, PluginKind, TrustLevel};
 
     fn line_spans_text(line: &OutputLine) -> String {
         line.prebuilt_spans
@@ -20825,46 +20827,46 @@ kind = "skill"
         )
         .expect("write local plugin");
 
-        let report = lingshu_plugins::PluginSearchReport {
-            groups: vec![lingshu_plugins::PluginSearchGroup {
-                source: lingshu_plugins::PluginHubSourceInfo {
+        let report = PluginSearchReport {
+            groups: vec![PluginSearchGroup {
+                source: PluginHubSourceInfo {
                     name: "lingshu-official".into(),
                     label: "lingshu-official".into(),
-                    trust_level: lingshu_plugins::TrustLevel::Official,
+                    trust_level: TrustLevel::Official,
                     description: "Official Lingshu plugin registry".into(),
                     url: "https://plugins.lingshu.sh/index.json".into(),
                 },
                 results: vec![
-                    lingshu_plugins::PluginMeta {
+                    PluginMeta {
                         name: "native-plugin".into(),
                         identifier: "hub:lingshu-official/native-plugin".into(),
                         description: "Hub-managed plugin".into(),
                         version: "1.1.0".into(),
-                        kind: lingshu_plugins::PluginKind::Skill,
+                        kind: PluginKind::Skill,
                         origin: "https://plugins.lingshu.sh/native-plugin".into(),
                         trust_level: "official".into(),
                         tags: vec!["official".into()],
                         install_url: "https://plugins.lingshu.sh/native-plugin.zip".into(),
                         requires_env: vec![],
                     },
-                    lingshu_plugins::PluginMeta {
+                    PluginMeta {
                         name: "local-only".into(),
                         identifier: "hub:lingshu-official/local-only".into(),
                         description: "Would replace local plugin".into(),
                         version: "1.1.0".into(),
-                        kind: lingshu_plugins::PluginKind::Skill,
+                        kind: PluginKind::Skill,
                         origin: "https://plugins.lingshu.sh/local-only".into(),
                         trust_level: "official".into(),
                         tags: vec!["official".into()],
                         install_url: "https://plugins.lingshu.sh/local-only.zip".into(),
                         requires_env: vec!["PLUGIN_TOKEN".into()],
                     },
-                    lingshu_plugins::PluginMeta {
+                    PluginMeta {
                         name: "fresh-remote".into(),
                         identifier: "hub:lingshu-official/fresh-remote".into(),
                         description: "Brand new plugin".into(),
                         version: "0.1.0".into(),
-                        kind: lingshu_plugins::PluginKind::ToolServer,
+                        kind: PluginKind::ToolServer,
                         origin: "https://plugins.lingshu.sh/fresh-remote".into(),
                         trust_level: "official".into(),
                         tags: vec!["tool-server".into()],

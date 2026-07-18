@@ -7,9 +7,7 @@ use async_trait::async_trait;
 
 use crate::profile;
 use lingshu_core::{Agent, AgentBuilder, AppConfig, ensure_lingshu_home};
-use lingshu_plugins::script::engine::ScriptRuntime;
-use lingshu_plugins::tool_server::client::ToolServerClient;
-use lingshu_plugins::{DiscoveredPlugin, PluginKind, PluginStatus, discover_plugins};
+use lingshu_plugins::ids::{ScriptRuntime, ToolServerClient, DiscoveredPlugin, PluginKind, PluginStatus, discover_plugins};
 use lingshu_state::SessionDb;
 use lingshu_tools::ToolRegistry;
 use lingshu_tools::{ToolContext, ToolHandler, normalize_json_schema};
@@ -373,6 +371,7 @@ fn runtime_tool_definitions(client: &Arc<ToolServerClient>) -> Vec<RuntimeToolDe
 #[allow(clippy::items_after_test_module)]
 mod tests {
     use super::*;
+    use lingshu_plugins::ids::{TrustLevel, SkillSource, PluginExecConfig, PluginRestartPolicy, PluginCapabilities};
 
     #[test]
     fn runtime_registration_requires_available_status() {
@@ -388,9 +387,9 @@ mod tests {
             skill: None,
             tools: Vec::new(),
             hooks: Vec::new(),
-            trust_level: lingshu_plugins::TrustLevel::Unverified,
+            trust_level: TrustLevel::Unverified,
             enabled: true,
-            source: lingshu_plugins::SkillSource::User,
+            source: SkillSource::User,
             install_source: None,
             missing_env: vec!["API_KEY".into()],
             related_skills: Vec::new(),
@@ -413,18 +412,18 @@ mod tests {
             backend: PluginToolBackend::ToolServer(Arc::new(ToolServerClient::new(
                 PathBuf::from("."),
                 "demo".into(),
-                lingshu_plugins::manifest::PluginExecConfig {
+                PluginExecConfig {
                     command: "true".into(),
                     args: Vec::new(),
                     cwd: None,
                     env: std::collections::HashMap::new(),
                     startup_timeout_secs: 1,
                     call_timeout_secs: 1,
-                    restart_policy: lingshu_plugins::manifest::PluginRestartPolicy::Never,
+                    restart_policy: PluginRestartPolicy::Never,
                     restart_max_attempts: 0,
                     idle_timeout_secs: 1,
                 },
-                lingshu_plugins::manifest::PluginCapabilities::default(),
+                PluginCapabilities::default(),
             ))),
         };
 

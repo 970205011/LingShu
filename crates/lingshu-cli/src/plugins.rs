@@ -1,7 +1,5 @@
 use lingshu_core::AppConfig;
-use lingshu_plugins::{
-    HermesCliCommand, PluginKind, PluginStatus, SkillSource, TrustLevel, discover_plugins,
-};
+use lingshu_plugins::ids::{HermesCliCommand, PluginKind, PluginStatus, SkillSource, TrustLevel, discover_plugins};
 use lingshu_types::Platform;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

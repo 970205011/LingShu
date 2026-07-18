@@ -23,7 +23,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use tokio::sync::{Mutex, RwLock};
 use tokio_util::sync::CancellationToken;
 
-use lingshu_plugins::{discover_plugins, hermes_supports_hook, invoke_hermes_hook};
+use lingshu_plugins::ids::{discover_plugins, hermes_supports_hook, invoke_hermes_hook, PluginsConfig};
 use lingshu_state::SessionDb;
 use lingshu_tools::ProcessTable;
 use lingshu_tools::TodoStore;
@@ -1906,7 +1906,7 @@ impl Agent {
     }
 
     /// Update the plugins config used by runtime tool gating.
-    pub async fn set_plugins_config(&self, plugins_config: lingshu_plugins::PluginsConfig) {
+    pub async fn set_plugins_config(&self, plugins_config: PluginsConfig) {
         let mut config = self.config.write().await;
         config.plugins_config = plugins_config;
     }

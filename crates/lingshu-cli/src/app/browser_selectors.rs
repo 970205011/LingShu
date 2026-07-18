@@ -1558,7 +1558,7 @@ impl App {
                     .add_modifier(Modifier::BOLD),
             )));
             let config = self.load_runtime_config();
-            for source in lingshu_plugins::hub_source_summaries(&config.plugins) {
+            for source in hub_source_summaries(&config.plugins) {
                 detail_lines.push(Line::from(format!(
                     "- {} [{}] — {}",
                     source.label,

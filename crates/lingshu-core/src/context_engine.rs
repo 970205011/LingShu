@@ -31,6 +31,7 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use lingshu_types::{Platform, ToolSchema};
+use lingshu_plugins::ids::find_context_engine_manifest;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::Command;
 use tokio::sync::Mutex;
@@ -422,7 +423,7 @@ pub async fn load_context_engine(
         Some(n) => n,
     };
 
-    match lingshu_plugins::find_context_engine_manifest(name) {
+    match find_context_engine_manifest(name) {
         None => {
             tracing::warn!(
                 engine = %name,
