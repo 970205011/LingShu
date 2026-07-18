@@ -136,13 +136,6 @@ fn build_plan(options: &UninstallOptions) -> anyhow::Result<Vec<Action>> {
         }
     }
 
-    if options.purge_auth_cache
-        && let Some(path) = copilot_cache_dir()
-        && path.exists()
-    {
-        plan.push(Action::RemoveDir(path));
-    }
-
     if options.remove_binary {
         let binary = std::env::current_exe().context("failed to resolve current executable")?;
         if binary.exists() {
@@ -248,10 +241,6 @@ fn discover_profile_wrappers() -> anyhow::Result<Vec<PathBuf>> {
     }
     wrappers.sort();
     Ok(wrappers)
-}
-
-fn copilot_cache_dir() -> Option<PathBuf> {
-    dirs::config_dir().map(|base| base.join("edgequake").join("copilot"))
 }
 
 fn yes_no(value: bool) -> &'static str {

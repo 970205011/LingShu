@@ -128,7 +128,7 @@ pub async fn build_tool_registry_with_mcp_discovery(
     config: &lingshu_core::AppConfig,
 ) -> Arc<ToolRegistry> {
     let mut registry = ToolRegistry::new();
-    lingshu_mcp::app::registry::discover_and_register_mcp_tools(&mut registry).await;
+    lingshu_mcp::discover_and_register_mcp_tools(&mut registry).await;
     register_plugin_tools(&mut registry, config);
     Arc::new(registry)
 }
@@ -474,7 +474,7 @@ pub async fn build_agent(
     if let Some(ref engine_name) = runtime.config.context.engine {
         let ctx_length = 128_000_usize; // informational; conversation.rs uses model catalog
         let threshold = runtime.config.compression.threshold as f64;
-        let engine = lingshu_core::context_engine::load_context_engine(
+        let engine = lingshu_core::load_context_engine(
             Some(engine_name),
             ctx_length,
             threshold,

@@ -8,6 +8,7 @@
 //! ```text
 //!   [system] [msg1] [msg2] ... [msgN-20] [msgN-19] ... [msgN]
 //!    ↑ keep    └──── prune tools ───────┘
+#![allow(dead_code)]
 //!               └─── llm_summarize ─────┘  └── keep last 20 ──┘
 //! ```
 //!

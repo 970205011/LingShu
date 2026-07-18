@@ -34,8 +34,8 @@ fn main() {
     println!("\nPricing comparison (per 1M tokens):");
     let models = [
         ("openai", "gpt-4o"),
+        ("openai", "gpt-4o-mini"),
         ("openai", "gpt-5-mini"),
-        ("copilot", "gpt-5-mini"),
         ("ollama", "gemma4:latest"),
     ];
     for (provider, model) in &models {

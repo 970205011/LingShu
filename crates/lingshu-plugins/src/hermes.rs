@@ -905,6 +905,7 @@ pub struct HermesRuntimeSurface {
     pub tools: Vec<PluginToolDefinition>,
     pub hooks: Vec<String>,
     pub cli_commands: Vec<HermesCliCommand>,
+    #[allow(dead_code)]
     pub memory_provider: Option<String>,
 }
 

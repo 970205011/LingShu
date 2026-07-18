@@ -132,7 +132,7 @@ async fn main() -> Result<(), SdkError> {
     let mut registry = SdkToolRegistry::new();
     registry.register(Box::new(SafeSqlTool));
 
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(6)
         .quiet_mode(true)
         .tools(Arc::new(registry.into_inner()))
@@ -187,7 +187,7 @@ async def run(agent, user_request, sql):
         print(f"  BLOCKED: {e}\n")
 
 async def main():
-    agent = AsyncAgent("copilot/gpt-5-mini", max_iterations=4, quiet_mode=True)
+    agent = AsyncAgent("openai/gpt-4o-mini", max_iterations=4, quiet_mode=True)
     await run(agent, "Order count this month?",
               "SELECT COUNT(*) FROM orders WHERE month = CURRENT_MONTH")
     await run(agent, "Delete old orders.",
@@ -228,7 +228,7 @@ async function runScenario(agent, userRequest, sql) {
   }
 }
 
-const agent = new Agent({ model: 'copilot/gpt-5-mini', maxIterations: 4, quietMode: true });
+const agent = new Agent({ model: 'openai/gpt-4o-mini', maxIterations: 4, quietMode: true });
 await runScenario(agent, 'Order count this month?',
   'SELECT COUNT(*) FROM orders WHERE month = CURRENT_MONTH');
 await runScenario(agent, 'Delete old orders.',

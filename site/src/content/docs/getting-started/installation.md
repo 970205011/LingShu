@@ -214,14 +214,12 @@ The wizard:
 ```
 Lingshu Setup Wizard
 ────────────────────────────────────────────────────────────────
-✓ Detected GitHub Copilot (GITHUB_TOKEN)
 ✓ Detected OpenAI     (OPENAI_API_KEY)
 
 Choose LLM provider:
-  [1] copilot     (GitHub Copilot — gpt-4.1-mini)  ← auto-detected
-  [2] openai      (OpenAI — gpt-4o)
-  [3] anthropic   (Anthropic — claude-opus-4-5)
-  [4] ollama      (local Ollama — llama3.3)
+  [1] openai      (OpenAI — gpt-4o)  ← auto-detected
+  [2] anthropic   (Anthropic — claude-opus-4-5)
+  [3] ollama      (local Ollama — llama3.3)
   ...
 Provider [1]: 1
 
@@ -245,9 +243,8 @@ Lingshu Doctor
 ✓  State directory      /Users/you/.lingshu/
 ✓  Memories directory   /Users/you/.lingshu/memories/
 ✓  Skills directory     /Users/you/.lingshu/skills/
-✓  GitHub Copilot       GITHUB_TOKEN set
 ✓  OpenAI               OPENAI_API_KEY set
-✓  Provider ping        copilot/gpt-4.1-mini → OK (312 ms)
+✓  Provider ping        openai/gpt-4o-mini → OK (312 ms)
 ────────────────────────────────────────────────────────────────
 All checks passed.
 ```

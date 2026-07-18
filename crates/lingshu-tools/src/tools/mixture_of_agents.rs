@@ -807,8 +807,8 @@ mod tests {
     #[test]
     fn normalize_moa_model_spec_handles_aliases_and_nested_specs() {
         assert_eq!(
-            normalize_moa_model_spec("copilot/gpt-4.1-mini").as_deref(),
-            Some("vscode-copilot/gpt-4.1-mini")
+            normalize_moa_model_spec("openai/gpt-4o-mini").as_deref(),
+            Some("openai/gpt-4o-mini")
         );
         assert_eq!(
             normalize_moa_model_spec("openrouter/openai/gpt-4.1").as_deref(),
@@ -844,13 +844,13 @@ mod tests {
 
     #[test]
     fn recommended_moa_config_for_model_spec_uses_active_model_only() {
-        let effective = recommended_moa_config_for_model_spec("copilot/gpt-5-mini");
+        let effective = recommended_moa_config_for_model_spec("openai/gpt-4o-mini");
         assert!(effective.enabled);
         assert_eq!(
             effective.reference_models,
-            vec!["vscode-copilot/gpt-5-mini".to_string()]
+            vec!["openai/gpt-4o-mini".to_string()]
         );
-        assert_eq!(effective.aggregator_model, "vscode-copilot/gpt-5-mini");
+        assert_eq!(effective.aggregator_model, "openai/gpt-4o-mini");
     }
 
     #[test]
@@ -895,49 +895,49 @@ mod tests {
     fn build_reference_execution_plan_appends_active_model_once() {
         let plan = build_reference_execution_plan(
             &["openai/gpt-4.1".into()],
-            "vscode-copilot",
-            "gpt-5-mini",
+            "openai",
+            "gpt-4o-mini",
         );
         assert_eq!(
             plan.models,
             vec![
                 "openai/gpt-4.1".to_string(),
-                "vscode-copilot/gpt-5-mini".to_string()
+                "openai/gpt-4o-mini".to_string()
             ]
         );
         assert_eq!(
             plan.implicit_fallback_model.as_deref(),
-            Some("vscode-copilot/gpt-5-mini")
+            Some("openai/gpt-4o-mini")
         );
     }
 
     #[test]
     fn build_reference_execution_plan_does_not_duplicate_active_model() {
         let plan = build_reference_execution_plan(
-            &["vscode-copilot/gpt-5-mini".into()],
-            "vscode-copilot",
-            "gpt-5-mini",
+            &["openai/gpt-4o-mini".into()],
+            "openai",
+            "gpt-4o-mini",
         );
-        assert_eq!(plan.models, vec!["vscode-copilot/gpt-5-mini".to_string()]);
+        assert_eq!(plan.models, vec!["openai/gpt-4o-mini".to_string()]);
         assert_eq!(plan.implicit_fallback_model, None);
     }
 
     #[test]
     fn build_aggregator_candidates_prefers_requested_then_active_then_successes() {
         let candidates = build_aggregator_candidates(
-            "vscode-copilot/gpt-4.1",
-            "vscode-copilot",
-            "gpt-5-mini",
+            "openai/gpt-4.1",
+            "openai",
+            "gpt-4o-mini",
             &[
-                ("vscode-copilot/gpt-4.1".into(), "one".into()),
+                ("openai/gpt-4.1".into(), "one".into()),
                 ("gemini/gemini-2.5-pro".into(), "two".into()),
             ],
         );
         assert_eq!(
             candidates,
             vec![
-                "vscode-copilot/gpt-4.1".to_string(),
-                "vscode-copilot/gpt-5-mini".to_string(),
+                "openai/gpt-4.1".to_string(),
+                "openai/gpt-4o-mini".to_string(),
                 "gemini/gemini-2.5-pro".to_string()
             ]
         );

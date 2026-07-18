@@ -180,8 +180,8 @@ struct ApiCallContext<'a> {
     api_call_count: u32,
 }
 
-fn provider_manages_transport_retries(provider: &dyn LLMProvider) -> bool {
-    matches!(provider.name(), "vscode-copilot")
+fn provider_manages_transport_retries(_provider: &dyn LLMProvider) -> bool {
+    false
 }
 
 fn is_transport_retry_error(error: &lingshu_llm::LlmError) -> bool {
@@ -1182,58 +1182,47 @@ impl Agent {
         let (effective_provider, smart_routed_provider_active) = if !route.is_primary {
             if let Some((prov_name, model_name)) = route.model.split_once('/') {
                 let canonical = lingshu_types::normalize_provider_name(prov_name);
-                // Special-case copilot: build directly to use direct API mode
-                let cheap_opt: Option<Arc<dyn LLMProvider>> = if canonical == "vscode-copilot" {
-                    match lingshu_tools::create_provider_for_model(&canonical, model_name) {
-                        Ok(p) => Some(p),
-                        Err(e) => {
-                            tracing::warn!(error = %e, "failed to create copilot provider, using primary");
-                            None
-                        }
-                    }
-                } else {
-                    // When the primary provider is Vertex AI and smart routing selects a
-                    // Gemini model, preserve the Vertex AI endpoint.
-                    //
-                    // Without this, `create_llm_provider("google", "gemini-2.5-flash")` would
-                    // call `GeminiProvider::from_env()` which prefers GEMINI_API_KEY and silently
-                    // routes to Google AI Studio (free tier, 20 RPM) instead of
-                    // aiplatform.googleapis.com, exhausting the quote and causing 429 errors.
-                    //
-                    // WHY the fix is simple now: lingshu-llm has `ProviderType::VertexAI` as a
-                    // distinct variant. Passing canonical = "vertexai" calls
-                    // `GeminiProvider::from_env_vertex_ai()` unconditionally — it never touches
-                    // GEMINI_API_KEY.
-                    let is_gemini_canonical = matches!(
-                        canonical.as_str(),
-                        "google" | "gemini" | "vertex" | "vertexai"
-                    );
-                    let primary_is_vertex = provider.name() == "vertex-ai";
+                // When the primary provider is Vertex AI and smart routing selects a
+                // Gemini model, preserve the Vertex AI endpoint.
+                //
+                // Without this, `create_llm_provider("google", "gemini-2.5-flash")` would
+                // call `GeminiProvider::from_env()` which prefers GEMINI_API_KEY and silently
+                // routes to Google AI Studio (free tier, 20 RPM) instead of
+                // aiplatform.googleapis.com, exhausting the quote and causing 429 errors.
+                //
+                // WHY the fix is simple now: lingshu-llm has `ProviderType::VertexAI` as a
+                // distinct variant. Passing canonical = "vertexai" calls
+                // `GeminiProvider::from_env_vertex_ai()` unconditionally — it never touches
+                // GEMINI_API_KEY.
+                let is_gemini_canonical = matches!(
+                    canonical.as_str(),
+                    "google" | "gemini" | "vertex" | "vertexai"
+                );
+                let primary_is_vertex = provider.name() == "vertex-ai";
 
-                    let (effective_canonical, effective_model) =
-                        if is_gemini_canonical && primary_is_vertex {
-                            tracing::info!(
-                                cheap_model = %route.model,
-                                "smart routing: using Vertex AI endpoint for cheap Gemini model \
-                                 (primary is vertex-ai)"
-                            );
-                            // Strip any vertexai: prefix the user may have included —
-                            // the canonical "vertexai" now handles this unambiguously.
-                            let bare = model_name.strip_prefix("vertexai:").unwrap_or(model_name);
-                            ("vertexai", bare)
-                        } else {
-                            (canonical.as_str(), model_name)
-                        };
+                let (effective_canonical, effective_model) =
+                    if is_gemini_canonical && primary_is_vertex {
+                        tracing::info!(
+                            cheap_model = %route.model,
+                            "smart routing: using Vertex AI endpoint for cheap Gemini model \
+                             (primary is vertex-ai)"
+                        );
+                        // Strip any vertexai: prefix the user may have included —
+                        // the canonical "vertexai" now handles this unambiguously.
+                        let bare = model_name.strip_prefix("vertexai:").unwrap_or(model_name);
+                        ("vertexai", bare)
+                    } else {
+                        (canonical.as_str(), model_name)
+                    };
 
-                    match lingshu_tools::create_provider_for_model(
-                        effective_canonical,
-                        effective_model,
-                    ) {
-                        Ok(p) => Some(p),
-                        Err(e) => {
-                            tracing::warn!(error = %e, "failed to create cheap model provider, using primary");
-                            None
-                        }
+                let cheap_opt: Option<Arc<dyn LLMProvider>> = match lingshu_tools::create_provider_for_model(
+                    effective_canonical,
+                    effective_model,
+                ) {
+                    Ok(p) => Some(p),
+                    Err(e) => {
+                        tracing::warn!(error = %e, "failed to create cheap model provider, using primary");
+                        None
                     }
                 };
                 match cheap_opt {
@@ -2191,7 +2180,6 @@ impl Agent {
                         {
                             let fb_canonical =
                                 lingshu_types::normalize_provider_name(fb_prov_name);
-                            // Special-case copilot: build directly to use direct API mode
                             let fb_prov_opt: Option<Arc<dyn LLMProvider>> =
                                 lingshu_tools::create_provider_for_model(
                                     &fb_canonical,
@@ -3264,38 +3252,7 @@ fn prompt_cache_config_for(
     })
 }
 
-fn augment_provider_error(provider: &Arc<dyn LLMProvider>, error: String) -> String {
-    if provider.name() == "vscode-copilot" {
-        let lower = error.to_ascii_lowercase();
-        if lower.contains("bad credentials")
-            || lower.contains("copilot token request failed: 401")
-            || lower.contains("no github copilot credential")
-        {
-            return format!(
-                "{error} GitHub Copilot needs a fresh login. Exit to a shell and run lingshu auth login copilot, or rerun lingshu setup, to perform the official GitHub device flow."
-            );
-        }
-        if lower.contains("user_weekly_rate_limited")
-            || lower.contains("user_global_rate_limited")
-            || lower.contains("global-chat:global-cogs-7-day-key")
-        {
-            return format!(
-                "GitHub Copilot authentication succeeded, but GitHub is currently rate limiting chat requests for this account. {error} If you are not already using Auto, try /model copilot/auto. If Auto is already selected, this is an account-wide GitHub limit, so wait for the reset window shown above or use another provider."
-            );
-        }
-        if error.contains("api.githubcopilot.com") {
-            return format!(
-                "{error} GitHub Copilot direct mode could not reach the remote API. If you rely on a local Copilot proxy, set `VSCODE_COPILOT_DIRECT=false` or configure `VSCODE_COPILOT_PROXY_URL`."
-            );
-        }
-        if lower.contains("unsupported_api_for_model")
-            || (lower.contains("not accessible via the /chat/completions endpoint"))
-        {
-            return format!(
-                "{error} This Copilot model cannot drive the agent loop via /chat/completions. Run `/model copilot/auto` or choose a chat-capable model (not a `*-picker` routing model)."
-            );
-        }
-    }
+fn augment_provider_error(_provider: &Arc<dyn LLMProvider>, error: String) -> String {
     error
 }
 
@@ -7166,10 +7123,10 @@ def register(ctx):
     }
 
     #[tokio::test]
-    async fn api_call_with_retry_does_not_double_retry_copilot_requests() {
+    async fn api_call_with_retry_retries_generic_provider_errors() {
         let attempts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let provider: Arc<dyn LLMProvider> = Arc::new(RetryCountingProvider {
-            provider_name: "vscode-copilot",
+            provider_name: "generic-provider",
             attempts: attempts.clone(),
             last_options: Arc::new(Mutex::new(None)),
         });
@@ -7192,13 +7149,13 @@ def register(ctx):
             },
         )
         .await
-        .expect_err("copilot request should fail");
+        .expect_err("generic provider request should fail after retries");
 
         assert!(matches!(err, AgentError::Llm(_)));
         assert_eq!(
             attempts.load(std::sync::atomic::Ordering::SeqCst),
-            1,
-            "Copilot already retries internally; the outer loop must not multiply attempts"
+            3,
+            "generic provider errors should trigger outer retries"
         );
     }
 
@@ -7447,9 +7404,9 @@ def register(ctx):
     }
 
     #[test]
-    fn native_streaming_policy_disables_copilot_and_local_for_tool_turns() {
-        let copilot_provider: Arc<dyn LLMProvider> = Arc::new(RetryCountingProvider {
-            provider_name: "vscode-copilot",
+    fn native_streaming_policy_disables_local_for_tool_turns() {
+        let ollama_provider: Arc<dyn LLMProvider> = Arc::new(RetryCountingProvider {
+            provider_name: "ollama",
             attempts: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
             last_options: Arc::new(Mutex::new(None)),
         });
@@ -7475,8 +7432,8 @@ def register(ctx):
         )];
 
         assert!(
-            !should_use_native_streaming(copilot_provider.as_ref(), &tool_defs, true, true),
-            "Copilot tool turns should use the safer non-native path"
+            !should_use_native_streaming(ollama_provider.as_ref(), &tool_defs, true, true),
+            "Ollama tool turns should use the safer non-native path"
         );
         assert!(
             !should_use_native_streaming(lmstudio_provider.as_ref(), &tool_defs, true, true),

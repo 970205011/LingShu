@@ -206,7 +206,6 @@ These are not `LINGSHU_*` variables — they are standard API key env vars detec
 | `GROQ_API_KEY` | Groq (LPU inference) |
 | `HUGGING_FACE_HUB_TOKEN` | HuggingFace |
 | `ZAI_API_KEY` | Z.AI |
-| `GITHUB_TOKEN` | GitHub Copilot |
 
 Ollama and LM Studio require no API key (local inference only).
 

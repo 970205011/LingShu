@@ -35,7 +35,7 @@ agent = Agent("openai/gpt-4o")
 
 # With options
 agent = Agent(
-    "copilot/gpt-5-mini",
+    "openai/gpt-4o-mini",
     max_iterations=20,
     temperature=0.7,
     streaming=True,

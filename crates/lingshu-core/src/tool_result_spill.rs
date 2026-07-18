@@ -1,4 +1,4 @@
-//! Re-export spill-to-artifact from lingshu-tools (single implementation).
+#![allow(unused_imports)]
 
 pub use lingshu_tools::{
     SpillConfig, SpillOutcome, SpillSequence, SpillWritten, WEB_EXTRACT_INLINE_BYTES,

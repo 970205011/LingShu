@@ -82,20 +82,20 @@ model:
 
   # Fallback model when primary fails
   fallback:
-    model: "copilot/gpt-4.1-mini"
-    provider: "copilot"        # Provider to use for auth
+    model: "openai/gpt-4o-mini"
+    provider: "openai"        # Provider to use for auth
 
   # Smart routing: use a cheap model for simple messages
   smart_routing:
     enabled: false
-    cheap_model: "copilot/gpt-4.1-mini"
+    cheap_model: "openai/gpt-4o-mini"
 
 # Mixture-of-Agents defaults
 moa:
   enabled: true
-  aggregator_model: "copilot/gpt-5-mini"
+  aggregator_model: "openai/gpt-4o-mini"
   reference_models:
-    - "copilot/gpt-5-mini"
+    - "openai/gpt-4o-mini"
 ```
 
 `/moa reset` now rewrites this block to a safe baseline for the current chat
@@ -115,7 +115,7 @@ last-chance expert and aggregator fallback if a saved MoA roster is stale.
 Override model per-invocation:
 
 ```bash
-lingshu --model copilot/gpt-4.1-mini "quick question"
+lingshu --model openai/gpt-4o-mini "quick question"
 lingshu -m ollama/llama3.3 "offline task"
 ```
 
@@ -360,8 +360,8 @@ Example: use a cheap model for subtasks:
 
 ```yaml
 delegation:
-  model: "copilot/gpt-4.1-mini"
-  provider: "copilot"
+  model: "openai/gpt-4o-mini"
+  provider: "openai"
   max_subagents: 5
 ```
 

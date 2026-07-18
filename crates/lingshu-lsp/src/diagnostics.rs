@@ -7,8 +7,10 @@ use lsp_types::{Diagnostic, DiagnosticSeverity};
 #[derive(Debug, Clone)]
 pub struct CachedDiagnostics {
     pub diagnostics: Vec<Diagnostic>,
-    pub received_at: Instant,
-    pub server_id: String,
+    #[allow(dead_code)]
+    received_at: Instant,
+    #[allow(dead_code)]
+    server_id: String,
 }
 
 #[derive(Debug, Default)]

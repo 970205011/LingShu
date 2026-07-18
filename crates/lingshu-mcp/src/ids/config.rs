@@ -1,3 +1,7 @@
+pub use crate::app::config::{
+    configured_servers, configured_servers_with_disabled, probe_configured_server,
+};
+
 use std::collections::HashMap;
 use std::path::PathBuf;
 

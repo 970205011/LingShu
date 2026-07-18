@@ -11,7 +11,7 @@ use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let agent = SdkAgent::builder("copilot/claude-sonnet-4.6")?
+    let agent = SdkAgent::builder("openai/gpt-4.1")?
         .max_iterations(15)
         .quiet_mode(true)
         .build()?;

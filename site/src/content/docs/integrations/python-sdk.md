@@ -86,7 +86,7 @@ asyncio.run(main())
 ```python
 from lingshu import Agent
 
-agent = Agent(model="copilot/gpt-5-mini")
+agent = Agent(model="openai/gpt-4o-mini")
 
 for chunk in agent.stream("Write a Rust async HTTP client"):
     print(chunk, end="", flush=True)
@@ -100,7 +100,7 @@ import asyncio
 from lingshu import AsyncAgent
 
 async def main():
-    agent = AsyncAgent(model="copilot/gpt-5-mini")
+    agent = AsyncAgent(model="openai/gpt-4o-mini")
     async for chunk in agent.astream("Write a Rust async HTTP client"):
         print(chunk, end="", flush=True)
     print()
@@ -253,5 +253,5 @@ Python 3.10+. Tested on 3.10, 3.11, 3.12, and 3.13.
 ## See Also
 
 - [Node.js SDK](/integrations/node-sdk/) — TypeScript-first equivalent
-- [ACP / VS Code](/integrations/acp/) — use Lingshu as a VS Code Copilot agent
+- [ACP / VS Code](/integrations/acp/) — use Lingshu as a VS Code agent
 - [Self-Hosting](/guides/self-hosting/) — run a shared gateway for your team

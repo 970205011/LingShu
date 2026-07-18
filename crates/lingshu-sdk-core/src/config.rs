@@ -1,6 +1,6 @@
 //! SDK configuration.
 //!
-//! [`SdkConfig`] wraps [`AppConfig`](lingshu_core::config::AppConfig) with a
+//! [`SdkConfig`] wraps [`AppConfig`](lingshu_core::AppConfig) with a
 //! stable, builder-style API. It also handles provider auto-creation from the
 //! model string.
 
@@ -22,21 +22,21 @@ use crate::error::SdkError;
 /// ```
 #[derive(Debug, Clone)]
 pub struct SdkConfig {
-    pub(crate) inner: lingshu_core::config::AppConfig,
+    pub(crate) inner: lingshu_core::AppConfig,
 }
 
 impl SdkConfig {
     /// Load configuration from the default path (`~/.lingshu/config.yaml`),
     /// with environment variable overrides applied.
     pub fn load() -> Result<Self, SdkError> {
-        let inner = lingshu_core::config::AppConfig::load()
+        let inner = lingshu_core::AppConfig::load()
             .map_err(|e| SdkError::Config(e.to_string()))?;
         Ok(Self { inner })
     }
 
     /// Load from an explicit path.
     pub fn load_from(path: impl AsRef<Path>) -> Result<Self, SdkError> {
-        let inner = lingshu_core::config::AppConfig::load_from(path.as_ref())
+        let inner = lingshu_core::AppConfig::load_from(path.as_ref())
             .map_err(|e| SdkError::Config(e.to_string()))?;
         Ok(Self { inner })
     }
@@ -49,7 +49,7 @@ impl SdkConfig {
 
     /// Resolve the config path for a named profile.
     pub fn profile_config_path(name: impl AsRef<str>) -> PathBuf {
-        lingshu_core::config::lingshu_home()
+        lingshu_core::lingshu_home()
             .join("profiles")
             .join(name.as_ref())
             .join("config.yaml")
@@ -58,7 +58,7 @@ impl SdkConfig {
     /// Create a config with all defaults.
     pub fn default_config() -> Self {
         Self {
-            inner: lingshu_core::config::AppConfig::default(),
+            inner: lingshu_core::AppConfig::default(),
         }
     }
 
@@ -100,23 +100,23 @@ impl SdkConfig {
     }
 
     /// Get a reference to the underlying `AppConfig`.
-    pub fn as_inner(&self) -> &lingshu_core::config::AppConfig {
+    pub fn as_inner(&self) -> &lingshu_core::AppConfig {
         &self.inner
     }
 
     /// Consume and return the underlying `AppConfig`.
-    pub fn into_inner(self) -> lingshu_core::config::AppConfig {
+    pub fn into_inner(self) -> lingshu_core::AppConfig {
         self.inner
     }
 }
 
-impl From<lingshu_core::config::AppConfig> for SdkConfig {
-    fn from(inner: lingshu_core::config::AppConfig) -> Self {
+impl From<lingshu_core::AppConfig> for SdkConfig {
+    fn from(inner: lingshu_core::AppConfig) -> Self {
         Self { inner }
     }
 }
 
-impl From<SdkConfig> for lingshu_core::config::AppConfig {
+impl From<SdkConfig> for lingshu_core::AppConfig {
     fn from(sdk: SdkConfig) -> Self {
         sdk.inner
     }

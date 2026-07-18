@@ -118,7 +118,7 @@ use cli_args::{
     PairingCommand, PluginsCommand, ProfileCommand, SessionCommand,
     SkillsCommand, ToolsCommand, WebhookCommand,
 };
-use lingshu_core::config::McpServerConfig;
+use lingshu_core::McpServerConfig;
 use lingshu_state::SessionDb;
 use lingshu_types::normalize_provider_name;
 use lingshu_tools::{ToolRegistry, create_provider_for_model, resolve_alias};
@@ -274,12 +274,6 @@ fn create_explicit_provider_raw(
 
     create_provider_for_model(provider_name, model_name).map_err(|e| {
         let guidance = match provider_name {
-            "vscode-copilot" => {
-                "Fix:\n\
-                 \x20  • ensure VS Code Copilot is authenticated\n\
-                 \x20  • set VSCODE_COPILOT_DIRECT=false to force proxy mode\n\
-                 \x20  • or set VSCODE_COPILOT_PROXY_URL for a custom proxy"
-            }
             "vertexai" => {
                 "Fix:\n\
                  \x20  • gcloud auth application-default login\n\
@@ -817,7 +811,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         }
 
         Command::Login { target } => {
-            auth_cmd::login_target(target.as_deref().unwrap_or("copilot")).await?;
+            auth_cmd::login_target(target.as_deref().unwrap_or("openai")).await?;
         }
 
         Command::Logout { target } => {
@@ -1353,7 +1347,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
     let runtime = load_runtime(args.config.as_deref(), args.model.as_deref(), None)?;
     let mut config = runtime.config;
     match command {
-        McpCommand::List => match lingshu_mcp::app::config::configured_servers() {
+        McpCommand::List => match lingshu_mcp::configured_servers() {
             Ok(servers) if !servers.is_empty() => {
                 for server in servers {
                     let transport = if let Some(url) = &server.url {
@@ -1444,7 +1438,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
             let targets = if let Some(name) = name {
                 vec![name]
             } else {
-                lingshu_mcp::app::config::configured_servers()
+                lingshu_mcp::configured_servers()
                     .map_err(|e| anyhow::anyhow!(e.to_string()))?
                     .into_iter()
                     .map(|server| server.name)
@@ -1457,7 +1451,7 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
             }
 
             for target in targets {
-                match lingshu_mcp::app::config::probe_configured_server(&target).await {
+                match lingshu_mcp::probe_configured_server(&target).await {
                     Ok(result) => {
                         println!(
                             "{}  ok  transport={} tools={}",
@@ -1510,8 +1504,8 @@ async fn run_mcp(command: McpCommand, args: &CliArgs) -> anyhow::Result<()> {
         McpCommand::Remove { name } => {
             if config.mcp_servers.remove(&name).is_some() {
                 config.save_to(&runtime.config_path)?;
-                lingshu_mcp::app::auth::remove_mcp_token(&name);
-                lingshu_mcp::app::client::reload_mcp_connections();
+                lingshu_mcp::remove_mcp_token(&name);
+                lingshu_mcp::reload_mcp_connections();
                 println!("Removed MCP server '{}'", name);
             } else {
                 anyhow::bail!("unknown MCP server '{}'", name);
@@ -2130,24 +2124,21 @@ fn format_command_for_display(cmd: &std::process::Command) -> String {
     rendered
 }
 
-fn provider_environment_hint(provider: &str) -> &'static str {
-    match provider {
-        "anthropic" => "ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN",
-        "azure" => "AZURE_OPENAI_API_KEY",
-        "bedrock" => "AWS_ACCESS_KEY_ID",
-        "copilot" => "GITHUB_TOKEN",
-        "gemini" | "google" => "GOOGLE_API_KEY",
-        "nvidia" => "NVIDIA_API_KEY",
-        "huggingface" => "HUGGINGFACE_API_KEY",
-        "lmstudio" => "local, no key",
-        "mistral" => "MISTRAL_API_KEY",
-        "ollama" => "local, no key",
-        "openai" => "OPENAI_API_KEY",
-        "openrouter" => "OPENROUTER_API_KEY",
-        "vertexai" => "GOOGLE_CLOUD_PROJECT + ADC",
-        "xai" => "XAI_API_KEY",
-        _ => "Provider configured via model catalog/runtime integration",
+fn provider_environment_hint(provider: &str) -> String {
+    if let Some(config) = lingshu_llm::ModelCatalog::provider_config(provider) {
+        let api_key_env = config.api_key_env.clone();
+        let base_url = config.base_url.clone();
+        if let (Some(api_key_env), Some(base_url)) = (api_key_env, base_url) {
+            return format!("{} (base URL: {})", api_key_env, base_url);
+        }
+        if let Some(api_key_env) = config.api_key_env {
+            return api_key_env;
+        }
+        if let Some(base_url) = config.base_url {
+            return format!("configured via model catalog (base URL: {})", base_url);
+        }
     }
+    "configured via model catalog".to_string()
 }
 
 fn render_version_report() -> String {
@@ -2304,7 +2295,7 @@ mod tests {
         set_config_value(
             &mut config,
             "model.smart_routing.cheap_model",
-            "copilot/gpt-4.1-mini",
+            "openai/gpt-4o-mini",
         )
         .expect("set cheap model");
         set_config_value(&mut config, "moa.enabled", "false").expect("disable moa");
@@ -2324,7 +2315,7 @@ mod tests {
         assert!(config.model.smart_routing.enabled);
         assert_eq!(
             config.model.smart_routing.cheap_model,
-            "copilot/gpt-4.1-mini"
+            "openai/gpt-4o-mini"
         );
         assert!(!config.moa.enabled);
         assert_eq!(config.moa.aggregator_model, "anthropic/claude-opus-4.6");
@@ -2478,8 +2469,8 @@ mod tests {
             Some(("openai", "gpt-5-nano"))
         );
         assert_eq!(
-            explicit_provider_request("vscode-copilot/gpt-4.1"),
-            Some(("vscode-copilot", "gpt-4.1"))
+            explicit_provider_request("openai/gpt-4o-mini"),
+            Some(("openai", "gpt-4o-mini"))
         );
     }
 

@@ -2,8 +2,8 @@ use crate::fuzzy_selector::FuzzyItem;
 use crate::gateway_catalog::{PlatformDiagnostic, PlatformState};
 use crate::gateway_presentation::{format_gateway_delivery_line, gateway_platform_next_step};
 use lingshu_core::AppConfig;
-use lingshu_gateway::channel_directory::load_directory;
-use lingshu_gateway::platform::PlatformRegistry;
+use lingshu_gateway::load_directory;
+use lingshu_gateway::PlatformRegistry;
 
 #[derive(Clone)]
 pub(crate) struct GatewayPlatformEntry {

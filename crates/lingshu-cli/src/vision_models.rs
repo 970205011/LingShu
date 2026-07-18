@@ -116,16 +116,15 @@ mod tests {
 
     #[test]
     fn provider_aliases_round_trip() {
-        assert_eq!(display_provider("vscode-copilot"), "copilot");
-        assert_eq!(canonical_provider("copilot"), "vscode-copilot");
         assert_eq!(canonical_provider("google"), "vertexai");
+        assert_eq!(canonical_provider("claude"), "anthropic");
     }
 
     #[test]
     fn parse_selection_spec_normalizes_aliases() {
         let (provider, model) =
-            parse_selection_spec("copilot/gpt-5.4").expect("selection spec should parse");
-        assert_eq!(provider, "vscode-copilot");
+            parse_selection_spec("claude/gpt-5.4").expect("selection spec should parse");
+        assert_eq!(provider, "anthropic");
         assert_eq!(model, "gpt-5.4");
     }
 
@@ -146,7 +145,7 @@ mod tests {
     }
 
     #[test]
-    fn copilot_is_treated_as_vision_capable_in_cli_policy() {
-        assert!(current_model_supports_vision("copilot/gpt-5.4"));
+    fn openai_is_treated_as_vision_capable_in_cli_policy() {
+        assert!(current_model_supports_vision("openai/gpt-4o"));
     }
 }

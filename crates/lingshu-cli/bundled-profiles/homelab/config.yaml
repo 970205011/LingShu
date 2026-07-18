@@ -2,7 +2,7 @@
 # Focus: local infrastructure, automation, and Home Assistant operations.
 
 model:
-  default: "copilot/gpt-4.1"
+  default: "openai/gpt-4o-mini"
   max_iterations: 90
 
 display:

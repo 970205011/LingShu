@@ -87,7 +87,7 @@ Focus: local infra, automations, containers, and Home Assistant.
 
 ```yaml
 model:
-  default: "copilot/gpt-4.1"
+  default: "openai/gpt-4o"
   max_iterations: 90
 
 display:
@@ -111,7 +111,7 @@ Minimal example:
 
 ```yaml
 model:
-  default: "copilot/gpt-4.1"
+  default: "openai/gpt-4o"
   max_iterations: 60
 
 display:

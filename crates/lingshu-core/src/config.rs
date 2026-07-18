@@ -740,9 +740,6 @@ fn has_explicit_provider_prefix(model_name: &str) -> bool {
             | "lmstudio"
             | "lm-studio"
             | "lm_studio"
-            | "vscode"
-            | "vscode-copilot"
-            | "copilot"
             | "mock"
             | "mistral"
             | "mistral-ai"
@@ -810,7 +807,7 @@ pub struct ModelConfig {
 pub struct SmartRoutingYaml {
     /// Enable smart routing (default: false).
     pub enabled: bool,
-    /// Cheap model identifier (e.g. "copilot/gpt-4.1-mini").
+    /// Cheap model identifier (e.g. "openai/gpt-4o-mini").
     pub cheap_model: String,
     pub cheap_base_url: Option<String>,
     pub cheap_api_key_env: Option<String>,
@@ -2833,10 +2830,10 @@ display:
     fn legacy_default_model_key_is_accepted() {
         let yaml = r#"
 model:
-    default_model: "copilot/gpt-4.1"
+    default_model: "openai/gpt-4o-mini"
 "#;
         let cfg: AppConfig = serde_yml::from_str(yaml).expect("parse legacy key");
-        assert_eq!(cfg.model.default_model, "copilot/gpt-4.1");
+        assert_eq!(cfg.model.default_model, "openai/gpt-4o-mini");
     }
 
     #[test]
@@ -2844,12 +2841,12 @@ model:
         let yaml = r#"
 model:
     default: "anthropic/claude-sonnet-4-20250514"
-    default_model: "copilot/gpt-4.1"
+    default_model: "openai/gpt-4o-mini"
 "#;
         let cfg = AppConfig::parse_compat_yaml(yaml, Path::new("/tmp/test-config.yaml"))
             .expect("parse compat");
         // Prefer legacy field when both exist to preserve user's last /model choice.
-        assert_eq!(cfg.model.default_model, "copilot/gpt-4.1");
+        assert_eq!(cfg.model.default_model, "openai/gpt-4o-mini");
     }
 
     #[test]
@@ -3051,12 +3048,12 @@ model:
   default: "anthropic/claude-sonnet-4-20250514"
   smart_routing:
     enabled: true
-    cheap_model: "copilot/gpt-4.1-mini"
+    cheap_model: "openai/gpt-4o-mini"
     cheap_base_url: "https://api.openai.com/v1"
 "#;
         let cfg: AppConfig = serde_yml::from_str(yaml).expect("parse");
         assert!(cfg.model.smart_routing.enabled);
-        assert_eq!(cfg.model.smart_routing.cheap_model, "copilot/gpt-4.1-mini");
+        assert_eq!(cfg.model.smart_routing.cheap_model, "openai/gpt-4o-mini");
     }
 
     #[test]
@@ -3098,8 +3095,8 @@ moa:
             enabled: false,
             aggregator_model: " ".into(),
             reference_models: vec![
-                "copilot/gpt-4.1-mini".into(),
-                "copilot/gpt-4.1-mini".into(),
+                "openai/gpt-4o-mini".into(),
+                "openai/gpt-4o-mini".into(),
                 "invalid".into(),
             ],
         }
@@ -3107,6 +3104,6 @@ moa:
 
         assert!(!moa.enabled);
         assert_eq!(moa.aggregator_model, "anthropic/claude-opus-4.6");
-        assert_eq!(moa.reference_models, vec!["vscode-copilot/gpt-4.1-mini"]);
+        assert_eq!(moa.reference_models, vec!["openai/gpt-4o-mini"]);
     }
 }

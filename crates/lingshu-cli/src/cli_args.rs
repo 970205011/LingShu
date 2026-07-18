@@ -38,7 +38,7 @@ pub struct CliArgs {
     #[arg(trailing_var_arg = true, global = false)]
     pub prompt: Vec<String>,
 
-    /// Model to use, e.g. copilot/gpt-4.1-mini (overrides config)
+    /// Model to use, e.g. openai/gpt-4o-mini (overrides config)
     #[arg(short, long, global = true)]
     pub model: Option<String>,
 
@@ -323,7 +323,7 @@ pub enum Command {
     /// Manage Lingshu-managed authentication state
     ///
     /// Honest Hermes-compatibility surface over the auth systems Lingshu
-    /// actually ships today: GitHub Copilot token import/cache and MCP
+    /// actually ships today: provider API-key / OAuth state and MCP
     /// bearer-token / OAuth state.
     Auth {
         #[command(subcommand)]
@@ -333,18 +333,18 @@ pub enum Command {
     /// Start an interactive login flow for one auth target
     ///
     /// Equivalent to `hermes login`, but only for real Lingshu targets such
-    /// as `copilot` or `mcp/<server>`. Defaults to `copilot`.
+    /// as `openai` or `mcp/<server>`. Defaults to `openai`.
     Login {
-        /// Auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        /// Auth target: `openai`, `mcp/<server>`, or a configured MCP server name
         target: Option<String>,
     },
 
     /// Clear cached local authentication state
     ///
     /// Equivalent to `hermes logout`, but scoped to Lingshu-managed local
-    /// auth artifacts. With no target, clears all cached Copilot + MCP state.
+    /// auth artifacts. With no target, clears all cached auth + MCP state.
     Logout {
-        /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        /// Optional auth target: `openai`, `mcp/<server>`, or a configured MCP server name
         target: Option<String>,
     },
 
@@ -651,14 +651,14 @@ pub enum AuthCommand {
     List,
     /// Show detailed auth state for one or all targets
     Status {
-        /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        /// Optional auth target: `openai`, `mcp/<server>`, or a configured MCP server name
         target: Option<String>,
     },
     /// Add or cache credentials for one auth target
     Add {
-        /// Auth target: `copilot`, `nous`, `grok`, `mcp/<server>`, or a configured MCP server name
+        /// Auth target: `openai`, `nous`, `grok`, `mcp/<server>`, or a configured MCP server name
         target: String,
-        /// Token value to cache (required for MCP bearer-token targets; optional for Copilot)
+        /// Token value to cache (required for MCP bearer-token targets; optional for provider OAuth)
         #[arg(long)]
         token: Option<String>,
         /// OAuth: do not open a browser (print URL only; for SSH/remote hosts)
@@ -676,7 +676,7 @@ pub enum AuthCommand {
     },
     /// Start an interactive login/import flow
     Login {
-        /// Auth target: `copilot`, `nous`, `grok`, `mcp/<server>`, etc. (defaults to `copilot`)
+        /// Auth target: `openai`, `nous`, `grok`, `mcp/<server>`, etc. (defaults to `openai`)
         target: Option<String>,
         /// OAuth: do not open a browser (print URL only)
         #[arg(long)]
@@ -699,12 +699,12 @@ pub enum AuthCommand {
     /// Remove local cached credentials for one target
     #[command(visible_aliases = ["logout", "rm"])]
     Remove {
-        /// Auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        /// Auth target: `openai`, `mcp/<server>`, or a configured MCP server name
         target: String,
     },
     /// Reset cached auth state for one target or all targets
     Reset {
-        /// Optional auth target: `copilot`, `mcp/<server>`, or a configured MCP server name
+        /// Optional auth target: `openai`, `mcp/<server>`, or a configured MCP server name
         target: Option<String>,
     },
 }
@@ -1300,11 +1300,11 @@ mod tests {
         let args = CliArgs::parse_from([
             "lingshu",
             "--model",
-            "copilot/gpt-4.1-mini",
+            "openai/gpt-4o-mini",
             "hello",
             "world",
         ]);
-        assert_eq!(args.model.as_deref(), Some("copilot/gpt-4.1-mini"));
+        assert_eq!(args.model.as_deref(), Some("openai/gpt-4o-mini"));
         assert_eq!(args.prompt_text().as_deref(), Some("hello world"));
     }
 
@@ -1828,7 +1828,7 @@ mod tests {
     #[test]
     fn parse_auth_add_subcommand() {
         let args =
-            CliArgs::parse_from(["lingshu", "auth", "add", "copilot", "--token", "ghu_test"]);
+            CliArgs::parse_from(["lingshu", "auth", "add", "openai", "--token", "sk_test"]);
         assert!(matches!(
             args.command,
             Some(Command::Auth {
@@ -1840,8 +1840,8 @@ mod tests {
                 loopback,
                 oauth_code,
             }
-            }) if target == "copilot"
-                && token.as_deref() == Some("ghu_test")
+            }) if target == "openai"
+                && token.as_deref() == Some("sk_test")
                 && !no_browser
                 && !manual_paste
                 && !loopback

@@ -58,7 +58,7 @@ The TUI has three areas:
 A persistent status bar sits above the input area, updating in real time:
 
 ```
- 🧠 copilot/gpt-4.1-mini │ 8.4K/128K │ [████░░░░░░] 7% │ 12m
+ 🧠 openai/gpt-4o-mini │ 8.4K/128K │ [████░░░░░░] 7% │ 12m
 ```
 
 | Column | Description |
@@ -116,7 +116,7 @@ lingshu --model ollama/llama3.3 "offline mode"
 lingshu -m deepseek/deepseek-chat "fast, cost-effective"
 
 # Full provider/model format: <provider>/<model-name>
-lingshu -m copilot/gpt-4.1-mini
+lingshu -m openai/gpt-4o-mini
 lingshu -m gemini/gemini-2.5-flash
 ```
 
@@ -234,10 +234,9 @@ Lingshu Doctor
 ✓  State directory      /Users/you/.lingshu/
 ✓  Memories directory   /Users/you/.lingshu/memories/
 ✓  Skills directory     /Users/you/.lingshu/skills/
-✓  GitHub Copilot       GITHUB_TOKEN set
 ✓  OpenAI               OPENAI_API_KEY set
 ✗  Anthropic            ANTHROPIC_API_KEY not set
-✓  Provider ping        copilot/gpt-4.1-mini → OK (312 ms)
+✓  Provider ping        openai/gpt-4o-mini → OK (312 ms)
 ────────────────────────────────────────────────────────────────
 1 warning(s). Run `lingshu setup` to configure missing providers.
 ```

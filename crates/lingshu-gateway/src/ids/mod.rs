@@ -1,15 +1,3 @@
-//! # IDS (Interface Definition Schema)
-//!
-//! This module defines the **public interface** for the lingshu-gateway crate.
-//! All external consumers should only use types and functions exported from here.
-//!
-//! ## Design Principles
-//!
-//! 1. **Single Source of Truth**: All public types are defined here
-//! 2. **Stable API**: Types here should be versioned and backward-compatible
-//! 3. **Minimal Exposure**: Only necessary interfaces are exported
-//! 4. **Decoupled**: Internal implementation details are hidden
-
 pub use self::channel::{ChannelDirectory, load_directory};
 pub use self::config::GatewayConfig;
 pub use self::hooks::{HookContext, HookRegistry, HookResult, LoadedHookInfo};
@@ -19,7 +7,8 @@ pub use self::messages::{
 };
 pub use self::pairing::PairingStore;
 pub use self::platform::{
-    DeliveryExperience, PlatformAdapter, PlatformDescriptor, PlatformRegistry,
+    ChatType, DeliveryExperience, PlatformAdapter, PlatformDescriptor, PlatformRegistry,
+    platform_env_prefix,
 };
 pub use self::run::Gateway;
 pub use self::webhook::{
@@ -27,7 +16,6 @@ pub use self::webhook::{
     hmac_sha256_header, load_subscriptions, normalize_subscription_name, save_subscriptions,
     subscriptions_path,
 };
-pub use crate::platform::ChatType;
 
 pub mod channel;
 pub mod config;

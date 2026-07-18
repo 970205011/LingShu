@@ -8,8 +8,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::mcp_oauth::{LoopbackPortMode, analyze_loopback_redirect_url};
-use lingshu_mcp::app::auth::read_mcp_token_status;
-use lingshu_mcp::app::config::{configured_servers_with_disabled, probe_configured_server};
+use lingshu_mcp::{read_mcp_token_status, configured_servers_with_disabled, probe_configured_server};
 use lingshu_mcp::ids::config::ConfiguredMcpServer;
 use lingshu_types::ToolError;
 

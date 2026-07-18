@@ -32,7 +32,7 @@ Brutal truth: you just spent **$15 to rename a variable** across 100 diffs.
           │
           ▼
    ┌─────────────────────────────────────┐
-   │   Tier 1: copilot/gpt-5-mini        │
+   │   Tier 1: openai/gpt-4o-mini        │
    │   Task: risk-score 1-10 + summary   │
    │   Cost: ~$0.0002 / diff             │
    └──────┬──────────────────────────────┘
@@ -71,7 +71,7 @@ async fn main() -> Result<(), SdkError> {
     ];
 
     // Start with cheap triage model — keep the full ReAct loop intact.
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(4)
         .quiet_mode(true)
         .instructions(
@@ -111,7 +111,7 @@ async fn main() -> Result<(), SdkError> {
         println!("  [tier2] → {}\n", deep.final_response.lines().next().unwrap_or(""));
 
         // Swap back to cheap model for the next diff's triage.
-        agent.set_model("copilot/gpt-5-mini").await?;
+        agent.set_model("openai/gpt-4o-mini").await?;
     }
 
     println!("──────────────────────────────");
@@ -152,7 +152,7 @@ RISK_RE = re.compile(r"RISK=(\d+)")
 
 async def main():
     agent = AsyncAgent(
-        "copilot/gpt-5-mini",
+        "openai/gpt-4o-mini",
         max_iterations=4,
         quiet_mode=True,
         instructions=(
@@ -187,7 +187,7 @@ async def main():
         total_cost += deep.total_cost
         print(f"  [tier2] → {deep.response.splitlines()[0]}\n")
 
-        await agent.set_model("copilot/gpt-5-mini")
+        await agent.set_model("openai/gpt-4o-mini")
 
     print("─" * 40)
     print(f"Total diffs:    {len(DIFFS)}")
@@ -212,7 +212,7 @@ const DIFFS = [
 ];
 
 const agent = new Agent({
-  model: 'copilot/gpt-5-mini',
+  model: 'openai/gpt-4o-mini',
   maxIterations: 4,
   quietMode: true,
   instructions:
@@ -242,7 +242,7 @@ for (const diff of DIFFS) {
   );
   totalCost += deep.totalCost;
   console.log(`  [tier2] → ${deep.response.split('\n')[0]}\n`);
-  await agent.setModel('copilot/gpt-5-mini');
+  await agent.setModel('openai/gpt-4o-mini');
 }
 
 console.log('─'.repeat(40));
@@ -255,7 +255,7 @@ console.log(`Total cost:  $${totalCost.toFixed(6)}`);
 
 Representative results on **30 mixed PR diffs** (typo fixes, deps bumps, feature branches):
 
-> **Note:** Metrics below are representative benchmarks based on copilot API pricing at time of writing. Your actual numbers will vary by diff complexity and model pricing.
+> **Note:** Metrics below are representative benchmarks based on OpenAI API pricing at time of writing. Your actual numbers will vary by diff complexity and model pricing.
 
 | Strategy | Calls | Cost | Escalated | Time |
 |----------|-------|------|-----------|------|

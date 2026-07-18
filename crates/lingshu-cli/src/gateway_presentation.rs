@@ -1,8 +1,8 @@
 use crate::gateway_catalog::{PlatformDiagnostic, PlatformState};
 use lingshu_core::AppConfig;
-use lingshu_gateway::platform::PlatformRegistry;
+use lingshu_gateway::PlatformRegistry;
 #[cfg(test)]
-use lingshu_gateway::channel_directory::{ChannelDirectory, load_directory};
+use lingshu_gateway::{ChannelDirectory, load_directory};
 
 #[cfg(test)]
 pub type PendingPairingSummary = (String, String, String, String, u64);

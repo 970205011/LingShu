@@ -71,7 +71,7 @@ async def resolve_ticket(user_message: str):
 
     # ── 2. Spin up an agent with the prior context pre-loaded ───────
     agent = Agent(
-        "copilot/gpt-5-mini",
+        "openai/gpt-4o-mini",
         max_iterations=6,
         quiet_mode=True,
         instructions=(
@@ -124,7 +124,7 @@ async fn main() -> Result<(), SdkError> {
     };
 
     // ── 2. Agent with prior context pre-loaded ──────────────────────
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(6)
         .quiet_mode(true)
         .instructions(
@@ -169,7 +169,7 @@ if (hits.length) {
 
 // 2. Agent with prior context pre-loaded
 const agent = new Agent({
-  model: 'copilot/gpt-5-mini',
+  model: 'openai/gpt-4o-mini',
   maxIterations: 6,
   quietMode: true,
   instructions:

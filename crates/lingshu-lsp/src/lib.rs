@@ -1,25 +1,22 @@
 #![deny(clippy::unwrap_used)]
 #![cfg_attr(test, allow(clippy::unwrap_used))]
+#![allow(hidden_glob_reexports)]
 
 pub mod ids;
+pub use ids::*;
 
-pub mod capability;
-pub mod config;
-pub mod delta;
-pub mod diagnostics;
-pub mod edit;
-pub mod enrichment;
-pub mod error;
-pub mod gate;
-pub mod manager;
-pub mod position;
-pub mod protocol;
-pub mod range_shift;
-pub mod render;
-pub mod sync;
-pub mod tools;
-
-pub use diagnostics::DiagnosticCache;
-pub use error::LspError;
-pub use gate::EdgecrabLspGate;
-pub use manager::{LspRuntime, runtime_for_ctx};
+pub(crate) mod capability;
+pub(crate) mod config;
+pub(crate) mod delta;
+pub(crate) mod diagnostics;
+pub(crate) mod edit;
+pub(crate) mod enrichment;
+pub(crate) mod error;
+pub(crate) mod gate;
+pub(crate) mod manager;
+pub(crate) mod position;
+pub(crate) mod protocol;
+pub(crate) mod range_shift;
+pub(crate) mod render;
+pub(crate) mod sync;
+pub(crate) mod tools;

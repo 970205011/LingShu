@@ -38,7 +38,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     // ── 2. Spin up agent with prior context pre-loaded ──────────────
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(6)
         .quiet_mode(true)
         .instructions(

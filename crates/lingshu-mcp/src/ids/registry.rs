@@ -1,7 +1,1 @@
-use lingshu_tools::ToolRegistry;
-
-use crate::ids::host::McpHost;
-
-pub fn discover_and_register_mcp_tools(host: &dyn McpHost, registry: &mut ToolRegistry) {
-    host.register_dynamic_tools();
-}
+pub use crate::app::registry::discover_and_register_mcp_tools;

@@ -6,6 +6,7 @@ use crate::app::client::{get_or_connect, reload_mcp_connections, rpc_call};
 use crate::app::config::{configured_servers, to_runtime_server_config};
 use crate::app::registry::discover_and_register_mcp_tools;
 
+#[allow(dead_code)]
 pub struct McpHostImpl;
 
 #[async_trait]
@@ -38,6 +39,7 @@ impl McpHost for McpHostImpl {
     }
 }
 
+#[allow(dead_code)]
 struct McpClientImpl {
     server_name: String,
 }

@@ -12,8 +12,7 @@
 //!   ✓ State directory:  ~/.lingshu/
 //!   ✓ Memories:         ~/.lingshu/memories/ (3 files)
 //!   ✗ API key:          OPENAI_API_KEY not set
-//!   ✓ GitHub Token:     GITHUB_TOKEN set (Copilot active)
-//!   ✓ Provider ping:    copilot/gpt-4.1-mini → ok (140ms)
+//!   ✓ Provider ping:    openai/gpt-4o-mini → ok (140ms)
 //! ```
 
 use std::path::{Path, PathBuf};
@@ -24,30 +23,6 @@ use lingshu_llm::create_provider;
 
 use crate::runtime::load_dot_env;
 use crate::apply_provider_config_env;
-
-fn copilot_auth_available() -> bool {
-    if std::env::var("GITHUB_TOKEN")
-        .map(|value| !value.trim().is_empty())
-        .unwrap_or(false)
-        || std::env::var("VSCODE_COPILOT_TOKEN")
-            .map(|value| !value.trim().is_empty())
-            .unwrap_or(false)
-    {
-        return true;
-    }
-
-    if let Some(home) = dirs::home_dir() {
-        let candidates = [
-            home.join(".config/github-copilot/hosts.json"),
-            home.join("Library/Application Support/github-copilot/hosts.json"),
-            home.join(".config/edgequake/copilot/github_token.json"),
-            home.join("Library/Application Support/edgequake/copilot/github_token.json"),
-        ];
-        return candidates.iter().any(|path| path.exists());
-    }
-
-    false
-}
 
 /// Result of a single doctor check.
 #[derive(Debug)]
@@ -335,7 +310,7 @@ fn count_installed_skills(root: &Path) -> usize {
 }
 
 fn check_mcp_servers() -> Vec<Check> {
-    let servers = match lingshu_mcp::app::config::configured_servers() {
+    let servers = match lingshu_mcp::configured_servers() {
         Ok(servers) => servers,
         Err(lingshu_types::ToolError::Unavailable { .. }) => {
             return vec![Check::warn("MCP", "no MCP servers configured")];
@@ -495,10 +470,6 @@ fn dirs_home() -> Option<std::path::PathBuf> {
 /// We report each separately for clarity.
 fn check_provider_keys() -> Vec<Check> {
     let providers = [
-        (
-            "GITHUB_TOKEN",
-            "GitHub Copilot (env token or VS Code auth cache)",
-        ),
         ("OPENAI_API_KEY", "OpenAI"),
         ("ANTHROPIC_API_KEY", "Anthropic"),
         ("ANTHROPIC_AUTH_TOKEN", "Anthropic-compatible"),
@@ -514,13 +485,9 @@ fn check_provider_keys() -> Vec<Check> {
     let found: Vec<_> = providers
         .iter()
         .filter(|(env, _)| {
-            if *env == "GITHUB_TOKEN" {
-                copilot_auth_available()
-            } else {
-                std::env::var(env)
-                    .map(|v| !v.trim().is_empty())
-                    .unwrap_or(false)
-            }
+            std::env::var(env)
+                .map(|v| !v.trim().is_empty())
+                .unwrap_or(false)
         })
         .collect();
 
@@ -743,12 +710,7 @@ fn is_configuration_gap(error: &anyhow::Error) -> bool {
 
 /// Determine which provider would be used based on env vars.
 fn detect_best_provider() -> String {
-    if std::env::var("GITHUB_TOKEN")
-        .map(|v| !v.is_empty())
-        .unwrap_or(false)
-    {
-        "copilot".into()
-    } else if std::env::var("OPENAI_API_KEY")
+    if std::env::var("OPENAI_API_KEY")
         .map(|v| !v.is_empty())
         .unwrap_or(false)
     {

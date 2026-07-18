@@ -17,6 +17,7 @@
 //! ```
 
 #![deny(clippy::unwrap_used)]
+#![allow(hidden_glob_reexports)]
 
 pub mod ids;
 pub use ids::*;

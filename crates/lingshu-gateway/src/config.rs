@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use lingshu_core::config::{GroupPolicy, UnauthorizedDmBehavior};
+use lingshu_core::{GroupPolicy, UnauthorizedDmBehavior};
 use serde::Deserialize;
 
 /// Progressive streaming and progress-notification settings for the gateway.

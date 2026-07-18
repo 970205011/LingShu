@@ -168,7 +168,7 @@ Scheduling   /cron
 Media        /voice /browser
 Appearance   /skin /theme /paste /mouse
 Diagnostics  /doctor
-Auth         /copilot-auth
+Auth         /login /logout
 MCP          /mcp-token
 ```
 

@@ -489,19 +489,4 @@ providers:
         context: 8192
         tier: standard
 
-  # ─── Copilot (VS Code) ──────────────────────────────────────────
-  copilot:
-    label: "VS Code Copilot"
-    default_model: "claude-haiku-4.5"
-    api_key_env: "GITHUB_TOKEN"
-    base_url: "https://api.githubcopilot.com/v1"
-    models:
-      - model: "claude-haiku-4.5"
-        context: 200000
-        tier: fast
-      - model: "claude-sonnet-5"
-        context: 1048576
-        tier: standard
-      - model: "gpt-5-mini"
-        context: 200000
-        tier: fast
+

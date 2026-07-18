@@ -2,7 +2,7 @@ use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let agent = SdkAgent::new("copilot/gpt-5-mini")?;
+    let agent = SdkAgent::new("openai/gpt-4o-mini")?;
     let memory = agent.memory();
 
     memory

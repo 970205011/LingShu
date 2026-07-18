@@ -21,7 +21,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .quiet_mode(true)
         .skip_context_files(true)
         .instructions(
-            "You are an operations copilot for a growth-stage software company. Be concise, structured, and business-minded.",
+            "You are an operations assistant for a growth-stage software company. Be concise, structured, and business-minded.",
         )
         .build()?;
 

@@ -14,7 +14,7 @@ use std::time::Instant;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(3)
         .quiet_mode(true)
         .build()?;

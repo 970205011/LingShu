@@ -390,7 +390,6 @@ impl ModelCatalog {
         match raw.trim().to_ascii_lowercase().as_str() {
             "claude" => "anthropic".to_string(),
             "gemini" => "google".to_string(),
-            "copilot" | "vscode-copilot" | "vscode" => "copilot".to_string(),
             "grok" => "xai".to_string(),
             "lm-studio" | "lm_studio" => "lmstudio".to_string(),
             "open-router" | "open_router" => "openrouter".to_string(),
@@ -664,7 +663,6 @@ mod tests {
         assert!(!cat.providers.is_empty(), "catalog must have providers");
         assert!(cat.providers.contains_key("anthropic"), "missing anthropic");
         assert!(cat.providers.contains_key("bedrock"), "missing bedrock");
-        assert!(cat.providers.contains_key("copilot"), "missing copilot");
         assert!(cat.providers.contains_key("openai"), "missing openai");
     }
 
@@ -678,26 +676,6 @@ mod tests {
     fn flat_catalog_not_empty() {
         let flat = ModelCatalog::flat_catalog();
         assert!(!flat.is_empty());
-    }
-
-    #[test]
-    fn resolve_spec_accepts_copilot_runtime_alias() {
-        let resolved = ModelCatalog::resolve_spec("copilot/claude-haiku-4.5")
-            .expect("copilot haiku should resolve");
-        assert_eq!(resolved.catalog_provider, "copilot");
-        assert_eq!(resolved.runtime_provider, "vscode-copilot");
-        assert_eq!(resolved.display, "copilot/claude-haiku-4.5");
-        assert_eq!(resolved.model_name, "claude-haiku-4.5");
-        assert_eq!(resolved.context_window, 200_000);
-    }
-
-    #[test]
-    fn resolve_spec_accepts_vscode_copilot_alias() {
-        let resolved = ModelCatalog::resolve_spec("vscode-copilot/gpt-5-mini")
-            .expect("vscode-copilot alias should resolve");
-        assert_eq!(resolved.catalog_provider, "copilot");
-        assert_eq!(resolved.runtime_provider, "vscode-copilot");
-        assert_eq!(resolved.display, "copilot/gpt-5-mini");
     }
 
     #[test]
@@ -735,10 +713,6 @@ mod tests {
             "lmstudio/liquid/lfm2.5-1.2b",
             "lm-studio/liquid/lfm2.5-1.2b"
         ));
-        assert!(ModelCatalog::equivalent_model_specs(
-            "copilot/claude-haiku-4.5",
-            "vscode-copilot/claude-haiku-4.5"
-        ));
         assert!(!ModelCatalog::equivalent_model_specs(
             "lmstudio/liquid/lfm2.5-1.2b",
             "lmstudio/other-model"
@@ -747,20 +721,16 @@ mod tests {
 
     #[test]
     fn catalog_provider_id_normalizes_aliases() {
-        assert_eq!(
-            ModelCatalog::catalog_provider_id("vscode-copilot"),
-            "copilot"
-        );
         assert_eq!(ModelCatalog::catalog_provider_id("gemini"), "google");
         assert_eq!(ModelCatalog::catalog_provider_id("claude"), "anthropic");
     }
 
     #[test]
     fn default_model_resolution() {
-        let dm = ModelCatalog::default_model_for("copilot");
-        assert!(dm.is_some(), "copilot should have a default model");
+        let dm = ModelCatalog::default_model_for("openai");
+        assert!(dm.is_some(), "openai should have a default model");
         let dm = dm.expect("checked");
-        assert!(dm.starts_with("copilot/"));
+        assert!(dm.starts_with("openai/"));
     }
 
     #[test]

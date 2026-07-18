@@ -2,7 +2,7 @@ use std::fmt::Write as _;
 
 use anyhow::{Context, anyhow};
 use lingshu_core::AppConfig;
-use lingshu_gateway::webhook_subscriptions::{
+use lingshu_gateway::{
     CreateSubscriptionParams, base_url, create_subscription, hmac_sha256_header,
     load_subscriptions, normalize_subscription_name, save_subscriptions, subscriptions_path,
 };

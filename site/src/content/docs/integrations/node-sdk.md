@@ -76,7 +76,7 @@ await agent.chat('Now add robust error handling to it');
 ```typescript
 import { Agent } from 'lingshu-sdk';
 
-const agent = new Agent({ model: 'copilot/gpt-5-mini' });
+const agent = new Agent({ model: 'openai/gpt-4o-mini' });
 
 for await (const chunk of agent.stream('Write a Rust async HTTP client')) {
   process.stdout.write(chunk);
@@ -283,5 +283,5 @@ Yes, but disable file system tools: pass `toolsets: []` or `toolsets: ['web']` t
 ## See Also
 
 - [Python SDK](/integrations/python-sdk/) — async-first Python equivalent
-- [ACP / VS Code](/integrations/acp/) — use Lingshu as a VS Code Copilot agent
+- [ACP / VS Code](/integrations/acp/) — use Lingshu as a VS Code agent
 - [Self-Hosting](/guides/self-hosting/) — run a shared gateway for your team

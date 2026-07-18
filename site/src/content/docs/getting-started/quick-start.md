@@ -18,7 +18,7 @@ npm/pip/cargo  writes config     verifies keys    TUI starts
 
 ## Prerequisites
 
-- At least one LLM access method: GitHub Copilot subscription, an API key, or a local Ollama instance
+- At least one LLM access method: an API key, or a local Ollama instance
 - **For npm install:** Node.js 18+
 - **For pip install:** Python 3.10+
 - **For cargo install:** Rust 1.86+ (optional — only needed for building from source)
@@ -64,7 +64,7 @@ cp ./target/release/lingshu ~/.local/bin/  # add to PATH
 ```bash
 docker pull ghcr.io/raphaelmansuy/lingshu:latest
 docker run -it --rm \
-  -e GITHUB_TOKEN="$GITHUB_TOKEN" \
+  -e OPENAI_API_KEY="$OPENAI_API_KEY" \
   -v "$HOME/.lingshu:/root/.lingshu" \
   ghcr.io/raphaelmansuy/lingshu:latest
 ```
@@ -84,14 +84,12 @@ The wizard detects your API keys from the environment, lets you choose a provide
 ```
 Lingshu Setup Wizard
 ──────────────────────────────────────────────────────────
-✓ Detected GitHub Copilot (GITHUB_TOKEN)
 ✓ Detected OpenAI (OPENAI_API_KEY)
 
 Choose LLM provider:
-  [1] copilot      (GitHub Copilot — gpt-4.1-mini)  <- auto-detected
-  [2] openai       (OpenAI — GPT-4.1, GPT-5, o3/o4)
-  [3] anthropic    (Anthropic — Claude 4.5/4.6)
-  [4] ollama       (local Ollama — llama3.3)
+  [1] openai       (OpenAI — GPT-4.1, GPT-5, o3/o4)  <- auto-detected
+  [2] anthropic    (Anthropic — Claude 4.5/4.6)
+  [3] ollama       (local Ollama — llama3.3)
   ...
 
 Provider [1]: 1
@@ -101,7 +99,7 @@ Provider [1]: 1
 ✓ Created ~/.lingshu/skills/
 ```
 
-Supported providers: `copilot` · `openai` · `anthropic` · `google` (Gemini) · `vertexai` · `xai` (Grok) · `deepseek` · `mistral` · `groq` · `huggingface` · `zai` · `openrouter` · `ollama` · `lmstudio`. See [Provider Overview](/providers/overview/).
+Supported providers: `openai` · `anthropic` · `google` (Gemini) · `vertexai` · `xai` (Grok) · `deepseek` · `mistral` · `groq` · `huggingface` · `zai` · `openrouter` · `ollama` · `lmstudio`. See [Provider Overview](/providers/overview/).
 
 :::note[Already have hermes-agent config?]
 Run `lingshu migrate` to import Hermes state, or `lingshu claw migrate` to
@@ -123,9 +121,8 @@ Lingshu Doctor
 ✓  State directory     ~/.lingshu/
 ✓  Memories            ~/.lingshu/memories/
 ✓  Skills              ~/.lingshu/skills/
-✓  GitHub Copilot      GITHUB_TOKEN set
 ✓  OpenAI              OPENAI_API_KEY set
-✓  Provider ping       copilot/gpt-4.1-mini --> OK (312 ms)
+✓  Provider ping       openai/gpt-4o-mini --> OK (312 ms)
 ──────────────────────────────────────────────────────────
 All checks passed.
 ```
@@ -285,7 +282,7 @@ alias ecc='lingshu -C'   # continue last session
 
 **Let the agent see your codebase.** Start `lingshu` from your project root — it auto-loads `AGENTS.md` from the current directory and all parent directories. The more context it has, the fewer clarifying questions it asks.
 
-**Control costs.** Add `display: { show_cost: true }` to `config.yaml` to see token usage after every response. Use `copilot` or `ollama` for exploration, and `openai/gpt-5` or `openai/gpt-4o` for deeper review.
+**Control costs.** Add `display: { show_cost: true }` to `config.yaml` to see token usage after every response. Use `ollama` for exploration, and `openai/gpt-4o-mini` or `openai/gpt-4.1` for deeper review.
 
 ---
 

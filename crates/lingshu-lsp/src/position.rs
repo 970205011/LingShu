@@ -32,6 +32,7 @@ impl PositionEncoder {
         }
     }
 
+    #[allow(dead_code)]
     pub fn to_position(text: &str, byte_offset: usize) -> Option<Position> {
         if byte_offset > text.len() || !text.is_char_boundary(byte_offset) {
             return None;

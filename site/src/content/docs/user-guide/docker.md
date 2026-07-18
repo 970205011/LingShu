@@ -93,7 +93,6 @@ All Lingshu configuration can be driven by environment variables inside Docker:
 | `LINGSHU_LOG_LEVEL` | Log verbosity: `trace`/`debug`/`info`/`warn`/`error` |
 | `OPENAI_API_KEY` | OpenAI API key |
 | `ANTHROPIC_API_KEY` | Anthropic API key |
-| `GITHUB_TOKEN` | GitHub Copilot token |
 | `GOOGLE_API_KEY` | Google Gemini API key |
 | `XAI_API_KEY` | xAI Grok API key |
 | `DEEPSEEK_API_KEY` | DeepSeek API key |

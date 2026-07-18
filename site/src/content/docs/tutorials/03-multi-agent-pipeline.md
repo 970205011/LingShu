@@ -71,7 +71,7 @@ async fn main() -> Result<(), SdkError> {
     let test_writer    = coordinator.fork().await?;
 
     // Cost optimization: example generation doesn't need a flagship model.
-    example_writer.set_model("copilot/gpt-5-mini").await.ok();
+    example_writer.set_model("openai/gpt-4o-mini").await.ok();
 
     // ── Run all three in parallel ───────────────────────────────────
     let (endpoints, examples, tests) = tokio::join!(
@@ -130,7 +130,7 @@ async def main():
     test_writer    = await coordinator.fork()
 
     # Cost optimization
-    await example_writer.set_model("copilot/gpt-5-mini")
+    await example_writer.set_model("openai/gpt-4o-mini")
 
     # Run 3 specialists in parallel
     endpoints, examples, tests = await asyncio.gather(
@@ -181,7 +181,7 @@ const apiDesigner   = await coordinator.fork();
 const exampleWriter = await coordinator.fork();
 const testWriter    = await coordinator.fork();
 
-await exampleWriter.setModel('copilot/gpt-5-mini');
+await exampleWriter.setModel('openai/gpt-4o-mini');
 
 const [endpoints, examples, tests] = await Promise.all([
   apiDesigner.chat(

@@ -9,9 +9,8 @@
 //!
 //! Design: Open/Closed — new platforms only need an entry in `platform_env_prefix()`.
 
-use lingshu_core::config::{GroupPolicy, UnauthorizedDmBehavior};
+use lingshu_core::{GroupPolicy, UnauthorizedDmBehavior};
 use lingshu_types::Platform;
-use tracing;
 
 use crate::pairing::PairingStore;
 use crate::platform::{platform_env_prefix, ChatType};

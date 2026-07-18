@@ -12,7 +12,7 @@ use lingshu_sdk::prelude::*;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // ── 1. Create an agent and generate a session ───────────────────
-    let agent = SdkAgent::builder("copilot/claude-sonnet-4.6")?
+    let agent = SdkAgent::builder("openai/gpt-4.1")?
         .quiet_mode(true)
         .build()?;
 

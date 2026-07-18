@@ -133,7 +133,7 @@ Lingshu Docs
 |   \-- Local Models           <- Ollama & LM Studio
 |
 +-- Integrations
-|   +-- ACP / VS Code Copilot  <- agent protocol & IDE
+|   +-- ACP / VS Code             <- agent protocol & IDE
 |   +-- Python SDK             <- pip install lingshu-sdk
 |   \-- Node.js SDK            <- npm install lingshu-sdk
 |

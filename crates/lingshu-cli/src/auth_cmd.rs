@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use anyhow::{Context, anyhow, bail};
 use chrono::Utc;
 use lingshu_core::AppConfig;
-use lingshu_mcp::app::auth::{read_mcp_token_status, remove_mcp_token, write_mcp_token};
+use lingshu_mcp::{read_mcp_token_status, remove_mcp_token, write_mcp_token};
 use serde::{Deserialize, Serialize};
 
 use crate::cli_args::AuthCommand;

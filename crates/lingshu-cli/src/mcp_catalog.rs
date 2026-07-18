@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use lingshu_core::AppConfig;
-use lingshu_core::config::McpServerConfig;
+use lingshu_core::McpServerConfig;
 use serde::{Deserialize, Serialize};
 
 pub struct McpPreset {

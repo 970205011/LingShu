@@ -1,67 +1,50 @@
-//! # lingshu-core
-//!
-//! Agent core: conversation loop, prompt builder, context compression,
-//! model routing, @context reference expansion.
-//!
-//! ## Architecture
-//!
-//! ```text
-//!   lingshu-core
-//!   ├── src/
-//!   │   ├── ids/              — Public interface definitions (IDS)
-//!   │   ├── app/              — Internal implementation
-//!   │   └── lib.rs            — Minimal entry point
-//!   ├── tests/                — Acceptance tests
-//!   └── README.md             — Module charter
-//! ```
-
-#![deny(clippy::unwrap_used)]
-#![cfg_attr(test, allow(clippy::unwrap_used))]
-
-use lingshu_lsp as _;
+#![allow(hidden_glob_reexports)]
 
 pub mod ids;
 pub use ids::*;
 
-pub mod agent;
-pub mod auxiliary_model;
-pub mod completion_assessor;
-pub mod compression;
-pub mod config;
-pub mod context_engine;
-pub mod context_references;
-pub mod conversation;
+pub(crate) mod agent;
+pub(crate) mod auxiliary_model;
+pub(crate) mod completion_assessor;
+pub(crate) mod compression;
+pub(crate) mod config;
+pub(crate) mod context_engine;
+pub(crate) mod context_references;
+pub(crate) mod conversation;
 
-pub mod gateway_home;
-pub mod goal_judge;
-pub mod goals;
-pub mod kanban;
-pub mod local_provider_policy;
-pub mod model_discovery;
-pub mod model_router;
-pub mod model_transfer;
-pub mod multimodal_tool_content;
-pub mod prompt_builder;
-pub mod session_handoff;
-pub mod shadow_judge;
-pub mod state_snapshot;
-pub mod steering;
-pub mod sub_agent_runner;
-pub mod subagent_registry;
-pub mod tool_result_spill;
+pub(crate) mod gateway_home;
+pub(crate) mod goal_judge;
+pub(crate) mod goals;
+pub(crate) mod kanban;
+pub(crate) mod local_provider_policy;
+pub(crate) mod model_discovery;
+pub(crate) mod model_router;
+pub(crate) mod model_transfer;
+pub(crate) mod multimodal_tool_content;
+pub(crate) mod prompt_builder;
+pub(crate) mod session_handoff;
+pub(crate) mod shadow_judge;
+pub(crate) mod state_snapshot;
+pub(crate) mod steering;
+pub(crate) mod sub_agent_runner;
+pub(crate) mod subagent_registry;
+pub(crate) mod tool_result_spill;
 
 pub use agent::{
     Agent, AgentBuilder, AgentConfig, ApprovalChoice, ConversationResult, IsolatedAgentOptions,
     IterationBudget, SessionSnapshot, SessionState, StreamEvent,
 };
 pub use completion_assessor::{CompletionContext, CompletionPolicy, DefaultCompletionPolicy};
-pub use compression::{PRUNED_TOOL_PLACEHOLDER, SUMMARY_PREFIX};
-pub use config::{
-    AppConfig, CliOverrides, ForwardAdapterKind, ForwardUpstreamConfig, GoalJudgeConfig,
-    GoalsConfig, ProxyConfig, ShelfDetailsConfig, SmartRoutingYaml, ToolProgressMode,
-    ensure_lingshu_home, gateway_image_cache_dir, gateway_media_dir,
+pub use compression::{
+    CompressionParams, PRUNED_TOOL_PLACEHOLDER, SUMMARY_PREFIX, estimate_tokens,
 };
-pub use lingshu_types::lingshu_home;
+pub use config::{
+    AppConfig, AuxiliaryConfig, CliOverrides, ForwardAdapterKind, ForwardUpstreamConfig,
+    GatewayConfig, GoalJudgeConfig, GoalsConfig, GroupPolicy, ImageGenerationConfig, McpServerConfig,
+    MoaConfig, ProxyConfig, ShelfDetailsConfig, SmartRoutingYaml, ToolProgressMode,
+    UnauthorizedDmBehavior, ensure_lingshu_home, gateway_image_cache_dir, gateway_media_dir,
+    lingshu_home, personality_catalog, resolve_personality,
+};
 pub use context_engine::{
     BuiltinCompressorEngine, ContextEngine, ContextEngineSessionCtx, MAX_ENGINE_TOOLS,
     load_context_engine,
@@ -151,14 +134,19 @@ pub use kanban::slash::{handle_kanban_slash, handle_kanban_slash_gateway, Kanban
 pub use kanban::api as kanban_api;
 pub use kanban::workers as kanban_workers;
 
-/// Truncate `s` to at most `max_bytes` bytes, always stopping at a valid UTF-8
-/// char boundary so that multi-byte / emoji characters are never split.
+pub use prompt_builder::{
+    PromptBuilder, extract_frontmatter_name, extract_skill_description, invalidate_skills_cache,
+    load_memory_sections, load_preloaded_skills, load_skill_summary, strip_yaml_frontmatter,
+};
+pub use sub_agent_runner::CoreSubAgentRunner;
+pub use subagent_registry::{interrupt_subagent, register_subagent, unregister_subagent};
+pub use lingshu_mcp::McpHost;
+
 #[inline]
 pub fn safe_truncate(s: &str, max_bytes: usize) -> &str {
     if s.len() <= max_bytes {
         return s;
     }
-    // Walk backwards from max_bytes to find the last valid char boundary.
     let boundary = (0..=max_bytes)
         .rev()
         .find(|&i| s.is_char_boundary(i))
@@ -166,8 +154,6 @@ pub fn safe_truncate(s: &str, max_bytes: usize) -> &str {
     &s[..boundary]
 }
 
-/// Find the first valid UTF-8 char boundary at or after `start_bytes`.
-/// Used for safe tail slicing: `&s[safe_char_start(s, n)..]`.
 #[inline]
 pub fn safe_char_start(s: &str, start_bytes: usize) -> usize {
     if start_bytes >= s.len() {
@@ -177,10 +163,3 @@ pub fn safe_char_start(s: &str, start_bytes: usize) -> usize {
         .find(|&i| s.is_char_boundary(i))
         .unwrap_or(s.len())
 }
-pub use prompt_builder::{
-    PromptBuilder, extract_frontmatter_name, extract_skill_description, load_memory_sections,
-    load_preloaded_skills, load_skill_summary,
-};
-pub use sub_agent_runner::CoreSubAgentRunner;
-pub use subagent_registry::{interrupt_subagent, register_subagent, unregister_subagent};
-pub use lingshu_mcp::McpHost;

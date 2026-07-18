@@ -96,7 +96,7 @@ pub fn log_local_harness_activated(provider_name: &str, has_tools: bool, write_c
 pub fn prefers_nonstreaming_tool_turns(provider: &dyn LLMProvider) -> bool {
     matches!(
         provider.name(),
-        "vscode-copilot" | "lmstudio" | "ollama"
+        "lmstudio" | "ollama"
     )
 }
 
@@ -117,6 +117,7 @@ pub fn blocks_transport_retry(provider: &dyn LLMProvider, error: &LlmError) -> b
 /// Whether streaming→non-streaming fallback must be skipped for this error.
 ///
 /// The fallback path issues a second in-flight generation on local providers.
+#[allow(dead_code)]
 pub fn blocks_streaming_fallback(provider: &dyn LLMProvider, error: &LlmError) -> bool {
     blocks_transport_retry(provider, error)
 }
@@ -869,10 +870,10 @@ mod tests {
     }
 
     #[test]
-    fn prefers_nonstreaming_for_local_and_copilot() {
+    fn prefers_nonstreaming_for_local_providers() {
         let lmstudio: Arc<dyn LLMProvider> = Arc::new(NamedProvider::lmstudio(8192, None));
-        let copilot: Arc<dyn LLMProvider> = Arc::new(NamedProvider {
-            name: "vscode-copilot",
+        let ollama: Arc<dyn LLMProvider> = Arc::new(NamedProvider {
+            name: "ollama",
             context_length: 8192,
             default_output: None,
         });
@@ -883,7 +884,7 @@ mod tests {
         });
 
         assert!(prefers_nonstreaming_tool_turns(lmstudio.as_ref()));
-        assert!(prefers_nonstreaming_tool_turns(copilot.as_ref()));
+        assert!(prefers_nonstreaming_tool_turns(ollama.as_ref()));
         assert!(!prefers_nonstreaming_tool_turns(openai.as_ref()));
     }
 

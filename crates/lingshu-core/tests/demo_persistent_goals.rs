@@ -9,7 +9,6 @@ use lingshu_core::agent::AgentBuilder;
 use lingshu_core::is_goal_continuation_text;
 use lingshu_llm::LLMProvider;
 
-const COPILOT_SPEC: &str = "vscode-copilot/gpt-5-mini";
 const DEMO_GOAL: &str = "Refactor demo/persistent-goals/sample_task.md to async/await";
 
 fn demo_db() -> Arc<lingshu_state::SessionDb> {
@@ -21,21 +20,6 @@ fn demo_db() -> Arc<lingshu_state::SessionDb> {
     std::fs::create_dir_all(&home).expect("demo home dir");
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     Arc::new(rt.block_on(lingshu_state::SessionDb::open_default()).expect("open demo state.db"))
-}
-
-fn copilot_available() -> bool {
-    if std::env::var("VSCODE_IPC_HOOK_CLI").is_ok() || std::env::var("VSCODE_COPILOT_TOKEN").is_ok()
-    {
-        return true;
-    }
-    dirs::home_dir().is_some_and(|home| {
-        [
-            home.join(".config/github-copilot/hosts.json"),
-            home.join("Library/Application Support/github-copilot/hosts.json"),
-        ]
-        .iter()
-        .any(|p| p.exists())
-    })
 }
 
 #[tokio::test]
@@ -86,89 +70,3 @@ async fn mock_demo_flow() {
     assert_eq!(persisted.goal_text.as_deref(), Some(DEMO_GOAL));
 }
 
-#[tokio::test]
-#[ignore = "requires GitHub Copilot auth — run with --ignored"]
-async fn copilot_demo_flow() {
-    if !copilot_available() {
-        eprintln!("SKIP: Copilot credentials not found");
-        return;
-    }
-
-    let db = demo_db();
-    let provider = lingshu_tools::create_provider_for_model("vscode-copilot", "gpt-5-mini")
-        .expect("copilot provider");
-    let agent = AgentBuilder::new(COPILOT_SPEC)
-        .provider(provider)
-        .state_db(db)
-        .skip_context_files(true)
-        .skip_memory(true)
-        .max_iterations(5)
-        .build()
-        .expect("build copilot agent");
-
-    agent
-        .goal_set(DEMO_GOAL)
-        .await
-        .expect("goal before chat — FK fix");
-    agent
-        .subgoal_push("summarize sample_task.md")
-        .await
-        .expect("subgoal");
-
-    let show = agent.goal_show().await.expect("show");
-    assert!(show.contains("async/await"), "show:\n{show}");
-
-    let demo_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../demo/persistent-goals/sample_task.md");
-    assert!(
-        demo_path.exists(),
-        "demo file missing at {}",
-        demo_path.display()
-    );
-
-    let reply = agent
-        .chat("What is the active persistent goal for this session? Reply with the goal text only.")
-        .await
-        .expect("copilot chat");
-
-    eprintln!("Copilot reply: {reply}");
-    let lower = reply.to_ascii_lowercase();
-    assert!(
-        lower.contains("async") || lower.contains("sample_task") || lower.contains("refactor"),
-        "model should reflect injected goal context; got: {reply}"
-    );
-
-    let decision = agent
-        .goal_evaluate_after_turn(&reply, false)
-        .await
-        .expect("goal evaluate");
-    eprintln!(
-        "Goal judge: verdict={} continue={} msg={}",
-        decision.verdict, decision.should_continue, decision.message
-    );
-    assert!(
-        decision.verdict == "done" || decision.verdict == "continue",
-        "unexpected verdict: {}",
-        decision.verdict
-    );
-
-    agent.subgoal_clear().await.expect("subgoal clear");
-    agent.subgoal_push("extra criterion").await.expect("push");
-    agent.subgoal_remove(1).await.expect("remove");
-    agent.goal_clear().await.expect("goal clear");
-
-    agent
-        .goal_set(DEMO_GOAL)
-        .await
-        .expect("re-set for resume test");
-    agent.goal_pause().await.expect("pause");
-    let (resume_msg, kickoff) = agent
-        .goal_resume_with_kickoff()
-        .await
-        .expect("resume with kickoff");
-    assert!(resume_msg.contains("resumed"));
-    assert!(
-        kickoff.as_deref().is_some_and(is_goal_continuation_text),
-        "resume should yield continuation prompt"
-    );
-}

@@ -9,5 +9,4 @@ pointing at a temp dir under `demo/.lingshu-home/` so production state is untouc
 ./demo/persistent-goals/run.sh
 ```
 
-Runs mock-provider regression tests, then optionally a live Copilot (`copilot/gpt-5-mini`) E2E
-when GitHub Copilot credentials are available.
+Runs mock-provider regression tests for the persistent goals feature.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Persistent goals demo — mock regression + optional Copilot E2E.
+# Persistent goals demo — mock regression tests.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -33,14 +33,6 @@ cargo test -p lingshu-core goal_flash_from_decision -- --nocapture
 
 echo ">> Demo integration test (mock)..."
 cargo test -p lingshu-core --test demo_persistent_goals mock_demo_flow -- --nocapture
-
-echo ">> Copilot E2E (gpt-5-mini)..."
-if cargo test -p lingshu-core --test demo_persistent_goals copilot_demo_flow -- --ignored --nocapture; then
-  echo ">> Copilot E2E: PASSED"
-else
-  echo ">> Copilot E2E: skipped (no auth or rate limit) — run manually:"
-  echo "   LINGSHU_HOME=$DEMO_HOME cargo test -p lingshu-core --test demo_persistent_goals copilot_demo_flow -- --ignored --nocapture"
-fi
 
 echo
 echo "Demo complete."

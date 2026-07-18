@@ -176,7 +176,7 @@ pub fn hmac_sha256_header(secret: &str, payload: &str) -> String {
     )
 }
 
-pub fn base_url(config: &lingshu_core::config::GatewayConfig) -> String {
+pub fn base_url(config: &lingshu_core::GatewayConfig) -> String {
     let host = if config.host == "0.0.0.0" {
         "localhost"
     } else {

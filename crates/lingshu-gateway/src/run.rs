@@ -52,8 +52,7 @@ use crate::voice_delivery::voice_delivery_doctor;
 use crate::webhook_subscriptions::{
     default_max_body_bytes, default_rate_limit_per_minute, load_subscriptions, verify_signature,
 };
-use lingshu_core::{Agent, IsolatedAgentOptions};
-use lingshu_core::config::resolve_personality;
+use lingshu_core::{Agent, IsolatedAgentOptions, resolve_personality};
 use lingshu_llm::ModelCatalog;
 use lingshu_types::Role;
 
@@ -1533,7 +1532,7 @@ impl Gateway {
         let name = msg.get_command_args().trim().to_ascii_lowercase();
 
         if name.is_empty() || name == "status" {
-            let catalog = lingshu_core::config::personality_catalog(&config)
+            let catalog = lingshu_core::personality_catalog(&config)
                 .into_iter()
                 .map(|(name, _)| name)
                 .collect::<Vec<_>>()
@@ -1553,7 +1552,7 @@ impl Gateway {
                 format!("Personality switched to '{name}' for this chat session.")
             }
             None => {
-                let catalog = lingshu_core::config::personality_catalog(&config)
+                let catalog = lingshu_core::personality_catalog(&config)
                     .into_iter()
                     .map(|(name, _)| name)
                     .collect::<Vec<_>>()
@@ -2671,7 +2670,7 @@ impl Gateway {
                                 }
                             }
                             "reload-mcp" | "reload_mcp" => {
-                                lingshu_mcp::app::client::reload_mcp_connections();
+                                lingshu_mcp::reload_mcp_connections();
                                 Some("MCP server connections cleared. They will reconnect on the next MCP tool call.".into())
                             }
                             "sethome" | "set-home" => {
@@ -3206,7 +3205,7 @@ impl Gateway {
                                     if lingshu_tools::hub_slash_mutates_skills(args)
                                     {
                                         lingshu_tools::skills::invalidate_discovery_caches();
-                                        lingshu_core::prompt_builder::invalidate_skills_cache();
+                                        lingshu_core::invalidate_skills_cache();
                                     }
                                     Some(reply)
                                 } else if args.is_empty() || args.eq_ignore_ascii_case("list") {
@@ -3253,7 +3252,7 @@ impl Gateway {
                                 let (_, diff) =
                                     lingshu_tools::skills::reload_skills(&before, &ctx);
                                 lingshu_tools::skills::invalidate_discovery_caches();
-                                lingshu_core::prompt_builder::invalidate_skills_cache();
+                                lingshu_core::invalidate_skills_cache();
                                 Some(lingshu_tools::skills::format_reload_diff(&diff))
                             }
                             "curator" => {

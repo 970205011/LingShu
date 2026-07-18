@@ -1,20 +1,20 @@
 ---
-title: ACP / VS Code Copilot
-description: Use Lingshu as a VS Code GitHub Copilot agent via the Agent Communication Protocol (ACP). JSON-RPC 2.0 stdio adapter setup, manifest configuration, and testing.
+title: ACP / VS Code
+description: Use Lingshu as a VS Code agent via the Agent Communication Protocol (ACP). JSON-RPC 2.0 stdio adapter setup, manifest configuration, and testing.
 sidebar:
   order: 1
 ---
 
-Lingshu implements the [Agent Communication Protocol](https://github.com/i-am-bee/acp) (ACP) — a JSON-RPC 2.0 stdio interface that lets it register as a VS Code GitHub Copilot agent, or integrate with any ACP-compatible agent runner.
+Lingshu implements the [Agent Communication Protocol](https://github.com/i-am-bee/acp) (ACP) — a JSON-RPC 2.0 stdio interface that lets it register as a VS Code agent, or integrate with any ACP-compatible agent runner.
 
 ---
 
 ## How ACP Works
 
-ACP is a simple protocol: the host (VS Code Copilot) launches Lingshu as a subprocess and communicates via JSON-RPC 2.0 messages over stdin/stdout:
+ACP is a simple protocol: the host (VS Code) launches Lingshu as a subprocess and communicates via JSON-RPC 2.0 messages over stdin/stdout:
 
 ```
-VS Code Copilot
+VS Code
       │   (launches subprocess)
       ▼
   lingshu acp
@@ -33,7 +33,7 @@ VS Code Copilot
 
 ### Prerequisites
 
-- VS Code with GitHub Copilot extension installed
+- VS Code with ACP-compatible agent support installed
 - Lingshu installed and configured (`lingshu doctor` should pass)
 
 ### 1. Generate Workspace-Local ACP Files
@@ -99,9 +99,9 @@ settings look like this:
 If your workspace already has `.vscode/settings.json`, Lingshu preserves the
 other settings and only upserts the `lingshu` ACP entry.
 
-### 4. Use in Copilot Chat
+### 4. Use in Agent Chat
 
-In the Copilot Chat panel, type `@lingshu` to route your request to Lingshu:
+In the VS Code agent chat panel, type `@lingshu` to route your request to Lingshu:
 
 ```
 @lingshu fix all failing tests in src/

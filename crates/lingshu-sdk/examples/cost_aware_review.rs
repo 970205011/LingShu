@@ -1,6 +1,6 @@
 //! # Cost-Aware Code Review — Tutorial 1
 //!
-//! Demonstrates two-tier triage: use a cheap model (`copilot/gpt-5-mini`) to
+//! Demonstrates two-tier triage: use a cheap model (`openai/gpt-4o-mini`) to
 //! risk-score every diff, then hot-swap to a flagship model only for
 //! high-risk diffs. Cuts LLM spend by ~80% on realistic review streams.
 //!
@@ -20,7 +20,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Updated README typo: 'recieve' -> 'receive'",
     ];
 
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(4)
         .quiet_mode(true)
         .instructions(
@@ -46,7 +46,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
 
         escalated += 1;
-        agent.set_model("copilot/claude-sonnet-4.6").await?;
+        agent.set_model("openai/gpt-4.1").await?;
 
         let deep = agent
             .run(
@@ -58,7 +58,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let head = deep.final_response.lines().next().unwrap_or("");
         println!("  [tier2] → {head}\n");
 
-        agent.set_model("copilot/gpt-5-mini").await?;
+        agent.set_model("openai/gpt-4o-mini").await?;
     }
 
     println!("──────────────────────────────");

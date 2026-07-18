@@ -39,7 +39,7 @@ Gateway      /platforms /gateway /commands /approve /deny /sethome /webhook /upd
 Scheduling   /cron
 Media        /voice /browser
 Appearance   /skin /theme /paste /image /mouse
-Diagnostics  /doctor /copilot-auth /auth /login /logout /uninstall
+Diagnostics  /doctor /auth /login /logout /uninstall
 Auth         /auth /login /logout
 MCP          /mcp /mcp-token
 ```
@@ -187,10 +187,9 @@ MCP          /mcp /mcp-token
 | `/voice [on\|off\|tts]` | Toggle voice input/output mode |
 | `/browser [sub]` | Chrome CDP: `connect`, `disconnect`, `status`, `tabs`, `recording on\|off` |
 | `/auth [subcommand]` | List auth targets, inspect status, add env-backed provider tokens, or remove cached auth state |
-| `/login <target>` | Shortcut for one auth login/import flow; useful targets are `copilot`, `provider/openai`, and `mcp/<server>` |
+| `/login <target>` | Shortcut for one auth login/import flow; useful targets are `openai`, `provider/openai`, and `mcp/<server>` |
 | `/logout [target]` | Clear one target or all Lingshu-managed local auth caches |
 | `/doctor` | Run diagnostics inline (providers, tools, platforms) |
-| `/copilot-auth` | Trigger GitHub Copilot device-code authentication flow |
 | `/uninstall [flags]` | Preview or execute a local uninstall plan; in the TUI it refuses destructive execution unless `--yes` is supplied |
 
 ---

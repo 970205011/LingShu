@@ -4,8 +4,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use lingshu_core::{
-    Agent, format_session_handoff_synthetic_message,
-    gateway_home::{handoff_platform_from_name, resolve_gateway_home_channel},
+    Agent, format_session_handoff_synthetic_message, handoff_platform_from_name,
+    resolve_gateway_home_channel,
 };
 use lingshu_state::SessionDb;
 use lingshu_types::OriginChat;

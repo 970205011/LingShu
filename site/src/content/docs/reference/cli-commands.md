@@ -59,7 +59,6 @@ lingshu version
 # Supported providers (from model catalog):
 #   anthropic      — Anthropic (ANTHROPIC_API_KEY)
 #   bedrock        — AWS Bedrock (AWS_ACCESS_KEY_ID)
-#   copilot        — GitHub Copilot (GITHUB_TOKEN)
 #   deepseek       — DeepSeek (Provider configured via model catalog/runtime integration)
 #   google         — Google (Provider configured via model catalog/runtime integration)
 #   groq           — Groq (Provider configured via model catalog/runtime integration)
@@ -107,7 +106,7 @@ lingshu [GLOBAL FLAGS] [PROMPT]   -- interactive TUI (default)
   +-- acp [init]                   -- ACP stdio server / VS Code onboarding
   +-- version                      -- build info + provider list
   +-- update [--check]             -- channel-aware update workflow
-  +-- auth <sub>                   -- Copilot + MCP auth control plane
+  +-- auth <sub>                   -- provider + MCP auth control plane
   +-- login <target>               -- interactive login/import shortcut
   +-- logout [target]              -- clear cached local auth state
   +-- status                       -- runtime status summary
@@ -601,7 +600,6 @@ HTTP MCP servers can authenticate with bearer tokens from:
 
 Manage the authentication state Lingshu actually owns today:
 
-- GitHub Copilot token import and local cache
 - env-backed provider API keys stored in `~/.lingshu/.env`
 - structured provider state stored in `~/.lingshu/auth.json`
 - MCP bearer-token and OAuth token cache state
@@ -611,25 +609,23 @@ does not yet ship pooled provider rotation, per-provider cooldown reset, or
 provider-wide OAuth/API-key inventory management.
 
 ```bash
-lingshu auth list                            # List Copilot, provider, and MCP auth targets
+lingshu auth list                            # List provider and MCP auth targets
 lingshu auth status                          # Same as list, concise overview
-lingshu auth status copilot                 # Detailed Copilot cache state
-lingshu auth status provider/openai         # Show provider token state in ~/.lingshu/.env and ~/.lingshu/auth.json
-lingshu auth status mcp/github              # Detailed MCP auth path for one server
-lingshu auth add copilot --token <gh-token> # Save a GitHub token for Copilot
+lingshu auth status openai                   # Detailed provider token state
+lingshu auth status provider/openai          # Show provider token state in ~/.lingshu/.env and ~/.lingshu/auth.json
+lingshu auth status mcp/github               # Detailed MCP auth path for one server
+lingshu auth add openai --token <tok>        # Save a provider API token
 lingshu auth add provider/openai --token <tok> # Save one provider token to ~/.lingshu/.env and record provider metadata in ~/.lingshu/auth.json
-lingshu auth add mcp/github --token <tok>   # Save a bearer token for one MCP server
-lingshu auth login copilot                  # Import VS Code Copilot token and warm cache
-lingshu auth login mcp/github               # Run interactive OAuth login for one MCP server
-lingshu auth remove provider/openai         # Remove one provider token from ~/.lingshu/.env and clear its auth.json entry
-lingshu auth remove copilot                 # Clear Lingshu's local Copilot token cache
-lingshu auth remove mcp/github              # Remove one cached MCP token
-lingshu auth reset                          # Clear all Lingshu-managed local auth caches
+lingshu auth add mcp/github --token <tok>    # Save a bearer token for one MCP server
+lingshu auth login openai                    # Interactive provider token import
+lingshu auth login mcp/github                # Run interactive OAuth login for one MCP server
+lingshu auth remove provider/openai          # Remove one provider token from ~/.lingshu/.env and clear its auth.json entry
+lingshu auth remove mcp/github               # Remove one cached MCP token
+lingshu auth reset                           # Clear all Lingshu-managed local auth caches
 ```
 
 Target syntax:
 
-- `copilot`
 - `provider/<name>` for env-backed providers such as `openai`, `anthropic`, `gemini`, `openrouter`, `xai`, `deepseek`, `mistral`, `groq`, `cohere`, `perplexity`, `huggingface`, and `zai`
 - `mcp/<server>`
 - `<server>` for a configured MCP server name
@@ -641,13 +637,13 @@ Target syntax:
 Hermes-style shortcuts over `lingshu auth`.
 
 ```bash
-lingshu login copilot        # Equivalent to: lingshu auth login copilot
+lingshu login openai           # Equivalent to: lingshu auth login openai
 lingshu login provider/openai  # Provider targets are env-backed and instruct you to use auth add
-lingshu login mcp/github     # Equivalent to: lingshu auth login mcp/github
-lingshu logout               # Clear all local Copilot + provider + MCP auth caches
-lingshu logout copilot       # Clear only Copilot cache
+lingshu login mcp/github       # Equivalent to: lingshu auth login mcp/github
+lingshu logout                 # Clear all local provider + MCP auth caches
+lingshu logout openai          # Clear only the openai token cache
 lingshu logout provider/openai # Clear one provider token from ~/.lingshu/.env and its auth.json entry
-lingshu logout mcp/github    # Clear one cached MCP token
+lingshu logout mcp/github      # Clear one cached MCP token
 ```
 
 ---
@@ -786,7 +782,7 @@ Safe defaults:
 - stops the local background gateway if it is running
 - removes profile wrapper scripts created in `~/.local/bin/`
 - only removes `~/.lingshu/` when `--purge-data` is passed
-- only removes the local Copilot cache when `--purge-auth-cache` is passed
+- only removes cached auth tokens when `--purge-auth-cache` is passed
 - only removes the current `lingshu` binary when `--remove-binary` is passed
 
 Unlike Hermes, Lingshu does not blindly delete a source checkout or guess at

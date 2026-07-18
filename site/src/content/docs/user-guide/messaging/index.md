@@ -186,7 +186,7 @@ Check the platform-specific setup (the bot token is set, the bot is added to the
 Use profiles. Create a `work` profile with `model: openai/gpt-5` and run:
 ```bash
 lingshu -p work gateway start &  # uses your work profile model on Slack
-lingshu -p fast gateway start &  # uses copilot/gpt-4.1-mini on Telegram
+lingshu -p fast gateway start &  # uses openai/gpt-4o-mini on Telegram
 ```
 Note: multiple gateway processes on the same port will conflict — use different ports via `gateway.port`.
 

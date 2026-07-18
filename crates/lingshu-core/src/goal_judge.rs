@@ -9,6 +9,7 @@ use lingshu_llm::LLMProvider;
 use crate::config::GoalJudgeConfig;
 use crate::goals::GoalState;
 
+#[allow(dead_code)]
 pub const DEFAULT_JUDGE_MAX_TOKENS: u32 = 4096;
 pub const DEFAULT_MAX_CONSECUTIVE_PARSE_FAILURES: u32 = 3;
 const JUDGE_RESPONSE_SNIPPET_CHARS: usize = 4000;

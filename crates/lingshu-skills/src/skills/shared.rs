@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use dirs;
+
 use serde::Deserialize;
 
 use super::credential_files::CredentialFileSpec;

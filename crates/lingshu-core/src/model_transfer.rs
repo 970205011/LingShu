@@ -19,7 +19,7 @@ use lingshu_llm::ModelCatalog;
 
 /// Usage text for `/transfer-model` (CLI + gateway DRY).
 pub const MODEL_TRANSFER_USAGE: &str = "Usage: /transfer-model <provider/model>\n\
-Example: /transfer-model copilot/gpt-5-mini\n\
+Example: /transfer-model openai/gpt-4o-mini\n\
 Generates a task brief, checks context window, then hot-swaps.";
 
 /// Returned when model transfer is requested while a turn is in flight (CLI + gateway DRY).
@@ -99,7 +99,7 @@ impl std::fmt::Display for ModelTransferError {
             Self::InvalidFormat => {
                 write!(
                     f,
-                    "Invalid format: use provider/model (e.g. copilot/gpt-5-mini)"
+                    "Invalid format: use provider/model (e.g. openai/gpt-4o-mini)"
                 )
             }
             Self::UnknownModel(m) => {
@@ -598,20 +598,20 @@ mod tests {
     }
 
     #[test]
-    fn resolve_copilot_model_uses_catalog_key_and_runtime_provider() {
+    fn resolve_openai_model_uses_catalog_key_and_runtime_provider() {
         let target =
-            resolve_model_transfer_target("copilot/claude-haiku-4.5").expect("copilot catalog hit");
-        assert_eq!(target.display, "copilot/claude-haiku-4.5");
-        assert_eq!(target.provider, "vscode-copilot");
-        assert_eq!(target.model_name, "claude-haiku-4.5");
-        assert_eq!(target.context_window, 200_000);
+            resolve_model_transfer_target("openai/gpt-4o-mini").expect("openai catalog hit");
+        assert_eq!(target.display, "openai/gpt-4o-mini");
+        assert_eq!(target.provider, "openai");
+        assert_eq!(target.model_name, "gpt-4o-mini");
+        assert_eq!(target.context_window, 128_000);
     }
 
     #[test]
-    fn context_window_for_copilot_spec() {
+    fn context_window_for_openai_spec() {
         assert_eq!(
-            context_window_for_model("copilot/gpt-5-mini"),
-            Some(264_000)
+            context_window_for_model("openai/gpt-4o-mini"),
+            Some(128_000)
         );
     }
 
@@ -759,7 +759,7 @@ mod tests {
     fn confirmation_includes_window_shrink_notice() {
         let outcome = ModelTransferOutcome {
             from_model: "anthropic/claude-opus-4.6".into(),
-            to_model: "copilot/gpt-5-mini".into(),
+            to_model: "openai/gpt-4o-mini".into(),
             brief: "Implement session handoff.".into(),
             compressed: true,
             from_context_window: 200_000,

@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use tokio::sync::mpsc;
 
-use lingshu_core::agent::{
+use lingshu_core::{
     Agent, AgentBuilder, ConversationResult, IsolatedAgentOptions, SessionSnapshot, StreamEvent,
 };
 use lingshu_state::{SessionDb, SessionSearchHit, SessionSummary};
@@ -547,7 +547,7 @@ impl SdkAgent {
     /// # }
     /// ```
     pub fn memory(&self) -> MemoryManager {
-        let home = lingshu_core::config::lingshu_home();
+        let home = lingshu_core::lingshu_home();
         MemoryManager::new(home)
     }
 }

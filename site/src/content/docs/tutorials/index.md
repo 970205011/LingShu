@@ -108,29 +108,28 @@ npm install lingshu
 
 # 2. Set one of these API keys in your shell
 export OPENAI_API_KEY=sk-...           # OpenAI
-export GITHUB_TOKEN=ghp_...            # GitHub Copilot (gpt-5-mini and related catalog access)
 export OPENAI_BASE_URL=http://localhost:11434/v1  # Local Ollama / compatible endpoint
 ```
 
 ## Running the Tutorials
 
-Every tutorial works with **any model** in the catalog. We recommend `copilot/gpt-5-mini` for the cost-sensitive examples and `openai/gpt-4o` or `openai/gpt-5` for the reasoning-heavy ones.
+Every tutorial works with **any model** in the catalog. We recommend `openai/gpt-4o-mini` for the cost-sensitive examples and `openai/gpt-4o` or `openai/gpt-5` for the reasoning-heavy ones.
 
 To swap models in any example:
 
 ```rust
 // Rust
-let agent = SdkAgent::new("copilot/gpt-5-mini")?;
+let agent = SdkAgent::new("openai/gpt-4o-mini")?;
 ```
 
 ```python
 # Python
-agent = Agent("copilot/gpt-5-mini")
+agent = Agent("openai/gpt-4o-mini")
 ```
 
 ```typescript
 // Node.js
-const agent = new Agent({ model: 'copilot/gpt-5-mini' });
+const agent = new Agent({ model: 'openai/gpt-4o-mini' });
 ```
 
 ---

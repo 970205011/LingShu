@@ -12,7 +12,7 @@ use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let agent = SdkAgent::builder("copilot/claude-sonnet-4.6")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(5)
         .quiet_mode(true)
         .build()?;
@@ -40,7 +40,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // ── 2. Hot-swap model mid-session ───────────────────────────────
     println!("Current model: {}", agent.model().await);
 
-    agent.set_model("copilot/gpt-5-mini").await?;
+    agent.set_model("openai/gpt-4.1").await?;
     println!("Switched to: {}", agent.model().await);
 
     let cheap_reply = agent.chat("Say hello in one word.").await?;

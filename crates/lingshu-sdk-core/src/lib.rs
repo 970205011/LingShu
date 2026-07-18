@@ -47,9 +47,9 @@ pub use tools::SdkToolRegistry;
 pub use types::SdkModelCatalog;
 
 // Re-export core types that are part of the public API
-pub use lingshu_core::agent::{
+pub use lingshu_core::{
     AgentBuilder, ApprovalChoice, ConversationResult, IsolatedAgentOptions, SessionSnapshot,
-    StreamEvent,
+    StreamEvent, lingshu_home, ensure_lingshu_home,
 };
 pub use lingshu_types::{
     AgentError, Content, ContentPart, Cost, Message, OriginChat, Platform, Role, ToolCall,
@@ -58,9 +58,6 @@ pub use lingshu_types::{
 
 // Re-export session types
 pub use lingshu_state::{SessionRecord, SessionSearchHit, SessionStats, SessionSummary};
-
-// Re-export profile/home directory utilities
-pub use lingshu_core::config::{lingshu_home, ensure_lingshu_home};
 
 // Re-export tool handler trait and context for custom tools
 pub use lingshu_tools::{ToolContext, ToolHandler};

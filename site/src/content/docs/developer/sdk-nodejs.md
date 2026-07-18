@@ -72,7 +72,7 @@ const agent = new Agent({
 
 ```typescript
 const agent = new Agent({
-  model: 'copilot/gpt-5-mini',
+  model: 'openai/gpt-4o-mini',
   sessionId: 'abc123-def456',
 });
 ```

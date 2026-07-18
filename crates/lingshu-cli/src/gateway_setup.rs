@@ -25,7 +25,7 @@ use crossterm::{
     terminal::{self, ClearType},
 };
 use dialoguer::{Confirm, Input, Password, Select, theme::ColorfulTheme};
-use lingshu_core::config::ensure_lingshu_home;
+use lingshu_core::ensure_lingshu_home;
 
 
 use crate::cli_args::CliArgs;
@@ -538,13 +538,13 @@ fn localize_platform_detail(detail: &str, i18n: &I18n) -> String {
 // ─── .env file management ─────────────────────────────────────────────
 
 pub(crate) fn env_file_path() -> PathBuf {
-    lingshu_core::config::lingshu_home().join(".env")
+    lingshu_core::lingshu_home().join(".env")
 }
 
 /// Save a key to ~/.lingshu/.env, creating or updating as needed.
 pub(crate) fn save_env_key(env_var: &str, value: &str) -> anyhow::Result<()> {
     let env_path = env_file_path();
-    let home = lingshu_core::config::lingshu_home();
+    let home = lingshu_core::lingshu_home();
     std::fs::create_dir_all(&home)?;
 
     let entry = format!("{env_var}={value}\n");

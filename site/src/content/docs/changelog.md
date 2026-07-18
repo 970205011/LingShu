@@ -90,8 +90,7 @@ Last updated: 2026-06-13
 ### Changed
 
 - **One SDK naming story** — Public docs and release surfaces now present a unified Lingshu SDK experience across languages, while historical repo folder names remain internal implementation details.
-- **Provider-safe example defaults** — Public examples now prefer Copilot, OpenAI, and Ollama-compatible model strings throughout the SDK docs and tutorial pages.
-- **GitHub Copilot now defaults to Auto-first routing backed by the latest `edgequake-llm` provider behavior** — GitHub's live router chooses the chat-capable model and billing path allowed for the current account, so following that route avoids avoidable model-specific failures.
+- **Provider-safe example defaults** — Public examples now prefer OpenAI and Ollama-compatible model strings throughout the SDK docs and tutorial pages.
 - **SDK documentation refresh** — README and Astro docs now point to the new per-SDK example layout and highlight the most practical, user-facing example paths.
 
 ### Fixed

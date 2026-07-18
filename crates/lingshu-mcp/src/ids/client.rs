@@ -1,3 +1,5 @@
+pub use crate::app::client::reload_mcp_connections;
+
 use async_trait::async_trait;
 use serde_json::Value;
 

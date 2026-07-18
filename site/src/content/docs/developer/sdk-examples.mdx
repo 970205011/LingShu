@@ -67,7 +67,7 @@ use lingshu_sdk::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .streaming(true)
         .build()?;
 
@@ -90,7 +90,7 @@ async fn main() -> Result<(), SdkError> {
 ```python
 from lingshu import Agent
 
-agent = Agent("copilot/gpt-5-mini", streaming=True, quiet_mode=True)
+agent = Agent("openai/gpt-4o-mini", streaming=True, quiet_mode=True)
 events = agent.stream_sync("Write a haiku about Python.")
 
 for event in events:
@@ -199,7 +199,7 @@ print(f"Lingshu home: {lingshu_home()}")
 config = Config.load()
 print(f"Default model: {config.default_model}")
 
-agent = Agent("copilot/gpt-5-mini", quiet_mode=True)
+agent = Agent("openai/gpt-4o-mini", quiet_mode=True)
 
 # List recent sessions
 for s in agent.list_sessions(limit=5):

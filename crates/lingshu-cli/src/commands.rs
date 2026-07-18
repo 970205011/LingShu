@@ -248,8 +248,6 @@ pub enum CommandResult {
     WebhookCommand(crate::cli_args::WebhookCommand),
     /// Plan or execute a local uninstall action.
     UninstallCommand(crate::uninstall_cmd::UninstallOptions),
-    /// Trigger Copilot GitHub authentication (device code flow or auto-import from VS Code)
-    CopilotAuth,
     /// Manage terminal mouse capture mode (on/off/toggle/status)
     MouseMode(String),
     /// Toggle or inspect YOLO approval bypass for the current session.
@@ -532,7 +530,7 @@ impl CommandRegistry {
                 CommandResult::Output(format!(
                     "Lingshu v{}\n\
                      Build: Rust {}\n\
-                     Default model: copilot/gpt-4.1-mini\n\
+                     Default model: openai/gpt-4o-mini\n\
                      Crates: lingshu-core, lingshu-cli, lingshu-tools, \
                      lingshu-state, lingshu-acp, lingshu-migrate",
                     env!("CARGO_PKG_VERSION"),
@@ -1075,13 +1073,6 @@ impl CommandRegistry {
         });
 
         self.register(Command {
-            name: "copilot-auth",
-            aliases: &["copilot-login", "gh-auth"],
-            description: "Authenticate with GitHub Copilot (auto-imports VS Code token or starts device flow)",
-            handler: |_| CommandResult::CopilotAuth,
-        });
-
-        self.register(Command {
             name: "auth",
             aliases: &[],
             description: "Inspect or mutate Lingshu-managed auth state",
@@ -1617,7 +1608,6 @@ fn provider_help_text() -> String {
     format!(
         "Available providers (set via env vars):\n\
          \n\
-         copilot          — GitHub Copilot (GITHUB_COPILOT_TOKEN or VS Code IPC, {})\n\
          openai           — OpenAI (OPENAI_API_KEY, {})\n\
          anthropic        — Anthropic Claude (ANTHROPIC_API_KEY, {})\n\
          google           — Google Gemini AI Studio (GEMINI_API_KEY or GOOGLE_API_KEY, {})\n\
@@ -1637,7 +1627,6 @@ fn provider_help_text() -> String {
          lmstudio         — LM Studio (local, LMSTUDIO_BASE_URL or LMSTUDIO_HOST, {})\n\
          openrouter       — OpenRouter (OPENROUTER_API_KEY, {})\n\
          \nUsage: /model <provider>/<model-name>",
-        discovery_note("copilot"),
         discovery_note("openai"),
         discovery_note("anthropic"),
         discovery_note("google"),
@@ -1879,8 +1868,8 @@ mod tests {
             Some(CommandResult::Output(msg)) => assert!(msg.contains("Usage: /transfer-model")),
             other => panic!("expected usage output, got {other:?}"),
         }
-        match reg.dispatch("/transfer-model copilot/gpt-5-mini") {
-            Some(CommandResult::TransferModel(target)) => assert_eq!(target, "copilot/gpt-5-mini"),
+        match reg.dispatch("/transfer-model openai/gpt-4o-mini") {
+            Some(CommandResult::TransferModel(target)) => assert_eq!(target, "openai/gpt-4o-mini"),
             other => panic!("expected TransferModel, got {other:?}"),
         }
     }
@@ -1918,9 +1907,9 @@ mod tests {
             reg.dispatch("/cheap_model status"),
             Some(CommandResult::ShowCheapModel)
         ));
-        match reg.dispatch("/cheap_model copilot/gpt-4.1-mini") {
+        match reg.dispatch("/cheap_model openai/gpt-4o-mini") {
             Some(CommandResult::SetCheapModel(model)) => {
-                assert_eq!(model, "copilot/gpt-4.1-mini")
+                assert_eq!(model, "openai/gpt-4o-mini")
             }
             _ => panic!("expected cheap model override"),
         }
@@ -2094,9 +2083,9 @@ mod tests {
         let reg = CommandRegistry::new();
         match reg.dispatch("/provider") {
             Some(CommandResult::Output(s)) => {
-                assert!(s.contains("copilot"));
                 assert!(s.contains("openai"));
                 assert!(s.contains("anthropic"));
+                assert!(s.contains("ollama"));
             }
             _ => panic!("expected output"),
         }
@@ -2708,11 +2697,11 @@ mod tests {
             _ => panic!("expected AuthCommand::Status"),
         }
         match reg.dispatch("/login") {
-            Some(CommandResult::LoginTarget(target)) => assert_eq!(target, "copilot"),
+            Some(CommandResult::LoginTarget(target)) => assert_eq!(target, "openai"),
             _ => panic!("expected LoginTarget for bare /login"),
         }
-        match reg.dispatch("/login copilot") {
-            Some(CommandResult::LoginTarget(target)) => assert_eq!(target, "copilot"),
+        match reg.dispatch("/login openai") {
+            Some(CommandResult::LoginTarget(target)) => assert_eq!(target, "openai"),
             _ => panic!("expected LoginTarget"),
         }
         match reg.dispatch("/login grok") {

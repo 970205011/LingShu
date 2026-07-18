@@ -33,8 +33,8 @@ model:
   base_url: ~                    # Custom OpenAI-compatible URL
 
   fallback:
-    model: "copilot/gpt-4.1-mini"  # null = no fallback
-    provider: "copilot"
+    model: "openai/gpt-4o-mini"  # null = no fallback
+    provider: "openai"
 
   smart_routing:
     enabled: false               # Route simple messages to cheap_model

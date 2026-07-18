@@ -60,7 +60,7 @@ use std::time::Instant;
 
 #[tokio::main]
 async fn main() -> Result<(), SdkError> {
-    let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+    let agent = SdkAgent::builder("openai/gpt-4o-mini")?
         .max_iterations(3)
         .quiet_mode(true)
         .build()?;
@@ -105,7 +105,7 @@ QUERIES = [
 ]
 
 async def main():
-    agent = AsyncAgent("copilot/gpt-5-mini", max_iterations=3, quiet_mode=True)
+    agent = AsyncAgent("openai/gpt-4o-mini", max_iterations=3, quiet_mode=True)
 
     t0 = time.perf_counter()
     results = await agent.batch(QUERIES)
@@ -134,7 +134,7 @@ const QUERIES = [
 ];
 
 const agent = new Agent({
-  model: 'copilot/gpt-5-mini',
+  model: 'openai/gpt-4o-mini',
   maxIterations: 3,
   quietMode: true,
 });
@@ -162,7 +162,7 @@ async def main():
     security = await root.fork()
     # Branch 2: performance specialist (cheap, fast)
     perf = await root.fork()
-    await perf.set_model("copilot/gpt-5-mini")
+    await perf.set_model("openai/gpt-4o-mini")
 
     # Both branches inherit the context from root
     results = await asyncio.gather(
@@ -175,7 +175,7 @@ async def main():
 
 ## Measured Results
 
-Running 5 independent short queries on `copilot/gpt-5-mini`:
+Running 5 independent short queries on `openai/gpt-4o-mini`:
 
 | Approach | Wall-clock | Throughput | Total tokens |
 |----------|------------|------------|--------------|
@@ -201,7 +201,7 @@ Expected output tail (any language):
 ── wall-clock: 3.12s ──
 ```
 
-(On first run, `copilot/gpt-5-mini` cold-start can add 1-2s. Subsequent runs are faster.)
+(On first run, `openai/gpt-4o-mini` cold-start can add 1-2s. Subsequent runs are faster.)
 
 ## Next
 

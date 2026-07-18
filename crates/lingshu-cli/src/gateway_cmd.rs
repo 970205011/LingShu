@@ -5,7 +5,7 @@ use std::process::Stdio;
 use std::sync::Arc;
 
 use anyhow::Context;
-use lingshu_gateway::platform::PlatformAdapter;
+use lingshu_gateway::PlatformAdapter;
 use lingshu_state::SessionDb;
 use lingshu_tools::GatewaySender;
 use tokio_util::sync::CancellationToken;
@@ -95,13 +95,13 @@ fn build_standalone_gateway_sender(
         return Ok(None);
     }
 
-    let mut router = lingshu_gateway::delivery::DeliveryRouter::new();
+    let mut router = lingshu_gateway::DeliveryRouter::new();
     for adapter in adapters {
         router.register(adapter);
     }
 
     Ok(Some(Arc::new(
-        lingshu_gateway::sender::GatewaySenderBridge::new(Arc::new(router), state_db),
+        lingshu_gateway::GatewaySenderBridge::new(Arc::new(router), state_db),
     )))
 }
 
@@ -184,7 +184,7 @@ async fn run_foreground(args: &CliArgs) -> anyhow::Result<()> {
     )
     .await?;
 
-    let gateway_cfg = lingshu_gateway::config::GatewayConfig {
+    let gateway_cfg = lingshu_gateway::GatewayConfig {
         host: runtime.config.gateway.host.clone(),
         port: runtime.config.gateway.port,
         default_model: runtime.config.model.default_model.clone(),
@@ -195,7 +195,7 @@ async fn run_foreground(args: &CliArgs) -> anyhow::Result<()> {
         ..Default::default()
     };
     let cancel = CancellationToken::new();
-    let mut gateway = lingshu_gateway::run::Gateway::new(gateway_cfg.clone(), cancel.clone());
+    let mut gateway = lingshu_gateway::Gateway::new(gateway_cfg.clone(), cancel.clone());
     if gateway_cfg.webhook_enabled {
         gateway.add_adapter(Arc::new(lingshu_gateway::webhook::WebhookAdapter::new()));
     }

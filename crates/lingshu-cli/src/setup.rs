@@ -69,30 +69,6 @@ fn default_model(provider: &str) -> String {
         .unwrap_or_else(|| "ollama/gemma4:latest".to_string())
 }
 
-fn copilot_auth_available() -> bool {
-    if std::env::var("GITHUB_TOKEN")
-        .map(|value| !value.trim().is_empty())
-        .unwrap_or(false)
-        || std::env::var("VSCODE_COPILOT_TOKEN")
-            .map(|value| !value.trim().is_empty())
-            .unwrap_or(false)
-    {
-        return true;
-    }
-
-    if let Some(home) = home_dir() {
-        let candidates = [
-            home.join(".config/github-copilot/hosts.json"),
-            home.join("Library/Application Support/github-copilot/hosts.json"),
-            home.join(".config/edgequake/copilot/github_token.json"),
-            home.join("Library/Application Support/edgequake/copilot/github_token.json"),
-        ];
-        return candidates.iter().any(|path| path.exists());
-    }
-
-    false
-}
-
 /// Returns the default lingshu home directory (~/.lingshu/).
 pub fn lingshu_home() -> PathBuf {
     home_dir()
@@ -211,14 +187,10 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     let providers = list_providers_from_catalog();
     let detected: Vec<(String, String, String)> = providers
         .into_iter()
-        .filter(|(env, provider, _)| {
-            if *provider == "copilot" {
-                copilot_auth_available()
-            } else {
-                env.is_empty() || std::env::var(env)
-                    .map(|value| !value.trim().is_empty())
-                    .unwrap_or(false)
-            }
+        .filter(|(env, _provider, _)| {
+            env.is_empty() || std::env::var(env)
+                .map(|value| !value.trim().is_empty())
+                .unwrap_or(false)
         })
         .collect();
 
@@ -1645,11 +1617,11 @@ mod tests {
     fn write_config_creates_file() {
         let tmp = TempDir::new().expect("tmp dir");
         let config_path = tmp.path().join("config.yaml");
-        write_config(tmp.path(), &config_path, "copilot", "copilot/gpt-4.1-mini")
+        write_config(tmp.path(), &config_path, "openai", "openai/gpt-4o-mini")
             .expect("write config");
 
         let content = std::fs::read_to_string(&config_path).expect("read config");
-        assert!(content.contains("copilot/gpt-4.1-mini"));
+        assert!(content.contains("openai/gpt-4o-mini"));
         assert!(content.contains("default:"));
         assert!(tmp.path().join("memories").exists());
         assert!(tmp.path().join("skills").exists());
@@ -1658,7 +1630,6 @@ mod tests {
     #[test]
     fn default_model_coverage() {
         // Values come from the embedded ModelCatalog YAML
-        assert_eq!(default_model("copilot"), "copilot/claude-haiku-4.5");
         assert_eq!(default_model("openai"), "openai/gpt-5.6-luna-pro");
         assert_eq!(default_model("anthropic"), "anthropic/claude-sonnet-5");
         assert_eq!(default_model("ollama"), "ollama/gemma4:latest");
@@ -1753,14 +1724,14 @@ provider: openai
 model:
   default: openai/gpt-4.1-mini
 auxiliary:
-  provider: copilot
+  provider: claude
   model: gpt-5.4
 "#,
         )
         .expect("write config");
 
         let reloaded = load_current_config(&config_path);
-        assert_eq!(reloaded.vision_provider.as_deref(), Some("vscode-copilot"));
+        assert_eq!(reloaded.vision_provider.as_deref(), Some("anthropic"));
         assert_eq!(reloaded.vision_model.as_deref(), Some("gpt-5.4"));
     }
 

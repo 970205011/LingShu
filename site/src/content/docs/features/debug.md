@@ -43,7 +43,7 @@ API key values are redacted by default. With `show_keys` enabled, keys display i
 ```
 ANTHROPIC_API_KEY: sk-a****xyz3 ✓
 OPENAI_API_KEY:    (not set)
-GITHUB_TOKEN:      ghp_****ab12 ✓
+OPENAI_API_KEY:      ghp_****ab12 ✓
 ```
 
 ---

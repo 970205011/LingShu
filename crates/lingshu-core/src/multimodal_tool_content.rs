@@ -222,12 +222,12 @@ mod tests {
     }
 
     #[test]
-    fn copilot_does_not_attach_screenshots() {
+    fn openai_does_not_attach_screenshots() {
         let cfg = AppConfigRef::default();
         let downgrades = HashSet::new();
         assert!(!should_attach_computer_use_screenshot(
-            "copilot",
-            "gpt-4.1",
+            "openai",
+            "gpt-4o-mini",
             &cfg,
             &downgrades
         ));
@@ -290,15 +290,15 @@ mod tests {
         ));
         assert!(!should_store_computer_use_images_in_session(
             "computer_use",
-            "copilot",
-            "gpt-4.1",
+            "openai",
+            "gpt-4o-mini",
             &cfg,
             &downgrades
         ));
         assert!(should_store_computer_use_images_in_session(
             "file_read",
-            "copilot",
-            "gpt-4.1",
+            "openai",
+            "gpt-4o-mini",
             &cfg,
             &downgrades
         ));

@@ -49,14 +49,14 @@ pub(super) fn recover_latest_assistant_turn(
 }
 
 async fn forward_stream_event_to_tui(
-    event: lingshu_core::agent::StreamEvent,
+    event: lingshu_core::StreamEvent,
     tx: &mpsc::UnboundedSender<AgentResponse>,
-    hook_registry: &lingshu_gateway::hooks::HookRegistry,
+    hook_registry: &lingshu_gateway::HookRegistry,
     saw_token_event: &mut bool,
     saw_reasoning_event: &mut bool,
     saw_terminal_event: &mut bool,
 ) -> bool {
-    use lingshu_core::agent::StreamEvent;
+    use lingshu_core::StreamEvent;
 
     match event {
         StreamEvent::Token(text) => {
@@ -281,7 +281,7 @@ async fn forward_stream_event_to_tui(
         } => {
             tracing::info!(hook = %event, "TUI→agent: handling hook event");
             if let Ok(ctx) =
-                serde_json::from_str::<lingshu_gateway::hooks::HookContext>(&context_json)
+                serde_json::from_str::<lingshu_gateway::HookContext>(&context_json)
             {
                 hook_registry.emit(&event, &ctx).await;
             } else {
@@ -379,10 +379,10 @@ async fn forward_stream_event_to_tui(
 
 pub(super) async fn forward_agent_stream_to_tui(
     agent: Arc<Agent>,
-    mut chunk_rx: mpsc::UnboundedReceiver<lingshu_core::agent::StreamEvent>,
+    mut chunk_rx: mpsc::UnboundedReceiver<lingshu_core::StreamEvent>,
     mut agent_task: tokio::task::JoinHandle<Result<(), lingshu_types::AgentError>>,
     tx: mpsc::UnboundedSender<AgentResponse>,
-    hook_registry: Arc<lingshu_gateway::hooks::HookRegistry>,
+    hook_registry: Arc<lingshu_gateway::HookRegistry>,
 ) {
     let mut saw_terminal_event = false;
     let mut saw_token_event = false;

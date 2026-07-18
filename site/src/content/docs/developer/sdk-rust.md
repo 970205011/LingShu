@@ -32,7 +32,7 @@ let agent = SdkAgent::new("openai/gpt-4o")?;
 ```rust
 use lingshu_sdk::prelude::*;
 
-let agent = SdkAgent::builder("copilot/gpt-5-mini")?
+let agent = SdkAgent::builder("openai/gpt-4o-mini")?
     .max_iterations(20)
     .temperature(0.7)
     .streaming(true)

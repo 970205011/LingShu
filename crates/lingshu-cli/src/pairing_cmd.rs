@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use anyhow::Context;
-use lingshu_gateway::pairing::PairingStore;
+use lingshu_gateway::PairingStore;
 
 use crate::cli_args::PairingCommand;
 

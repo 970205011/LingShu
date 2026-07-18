@@ -1,8 +1,4 @@
-//! # Agent IDS
-//!
-//! Agent interface.
-//!
-//! This module defines the **business contract** for agent execution.
-//! Implementation details live in `app/`.
-
-pub use crate::agent::{Agent, AgentBuilder, AgentConfig};
+pub use crate::agent::{
+    Agent, AgentBuilder, AgentConfig, ApprovalChoice, ConversationResult, IsolatedAgentOptions,
+    IterationBudget, SessionSnapshot, SessionState, StreamEvent,
+};

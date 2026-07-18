@@ -51,7 +51,7 @@ Switch provider and model without restarting:
 /model openai/gpt-5
 /model openai/gpt-4o
 /model ollama/llama3.3
-/model copilot/gpt-4.1-mini
+/model openai/gpt-4o-mini
 ```
 
 See [LLM Providers](/providers/overview/)

@@ -43,7 +43,7 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
     {
       icon: 'globe',
       title: `${providerCount} LLM Providers`,
-      description: 'GitHub Copilot, OpenAI, Anthropic, Google Gemini, xAI Grok, DeepSeek, Mistral, Groq, HuggingFace, Z.AI, OpenRouter, Ollama, LM Studio, VertexAI, and AWS Bedrock — hot-swappable mid-session via /model.',
+      description: 'OpenAI, Anthropic, Google Gemini, xAI Grok, DeepSeek, Mistral, Groq, HuggingFace, Z.AI, OpenRouter, Ollama, LM Studio, VertexAI, and AWS Bedrock — hot-swappable mid-session via /model.',
     },
     {
       icon: 'layers',
@@ -107,8 +107,8 @@ import { coreToolCount, gatewayCount, providerCount, workspaceVersion } from '..
     },
     {
       icon: 'shield',
-      title: 'ACP / VS Code Copilot',
-      description: 'Built-in JSON-RPC 2.0 stdio adapter for Agent Communication Protocol. Registers as a VS Code Copilot agent, Zed agent, or any ACP-compatible runner. No plugin required.',
+      title: 'ACP / VS Code',
+      description: 'Built-in JSON-RPC 2.0 stdio adapter for Agent Communication Protocol. Registers as a VS Code agent, Zed agent, or any ACP-compatible runner. No plugin required.',
     },
   ]}
 />
@@ -378,7 +378,7 @@ import asyncio
 from lingshu import AsyncAgent
 
 async def main():
-    agent = AsyncAgent(model="copilot/gpt-5-mini")
+    agent = AsyncAgent(model="openai/gpt-4o-mini")
     async for token in agent.stream("Write a Rust hello-world"):
         print(token, end="", flush=True)
 
@@ -559,7 +559,7 @@ docker compose logs -f`,
       values: [
         '11 cloud providers',
         'Via OpenAI-compatible APIs',
-        `✓ ${providerCount} built-in: Copilot, OpenAI, Anthropic, Gemini, Vertex AI, Bedrock, xAI, DeepSeek, Mistral, Groq, HuggingFace, Z.AI, OpenRouter, Ollama, LM Studio`,
+        `✓ ${providerCount} built-in: OpenAI, Anthropic, Gemini, Vertex AI, Bedrock, xAI, DeepSeek, Mistral, Groq, HuggingFace, Z.AI, OpenRouter, Ollama, LM Studio`,
       ],
       highlight: true,
     },

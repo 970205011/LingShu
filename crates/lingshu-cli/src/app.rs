@@ -730,8 +730,8 @@ fn stop_hook_event_name(outcome: &lingshu_types::RunOutcome) -> &'static str {
 fn build_run_outcome_hook_context(
     event: &str,
     outcome: &lingshu_types::RunOutcome,
-) -> lingshu_gateway::hooks::HookContext {
-    lingshu_gateway::hooks::HookContext::new(event)
+) -> lingshu_gateway::HookContext {
+    lingshu_gateway::HookContext::new(event)
         .with_platform("cli")
         .with_str("completion_state", outcome.state.as_str())
         .with_str("exit_reason", outcome.exit_reason.as_str())
@@ -758,7 +758,7 @@ fn hook_home_display_path() -> String {
     format!("{home}/hooks")
 }
 
-fn format_hook_status_line(hooks: &[lingshu_gateway::hooks::LoadedHookInfo]) -> String {
+fn format_hook_status_line(hooks: &[lingshu_gateway::LoadedHookInfo]) -> String {
     match hooks.len() {
         0 => format!("Hooks: none loaded from {}", hook_home_display_path()),
         1 => format!(
@@ -779,7 +779,7 @@ fn format_hook_help_body() -> String {
     )
 }
 
-fn format_loaded_hooks_report(hooks: &[lingshu_gateway::hooks::LoadedHookInfo]) -> String {
+fn format_loaded_hooks_report(hooks: &[lingshu_gateway::LoadedHookInfo]) -> String {
     let hooks_dir = hook_home_display_path();
 
     if hooks.is_empty() {
@@ -1400,7 +1400,7 @@ fn persist_model_to_config(model: &str) -> anyhow::Result<()> {
 
 /// Persist smart-routing cheap-model defaults to ~/.lingshu/config.yaml.
 fn persist_smart_routing_to_config(
-    smart_routing: &lingshu_core::config::SmartRoutingYaml,
+    smart_routing: &lingshu_core::SmartRoutingYaml,
 ) -> anyhow::Result<()> {
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1477,7 +1477,7 @@ fn persist_smart_routing_to_config(
 
 /// Persist the auxiliary vision-model routing to ~/.lingshu/config.yaml.
 fn persist_vision_model_to_config(
-    auxiliary: &lingshu_core::config::AuxiliaryConfig,
+    auxiliary: &lingshu_core::AuxiliaryConfig,
 ) -> anyhow::Result<()> {
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1556,7 +1556,7 @@ fn persist_vision_model_to_config(
 
 /// Persist the default image-generation routing to ~/.lingshu/config.yaml.
 fn persist_image_generation_to_config(
-    image_generation: &lingshu_core::config::ImageGenerationConfig,
+    image_generation: &lingshu_core::ImageGenerationConfig,
 ) -> anyhow::Result<()> {
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -1584,7 +1584,7 @@ fn persist_image_generation_to_config(
 }
 
 /// Persist Mixture-of-Agents defaults to ~/.lingshu/config.yaml.
-fn persist_moa_config_to_config(moa: &lingshu_core::config::MoaConfig) -> anyhow::Result<()> {
+fn persist_moa_config_to_config(moa: &lingshu_core::MoaConfig) -> anyhow::Result<()> {
     let moa = moa.sanitized();
     let (config_path, mut root) = load_config_root_for_edit()?;
 
@@ -4212,7 +4212,7 @@ pub struct App {
     voice_presence_frame_idx: usize,
     /// File-based hook registry. Loaded lazily from `~/.lingshu/hooks/`
     /// before the first agent turn so startup reaches the first frame sooner.
-    hook_registry: std::sync::Arc<lingshu_gateway::hooks::HookRegistry>,
+    hook_registry: std::sync::Arc<lingshu_gateway::HookRegistry>,
     /// Hooks are loaded lazily so the first terminal frame is not blocked by filesystem scans.
     hook_registry_loaded: bool,
     /// Consecutive automatic resume attempts triggered by local stop hooks.
@@ -5128,7 +5128,7 @@ impl App {
             voice_no_speech_count: 0,
             voice_playback_active: false,
             voice_presence_frame_idx: 0,
-            hook_registry: std::sync::Arc::new(lingshu_gateway::hooks::HookRegistry::new()),
+            hook_registry: std::sync::Arc::new(lingshu_gateway::HookRegistry::new()),
             hook_registry_loaded: false,
             stop_hook_retry_count: 0,
             // ── Mission Steering ────────────────────────────────────────────
@@ -5214,7 +5214,7 @@ impl App {
     }
 
     fn reload_hook_registry(&mut self) {
-        let mut registry = lingshu_gateway::hooks::HookRegistry::new();
+        let mut registry = lingshu_gateway::HookRegistry::new();
         registry.discover_and_load();
         self.hook_registry = std::sync::Arc::new(registry);
         self.hook_registry_loaded = true;
@@ -5224,7 +5224,7 @@ impl App {
         &mut self,
         mut outcome: lingshu_types::RunOutcome,
     ) -> lingshu_types::RunOutcome {
-        use lingshu_gateway::hooks::HookResult;
+        use lingshu_gateway::HookResult;
         use lingshu_types::{CompletionDecision, ExitReason};
 
         self.ensure_hook_registry_loaded();
@@ -6232,7 +6232,7 @@ impl App {
 
     fn read_skill_preview(content: &str) -> String {
         let mut lines = Vec::new();
-        for raw in lingshu_core::prompt_builder::strip_yaml_frontmatter(content).lines() {
+        for raw in lingshu_core::strip_yaml_frontmatter(content).lines() {
             let trimmed = raw.trim();
             if trimmed.is_empty() {
                 continue;
@@ -7100,7 +7100,7 @@ impl App {
         match crate::mcp_catalog::install_search_entry(&mut config, &search_entry, &cwd) {
             Ok(installed) => match config.save() {
                 Ok(()) => {
-                    lingshu_mcp::app::client::reload_mcp_connections();
+                    lingshu_mcp::reload_mcp_connections();
                     let mut message = format!("Configured MCP server '{}'.", installed.name);
                     if !installed.warnings.is_empty() {
                         message.push_str(&format!(
@@ -7709,15 +7709,13 @@ impl App {
                 ("reset", "Clear one target or all targets"),
             ],
             "login" => &[
-                ("copilot", "Import the VS Code Copilot token"),
-                ("provider/openai", "Provider env-backed token target"),
+                ("openai", "Provider env-backed token target"),
                 (
                     "mcp/<server>",
                     "Run OAuth login for one configured MCP server",
                 ),
             ],
             "logout" => &[
-                ("copilot", "Clear the Copilot token cache"),
                 (
                     "provider/openai",
                     "Remove one provider token from ~/.lingshu/.env",
@@ -7737,7 +7735,7 @@ impl App {
             "uninstall" => &[
                 ("--dry-run", "Preview the uninstall plan"),
                 ("--purge-data", "Delete ~/.lingshu as part of uninstall"),
-                ("--purge-auth-cache", "Delete the local Copilot cache"),
+                ("--purge-auth-cache", "Delete the local auth cache"),
                 ("--remove-binary", "Delete the current lingshu binary"),
                 ("--yes", "Execute without interactive confirmation"),
             ],
@@ -7773,14 +7771,13 @@ impl App {
                 ("openai", "List OpenAI models"),
                 ("anthropic", "List Anthropic models"),
                 ("google", "List Google models"),
-                ("copilot", "List GitHub Copilot models"),
                 ("ollama", "List locally running Ollama models"),
             ],
             "cheap_model" | "cheap-model" => &[
                 ("status", "Show the current cheap-model routing policy"),
                 ("off", "Disable smart routing and clear the cheap model"),
                 (
-                    "copilot/gpt-4.1-mini",
+                    "openai/gpt-4o-mini",
                     "Route simple turns to a fast cheap model",
                 ),
             ],
@@ -7788,7 +7785,6 @@ impl App {
                 ("status", "Show the current vision-routing policy"),
                 ("auto", "Use the current chat model when vision-capable"),
                 ("openai/gpt-4o", "Route image analysis to a dedicated model"),
-                ("copilot/gpt-5.4", "Use Copilot's multimodal backend"),
             ],
             "image_model" | "image-model" => &[
                 ("status", "Show the current image-generation default"),
@@ -9199,7 +9195,7 @@ impl App {
         let request_task = self.rt_handle.spawn(async move {
             tracing::info!("TUI→agent: outer task started on tokio worker");
             let (chunk_tx, chunk_rx) =
-                tokio::sync::mpsc::unbounded_channel::<lingshu_core::agent::StreamEvent>();
+                tokio::sync::mpsc::unbounded_channel::<lingshu_core::StreamEvent>();
 
             let agent_clone = Arc::clone(&agent);
             let agent_for_task = Arc::clone(&agent);
@@ -9378,12 +9374,12 @@ impl App {
                         let before_messages = agent.messages().await;
                         let before_count = before_messages.len();
                         let before_tokens =
-                            lingshu_core::compression::estimate_tokens(&before_messages);
+                            lingshu_core::estimate_tokens(&before_messages);
                         agent.force_compress().await;
                         let after_messages = agent.messages().await;
                         let after_count = after_messages.len();
                         let after_tokens =
-                            lingshu_core::compression::estimate_tokens(&after_messages);
+                            lingshu_core::estimate_tokens(&after_messages);
                         let msg = format!(
                             "Compression done: {before_count} → {after_count} messages (~{before_tokens} → ~{after_tokens} tokens)."
                         );
@@ -9558,7 +9554,7 @@ impl App {
                 let before = lingshu_tools::skills::scan_skill_commands(&ctx);
                 let (_, diff) = lingshu_tools::skills::reload_skills(&before, &ctx);
                 lingshu_tools::skills::invalidate_discovery_caches();
-                lingshu_core::prompt_builder::invalidate_skills_cache();
+                lingshu_core::invalidate_skills_cache();
                 self.refresh_skills_completion_names();
                 self.push_output(
                     lingshu_tools::skills::format_reload_diff(&diff),
@@ -9700,7 +9696,7 @@ impl App {
                         manual_paste,
                         ..
                     } => Some((
-                        target.as_deref().unwrap_or("copilot"),
+                        target.as_deref().unwrap_or("openai"),
                         *no_browser,
                         *manual_paste,
                     )),
@@ -9787,9 +9783,6 @@ impl App {
                         self.push_output(format!("Uninstall failed: {err}"), OutputRole::Error)
                     }
                 }
-            }
-            CommandResult::CopilotAuth => {
-                self.handle_copilot_auth();
             }
             CommandResult::MouseMode(mode) => {
                 self.handle_mouse_mode(mode);
@@ -10642,7 +10635,7 @@ impl App {
         );
     }
 
-    fn current_moa_config(&self) -> lingshu_core::config::MoaConfig {
+    fn current_moa_config(&self) -> lingshu_core::MoaConfig {
         self.agent
             .as_ref()
             .map(|agent| self.rt_handle.block_on(agent.moa_config()))
@@ -11329,7 +11322,7 @@ impl App {
 
     fn apply_moa_config_update(
         &mut self,
-        moa: lingshu_core::config::MoaConfig,
+        moa: lingshu_core::MoaConfig,
         ensure_toolset_reachable: bool,
     ) -> Result<lingshu_tools::ToolsetEnableSync, String> {
         let moa = moa.sanitized();
@@ -11758,7 +11751,7 @@ impl App {
             lingshu_tools::recommended_moa_config_for_model_spec(
                 &current_model,
             );
-        let moa = lingshu_core::config::MoaConfig {
+        let moa = lingshu_core::MoaConfig {
             enabled: recommended.enabled,
             reference_models: recommended.reference_models,
             aggregator_model: recommended.aggregator_model,
@@ -11835,12 +11828,12 @@ impl App {
 
         let trimmed = spec.trim();
         if trimmed.eq_ignore_ascii_case("auto") || trimmed.eq_ignore_ascii_case("off") {
-            let auxiliary = lingshu_core::config::AuxiliaryConfig::default();
+            let auxiliary = lingshu_core::AuxiliaryConfig::default();
             let agent_clone = Arc::clone(&agent);
             self.rt_handle.block_on(async move {
                 agent_clone.set_auxiliary_config(auxiliary).await;
             });
-            match persist_vision_model_to_config(&lingshu_core::config::AuxiliaryConfig::default())
+            match persist_vision_model_to_config(&lingshu_core::AuxiliaryConfig::default())
             {
                 Ok(()) => self.push_output(
                     "Vision model reset to auto. Lingshu will reuse the current chat model when it is declared vision-capable, otherwise it will fall back to configured vision backends."
@@ -11866,7 +11859,7 @@ impl App {
         let model = canonical_model;
         let display_provider = display_provider_name(&provider);
 
-        let auxiliary = lingshu_core::config::AuxiliaryConfig {
+        let auxiliary = lingshu_core::AuxiliaryConfig {
             provider: Some(provider.clone()),
             model: Some(model.clone()),
             base_url: None,
@@ -11877,7 +11870,7 @@ impl App {
         self.rt_handle.block_on(async move {
             agent_clone.set_auxiliary_config(auxiliary.clone()).await;
         });
-        match persist_vision_model_to_config(&lingshu_core::config::AuxiliaryConfig {
+        match persist_vision_model_to_config(&lingshu_core::AuxiliaryConfig {
             provider: Some(provider.clone()),
             model: Some(model.clone()),
             base_url: None,
@@ -11935,7 +11928,7 @@ impl App {
             || trimmed.eq_ignore_ascii_case("reset")
             || trimmed.eq_ignore_ascii_case("auto")
         {
-            let image_generation = lingshu_core::config::ImageGenerationConfig::default();
+            let image_generation = lingshu_core::ImageGenerationConfig::default();
             let agent_clone = Arc::clone(&agent);
             self.rt_handle.block_on(async move {
                 agent_clone
@@ -11943,7 +11936,7 @@ impl App {
                     .await;
             });
             match persist_image_generation_to_config(
-                &lingshu_core::config::ImageGenerationConfig::default(),
+                &lingshu_core::ImageGenerationConfig::default(),
             ) {
                 Ok(()) => self.push_output(
                     format!(
@@ -11970,7 +11963,7 @@ impl App {
             return;
         };
 
-        let image_generation = lingshu_core::config::ImageGenerationConfig {
+        let image_generation = lingshu_core::ImageGenerationConfig {
             provider: provider.clone(),
             model: model.clone(),
         };
@@ -11980,7 +11973,7 @@ impl App {
                 .set_image_generation_config(image_generation.clone())
                 .await;
         });
-        match persist_image_generation_to_config(&lingshu_core::config::ImageGenerationConfig {
+        match persist_image_generation_to_config(&lingshu_core::ImageGenerationConfig {
             provider: provider.clone(),
             model: model.clone(),
         }) {
@@ -13766,9 +13759,9 @@ impl App {
         include_disabled: bool,
     ) -> Result<Vec<lingshu_mcp::ids::config::ConfiguredMcpServer>, String> {
         let servers = if include_disabled {
-            lingshu_mcp::app::config::configured_servers_with_disabled()
+            lingshu_mcp::configured_servers_with_disabled()
         } else {
-            lingshu_mcp::app::config::configured_servers()
+            lingshu_mcp::configured_servers()
         };
         servers.map_err(|err| format!("Failed to read MCP configuration: {err}"))
     }
@@ -13805,7 +13798,7 @@ impl App {
         server.enabled = enabled;
         match config.save() {
             Ok(()) => {
-                lingshu_mcp::app::client::reload_mcp_connections();
+                lingshu_mcp::reload_mcp_connections();
                 self.push_output(
                     format!(
                         "{} MCP server '{}'.",
@@ -14730,7 +14723,7 @@ impl App {
         self.voice_push_to_talk_key = runtime.config.voice.push_to_talk_key;
         self.voice_continuous_default = runtime.config.voice.continuous;
         self.voice_hallucination_filter = runtime.config.voice.hallucination_filter;
-        lingshu_mcp::app::client::reload_mcp_connections();
+        lingshu_mcp::reload_mcp_connections();
         self.refresh_skills_list();
         self.refresh_profiles_list();
         self.profile_selector.active = false;
@@ -15038,7 +15031,7 @@ impl App {
         {
             if lingshu_tools::hub_slash_mutates_skills(trimmed) {
                 lingshu_tools::skills::invalidate_discovery_caches();
-                lingshu_core::prompt_builder::invalidate_skills_cache();
+                lingshu_core::invalidate_skills_cache();
                 self.refresh_skills_completion_names();
             }
             self.push_output(reply, OutputRole::System);
@@ -15169,7 +15162,7 @@ impl App {
                     match std::fs::copy(src, &dest) {
                         Ok(_) => {
                             lingshu_tools::skills::invalidate_discovery_caches();
-                            lingshu_core::prompt_builder::invalidate_skills_cache();
+                            lingshu_core::invalidate_skills_cache();
                             self.push_output(
                                 format!("Skill installed: {}", dest.file_name().unwrap_or_default().to_string_lossy()),
                                 OutputRole::System,
@@ -15183,7 +15176,7 @@ impl App {
                     match copy_dir_recursive(src, &dest) {
                         Ok(n) => {
                             lingshu_tools::skills::invalidate_discovery_caches();
-                            lingshu_core::prompt_builder::invalidate_skills_cache();
+                            lingshu_core::invalidate_skills_cache();
                             self.push_output(
                                 format!("Skill directory '{}' installed ({n} files).", dir_name.to_string_lossy()),
                                 OutputRole::System,
@@ -16302,7 +16295,7 @@ impl App {
         text.push_str(&format!("Session:    {session}\n\n"));
         text.push_str("Available:\n");
         text.push_str("  clear        Remove the session overlay\n");
-        for (name, preview) in lingshu_core::config::personality_catalog(&config) {
+        for (name, preview) in lingshu_core::personality_catalog(&config) {
             text.push_str(&format!(
                 "  {name:<12} {}\n",
                 truncate_preview(&preview, 72)
@@ -16325,7 +16318,7 @@ impl App {
         if matches!(name.as_str(), "clear" | "default" | "none" | "neutral") {
             self.session_personality = None;
             if let Some(agent) = self.agent.clone() {
-                let configured = lingshu_core::config::resolve_personality(
+                let configured = lingshu_core::resolve_personality(
                     &config,
                     &config.display.personality,
                 );
@@ -16342,7 +16335,7 @@ impl App {
             return;
         }
 
-        match lingshu_core::config::resolve_personality(&config, &name) {
+        match lingshu_core::resolve_personality(&config, &name) {
             Some(overlay_text) => {
                 self.session_personality = Some(name.clone());
                 if let Some(agent) = self.agent.clone() {
@@ -16360,7 +16353,7 @@ impl App {
                 );
             }
             None => {
-                let presets = lingshu_core::config::personality_catalog(&config)
+                let presets = lingshu_core::personality_catalog(&config)
                     .into_iter()
                     .map(|(name, _)| name)
                     .collect::<Vec<_>>()
@@ -16867,7 +16860,7 @@ impl App {
             ),
         ];
         hints.extend(
-            lingshu_core::config::personality_catalog(&self.load_runtime_config())
+            lingshu_core::personality_catalog(&self.load_runtime_config())
                 .into_iter()
                 .map(|(name, preview)| (name, truncate_preview(&preview, 72))),
         );
@@ -17157,10 +17150,6 @@ impl App {
         }
     }
 
-    fn handle_copilot_auth(&mut self) {
-        self.push_output("GitHub Copilot token management has been removed per ADR-003.", OutputRole::System);
-    }
-
     fn handle_paste_clipboard(&mut self) {
         if self.grok_auth.active
             && self.grok_auth.screen == crate::grok_auth_tui::GrokAuthScreen::Finish
@@ -17195,7 +17184,7 @@ impl App {
         match arboard::Clipboard::new().and_then(|mut cb| cb.get_image()) {
             Ok(img) => {
                 // Save as PNG to ~/.lingshu/images/
-                let images_dir = lingshu_core::config::lingshu_home().join("images");
+                let images_dir = lingshu_core::lingshu_home().join("images");
                 if std::fs::create_dir_all(&images_dir).is_err() {
                     self.push_output("Failed to create images directory.", OutputRole::Error);
                     return;
@@ -17284,7 +17273,7 @@ impl App {
     // restarting Lingshu.
 
     fn handle_reload_mcp(&mut self) {
-        lingshu_mcp::app::client::reload_mcp_connections();
+        lingshu_mcp::reload_mcp_connections();
         self.push_output(
             "MCP server connections cleared.  They will be re-established on the next tool call.\n\
              (Configured via the mcp_servers section in ~/.lingshu/config.yaml; legacy ~/.lingshu/mcp.json is fallback-only.)",
@@ -17461,7 +17450,7 @@ impl App {
                 ) {
                     Ok(installed) => match config.save() {
                         Ok(()) => {
-                            lingshu_mcp::app::client::reload_mcp_connections();
+                            lingshu_mcp::reload_mcp_connections();
                             let mut message =
                                 format!("Configured MCP server '{}'.", installed.name);
                             if !installed.missing_env.is_empty() {
@@ -17495,7 +17484,7 @@ impl App {
                     let targets = if let Some(name) = name {
                         vec![name]
                     } else {
-                        match lingshu_mcp::app::config::configured_servers() {
+                        match lingshu_mcp::configured_servers() {
                             Ok(servers) => servers.into_iter().map(|server| server.name).collect(),
                             Err(err) => {
                                 let _ = tx.send(AgentResponse::Notice(format!(
@@ -17510,7 +17499,7 @@ impl App {
                         return;
                     }
                     for target in targets {
-                        match lingshu_mcp::app::config::probe_configured_server(&target)
+                        match lingshu_mcp::probe_configured_server(&target)
                             .await
                         {
                             Ok(result) => {
@@ -17595,8 +17584,8 @@ impl App {
                 }
                 match config.save() {
                     Ok(()) => {
-                        lingshu_mcp::app::auth::remove_mcp_token(name);
-                        lingshu_mcp::app::client::reload_mcp_connections();
+                        lingshu_mcp::remove_mcp_token(name);
+                        lingshu_mcp::reload_mcp_connections();
                         self.push_output(
                             format!("Removed MCP server '{name}'."),
                             OutputRole::System,
@@ -18207,7 +18196,7 @@ impl App {
     ///   remove \<server\>       — delete stored tokens for a server
     ///   list                  — list servers with stored tokens
     fn handle_mcp_token(&mut self, args: String) {
-        use lingshu_mcp::app::auth::{
+        use lingshu_mcp::{
             read_mcp_token_status, remove_mcp_token, write_mcp_refresh_token, write_mcp_token,
         };
 
@@ -21344,7 +21333,7 @@ kind = "skill"
             std::env::set_var("LINGSHU_HOME", dir.path());
         }
 
-        persist_smart_routing_to_config(&lingshu_core::config::SmartRoutingYaml {
+        persist_smart_routing_to_config(&lingshu_core::SmartRoutingYaml {
             enabled: true,
             cheap_model: "openai/gpt-4o-mini".into(),
             cheap_base_url: None,
@@ -21370,7 +21359,7 @@ kind = "skill"
             std::env::set_var("LINGSHU_HOME", dir.path());
         }
 
-        persist_moa_config_to_config(&lingshu_core::config::MoaConfig {
+        persist_moa_config_to_config(&lingshu_core::MoaConfig {
             enabled: false,
             aggregator_model: "anthropic/claude-opus-4.6".into(),
             reference_models: vec!["anthropic/claude-opus-4.6".into(), "openai/gpt-4.1".into()],
@@ -22234,9 +22223,9 @@ kind = "skill"
         let agent = mock_agent();
         agent.inject_assistant_context("Recovered reply").await;
         let (chunk_tx, chunk_rx) =
-            tokio::sync::mpsc::unbounded_channel::<lingshu_core::agent::StreamEvent>();
+            tokio::sync::mpsc::unbounded_channel::<lingshu_core::StreamEvent>();
         let (response_tx, mut response_rx) = tokio::sync::mpsc::unbounded_channel();
-        let hook_registry = Arc::new(lingshu_gateway::hooks::HookRegistry::new());
+        let hook_registry = Arc::new(lingshu_gateway::HookRegistry::new());
 
         let bridge = tokio::spawn(super::stream_forward::forward_agent_stream_to_tui(
             agent,
@@ -22265,12 +22254,12 @@ kind = "skill"
         let agent = mock_agent();
         agent.inject_assistant_context("hello").await;
         let (chunk_tx, chunk_rx) =
-            tokio::sync::mpsc::unbounded_channel::<lingshu_core::agent::StreamEvent>();
+            tokio::sync::mpsc::unbounded_channel::<lingshu_core::StreamEvent>();
         let (response_tx, mut response_rx) = tokio::sync::mpsc::unbounded_channel();
-        let hook_registry = Arc::new(lingshu_gateway::hooks::HookRegistry::new());
+        let hook_registry = Arc::new(lingshu_gateway::HookRegistry::new());
 
         chunk_tx
-            .send(lingshu_core::agent::StreamEvent::Token("hel".into()))
+            .send(lingshu_core::StreamEvent::Token("hel".into()))
             .expect("send partial token");
 
         let bridge = tokio::spawn(super::stream_forward::forward_agent_stream_to_tui(
@@ -22962,7 +22951,7 @@ kind = "skill"
     #[tokio::test]
     async fn ghost_hint_works() {
         let mut app = App::new();
-        app.push_history("/model copilot/gpt-4.1-mini");
+        app.push_history("/model openai/gpt-4o-mini");
         // Simulate typing "/mod"
         for ch in "/mod".chars() {
             app.textarea.insert_char(ch);
@@ -23456,18 +23445,18 @@ kind = "skill"
     #[tokio::test]
     async fn ghost_hint_next_word_returns_first_word() {
         let mut app = App::new();
-        app.push_history("/model copilot/gpt-4.1-mini");
+        app.push_history("/model openai/gpt-4o-mini");
         for ch in "/model".chars() {
             app.textarea.insert_char(ch);
         }
-        // Ghost hint should be " copilot/gpt-4.1-mini"
+        // Ghost hint should be " openai/gpt-4o-mini"
         let word = app.ghost_hint_next_word();
         assert!(word.is_some(), "next-word hint must be available");
         let w = word.unwrap();
         // Should contain the space + the model name token (not the full hint).
         assert!(
-            w.contains("copilot"),
-            "next word should be 'copilot/gpt-4.1-mini', got: {w}"
+            w.contains("openai"),
+            "next word should be 'openai/gpt-4o-mini', got: {w}"
         );
         // Must NOT span all the way to the end when there is only one token.
         assert!(!w.is_empty(), "next word must not be empty");

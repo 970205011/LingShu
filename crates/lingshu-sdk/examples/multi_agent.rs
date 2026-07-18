@@ -13,7 +13,7 @@ use lingshu_sdk::prelude::*;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // ── 1. Create a coordinator agent ───────────────────────────────
-    let coordinator = SdkAgent::builder("copilot/claude-sonnet-4.6")?
+    let coordinator = SdkAgent::builder("openai/gpt-4.1")?
         .max_iterations(5)
         .quiet_mode(true)
         .instructions("You are a technical writing coordinator.")
@@ -31,7 +31,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let example_writer = coordinator.fork().await?;
 
     // Optionally switch to a faster/cheaper model for simpler tasks
-    example_writer.set_model("copilot/gpt-5-mini").await.ok();
+    example_writer.set_model("openai/gpt-4o-mini").await.ok();
 
     // ── 3. Run specialists in parallel ──────────────────────────────
     let (endpoints, examples) = tokio::join!(

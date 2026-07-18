@@ -33,10 +33,6 @@ fn model_family_supports_vision(provider: &str, model: &str) -> bool {
     let lowered = model.to_ascii_lowercase();
     let matches_any = |patterns: &[&str]| patterns.iter().any(|pattern| lowered.contains(pattern));
 
-    if provider == "vscode-copilot" {
-        return true;
-    }
-
     if provider == "gemini" || provider == "vertexai" || lowered.contains("gemini-") {
         return true;
     }
@@ -144,7 +140,6 @@ mod tests {
 
     #[test]
     fn provider_aliases_normalize() {
-        assert_eq!(normalize_provider_name("copilot"), "vscode-copilot");
         assert_eq!(normalize_provider_name("google"), "gemini");
         assert_eq!(normalize_provider_name("grok"), "xai");
         assert_eq!(normalize_provider_name("nvidia-nim"), "nvidia");

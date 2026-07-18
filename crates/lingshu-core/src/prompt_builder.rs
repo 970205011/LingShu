@@ -676,6 +676,7 @@ const TRUNCATION_HEAD_RATIO: f64 = 0.70;
 /// Severity level for a detected injection threat.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThreatSeverity {
+    #[allow(dead_code)]
     Low,
     Medium,
     High,
