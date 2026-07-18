@@ -156,6 +156,7 @@ pub fn is_bundled_skills_opt_out() -> bool {
 }
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct BundledOptOutResult {
     pub ok: bool,
     pub changed: bool,
@@ -223,6 +224,7 @@ pub fn set_bundled_skills_opt_out(enabled: bool) -> BundledOptOutResult {
 }
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct RemovePristineResult {
     pub ok: bool,
     pub removed: Vec<String>,
@@ -331,6 +333,7 @@ pub fn read_bundled_manifest(home: &Path) -> HashMap<String, String> {
 }
 
 /// Whether `name` is tracked as a bundled/synced skill (not user-created).
+#[allow(dead_code)]
 pub fn is_bundled_skill(home: &Path, name: &str) -> bool {
     read_bundled_manifest(home).contains_key(name)
 }
@@ -731,6 +734,7 @@ pub enum ResetAction {
 }
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct ResetResult {
     pub ok: bool,
     pub action: ResetAction,

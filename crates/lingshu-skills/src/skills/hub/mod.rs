@@ -1406,6 +1406,7 @@ pub async fn install_identifier(
     })
 }
 
+#[allow(dead_code)]
 pub async fn install_github_skill(
     identifier: &str,
     skills_dir: &Path,
