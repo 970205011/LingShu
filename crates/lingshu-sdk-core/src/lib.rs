@@ -44,6 +44,8 @@ pub use memory::MemoryManager;
 pub use session::SdkSession;
 pub use tools::SdkToolRegistry;
 
+pub use types::SdkModelCatalog;
+
 // Re-export core types that are part of the public API
 pub use lingshu_core::agent::{
     AgentBuilder, ApprovalChoice, ConversationResult, IsolatedAgentOptions, SessionSnapshot,

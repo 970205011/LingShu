@@ -360,13 +360,13 @@ impl JsModelCatalog {
     /// List all provider IDs.
     #[napi]
     pub fn provider_ids(&self) -> Vec<String> {
-        lingshu_sdk_core::types::SdkModelCatalog::provider_ids()
+        lingshu_sdk_core::SdkModelCatalog::provider_ids()
     }
 
     /// List model IDs for a given provider. Returns array of [model_id, display_name].
     #[napi]
     pub fn models_for_provider(&self, provider: String) -> Vec<Vec<String>> {
-        lingshu_sdk_core::types::SdkModelCatalog::models_for_provider(&provider)
+        lingshu_sdk_core::SdkModelCatalog::models_for_provider(&provider)
             .into_iter()
             .map(|(id, name)| vec![id, name])
             .collect()
@@ -375,21 +375,21 @@ impl JsModelCatalog {
     /// Get the context window size for a model.
     #[napi]
     pub fn context_window(&self, provider: String, model: String) -> Option<i64> {
-        lingshu_sdk_core::types::SdkModelCatalog::context_window(&provider, &model)
+        lingshu_sdk_core::SdkModelCatalog::context_window(&provider, &model)
             .map(|w| w as i64)
     }
 
     /// Get pricing for a provider/model pair. Returns [input_cost, output_cost] per 1M tokens.
     #[napi]
     pub fn pricing(&self, provider: String, model: String) -> Option<Vec<f64>> {
-        lingshu_sdk_core::types::SdkModelCatalog::pricing(&provider, &model)
+        lingshu_sdk_core::SdkModelCatalog::pricing(&provider, &model)
             .map(|p| vec![p.input, p.output])
     }
 
     /// Flat list of all models: [[provider, model_id, display_name], ...].
     #[napi]
     pub fn flat_catalog(&self) -> Vec<Vec<String>> {
-        lingshu_sdk_core::types::SdkModelCatalog::flat_catalog()
+        lingshu_sdk_core::SdkModelCatalog::flat_catalog()
             .into_iter()
             .map(|(p, m, d)| vec![p, m, d])
             .collect()
@@ -398,7 +398,7 @@ impl JsModelCatalog {
     /// Get the default model for a provider.
     #[napi]
     pub fn default_model_for(&self, provider: String) -> Option<String> {
-        lingshu_sdk_core::types::SdkModelCatalog::default_model_for(&provider)
+        lingshu_sdk_core::SdkModelCatalog::default_model_for(&provider)
     }
 
     /// Estimate cost (USD) for a given token count.
@@ -411,7 +411,7 @@ impl JsModelCatalog {
         input_tokens: i64,
         output_tokens: i64,
     ) -> Option<Vec<f64>> {
-        lingshu_sdk_core::types::SdkModelCatalog::estimate_cost(
+        lingshu_sdk_core::SdkModelCatalog::estimate_cost(
             &provider,
             &model,
             input_tokens as u64,

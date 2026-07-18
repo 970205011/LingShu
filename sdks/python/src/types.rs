@@ -190,33 +190,33 @@ impl PyModelCatalog {
 
     /// List all provider IDs.
     fn provider_ids(&self) -> Vec<String> {
-        lingshu_sdk_core::types::SdkModelCatalog::provider_ids()
+        lingshu_sdk_core::SdkModelCatalog::provider_ids()
     }
 
     /// List model IDs for a given provider. Returns list of (model_id, display_name).
     fn models_for_provider(&self, provider: &str) -> Vec<(String, String)> {
-        lingshu_sdk_core::types::SdkModelCatalog::models_for_provider(provider)
+        lingshu_sdk_core::SdkModelCatalog::models_for_provider(provider)
     }
 
     /// Get the context window size for a model.
     fn context_window(&self, provider: &str, model: &str) -> Option<u64> {
-        lingshu_sdk_core::types::SdkModelCatalog::context_window(provider, model)
+        lingshu_sdk_core::SdkModelCatalog::context_window(provider, model)
     }
 
     /// Get pricing for a provider/model pair as (input_cost, output_cost) per 1M tokens.
     fn pricing(&self, provider: &str, model: &str) -> Option<(f64, f64)> {
-        lingshu_sdk_core::types::SdkModelCatalog::pricing(provider, model)
+        lingshu_sdk_core::SdkModelCatalog::pricing(provider, model)
             .map(|p| (p.input, p.output))
     }
 
     /// Flat list of all models: [(provider, model_id, display_name), ...].
     fn flat_catalog(&self) -> Vec<(String, String, String)> {
-        lingshu_sdk_core::types::SdkModelCatalog::flat_catalog()
+        lingshu_sdk_core::SdkModelCatalog::flat_catalog()
     }
 
     /// Get the default model for a provider.
     fn default_model_for(&self, provider: &str) -> Option<String> {
-        lingshu_sdk_core::types::SdkModelCatalog::default_model_for(provider)
+        lingshu_sdk_core::SdkModelCatalog::default_model_for(provider)
     }
 
     /// Estimate cost (USD) for a given token count. Returns (input_cost, output_cost, total).
@@ -227,7 +227,7 @@ impl PyModelCatalog {
         input_tokens: u64,
         output_tokens: u64,
     ) -> Option<(f64, f64, f64)> {
-        lingshu_sdk_core::types::SdkModelCatalog::estimate_cost(
+        lingshu_sdk_core::SdkModelCatalog::estimate_cost(
             provider,
             model,
             input_tokens,
@@ -236,7 +236,7 @@ impl PyModelCatalog {
     }
 
     fn __repr__(&self) -> String {
-        let providers = lingshu_sdk_core::types::SdkModelCatalog::provider_ids();
+        let providers = lingshu_sdk_core::SdkModelCatalog::provider_ids();
         format!("ModelCatalog(providers={})", providers.len())
     }
 }
@@ -342,7 +342,7 @@ impl PySession {
             pyo3::exceptions::PyRuntimeError::new_err(format!("Failed to create tokio runtime: {}", e))
         })?;
         let inner = rt.block_on(lingshu_sdk_core::SdkSession::open_default()).map_err(
-            |e: lingshu_sdk_core::error::SdkError| {
+            |e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             },
         )?;
@@ -355,7 +355,7 @@ impl PySession {
         let sessions = self
             .rt
             .block_on(async move { self.inner.list_sessions(limit).await })
-            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+            .map_err(|e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })?;
         Ok(sessions.into_iter().map(PySessionSummary::from).collect())
@@ -368,7 +368,7 @@ impl PySession {
         let hits = self
             .rt
             .block_on(async move { self.inner.search_sessions(&query_str, limit).await })
-            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+            .map_err(|e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })?;
         Ok(hits.into_iter().map(PySessionSearchHit::from).collect())
@@ -380,7 +380,7 @@ impl PySession {
         let messages = self
             .rt
             .block_on(async move { self.inner.get_messages(&session_id_str).await })
-            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+            .map_err(|e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })?;
         Python::with_gil(|py| {
@@ -419,7 +419,7 @@ impl PySession {
         let session_id_str = session_id.to_string();
         self.rt
             .block_on(async move { self.inner.delete_session(&session_id_str).await })
-            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+            .map_err(|e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })
     }
@@ -430,7 +430,7 @@ impl PySession {
         let title_str = title.to_string();
         self.rt
             .block_on(async move { self.inner.rename_session(&session_id_str, &title_str).await })
-            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+            .map_err(|e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })
     }
@@ -442,7 +442,7 @@ impl PySession {
         let source_str = source.map(|s| s.to_string());
         self.rt
             .block_on(async move { self.inner.prune_sessions(older_than_days, source_str.as_deref()).await })
-            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+            .map_err(|e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })
     }
@@ -452,7 +452,7 @@ impl PySession {
         let s = self
             .rt
             .block_on(async move { self.inner.stats().await })
-            .map_err(|e: lingshu_sdk_core::error::SdkError| {
+            .map_err(|e: lingshu_sdk_core::SdkError| {
                 pyo3::exceptions::PyRuntimeError::new_err(e.to_string())
             })?;
         Ok(PySessionStats {
