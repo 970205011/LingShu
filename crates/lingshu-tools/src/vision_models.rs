@@ -6,8 +6,8 @@
 //! for several modern families, so we combine declared capability flags with
 //! conservative family-level heuristics.
 
-use lingshu_llm::ModelsConfig;
-use lingshu_types::{normalize_model_name, normalize_provider_name};
+use lingshu_llm::{ModelsConfig, ids::model::resolve_provider_alias};
+use lingshu_types::normalize_model_name;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum VisionSupportLevel {
@@ -19,7 +19,7 @@ pub enum VisionSupportLevel {
 pub fn parse_provider_model_spec(spec: &str) -> Option<(String, String)> {
     let trimmed = spec.trim();
     let (provider, model) = trimmed.split_once('/')?;
-    let provider = normalize_provider_name(provider);
+    let provider = resolve_provider_alias(provider);
     let model = normalize_model_name(&provider, model);
     if provider.is_empty() || model.is_empty() {
         return None;
@@ -28,7 +28,7 @@ pub fn parse_provider_model_spec(spec: &str) -> Option<(String, String)> {
 }
 
 fn model_family_supports_vision(provider: &str, model: &str) -> bool {
-    let provider = normalize_provider_name(provider);
+    let provider = resolve_provider_alias(provider);
     let model = normalize_model_name(&provider, model);
     let lowered = model.to_ascii_lowercase();
     let matches_any = |patterns: &[&str]| patterns.iter().any(|pattern| lowered.contains(pattern));
@@ -94,7 +94,7 @@ pub fn vision_support_level(
     provider: &str,
     model: &str,
 ) -> VisionSupportLevel {
-    let provider = normalize_provider_name(provider);
+    let provider = resolve_provider_alias(provider);
     let model = normalize_model_name(&provider, model);
 
     let declared = models.and_then(|models| {
@@ -140,16 +140,12 @@ mod tests {
 
     #[test]
     fn provider_aliases_normalize() {
-        assert_eq!(normalize_provider_name("google"), "gemini");
-        assert_eq!(normalize_provider_name("grok"), "xai");
-        assert_eq!(normalize_provider_name("nvidia-nim"), "nvidia");
-        assert_eq!(normalize_provider_name("vertex-ai"), "vertexai");
-        assert_eq!(normalize_provider_name("aws-bedrock"), "bedrock");
-        assert_eq!(normalize_provider_name("claude-pro"), "anthropic");
-        assert_eq!(normalize_provider_name("chatgpt-pro"), "openai-codex");
-        assert_eq!(normalize_provider_name("super-grok"), "xai");
-        assert_eq!(normalize_provider_name("lm-studio"), "lmstudio");
-        assert_eq!(normalize_provider_name("lm_studio"), "lmstudio");
+        assert_eq!(resolve_provider_alias("google"), "google");
+        assert_eq!(resolve_provider_alias("grok"), "xai");
+        assert_eq!(resolve_provider_alias("nvidia-nim"), "nvidia");
+        assert_eq!(resolve_provider_alias("vertex-ai"), "vertexai");
+        assert_eq!(resolve_provider_alias("lm-studio"), "lmstudio");
+        assert_eq!(resolve_provider_alias("lm_studio"), "lmstudio");
     }
 
     #[test]

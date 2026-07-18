@@ -2,7 +2,7 @@
 
 use crate::config_ref::AppConfigRef;
 use crate::vision_models::{model_supports_vision, parse_provider_model_spec};
-use lingshu_types::normalize_provider_name;
+use lingshu_llm::ids::model::resolve_provider_alias;
 
 /// True when the user explicitly configured an auxiliary vision backend.
 pub fn explicit_aux_vision_override(config: &AppConfigRef) -> bool {
@@ -22,7 +22,7 @@ pub fn explicit_aux_vision_override(config: &AppConfigRef) -> bool {
 ///
 /// Mirrors Hermes `tools.vision_tools._supports_media_in_tool_results`.
 pub fn provider_accepts_multimodal_tool_result(provider: &str, model: &str) -> Option<bool> {
-    let p = normalize_provider_name(provider);
+    let p = resolve_provider_alias(provider);
     if p.is_empty() {
         return None;
     }

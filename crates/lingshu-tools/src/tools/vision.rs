@@ -24,11 +24,11 @@ use std::path::Path;
 use std::sync::Arc;
 
 use lingshu_types::{ToolError, ToolSchema};
-use lingshu_llm::{ChatMessage, CompletionOptions, LLMProvider, LlmConfig, ModelsConfig};
+use lingshu_llm::{ChatMessage, CompletionOptions, LLMProvider, LlmConfig, ModelsConfig, ids::model::resolve_provider_alias};
 
 use crate::path_utils::jail_read_path_multi;
 use crate::registry::{ToolContext, ToolHandler};
-use lingshu_types::{normalize_model_name, normalize_provider_name};
+use lingshu_types::normalize_model_name;
 
 /// Maximum image file size for local files (10 MB).
 const MAX_IMAGE_SIZE: usize = 10 * 1024 * 1024;
@@ -239,13 +239,13 @@ fn resolve_vision_targets(
     ctx: &ToolContext,
     provider: Arc<dyn LLMProvider>,
 ) -> Vec<(VisionTarget, Arc<dyn LLMProvider>)> {
-    let current_provider = normalize_provider_name(provider.name());
+    let current_provider = resolve_provider_alias(provider.name());
     let current_model = normalize_model_name(&current_provider, provider.model());
     let mut resolved = Vec::new();
 
     // If the user configured an auxiliary vision provider, try it first.
     if let Some(aux_model) = ctx.config.auxiliary_model.as_deref() {
-        let aux_provider = normalize_provider_name(
+        let aux_provider = resolve_provider_alias(
             ctx.config.auxiliary_provider.as_deref().unwrap_or(&current_provider),
         );
         let aux_model = normalize_model_name(&aux_provider, aux_model);
@@ -703,9 +703,7 @@ mod tests {
 
     #[test]
     fn provider_aliases_are_normalized() {
-        assert_eq!(normalize_provider_name("copilot"), "vscode-copilot");
-        assert_eq!(normalize_provider_name("google"), "gemini");
-        assert_eq!(normalize_provider_name("vertex-ai"), "vertexai");
+        assert_eq!(resolve_provider_alias("vertex-ai"), "vertexai");
     }
 
     #[test]

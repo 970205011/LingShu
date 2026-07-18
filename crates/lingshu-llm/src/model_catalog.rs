@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 
-use lingshu_types::{normalize_model_name, normalize_provider_name};
+use lingshu_types::normalize_model_name;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedModelSpec {
@@ -404,21 +404,6 @@ impl ModelCatalog {
         CatalogData { providers }
     }
 
-    pub fn catalog_provider_id(raw: &str) -> String {
-        match raw.trim().to_ascii_lowercase().as_str() {
-            "claude" => "anthropic".to_string(),
-            "gemini" => "google".to_string(),
-            "grok" => "xai".to_string(),
-            "lm-studio" | "lm_studio" => "lmstudio".to_string(),
-            "open-router" | "open_router" => "openrouter".to_string(),
-            "nvidia-nim" | "nim" => "nvidia".to_string(),
-            "vertex" | "vertex-ai" | "vertex_ai" => "vertexai".to_string(),
-            "azure-openai" | "azure_openai" | "azureopenai" => "azure".to_string(),
-            "aws-bedrock" | "aws_bedrock" | "aws bedrock" => "bedrock".to_string(),
-            other => other.to_string(),
-        }
-    }
-
     fn parse_model_spec(spec: &str) -> Option<ParsedModelSpec> {
         let trimmed = spec.trim();
         if trimmed.is_empty() {
@@ -429,8 +414,8 @@ impl ModelCatalog {
             return None;
         }
         let model_name = normalize_model_name(provider_raw, model_tail);
-        let catalog_provider = Self::catalog_provider_id(provider_raw);
-        let runtime_provider = normalize_provider_name(provider_raw);
+        let catalog_provider = Self::resolve_provider_alias(provider_raw);
+        let runtime_provider = Self::resolve_provider_alias(provider_raw);
         if catalog_provider.is_empty() || model_name.is_empty() {
             return None;
         }
@@ -594,6 +579,34 @@ impl ModelCatalog {
             .filter(|s| !s.is_empty())
     }
 
+    pub fn resolve_provider_alias(input: &str) -> String {
+        let normalized = input.trim().to_ascii_lowercase().replace('_', "-");
+        let cat = Self::get();
+        for (canonical, entry) in &cat.providers {
+            if canonical.eq_ignore_ascii_case(&normalized) {
+                return canonical.clone();
+            }
+            if entry.auth.aliases.iter().any(|alias| alias.eq_ignore_ascii_case(&normalized)) {
+                return canonical.clone();
+            }
+        }
+        normalized
+    }
+
+    pub fn display_provider_name(provider: &str) -> String {
+        let cat = Self::get();
+        cat.providers
+            .get(provider)
+            .and_then(|p| {
+                if p.label.is_empty() {
+                    None
+                } else {
+                    Some(p.label.clone())
+                }
+            })
+            .unwrap_or_else(|| provider.to_string())
+    }
+
     pub fn provider_base_url(provider: &str) -> Option<String> {
         let cat = Self::get();
         cat.providers
@@ -602,6 +615,14 @@ impl ModelCatalog {
             .filter(|s| !s.is_empty())
     }
 
+}
+
+pub fn resolve_provider_alias(input: &str) -> String {
+    ModelCatalog::resolve_provider_alias(input)
+}
+
+pub fn display_provider_name(provider: &str) -> String {
+    ModelCatalog::display_provider_name(provider)
 }
 
 pub struct ProviderConfig {
@@ -740,9 +761,10 @@ mod tests {
     }
 
     #[test]
-    fn catalog_provider_id_normalizes_aliases() {
-        assert_eq!(ModelCatalog::catalog_provider_id("gemini"), "google");
-        assert_eq!(ModelCatalog::catalog_provider_id("claude"), "anthropic");
+    fn resolve_provider_alias_normalizes() {
+        assert_eq!(resolve_provider_alias("nvidia-nim"), "nvidia");
+        assert_eq!(resolve_provider_alias("lm_studio"), "lmstudio");
+        assert_eq!(resolve_provider_alias("vertex-ai"), "vertexai");
     }
 
     #[test]

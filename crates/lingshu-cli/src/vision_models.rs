@@ -11,7 +11,7 @@ use lingshu_llm::ids::model::ModelCatalog;
 use lingshu_tools::{
     VisionSupportLevel, model_supports_vision, parse_provider_model_spec, vision_support_level,
 };
-use lingshu_types::display_provider_name;
+use lingshu_llm::ids::model::display_provider_name;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VisionModelOption {

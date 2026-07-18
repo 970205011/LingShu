@@ -33,7 +33,7 @@ pub use harness::{
     VerificationSummary,
 };
 pub use message::{Content, ContentPart, ImageUrl, Message, Role};
-pub use model::{display_provider_name, normalize_model_name, normalize_provider_name};
+pub use model::{normalize_model_name};
 pub use recovery_feedback::{
     RecoveryAction, RecoveryFeedback, RecoveryFeedbackBuilder, RecoverySuggestion,
 };

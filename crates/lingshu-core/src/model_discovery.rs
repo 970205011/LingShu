@@ -15,7 +15,7 @@ use lingshu_llm::ModelDiscovery;
 use futures::future::join_all;
 use serde::{Deserialize, Serialize};
 
-use lingshu_llm::ModelCatalog;
+use lingshu_llm::{ModelCatalog, ids::model::resolve_provider_alias};
 use lingshu_types::lingshu_home;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -139,7 +139,7 @@ fn adapters() -> Vec<&'static dyn ModelDiscoveryAdapter> {
 }
 
 pub fn normalize_discovery_provider(provider: &str) -> String {
-    let canonical = ModelCatalog::catalog_provider_id(provider);
+    let canonical = resolve_provider_alias(provider);
 
     for adapter in adapters() {
         if adapter.canonical_name() == canonical || adapter.aliases().contains(&canonical.as_str()) {

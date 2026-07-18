@@ -30,11 +30,11 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use lingshu_types::{ToolError, ToolSchema};
-use lingshu_llm::{ChatMessage, CompletionOptions};
+use lingshu_llm::{ChatMessage, CompletionOptions, ids::model::resolve_provider_alias};
 
 use crate::registry::{ToolContext, ToolHandler};
 use crate::vision_models::parse_provider_model_spec;
-use lingshu_types::{normalize_model_name, normalize_provider_name};
+use lingshu_types::normalize_model_name;
 
 // ─── Default configuration ─────────────────────────────────────────────────
 
@@ -224,7 +224,7 @@ fn build_provider_request(
     active_model: &str,
     target_spec: &str,
 ) -> Result<ProviderRequest, String> {
-    let active_provider = normalize_provider_name(active_provider_name);
+    let active_provider = resolve_provider_alias(active_provider_name);
     let active_model = normalize_model_name(&active_provider, active_model);
     let (target_provider, target_model) = parse_provider_model_spec(target_spec)
         .ok_or_else(|| format!("invalid model spec: {target_spec}"))?;
@@ -271,7 +271,7 @@ fn provider_for_request(
 fn active_model_spec(active_provider_name: &str, active_model: &str) -> Option<String> {
     normalize_moa_model_spec(&format!(
         "{}/{}",
-        normalize_provider_name(active_provider_name),
+        resolve_provider_alias(active_provider_name),
         active_model.trim()
     ))
 }

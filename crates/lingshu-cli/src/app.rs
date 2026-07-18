@@ -137,7 +137,7 @@ use lingshu_tools::TranscribeAudioTool;
 use lingshu_tools::{TextToSpeechTool, sanitize_text_for_tts};
 use lingshu_tools::{AppConfigRef, ToolContext};
 use lingshu_plugins::ids::{PluginSearchReport, search_hub_report, hub_source_summaries};
-use lingshu_types::display_provider_name;
+use lingshu_llm::ids::model::display_provider_name;
 use tokio_util::sync::CancellationToken;
 
 mod approval_overlay;

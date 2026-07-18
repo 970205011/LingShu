@@ -388,12 +388,12 @@ providers:
 
   # ─── NVIDIA NIM ─────────────────────────────────────────────────
   nvidia:
-    label: "NVIDIA NIM"
+    label: "NVIDIA"
     default_model: "nvidia/llama-3.3-nemotron-super-49b-v1"
     api_key_env: "NVIDIA_API_KEY"
-    base_url: "https://ai.api.nvidia.com/v1"
+    base_url: "https://integrate.api.nvidia.com/v1"
     auth:
-      aliases: ["nim", "nvidia-nim"]
+      aliases: ["nim", "nvidia-nim", "nvidia_nim"]
       env_vars: ["NVIDIA_API_KEY"]
       description: "NVIDIA NIM API key"
       interactive_login: false
@@ -535,7 +535,7 @@ providers:
     api_key_env: ""
     base_url: "http://localhost:1234/v1"
     auth:
-      aliases: []
+      aliases: ["lm-studio", "lm_studio"]
       env_vars: []
       description: "LM Studio local server"
       interactive_login: false
@@ -583,7 +583,7 @@ providers:
     api_key_env: "GEMINI_API_KEY"
     base_url: "https://generativelanguage.googleapis.com/v1"
     auth:
-      aliases: ["google"]
+      aliases: []
       env_vars: ["GEMINI_API_KEY", "GOOGLE_API_KEY"]
       description: "Google Gemini API key"
       interactive_login: false
@@ -602,7 +602,7 @@ providers:
     api_key_env: ""
     base_url: ""
     auth:
-      aliases: ["google"]
+      aliases: ["vertex", "vertex-ai"]
       env_vars: []
       description: "gcloud ADC + GOOGLE_CLOUD_PROJECT"
       interactive_login: false

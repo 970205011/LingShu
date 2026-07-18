@@ -497,15 +497,14 @@ fn check_provider_keys() -> Vec<Check> {
         )];
 
         for (name, provider) in catalog.providers.iter().filter(|(_, p)| p.local) {
-            if let Some(base_url) = &provider.base_url {
-                if let Ok(url) = url::Url::parse(base_url) {
-                    if let Some(port) = url.port() {
-                        let is_up = std::env::var(format!("{}_HOST", name.to_uppercase())).is_ok() 
-                            || check_local_port(port);
-                        if is_up {
-                            checks.push(Check::pass(&provider.label, &format!("running on localhost:{}", port)));
-                        }
-                    }
+            if let Some(base_url) = &provider.base_url
+                && let Ok(url) = url::Url::parse(base_url)
+                && let Some(port) = url.port()
+            {
+                let is_up = std::env::var(format!("{}_HOST", name.to_uppercase())).is_ok() 
+                    || check_local_port(port);
+                if is_up {
+                    checks.push(Check::pass(&provider.label, format!("running on localhost:{}", port)));
                 }
             }
         }

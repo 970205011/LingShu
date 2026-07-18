@@ -17,7 +17,7 @@ use async_trait::async_trait;
 use lingshu_tools::{DelegationEvent, SubAgentRunRequest, ToolRegistry};
 use lingshu_tools::{SubAgentResult, SubAgentRunner};
 use lingshu_types::Platform;
-use lingshu_llm::LLMProvider;
+use lingshu_llm::{LLMProvider, ids::model::resolve_provider_alias};
 
 use crate::conversation::ExecuteLoopDelegateCtx;
 
@@ -197,7 +197,7 @@ impl CoreSubAgentRunner {
 
         // If provider/model is explicitly requested, create that provider.
         if let Some((provider_name, model_name)) = raw_model.split_once('/') {
-            let canonical = lingshu_types::normalize_provider_name(provider_name);
+            let canonical = resolve_provider_alias(provider_name);
             let provider = lingshu_tools::create_provider_for_model(&canonical, model_name)
                 .map_err(|e| {
                     format!(

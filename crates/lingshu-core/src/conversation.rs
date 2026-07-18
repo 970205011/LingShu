@@ -59,7 +59,7 @@ use lingshu_types::trajectory::{
 use lingshu_types::{
     AgentError, Content, Cost, Message, Role, ToolError, ToolErrorResponse, Trajectory, Usage,
 };
-use lingshu_llm::{CacheControl, CachePromptConfig, CanonicalUsage, LLMProvider, StreamChunk, StreamUsage, apply_cache_control, estimate_cost};
+use lingshu_llm::{CacheControl, CachePromptConfig, CanonicalUsage, LLMProvider, StreamChunk, StreamUsage, apply_cache_control, estimate_cost, ids::model::resolve_provider_alias};
 use futures::StreamExt;
 use tokio_util::sync::CancellationToken;
 
@@ -1181,7 +1181,7 @@ impl Agent {
         // This overrides the primary provider for this turn only.
         let (effective_provider, smart_routed_provider_active) = if !route.is_primary {
             if let Some((prov_name, model_name)) = route.model.split_once('/') {
-                let canonical = lingshu_types::normalize_provider_name(prov_name);
+                let canonical = resolve_provider_alias(prov_name);
                 // When the primary provider is Vertex AI and smart routing selects a
                 // Gemini model, preserve the Vertex AI endpoint.
                 //
@@ -2179,7 +2179,7 @@ impl Agent {
                         if let Some((fb_prov_name, fb_model_name)) = fb_route.model.split_once('/')
                         {
                             let fb_canonical =
-                                lingshu_types::normalize_provider_name(fb_prov_name);
+                                resolve_provider_alias(fb_prov_name);
                             let fb_prov_opt: Option<Arc<dyn LLMProvider>> =
                                 lingshu_tools::create_provider_for_model(
                                     &fb_canonical,

@@ -32,7 +32,7 @@ use lingshu_tools::{GatewaySender, ToolInventoryEntry, ToolRegistry};
 use lingshu_types::{
     AgentError, ApiMode, Cost, Message, OriginChat, Platform, Role, RunOutcome, Usage,
 };
-use lingshu_llm::LLMProvider;
+use lingshu_llm::{LLMProvider, ids::model::resolve_provider_alias};
 
 use crate::config::AppConfig;
 
@@ -958,7 +958,7 @@ impl Agent {
                 crate::kanban::profiles::load_config_for_profile(&root, &profile_name)?;
             let model = profile_cfg.model.default_model.clone();
             let provider = if let Some((provider_name, model_name)) = model.split_once('/') {
-                let canonical = lingshu_types::normalize_provider_name(provider_name);
+                let canonical = resolve_provider_alias(provider_name);
                 lingshu_tools::create_provider_for_model(&canonical, model_name)
                     .map_err(|e| AgentError::Config(format!("kanban worker provider: {e}")))?
             } else {

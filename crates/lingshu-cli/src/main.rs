@@ -120,9 +120,8 @@ use cli_args::{
 };
 use lingshu_core::McpServerConfig;
 use lingshu_state::SessionDb;
-use lingshu_types::normalize_provider_name;
 use lingshu_tools::{ToolRegistry, create_provider_for_model, resolve_alias};
-use lingshu_llm::ids::model::ModelCatalog;
+use lingshu_llm::ids::model::{ModelCatalog, resolve_provider_alias};
 use runtime::{
     build_agent, build_tool_registry, build_tool_registry_with_mcp_discovery, default_export_path,
     load_runtime, open_state_db, render_markdown_export,
@@ -154,7 +153,7 @@ pub(crate) async fn create_provider_async(
     }
 
     if let Some((provider_name, model_name)) = explicit_provider_request(model) {
-        let canonical = normalize_provider_name(provider_name);
+        let canonical = resolve_provider_alias(provider_name);
         tracing::info!(
             provider = canonical,
             model = model_name,
@@ -172,7 +171,7 @@ pub(crate) fn apply_provider_config_env(
     api_key_env: Option<&str>,
 ) {
     if let Some((provider_name, _model_name)) = explicit_provider_request(model) {
-        let canonical = normalize_provider_name(provider_name);
+        let canonical = resolve_provider_alias(provider_name);
         
         let canonical_upper = canonical.to_uppercase().replace('-', "_");
         let base_url_env_name = format!("{}_BASE_URL", canonical_upper);
@@ -205,7 +204,7 @@ pub(crate) async fn create_provider_with_config_async(
     apply_provider_config_env(model, base_url, api_key_env);
     
     let (provider_name, model_name) = if let Some((p, m)) = explicit_provider_request(model) {
-        (normalize_provider_name(p), m.to_string())
+        (resolve_provider_alias(p), m.to_string())
     } else {
         let catalog = ModelCatalog::get();
         let provider = std::env::var("OPENAI_COMPATIBLE_API_KEY")
@@ -246,7 +245,7 @@ fn create_provider_inner(model: &str) -> anyhow::Result<Arc<dyn lingshu_llm::LLM
     }
 
     if let Some((provider_name, model_name)) = explicit_provider_request(model) {
-        let canonical = normalize_provider_name(provider_name);
+        let canonical = resolve_provider_alias(provider_name);
         return create_explicit_provider(&canonical, model_name);
     }
 
@@ -824,9 +823,9 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
                 .providers
                 .keys()
                 .next()
-                .map(|s| s.as_str())
-                .unwrap_or("openai");
-            auth_cmd::login_target(target.as_deref().unwrap_or(default_provider)).await?;
+                .cloned()
+                .unwrap_or_else(|| "openai".to_string());
+            auth_cmd::login_target(target.as_deref().unwrap_or(&default_provider)).await?;
         }
 
         Command::Logout { target } => {
