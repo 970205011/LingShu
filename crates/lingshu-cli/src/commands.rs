@@ -1615,22 +1615,12 @@ fn provider_help_text() -> String {
     for (canonical, provider) in catalog.providers.iter() {
         let env_vars = provider.auth.env_vars.join(" or ");
         let note = if env_vars.is_empty() {
-            match canonical.as_str() {
-                "bedrock" => "AWS credential chain + AWS_REGION".to_string(),
-                "vertexai" => "gcloud ADC + GOOGLE_CLOUD_PROJECT".to_string(),
-                "azure" => "AZURE_OPENAI_API_KEY + endpoint".to_string(),
-                _ => "no API key needed".to_string(),
-            }
+            provider.auth.description.clone()
         } else {
             env_vars.to_string()
         };
 
         lines.push(format!("         {:<16} — {} ({}, {})", canonical, provider.label, note, discovery_note(canonical)));
-
-        if canonical == "vertexai" {
-            lines.push("                            GOOGLE_CLOUD_PROJECT is auto-detected from `gcloud config` if unset.".to_string());
-            lines.push("                            Usage: vertexai/gemini-2.5-flash".to_string());
-        }
     }
 
     lines.push("".to_string());

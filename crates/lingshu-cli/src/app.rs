@@ -15604,9 +15604,10 @@ impl App {
             .as_ref()
             .map(|agent| self.rt_handle.block_on(agent.auxiliary_config()))
             .unwrap_or_default();
+        let catalog = lingshu_llm::ids::model::ModelCatalog::get();
         let dynamic_providers: Vec<String> = live_discovery_providers()
             .into_iter()
-            .filter(|provider| provider == "ollama" || provider == "lmstudio")
+            .filter(|provider| catalog.providers.get(provider).map(|p| p.local).unwrap_or(false))
             .collect();
         let dynamic_models = self
             .rt_handle

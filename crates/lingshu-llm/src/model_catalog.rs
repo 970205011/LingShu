@@ -92,6 +92,8 @@ pub struct ProviderEntry {
     pub base_url: Option<String>,
     #[serde(default)]
     pub auth: AuthConfig,
+    #[serde(default)]
+    pub local: bool,
     pub models: Vec<ModelEntry>,
 }
 
@@ -381,6 +383,7 @@ impl ModelCatalog {
                         api_key_env: None,
                         base_url: None,
                         auth: AuthConfig::default(),
+                        local: false,
                         models: Vec::new(),
                     }
                 });
@@ -627,6 +630,7 @@ fn merge_catalogs(base: &mut CatalogData, user: &CatalogData) {
                 api_key_env: None,
                 base_url: None,
                 auth: AuthConfig::default(),
+                local: false,
                 models: Vec::new(),
             });
 
@@ -760,6 +764,8 @@ mod tests {
                 default_model: Some("test-model".into()),
                 api_key_env: None,
                 base_url: None,
+                auth: AuthConfig::default(),
+                local: false,
                 models: vec![ModelEntry {
                     model: "test-model".into(),
                     context: 8000,
@@ -782,6 +788,8 @@ mod tests {
                 default_model: None,
                 api_key_env: None,
                 base_url: None,
+                auth: AuthConfig::default(),
+                local: false,
                 models: vec![ModelEntry {
                     model: "m1".into(),
                     context: 1000,
@@ -798,6 +806,8 @@ mod tests {
                 default_model: None,
                 api_key_env: None,
                 base_url: None,
+                auth: AuthConfig::default(),
+                local: false,
                 models: vec![ModelEntry {
                     model: "m1".into(),
                     context: 99999,

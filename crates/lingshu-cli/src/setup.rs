@@ -48,10 +48,12 @@ fn list_providers_from_catalog() -> Vec<(String, String, String)> {
 }
 
 fn list_local_providers() -> Vec<(String, String)> {
-    vec![
-        ("ollama".to_string(), "Ollama (local models, free)".to_string()),
-        ("lmstudio".to_string(), "LMStudio (local models, free)".to_string()),
-    ]
+    let catalog = lingshu_llm::ids::model::ModelCatalog::get();
+    catalog.providers
+        .iter()
+        .filter(|(_, provider)| provider.local)
+        .map(|(name, provider)| (name.clone(), provider.label.clone()))
+        .collect()
 }
 
 /// Available setup sections and their labels.

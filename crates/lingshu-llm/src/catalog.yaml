@@ -507,6 +507,7 @@ providers:
       env_vars: []
       description: "Ollama local server"
       interactive_login: false
+    local: true
     models:
       - model: "gemma4:latest"
         context: 128000
@@ -538,6 +539,7 @@ providers:
       env_vars: []
       description: "LM Studio local server"
       interactive_login: false
+    local: true
     models:
       - model: "default"
         context: 128000
@@ -592,6 +594,44 @@ providers:
       - model: "gemini-1.5-flash"
         context: 1048576
         tier: fast
+
+  # ─── Google Vertex AI ────────────────────────────────────────────
+  vertexai:
+    label: "Google Vertex AI"
+    default_model: "gemini-2.5-flash"
+    api_key_env: ""
+    base_url: ""
+    auth:
+      aliases: ["google"]
+      env_vars: []
+      description: "gcloud ADC + GOOGLE_CLOUD_PROJECT"
+      interactive_login: false
+    models:
+      - model: "gemini-2.5-flash"
+        context: 1048576
+        tier: fast
+      - model: "gemini-2.5-pro"
+        context: 1048576
+        tier: standard
+
+  # ─── Azure OpenAI ─────────────────────────────────────────────────
+  azure:
+    label: "Azure OpenAI"
+    default_model: "gpt-4o-mini"
+    api_key_env: "AZURE_OPENAI_API_KEY"
+    base_url: ""
+    auth:
+      aliases: []
+      env_vars: ["AZURE_OPENAI_API_KEY"]
+      description: "AZURE_OPENAI_API_KEY + endpoint"
+      interactive_login: false
+    models:
+      - model: "gpt-4o-mini"
+        context: 128000
+        tier: fast
+      - model: "gpt-4o"
+        context: 128000
+        tier: standard
 
   # ─── xAI (Grok) ─────────────────────────────────────────────────
   xai:

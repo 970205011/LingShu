@@ -820,7 +820,13 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         }
 
         Command::Login { target } => {
-            auth_cmd::login_target(target.as_deref().unwrap_or("openai")).await?;
+            let default_provider = lingshu_llm::ids::model::ModelCatalog::get()
+                .providers
+                .keys()
+                .next()
+                .map(|s| s.as_str())
+                .unwrap_or("openai");
+            auth_cmd::login_target(target.as_deref().unwrap_or(default_provider)).await?;
         }
 
         Command::Logout { target } => {

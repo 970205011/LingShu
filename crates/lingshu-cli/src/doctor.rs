@@ -490,19 +490,24 @@ fn check_provider_keys() -> Vec<Check> {
         .collect();
 
     if found.is_empty() {
-        // Also check for local providers
-        let ollama_up = std::env::var("OLLAMA_HOST").is_ok() || check_local_port(11434);
-        let lmstudio_up = check_local_port(1234);
-
+        let catalog = ModelCatalog::get();
         let mut checks = vec![Check::warn(
             "API keys",
             "no provider key set — see `lingshu setup`",
         )];
-        if ollama_up {
-            checks.push(Check::pass("Ollama", "running on localhost:11434"));
-        }
-        if lmstudio_up {
-            checks.push(Check::pass("LMStudio", "running on localhost:1234"));
+
+        for (name, provider) in catalog.providers.iter().filter(|(_, p)| p.local) {
+            if let Some(base_url) = &provider.base_url {
+                if let Ok(url) = url::Url::parse(base_url) {
+                    if let Some(port) = url.port() {
+                        let is_up = std::env::var(format!("{}_HOST", name.to_uppercase())).is_ok() 
+                            || check_local_port(port);
+                        if is_up {
+                            checks.push(Check::pass(&provider.label, &format!("running on localhost:{}", port)));
+                        }
+                    }
+                }
+            }
         }
         checks
     } else {
