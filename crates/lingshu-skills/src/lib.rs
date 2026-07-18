@@ -1,6 +1,29 @@
+//! # lingshu-skills
+//!
 //! Skill discovery, bundles, approval, and curator subsystem.
+//!
+//! ## Public API
+//!
+//! **Recommended**: Use the `ids` module for all external interactions:
+//! ```rust
+//! use lingshu_skills::ids::*;
+//! ```
+//!
+//! ## Architecture
+//!
+//! ```text
+//!   lingshu-skills
+//!   ├── src/
+//!   │   ├── ids/              — Public interface definitions (IDS)
+//!   │   ├── skills/           — Internal implementation
+//!   │   └── lib.rs            — Minimal entry point
+//!   └── tests/                — Acceptance tests
+//! ```
 
-pub mod skills;
+pub mod ids;
+pub use ids::*;
+
+pub(crate) mod skills;
 
 #[cfg(test)]
 pub(crate) mod test_support {

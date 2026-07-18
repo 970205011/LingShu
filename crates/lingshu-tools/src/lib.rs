@@ -61,7 +61,7 @@ pub(crate) mod read_tracker;
 pub(crate) mod recovery_catalog;
 pub(crate) mod registry;
 mod shell_syntax;
-pub use lingshu_skills::skills;
+pub use lingshu_skills::ids as skills;
 pub(crate) mod smart_approval;
 mod subagent_ids;
 pub(crate) mod tool_call_pipeline;
