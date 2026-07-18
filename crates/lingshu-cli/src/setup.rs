@@ -145,7 +145,7 @@ fn prompt_language() -> io::Result<String> {
 /// Main entry point — dispatches to the right workflow based on options.
 ///
 /// Called from `main.rs` with the parsed CLI args.
-pub fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()> {
+pub async fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()> {
     let home = lingshu_home();
     let config_path = home.join("config.yaml");
     let is_existing = config_path.exists();
@@ -161,35 +161,35 @@ pub fn run_with_options(section: Option<&str>, force: bool) -> anyhow::Result<()
         }
         if !is_existing {
             println!("{}\n", I18n::from_env().get("common.no_config_found"));
-            return run_fresh_setup(&home, &config_path);
+            return run_fresh_setup(&home, &config_path).await;
         }
-        return run_section(sec, &home, &config_path);
+        return run_section(sec, &home, &config_path).await;
     }
 
     // --force: treat as fresh, even if config exists
     if force {
         println!("{}\n", I18n::from_env().get("common.force_overwrite"));
-        return run_fresh_setup(&home, &config_path);
+        return run_fresh_setup(&home, &config_path).await;
     }
 
     // Existing config → show reconfiguration menu
     if is_existing {
-        return run_reconfigure_menu(&home, &config_path);
+        return run_reconfigure_menu(&home, &config_path).await;
     }
 
     // No config → fresh setup
-    run_fresh_setup(&home, &config_path)
+    run_fresh_setup(&home, &config_path).await
 }
 
 /// Backward-compatible entry point (used by tests).
 #[allow(dead_code)]
-pub fn run() -> anyhow::Result<()> {
-    run_with_options(None, false)
+pub async fn run() -> anyhow::Result<()> {
+    run_with_options(None, false).await
 }
 
 // ─── Fresh Setup ──────────────────────────────────────────────────────
 
-fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
+async fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     let language = if config_path.exists() {
         let current = load_current_config(config_path);
         current.language
@@ -273,6 +273,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 
     if prompt_yes_no(i18n.get("gateway.configure_web"), false)? {
         crate::gateway_setup::configure_for_path(config_path, None)
+            .await
             .map_err(|e| anyhow::anyhow!("gateway setup: {e}"))?;
     } else {
         println!("  {}", i18n.get("common.skipped"));
@@ -297,7 +298,7 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 
 // ─── Reconfigure Menu ─────────────────────────────────────────────────
 
-fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
+async fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     let current = load_current_config(config_path);
     let i18n = I18n::for_language(&current.language);
     println!("\n╔══════════════════════════════════════════════════════╗");
@@ -350,14 +351,14 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
                 println!("{}", i18n.get("setup.language_unchanged"));
             }
         }
-        1 => run_section("model", home, config_path)?,
-        2 => run_section("tools", home, config_path)?,
-        3 => run_section("web", home, config_path)?,
-        4 => run_section("gateway", home, config_path)?,
-        5 => run_section("agent", home, config_path)?,
+        1 => run_section("model", home, config_path).await?,
+        2 => run_section("tools", home, config_path).await?,
+        3 => run_section("web", home, config_path).await?,
+        4 => run_section("gateway", home, config_path).await?,
+        5 => run_section("agent", home, config_path).await?,
         6 => {
             println!();
-            run_fresh_setup(home, config_path)?;
+            run_fresh_setup(home, config_path).await?;
         }
         _ => {
             println!("{}", i18n.get("setup.no_changes"));
@@ -369,7 +370,7 @@ fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result<()> {
 
 // ─── Section-specific Reconfiguration ─────────────────────────────────
 
-fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result<()> {
+async fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result<()> {
     let mut current = load_current_config(config_path);
     let i18n = I18n::for_language(&current.language);
     let label = SETUP_SECTIONS
@@ -395,7 +396,7 @@ fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::Result
             crate::web_setup::run(config_path)?;
             return Ok(());
         }
-        "gateway" => setup_gateway_section(&mut current, config_path)?,
+        "gateway" => setup_gateway_section(&mut current, config_path).await?,
         "agent" => setup_agent_section(&mut current)?,
         _ => anyhow::bail!("Unknown section: {section}"),
     }
@@ -701,7 +702,7 @@ fn setup_tools_section(config: &mut CurrentConfig) -> anyhow::Result<bool> {
 ///
 /// WHY full catalog: we now use `gateway_catalog::collect_platform_diagnostics`
 /// so the wizard always reflects the actual set of supported adapters.
-fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyhow::Result<()> {
+async fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyhow::Result<()> {
     let i18n = I18n::for_language(&config.language);
     // Load AppConfig for rich status display from the full platform catalog.
     let app_config = if config_path.exists() {
@@ -742,7 +743,7 @@ fn setup_gateway_section(config: &mut CurrentConfig, config_path: &Path) -> anyh
             // configure_for_path saves the config itself; we reload raw afterwards
             // so that save_current_config does not clobber the detailed platform
             // configs written by the gateway wizard.
-            crate::gateway_setup::configure_for_path(config_path, None)?;
+            crate::gateway_setup::configure_for_path(config_path, None).await?;
             let reloaded = load_current_config(config_path);
             config.gateway_platforms = reloaded.gateway_platforms;
             config.gateway_host = reloaded.gateway_host;

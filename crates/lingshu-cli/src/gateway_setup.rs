@@ -44,7 +44,7 @@ use lingshu_platform_registry::build_registry;
 /// gateway wizard without duplicating any logic (DRY). Saves the config
 /// and prints a brief summary; skips the gateway-specific "next steps" so
 /// the setup wizard can display its own completion screen.
-pub fn configure_for_path(
+pub async fn configure_for_path(
     config_path: &std::path::Path,
     platform: Option<&str>,
 ) -> anyhow::Result<()> {
@@ -62,9 +62,9 @@ pub fn configure_for_path(
             let available: Vec<&str> = all_platforms().iter().map(|d| d.id).collect();
             anyhow::bail!("Unknown platform: {p}\nAvailable: {}", available.join(", "));
         }
-        configure_single_platform(&p_lower, &mut config, &i18n)?;
+        configure_single_platform(&p_lower, &mut config, &i18n).await?;
     } else {
-        run_full_wizard(&mut config)?;
+        run_full_wizard(&mut config).await?;
     }
 
     config
@@ -83,7 +83,7 @@ pub fn configure_for_path(
     Ok(())
 }
 
-pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
+pub async fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
     let config_path = resolve_config_path(args)?;
     let mut config = if config_path.exists() {
         lingshu_core::AppConfig::load_from(&config_path)?
@@ -108,9 +108,9 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
         );
         println!("╚══════════════════════════════════════════════════════╝");
         println!();
-        configure_single_platform(&p_lower, &mut config, &i18n)?;
+        configure_single_platform(&p_lower, &mut config, &i18n).await?;
     } else {
-        run_full_wizard(&mut config)?;
+        run_full_wizard(&mut config).await?;
     }
 
     config
@@ -144,7 +144,7 @@ pub fn run(args: &CliArgs, platform: Option<&str>) -> anyhow::Result<()> {
 
 // ─── Full wizard ──────────────────────────────────────────────────────
 
-fn run_full_wizard(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
+async fn run_full_wizard(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     let i18n = I18n::from_env();
     print_banner(i18n.get("gateway.banner_title"), i18n.get("gateway.banner_subtitle"));
     println!("{}", i18n.get("gateway.intro"));
@@ -167,9 +167,9 @@ fn run_full_wizard(config: &mut lingshu_core::AppConfig) -> anyhow::Result<()> {
     match mode {
         0 => {
             configure_gateway_bind(config, &i18n)?;
-            configure_platforms_menu(config, &i18n)?;
+            configure_platforms_menu(config, &i18n).await?;
         }
-        1 => configure_platforms_menu(config, &i18n)?,
+        1 => configure_platforms_menu(config, &i18n).await?,
         2 => configure_gateway_bind(config, &i18n)?,
         _ => {
             println!("  {}", i18n.get("gateway.no_changes"));
@@ -209,7 +209,7 @@ fn configure_gateway_bind(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> 
     Ok(())
 }
 
-fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyhow::Result<()> {
+async fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyhow::Result<()> {
     println!();
     println!("  {}", i18n.get("gateway.platforms_title"));
     println!("  ─────────");
@@ -276,7 +276,7 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -
             state_label,
             detail
         );
-        configure_single_platform(diagnostic.id, config, i18n)?;
+        configure_single_platform(diagnostic.id, config, i18n).await?;
 
         if !prompt_yes_no(i18n.get("gateway.review_another"), true)? {
             println!("  {}", i18n.get("gateway.finished_review"));
@@ -287,7 +287,7 @@ fn configure_platforms_menu(config: &mut lingshu_core::AppConfig, i18n: &I18n) -
 
 // ─── Per-platform configuration ───────────────────────────────────────
 
-fn configure_single_platform(
+async fn configure_single_platform(
     platform_id: &str,
     config: &mut lingshu_core::AppConfig,
     i18n: &I18n,
@@ -296,21 +296,26 @@ fn configure_single_platform(
         .ok_or_else(|| anyhow::anyhow!("Unknown platform: {platform_id}"))?;
 
     match def.setup_kind {
-        SetupKind::GenericEnv => configure_generic_env_platform(def, config, i18n),
+        SetupKind::GenericEnv => configure_generic_env_platform(def, config, i18n).await,
         SetupKind::Webhook => configure_webhook(config, i18n),
     }
 }
 
-fn configure_generic_env_platform(
+async fn configure_generic_env_platform(
     def: &GatewayPlatformDef,
     config: &mut lingshu_core::AppConfig,
     i18n: &I18n,
 ) -> anyhow::Result<()> {
     println!();
-    println!("  ◆ {} {}", def.name, i18n.get("gateway.webhook_setup"));
-    println!("  {}", "─".repeat(def.name.len() + 7));
-    for (index, step) in def.instructions.iter().enumerate() {
-        println!("  {}. {}", index + 1, step);
+    let platform_name = i18n.get_platform(def.id);
+    println!("  ◆ {} {}", platform_name, i18n.get("gateway.webhook_setup"));
+    println!("  {}", "─".repeat(platform_name.len() + 7));
+    for (index, _) in def.instructions.iter().enumerate() {
+        let instruction_key = format!("platform_instructions.{}.{}", def.id, index);
+        let step = i18n.get(&instruction_key);
+        if step != instruction_key {
+            println!("  {}. {}", index + 1, step);
+        }
     }
     if !def.instructions.is_empty() {
         println!();
@@ -318,17 +323,17 @@ fn configure_generic_env_platform(
 
     if config.gateway.platform_enabled(def.id)
         && prompt_yes_no(
-            &i18n.get("gateway.disable_platform").replace("{platform}", def.name),
+            &i18n.get("gateway.disable_platform").replace("{platform}", &platform_name),
             false,
         )?
     {
         config.gateway.disable_platform(def.id);
-        println!("  {}", i18n.get("gateway.platform_disabled").replace("{platform}", def.name));
+        println!("  {}", i18n.get("gateway.platform_disabled").replace("{platform}", &platform_name));
         return Ok(());
     }
 
     if def.id == "feishu" {
-        configure_feishu_with_mode(def, i18n)?;
+        configure_feishu_with_mode(def, i18n).await?;
     } else {
         for field in def.env_fields.iter().filter(|field| field.required) {
             prompt_and_store_env_field(field, i18n)?;
@@ -390,7 +395,7 @@ fn configure_webhook(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyho
     Ok(())
 }
 
-fn configure_feishu_with_mode(def: &GatewayPlatformDef, i18n: &I18n) -> anyhow::Result<()> {
+async fn configure_feishu_with_mode(def: &GatewayPlatformDef, i18n: &I18n) -> anyhow::Result<()> {
     println!();
     println!("  {}", i18n.get("feishu.auto_registration"));
     println!("  {}", i18n.get("feishu.scan_qr_hint"));
@@ -400,9 +405,7 @@ fn configure_feishu_with_mode(def: &GatewayPlatformDef, i18n: &I18n) -> anyhow::
     let registrar = registry.get("feishu");
 
     if let Some(registrar) = registrar {
-        let result = tokio::runtime::Handle::current().block_on(async {
-            registrar.register().await
-        });
+        let result = registrar.register().await;
 
         match result {
             Ok(r) => {

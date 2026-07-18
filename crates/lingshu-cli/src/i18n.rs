@@ -16,6 +16,8 @@ struct TranslationFile {
     providers: Option<HashMap<String, String>>,
     toolsets: Option<HashMap<String, String>>,
     platforms: Option<HashMap<String, String>>,
+    platform_description: Option<HashMap<String, String>>,
+    platform_instructions: Option<HashMap<String, Vec<String>>>,
     platform_state: Option<HashMap<String, String>>,
     platform_detail: Option<HashMap<String, String>>,
     web: Option<HashMap<String, String>>,
@@ -45,6 +47,8 @@ impl I18n {
             Self::merge_section(&mut translations, "providers", &file.providers);
             Self::merge_section(&mut translations, "toolsets", &file.toolsets);
             Self::merge_section(&mut translations, "platforms", &file.platforms);
+            Self::merge_section(&mut translations, "platform_description", &file.platform_description);
+            Self::merge_instructions(&mut translations, &file.platform_instructions);
             Self::merge_section(&mut translations, "platform_state", &file.platform_state);
             Self::merge_section(&mut translations, "platform_detail", &file.platform_detail);
             Self::merge_section(&mut translations, "web", &file.web);
@@ -61,6 +65,17 @@ impl I18n {
             for (key, value) in section {
                 let full_key = format!("{}.{}", prefix, key);
                 translations.insert(full_key, value.clone());
+            }
+        }
+    }
+
+    fn merge_instructions(translations: &mut HashMap<String, String>, instructions: &Option<HashMap<String, Vec<String>>>) {
+        if let Some(instructions) = instructions {
+            for (platform_id, steps) in instructions {
+                for (index, step) in steps.iter().enumerate() {
+                    let full_key = format!("platform_instructions.{}.{}", platform_id, index);
+                    translations.insert(full_key, step.clone());
+                }
             }
         }
     }

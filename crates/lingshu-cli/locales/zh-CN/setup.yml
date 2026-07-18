@@ -237,6 +237,44 @@ platforms:
   discord: "Discord"
   slack: "Slack"
 
+platform_description:
+  feishu: "飞书或 Lark 机器人 webhook + REST 适配器"
+  wecom: "企业微信 AI 机器人 websocket 适配器"
+  webhook: "持续运行的 HTTP webhook 适配器"
+  email: "HTTP 邮件网关"
+  dingtalk: "钉钉开放平台机器人"
+  homeassistant: "Home Assistant 对话适配器"
+  api_server: "OpenAI 兼容的 HTTP 服务器"
+  weixin: "通过 iLink 机器人 API 实现微信消息"
+
+platform_instructions:
+  feishu:
+    - "在飞书或 Lark 中创建自定义应用，并配置机器人和事件权限。"
+    - "获取 App ID 和 App Secret。"
+    - "将平台事件回调指向您的 Lingshu 飞书 webhook 路由。"
+  wecom:
+    - "创建或打开企业微信 AI 机器人集成。"
+    - "获取用于 websocket 订阅的机器人 ID 和密钥。"
+    - "允许主机访问企业微信 websocket 网关的出站连接。"
+  webhook:
+    - "Webhook 使用网关绑定地址，默认不需要额外的密钥。"
+  email:
+    - "选择支持的提供商：sendgrid、mailgun 或 generic_smtp。"
+    - "配置 API 密钥和发件人地址。"
+    - "如果需要接收邮件，请暴露 webhook 端口。"
+  dingtalk:
+    - "在钉钉开放平台创建应用。"
+    - "获取 App Key 和 App Secret。"
+  homeassistant:
+    - "生成一个长期有效的 Home Assistant 访问令牌。"
+    - "使用 Home Assistant 基础 URL 和可选的用户白名单。"
+  api_server:
+    - "如果外部工具需要 HTTP 访问，请启用嵌入式 OpenAI 兼容 API 服务器。"
+    - "设置主机、端口和可选的 bearer 认证。"
+  weixin:
+    - "在 iLink 平台 (bot.ilink.im) 注册机器人。"
+    - "获取 API 令牌和账号 ID。"
+
 platform_state:
   enabled: "已启用"
   ready_to_enable: "准备启用"

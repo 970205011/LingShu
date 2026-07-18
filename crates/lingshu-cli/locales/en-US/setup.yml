@@ -237,6 +237,44 @@ platforms:
   discord: "Discord"
   slack: "Slack"
 
+platform_description:
+  feishu: "Feishu or Lark bot webhook + REST adapter"
+  wecom: "WeCom AI Bot websocket adapter"
+  webhook: "Always-on HTTP webhook adapter"
+  email: "HTTP email gateway"
+  dingtalk: "DingTalk Open Platform bot"
+  homeassistant: "Home Assistant conversation adapter"
+  api_server: "OpenAI-compatible HTTP server"
+  weixin: "WeChat messaging via iLink Bot API"
+
+platform_instructions:
+  feishu:
+    - "Create a custom app in Feishu or Lark with bot and event permissions."
+    - "Collect the App ID and App Secret."
+    - "Point the platform event callback at your Lingshu Feishu webhook route."
+  wecom:
+    - "Create or open a WeCom AI bot integration."
+    - "Collect the bot ID and secret used for websocket subscription."
+    - "Allow outbound access to the WeCom websocket gateway from your host."
+  webhook:
+    - "Webhook uses the gateway bind address and does not need extra secrets by default."
+  email:
+    - "Choose a supported provider: sendgrid, mailgun, or generic_smtp."
+    - "Configure the API key and sender address."
+    - "Expose the webhook port if you need inbound email delivery."
+  dingtalk:
+    - "Create an app in the DingTalk Open Platform."
+    - "Collect the App Key and App Secret."
+  homeassistant:
+    - "Generate a long-lived Home Assistant access token."
+    - "Use the base Home Assistant URL and optional user allowlist."
+  api_server:
+    - "Enable the embedded OpenAI-compatible API server if external tools need HTTP access."
+    - "Set host, port, and optional bearer auth."
+  weixin:
+    - "Register a bot on the iLink platform (bot.ilink.im)."
+    - "Collect the API token and account ID."
+
 platform_state:
   enabled: "Enabled"
   ready_to_enable: "Ready to enable"

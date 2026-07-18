@@ -783,7 +783,7 @@ async fn run_subcommand(cmd: Command, args: &CliArgs) -> anyhow::Result<()> {
         }
 
         Command::Setup { section, force } => {
-            setup::run_with_options(section.as_deref(), force)?;
+            setup::run_with_options(section.as_deref(), force).await?;
         }
 
         Command::Doctor => {
@@ -1584,7 +1584,7 @@ fn run_plugins(command: PluginsCommand) -> anyhow::Result<()> {
 async fn run_gateway(command: GatewayCommand, args: &CliArgs) -> anyhow::Result<()> {
     match command {
         GatewayCommand::Configure { platform } => {
-            gateway_setup::run(args, platform.as_deref())?;
+            gateway_setup::run(args, platform.as_deref()).await?;
             Ok(())
         }
         _ => {
