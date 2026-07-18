@@ -27,6 +27,8 @@ pub use self::edit_contract::*;
 pub use self::tool_progress_tail::*;
 pub use self::mutation_turn_policy::*;
 
+pub use lingshu_skills::ids as skills;
+
 pub mod registry;
 pub mod config_ref;
 pub mod mutations;

@@ -23,6 +23,9 @@ pub use self::session::{
     SessionExport, SessionHandoffStatus, SessionRecord, SessionRichSummary, SessionSearchHit,
     SessionStats, SessionStore, SessionSummary, StoredGoalState, StoredSubGoal, ToolUsage,
 };
+pub use self::surreal_backend::{
+    ensure_surreal_available, ensure_surreal_running, surreal_status, surreal_stop,
+};
 
 pub use crate::app::kanban_worker::build_worker_context;
 pub use crate::app::session_surreal::SessionDb;
@@ -30,3 +33,4 @@ pub use crate::app::kanban_surreal::KanbanDb;
 
 pub mod kanban;
 pub mod session;
+pub mod surreal_backend;

@@ -351,6 +351,15 @@ fn configure_generic_env_platform(
     }
     let diagnostic = crate::gateway_catalog::diagnose_platform(def, config);
     println!("  {}", i18n.get("gateway.platform_status_result").replace("{platform}", def.name).replace("{status}", &diagnostic.detail));
+
+    if def.id == "feishu" {
+        let webhook_port = std::env::var("FEISHU_WEBHOOK_PORT").ok().unwrap_or_else(|| "8765".to_string());
+        println!();
+        println!("  {}", i18n.get("feishu.callback_url_hint"));
+        println!("{}", i18n.get("feishu.callback_url_format").replace("{port}", &webhook_port));
+        println!("{}", i18n.get("feishu.enable_events_hint"));
+    }
+
     Ok(())
 }
 
@@ -376,29 +385,27 @@ fn configure_webhook(config: &mut lingshu_core::AppConfig, i18n: &I18n) -> anyho
     Ok(())
 }
 
-fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, _i18n: &I18n) -> anyhow::Result<()> {
+fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, i18n: &I18n) -> anyhow::Result<()> {
     println!();
     println!("  {}", field.help);
 
     let current = std::env::var(field.key).ok();
     let input = match field.kind {
         FieldKind::Secret => {
-            let prompt = if current.is_some() {
-                format!(
-                    "  {} [已配置] (回车保持当前值, '-' 清除)",
-                    field.prompt
-                )
+            let prompt_key = if current.is_some() {
+                "env_field.prompt_with_current"
             } else {
-                format!("  {} (回车保持当前值, '-' 清除)", field.prompt)
+                "env_field.prompt_without_current"
             };
-            prompt_secret(&prompt)?
+            let prompt = format!("  {}", i18n.get(prompt_key).replace("{}", field.prompt));
+            prompt_secret(&prompt, i18n)?
         }
         FieldKind::Port => {
-            let prompt = format!("  {} (回车保持当前值, '-' 清除)", field.prompt);
+            let prompt = format!("  {}", i18n.get("env_field.prompt_without_current").replace("{}", field.prompt));
             prompt_optional_port(&prompt, current.as_deref().or(field.default_value))?
         }
         FieldKind::Text => {
-            let prompt = format!("  {} (回车保持当前值, '-' 清除)", field.prompt);
+            let prompt = format!("  {}", i18n.get("env_field.prompt_without_current").replace("{}", field.prompt));
             prompt_optional_text(&prompt, current.as_deref().or(field.default_value))?
         }
     };
@@ -406,7 +413,7 @@ fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, _i18n: &
 
     if trimmed == "-" {
         remove_env_key(field.key)?;
-        println!("  ✓ {} 已清除", field.key);
+        println!("  {}", i18n.get("env_field.cleared").replace("{}", field.key));
         return Ok(());
     }
     if trimmed.is_empty() {
@@ -414,7 +421,7 @@ fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, _i18n: &
     }
 
     save_env_key(field.key, trimmed)?;
-    println!("  ✓ {} 已保存", field.key);
+    println!("  {}", i18n.get("env_field.saved").replace("{}", field.key));
     Ok(())
 }
 
@@ -654,10 +661,8 @@ fn prompt_yes_no(question: &str, default: bool) -> io::Result<bool> {
         .map_err(dialoguer_to_io)
 }
 
-fn prompt_secret(prompt_str: &str) -> io::Result<String> {
-    println!(
-        "  Hidden input. Characters appear as bullets. Paste works. Enter submits. Backspace edits. Ctrl+U clears."
-    );
+fn prompt_secret(prompt_str: &str, i18n: &I18n) -> io::Result<String> {
+    println!("  {}", i18n.get("secret.hidden_input_hint"));
 
     loop {
         let secret = read_secret_once(prompt_str)?;
@@ -665,22 +670,23 @@ fn prompt_secret(prompt_str: &str) -> io::Result<String> {
         let trimmed = normalized.trim();
 
         if trimmed.is_empty() {
-            println!("  ↺ No new secret entered");
+            println!("  {}", i18n.get("secret.no_new_secret"));
             return Ok(String::new());
         }
         if trimmed == "-" {
-            println!("  ✓ Secret marked for clearing");
+            println!("  {}", i18n.get("secret.marked_for_clearing"));
             return Ok(normalized);
         }
 
-        let confirmation = read_secret_once("  Confirm secret")?;
+        let confirm_prompt = format!("  {}", i18n.get("secret.confirm_prompt"));
+        let confirmation = read_secret_once(&confirm_prompt)?;
         let confirmation = sanitize_terminal_input(confirmation);
         if confirmation != normalized {
-            println!("  ✗ Secret confirmation did not match. Nothing was changed.");
+            println!("  {}", i18n.get("secret.confirmation_mismatch"));
             continue;
         }
 
-        println!("  ✓ Secret captured ({} chars)", normalized.chars().count());
+        println!("  {}", i18n.get("secret.captured").replace("{}", &normalized.chars().count().to_string()));
         return Ok(normalized);
     }
 }

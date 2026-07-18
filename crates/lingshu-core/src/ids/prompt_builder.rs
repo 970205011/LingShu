@@ -1,8 +1,4 @@
-//! # Prompt Builder IDS
-//!
-//! Prompt building interface.
-//!
-//! This module defines the **business contract** for prompt construction.
-//! Implementation details live in `app/`.
-
-pub use crate::prompt_builder::PromptBuilder;
+pub use crate::prompt_builder::{
+    PromptBuilder, extract_frontmatter_name, extract_skill_description, invalidate_skills_cache,
+    load_memory_sections, load_preloaded_skills, load_skill_summary, strip_yaml_frontmatter,
+};

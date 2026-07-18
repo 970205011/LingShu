@@ -1,3 +1,4 @@
+pub use self::adapters::*;
 pub use self::channel::{ChannelDirectory, load_directory};
 pub use self::config::GatewayConfig;
 pub use self::hooks::{HookContext, HookRegistry, HookResult, LoadedHookInfo};
@@ -17,6 +18,7 @@ pub use self::webhook::{
     subscriptions_path,
 };
 
+pub mod adapters;
 pub mod channel;
 pub mod config;
 pub mod hooks;

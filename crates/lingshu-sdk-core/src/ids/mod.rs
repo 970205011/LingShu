@@ -17,3 +17,14 @@ pub mod memory;
 pub mod session;
 pub mod tools;
 pub mod types;
+
+pub use lingshu_core::{
+    AgentBuilder, ApprovalChoice, ConversationResult, IsolatedAgentOptions, SessionSnapshot,
+    StreamEvent, lingshu_home, ensure_lingshu_home,
+};
+pub use lingshu_types::{
+    AgentError, Content, ContentPart, Cost, Message, OriginChat, Platform, Role, ToolCall,
+    ToolError, ToolErrorRecord, ToolSchema, Usage,
+};
+pub use lingshu_state::{SessionRecord, SessionSearchHit, SessionStats, SessionSummary};
+pub use lingshu_tools::{ToolContext, ToolHandler, create_provider_for_model};

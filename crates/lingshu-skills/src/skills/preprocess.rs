@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use lingshu_security::command_scan::CommandScanner;
+use lingshu_security::CommandScanner;
 use regex::Regex;
 use serde_yml::Value;
 use shellexpand::tilde;

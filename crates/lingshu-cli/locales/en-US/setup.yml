@@ -36,8 +36,8 @@ model:
   no_key_needed: " [no key required]"
   custom_endpoint: "Custom OpenAI-compatible endpoint"
   choose_provider: "Choose your LLM provider"
-  nous_hermes_hint: "Tip: You can purchase the CodePlan package, billed per call."
-  nous_hermes_hint2: "For image generation and other needs, the token plan is recommended."
+  nous_hermes_hint: "Note: This project is modified from EdgeCrab, with optimizations to the architecture, memory layer, and multi-language support."
+  nous_hermes_hint2: "Free for personal use. Commercial use requires a license. Contact: 970205011@qq.com"
   enter_custom_endpoint: "Please enter the custom endpoint URL:"
   enter_api_key_env: "Please enter the environment variable name for the API key:"
   api_key_env_hint: "e.g., OPENAI_API_KEY"
@@ -241,6 +241,25 @@ platform_detail:
   not_configured: "Not yet configured"
   listening_on: "Listening on {host}:{port}"
   disabled_in_config: "Disabled in configuration"
+
+secret:
+  hidden_input_hint: "Hidden input. Characters appear as bullets. Paste works. Enter submits. Backspace edits. Ctrl+U clears."
+  no_new_secret: "↺ No new secret entered"
+  marked_for_clearing: "✓ Secret marked for clearing"
+  confirm_prompt: "Confirm secret"
+  confirmation_mismatch: "✗ Secret confirmation did not match. Nothing was changed."
+  captured: "✓ Secret captured ({} chars)"
+
+env_field:
+  prompt_with_current: "{} [configured] (enter to keep, '-' to clear)"
+  prompt_without_current: "{} (enter to keep, '-' to clear)"
+  saved: "✓ {} saved"
+  cleared: "✓ {} cleared"
+
+feishu:
+  callback_url_hint: "💡 Configure the following callback URL in Feishu admin 'Event Subscription':"
+  callback_url_format: "  http://<your-server-ip>:{port}/feishu/webhook"
+  enable_events_hint: "  Enable these events: im.message.receive_v1, im.message.reaction.created_v1, im.message.reaction.deleted_v1"
 
 web:
   banner_title: "Lingshu — Web Search & Extract Setup"

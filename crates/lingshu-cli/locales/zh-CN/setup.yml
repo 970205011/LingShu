@@ -36,8 +36,8 @@ model:
   no_key_needed: " [无需密钥]"
   custom_endpoint: "自定义 OpenAI 兼容端点"
   choose_provider: "选择您的 LLM 提供者"
-  nous_hermes_hint: "提示: 可以购买codeplan套餐，按调用次数计费。"
-  nous_hermes_hint2: "图像生成等需求建议使用tocken方案。"
+  nous_hermes_hint: "提示：本项目基于 EdgeCrab 修改，在架构、记忆层及多语言适配等方面进行了优化。"
+  nous_hermes_hint2: "个人使用免费，商业使用需取得授权。联系：970205011@qq.com"
   enter_custom_endpoint: "请输入自定义端点 URL:"
   enter_api_key_env: "请输入存放 API 密钥的环境变量名称:"
   api_key_env_hint: "例如: OPENAI_API_KEY"
@@ -241,6 +241,25 @@ platform_detail:
   not_configured: "尚未配置"
   listening_on: "监听于 {host}:{port}"
   disabled_in_config: "已在配置中禁用"
+
+secret:
+  hidden_input_hint: "隐藏输入。字符以圆点显示。支持粘贴。回车提交。退格键编辑。Ctrl+U 清除。"
+  no_new_secret: "↺ 未输入新密钥"
+  marked_for_clearing: "✓ 标记为清除密钥"
+  confirm_prompt: "确认密钥"
+  confirmation_mismatch: "✗ 密钥确认不匹配，未保存任何更改。"
+  captured: "✓ 已捕获密钥（{} 字符）"
+
+env_field:
+  prompt_with_current: "{} [已配置] (回车保持当前值, '-' 清除)"
+  prompt_without_current: "{} (回车保持当前值, '-' 清除)"
+  saved: "✓ {} 已保存"
+  cleared: "✓ {} 已清除"
+
+feishu:
+  callback_url_hint: "💡 在飞书后台「事件订阅」中配置以下回调 URL："
+  callback_url_format: "  http://<你的服务器地址>:{port}/feishu/webhook"
+  enable_events_hint: "  请启用以下事件：im.message.receive_v1、im.message.reaction.created_v1、im.message.reaction.deleted_v1"
 
 web:
   banner_title: "灵枢 — 网络搜索与提取设置"

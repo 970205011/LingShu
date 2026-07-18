@@ -56,6 +56,27 @@ fn list_local_providers() -> Vec<(String, String)> {
         .collect()
 }
 
+/// Represents a provider selected in the interactive setup wizard.
+///
+/// For built-in providers only `provider_id` and `model` are populated.
+/// For custom OpenAI-compatible endpoints `base_url` and `api_key_env`
+/// are also filled so they can be persisted into the runtime config.
+#[derive(Debug, Clone)]
+struct ProviderSelection {
+    provider_id: String,
+    model: String,
+    base_url: Option<String>,
+    api_key_env: Option<String>,
+}
+
+/// Internal enum mapping each selectable menu item to its provider.
+#[derive(Debug, Clone)]
+enum ProviderMenuItem {
+    Remote { env_var: String, provider_id: String, name: String },
+    Local { provider_id: String, name: String },
+    Custom,
+}
+
 /// Available setup sections and their labels.
 const SETUP_SECTIONS: &[(&str, &str)] = &[
     ("model", "Model & Provider"),
@@ -185,54 +206,15 @@ fn run_fresh_setup(home: &Path, config_path: &Path) -> anyhow::Result<()> {
     println!("{}: lingshu setup", i18n.get("setup.reconfigure_model"));
     println!("{}:     {}\n", i18n.get("common.config_path"), config_path.display());
 
-    // Detect already-configured providers from environment
-    let providers = list_providers_from_catalog();
-    let detected: Vec<(String, String, String)> = providers
-        .into_iter()
-        .filter(|(env, _provider, _)| {
-            env.is_empty() || std::env::var(env)
-                .map(|value| !value.trim().is_empty())
-                .unwrap_or(false)
-        })
-        .collect();
-
-    let i18n = I18n::for_language(&language);
-    let chosen_provider = if detected.is_empty() {
-        choose_provider_interactively(&language)?
-    } else {
-        println!("{}", i18n.get("common.detected_providers"));
-        for (env, _id, name) in &detected {
-            println!("  • {name}  [${env}]");
-        }
-        println!();
-
-        if detected.len() == 1 {
-            println!("{} {}", i18n.get("common.using_provider"), detected[0].2);
-            detected[0].1.to_string()
-        } else {
-            let options: Vec<String> = detected
-                .iter()
-                .map(|(_env, id, name)| format!("{name} ({id})"))
-                .collect();
-            let idx = prompt_select(
-                i18n.get("common.multiple_providers"),
-                &options.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
-                0,
-            )
-            .map_err(|e| anyhow::anyhow!("provider selection: {e}"))?;
-            detected[idx].1.to_string()
-        }
-    };
-
-    let model = default_model(&chosen_provider);
-    println!("\n✓ Provider: {chosen_provider}");
-    println!("✓ Default model: {model}");
+    let selection = choose_provider_interactively(&language)?;
+    let chosen_provider = selection.provider_id.clone();
+    let model = selection.model.clone();
 
     let mut config = CurrentConfig {
-        model: Some(model.clone()),
-        provider: Some(chosen_provider.clone()),
-        base_url: None,
-        api_key_env: None,
+        model: Some(selection.model),
+        provider: Some(selection.provider_id),
+        base_url: selection.base_url,
+        api_key_env: selection.api_key_env,
         max_iterations: 90,
         streaming: true,
         toolsets: vec![
@@ -437,10 +419,15 @@ fn setup_model_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
     let choice = prompt_yes_no(i18n.get("model.change_provider"), true)?;
     if choice {
-        let provider = choose_provider_interactively(&config.language)?;
-        let model = default_model(&provider);
-        config.provider = Some(provider);
-        config.model = Some(model);
+        let selection = choose_provider_interactively(&config.language)?;
+        config.provider = Some(selection.provider_id);
+        config.model = Some(selection.model);
+        if selection.base_url.is_some() {
+            config.base_url = selection.base_url;
+        }
+        if selection.api_key_env.is_some() {
+            config.api_key_env = selection.api_key_env;
+        }
         println!("  {}", i18n.get("model.provider_updated"));
     }
 
@@ -1344,32 +1331,74 @@ fn save_current_config(
 
 // ─── Interactive Helpers ──────────────────────────────────────────────
 
-/// Interactive provider selection using dialoguer Select (parity with gateway_setup).
+/// Interactive provider selection using dialoguer Select.
 ///
-/// WHY Select: Arrow-key navigation is significantly faster for 11+ options
-/// than typing an index number. Detected keys are starred so the user can see
-/// what's already set without revealing secrets.
-fn choose_provider_interactively(language: &str) -> anyhow::Result<String> {
+/// All configured providers are shown so users are not surprised by hidden
+/// options. Providers that already have an API key set in the environment are
+/// listed first with a "detected" marker. Local providers are also grouped
+/// near the top. Custom OpenAI-compatible endpoints are supported at the end
+/// of the list and return extra configuration (base URL, API key env var).
+fn choose_provider_interactively(language: &str) -> anyhow::Result<ProviderSelection> {
     let i18n = I18n::for_language(language);
-    
+
     let remote_providers = list_providers_from_catalog();
     let local_providers = list_local_providers();
-    
-    let mut items: Vec<String> = remote_providers
-        .iter()
-        .map(|(env, _id, name)| {
-            if env.is_empty() || std::env::var(env).is_ok() {
-                format!("{name}{}", i18n.get("model.provider_detected"))
-            } else {
-                name.to_string()
-            }
-        })
-        .collect();
-    
-    for (_id, name) in &local_providers {
-        items.push(format!("{name}{}", i18n.get("model.no_key_needed")));
+
+    // Split remote providers by whether their API key is already available.
+    let mut detected_remote: Vec<(String, String, String)> = Vec::new(); // env, id, name
+    let mut other_remote: Vec<(String, String, String)> = Vec::new();
+    for (env, id, name) in remote_providers {
+        if env.is_empty()
+            || std::env::var(&env)
+                .map(|value| !value.trim().is_empty())
+                .unwrap_or(false)
+        {
+            detected_remote.push((env, id, name));
+        } else {
+            other_remote.push((env, id, name));
+        }
     }
+
+    let mut items: Vec<String> = Vec::new();
+    let mut choices: Vec<ProviderMenuItem> = Vec::new();
+
+    // 1. Detected remote providers (no key required or env var set).
+    for (env, id, name) in &detected_remote {
+        let marker = if env.is_empty() {
+            i18n.get("model.no_key_needed")
+        } else {
+            i18n.get("model.provider_detected")
+        };
+        items.push(format!("{name} ({id}){marker}"));
+        choices.push(ProviderMenuItem::Remote {
+            env_var: env.clone(),
+            provider_id: id.clone(),
+            name: name.clone(),
+        });
+    }
+
+    // 2. Local providers (no API key needed).
+    for (id, name) in &local_providers {
+        items.push(format!("{name} ({id}){}", i18n.get("model.no_key_needed")));
+        choices.push(ProviderMenuItem::Local {
+            provider_id: id.clone(),
+            name: name.clone(),
+        });
+    }
+
+    // 3. Remaining remote providers (key not yet configured).
+    for (env, id, name) in &other_remote {
+        items.push(format!("{name} ({id})"));
+        choices.push(ProviderMenuItem::Remote {
+            env_var: env.clone(),
+            provider_id: id.clone(),
+            name: name.clone(),
+        });
+    }
+
+    // 4. Custom OpenAI-compatible endpoint.
     items.push(i18n.get("model.custom_endpoint").to_string());
+    choices.push(ProviderMenuItem::Custom);
 
     println!();
     println!("  {}", i18n.get("model.nous_hermes_hint"));
@@ -1383,48 +1412,89 @@ fn choose_provider_interactively(language: &str) -> anyhow::Result<String> {
     )
     .map_err(|e| anyhow::anyhow!("provider selection: {e}"))?;
 
-    if choice < remote_providers.len() {
-        let (env_var, provider_id, name) = &remote_providers[choice];
-        println!("  {}", i18n.get("model.selected").replace("{name}", name));
+    match &choices[choice] {
+        ProviderMenuItem::Remote {
+            env_var,
+            provider_id,
+            name,
+        } => {
+            println!("  {}", i18n.get("model.selected").replace("{name}", name));
 
-        if env_var.is_empty() || std::env::var(env_var).is_ok() {
-            if !env_var.is_empty() {
-                println!("  {}", i18n.get("model.env_already_set").replace("${env_var}", env_var));
+            if env_var.is_empty() || std::env::var(env_var).is_ok() {
+                if !env_var.is_empty() {
+                    println!(
+                        "  {}",
+                        i18n.get("model.env_already_set")
+                            .replace("${env_var}", env_var)
+                    );
+                }
+            } else {
+                let key = prompt_secret(&format!(
+                    "  {}",
+                    i18n.get("model.api_key_prompt").replace("{name}", name)
+                ))?;
+                if !key.trim().is_empty() {
+                    save_env_key(env_var, key.trim())?;
+                }
             }
-        } else {
-            let key = prompt_secret(&format!("  {}", i18n.get("model.api_key_prompt").replace("{name}", name)))?;
-            if !key.trim().is_empty() {
-                save_env_key(env_var, key.trim())?;
-            }
+
+            Ok(ProviderSelection {
+                provider_id: provider_id.clone(),
+                model: default_model(provider_id),
+                base_url: None,
+                api_key_env: None,
+            })
         }
-        Ok(provider_id.to_string())
-    } else if choice < remote_providers.len() + local_providers.len() {
-        let local_idx = choice - remote_providers.len();
-        let (provider_id, name) = &local_providers[local_idx];
-        println!("  Selected: {name}");
-        println!("  Make sure the service is running locally.");
-        Ok(provider_id.to_string())
-    } else {
-        println!("  Selected: Custom OpenAI-compatible endpoint");
-        println!("  You can configure the base URL and API key in the model settings.");
-        
-        let env_var = prompt_line("  API key env var [OPENAI_API_KEY]: ")?;
-        let env_var = if env_var.trim().is_empty() {
-            "OPENAI_API_KEY".to_string()
-        } else {
-            sanitize_input(env_var.trim().to_string())
-        };
-        
-        if std::env::var(&env_var).is_ok() {
-            println!("  ✓ ${env_var} already set in environment");
-        } else {
-            let key = prompt_secret(&format!("  API key for {env_var}"))?;
-            if !key.trim().is_empty() {
-                save_env_key(&env_var, key.trim())?;
-            }
+        ProviderMenuItem::Local { provider_id, name } => {
+            println!("  {}", i18n.get("model.selected").replace("{name}", name));
+            println!("  Make sure the service is running locally.");
+            Ok(ProviderSelection {
+                provider_id: provider_id.clone(),
+                model: default_model(provider_id),
+                base_url: None,
+                api_key_env: None,
+            })
         }
-        
-        Ok("openai-compatible".to_string())
+        ProviderMenuItem::Custom => {
+            println!("  Selected: Custom OpenAI-compatible endpoint");
+
+            let api_key_env = prompt_line("  API key env var [OPENAI_API_KEY]: ")?;
+            let api_key_env = if api_key_env.trim().is_empty() {
+                "OPENAI_API_KEY".to_string()
+            } else {
+                sanitize_input(api_key_env.trim().to_string())
+            };
+
+            if std::env::var(&api_key_env).is_ok() {
+                println!("  ✓ ${api_key_env} already set in environment");
+            } else {
+                let key = prompt_secret(&format!("  API key for ${api_key_env}"))?;
+                if !key.trim().is_empty() {
+                    save_env_key(&api_key_env, key.trim())?;
+                }
+            }
+
+            let base_url = prompt_line("  Base URL [http://localhost:11434/v1]: ")?;
+            let base_url = if base_url.trim().is_empty() {
+                Some("http://localhost:11434/v1".to_string())
+            } else {
+                Some(sanitize_input(base_url.trim().to_string()))
+            };
+
+            let model = prompt_line("  Model name [default]: ")?;
+            let model = if model.trim().is_empty() {
+                "default".to_string()
+            } else {
+                sanitize_input(model.trim().to_string())
+            };
+
+            Ok(ProviderSelection {
+                provider_id: "openai-compatible".to_string(),
+                model: format!("openai-compatible/{model}"),
+                base_url,
+                api_key_env: Some(api_key_env),
+            })
+        }
     }
 }
 

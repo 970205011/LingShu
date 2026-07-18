@@ -1,4 +1,5 @@
 #![allow(clippy::result_large_err)]
+#![allow(hidden_glob_reexports)]
 
 //! # lingshu-sdk-core
 //!
@@ -23,44 +24,13 @@
 //! ```
 
 pub mod ids;
+pub use ids::*;
 
-pub mod agent;
-pub mod config;
-pub mod convert;
-pub mod error;
-pub mod memory;
-pub mod session;
-pub mod tools;
-pub mod types;
-
-// ── Re-exports (public SDK surface) ──────────────────────────────────
-
-pub use agent::SdkAgent;
-pub use agent::SdkAgentBuilder;
-pub use agent::SessionExport;
-pub use config::SdkConfig;
-pub use error::SdkError;
-pub use memory::MemoryManager;
-pub use session::SdkSession;
-pub use tools::SdkToolRegistry;
-
-pub use types::SdkModelCatalog;
-
-// Re-export core types that are part of the public API
-pub use lingshu_core::{
-    AgentBuilder, ApprovalChoice, ConversationResult, IsolatedAgentOptions, SessionSnapshot,
-    StreamEvent, lingshu_home, ensure_lingshu_home,
-};
-pub use lingshu_types::{
-    AgentError, Content, ContentPart, Cost, Message, OriginChat, Platform, Role, ToolCall,
-    ToolError, ToolErrorRecord, ToolSchema, Usage,
-};
-
-// Re-export session types
-pub use lingshu_state::{SessionRecord, SessionSearchHit, SessionStats, SessionSummary};
-
-// Re-export tool handler trait and context for custom tools
-pub use lingshu_tools::{ToolContext, ToolHandler};
-
-// Re-export the provider factory for advanced usage
-pub use lingshu_tools::create_provider_for_model;
+pub(crate) mod agent;
+pub(crate) mod config;
+pub(crate) mod convert;
+pub(crate) mod error;
+pub(crate) mod memory;
+pub(crate) mod session;
+pub(crate) mod tools;
+pub(crate) mod types;

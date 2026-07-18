@@ -9,7 +9,7 @@
 //! cargo run --example model_catalog
 //! ```
 
-use lingshu_sdk::types::SdkModelCatalog;
+use lingshu_sdk::SdkModelCatalog;
 
 fn main() {
     // ── 1. List all providers ───────────────────────────────────────

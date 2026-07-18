@@ -4,11 +4,8 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 use chrono::Utc;
-use lingshu_plugins::PluginKind;
-use lingshu_plugins::config::PluginsConfig;
-use lingshu_plugins::manifest::PluginManifest;
-use lingshu_plugins::tool_server::client::ToolServerClient;
-use lingshu_plugins::{
+use lingshu_plugins::ids::{
+    PluginKind, PluginsConfig, PluginManifest, ToolServerClient,
     DiscoveredPlugin, discover_plugins, extract_pre_llm_context, invoke_hermes_cli_command,
     invoke_hermes_hook,
 };

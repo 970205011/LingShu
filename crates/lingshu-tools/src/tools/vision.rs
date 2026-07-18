@@ -76,17 +76,17 @@ fn validate_image_url(url: &str) -> Result<(), ToolError> {
     }
 
     // SSRF + website blocklist via lingshu-security
-    match lingshu_security::url_validation::validate_outbound_url(url) {
+    match lingshu_security::validate_outbound_url(url) {
         Ok(()) => Ok(()),
-        Err(lingshu_security::url_validation::UrlValidationError::SsrfBlocked(_)) => {
+        Err(lingshu_security::UrlValidationError::SsrfBlocked(_)) => {
             Err(ToolError::PermissionDenied(
                 "Blocked: URL points to a private/internal address (SSRF protection)".into(),
             ))
         }
-        Err(lingshu_security::url_validation::UrlValidationError::WebsitePolicyBlocked(msg)) => {
+        Err(lingshu_security::UrlValidationError::WebsitePolicyBlocked(msg)) => {
             Err(ToolError::PermissionDenied(msg))
         }
-        Err(lingshu_security::url_validation::UrlValidationError::Invalid(e)) => {
+        Err(lingshu_security::UrlValidationError::Invalid(e)) => {
             Err(ToolError::InvalidArgs {
                 tool: "vision_analyze".into(),
                 message: format!("URL validation error: {e}"),

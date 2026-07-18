@@ -4102,15 +4102,15 @@ fn validate_browser_url(url: &str) -> Result<(), ToolError> {
         )));
     }
 
-    match lingshu_security::url_validation::validate_outbound_url(url) {
+    match lingshu_security::validate_outbound_url(url) {
         Ok(()) => Ok(()),
-        Err(lingshu_security::url_validation::UrlValidationError::SsrfBlocked(_)) => Err(
+        Err(lingshu_security::UrlValidationError::SsrfBlocked(_)) => Err(
             ToolError::PermissionDenied(format!("URL blocked by SSRF policy: {url}")),
         ),
-        Err(lingshu_security::url_validation::UrlValidationError::WebsitePolicyBlocked(msg)) => {
+        Err(lingshu_security::UrlValidationError::WebsitePolicyBlocked(msg)) => {
             Err(ToolError::PermissionDenied(msg))
         }
-        Err(lingshu_security::url_validation::UrlValidationError::Invalid(e)) => Err(
+        Err(lingshu_security::UrlValidationError::Invalid(e)) => Err(
             ToolError::PermissionDenied(format!("URL validation error: {e}")),
         ),
     }

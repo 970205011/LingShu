@@ -1812,7 +1812,7 @@ impl Gateway {
                             return;
                         };
                         let child = Arc::new(child);
-                        lingshu_core::kanban_workers::register_worker(&task_id, &child);
+                        lingshu_core::ids::kanban::workers::register_worker(&task_id, &child);
                         let body = req.body.as_deref().unwrap_or("");
                         let prompt = if req.worker_context.trim().is_empty() {
                             format!(
@@ -1829,7 +1829,7 @@ impl Gateway {
                             )
                         };
                         let chat_err = child.chat(&prompt).await.is_err();
-                        lingshu_core::kanban_workers::unregister_worker(&task_id);
+                        lingshu_core::ids::kanban::workers::unregister_worker(&task_id);
                         if chat_err {
                             let _ = tokio::task::spawn_blocking({
                                 let kanban_home = kanban_home.clone();

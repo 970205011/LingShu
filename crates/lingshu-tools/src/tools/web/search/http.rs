@@ -1,6 +1,6 @@
 //! Shared HTTP helpers for search backends.
 
-use lingshu_security::url_validation::{UrlValidationError, validate_outbound_url};
+use lingshu_security::{UrlValidationError, validate_outbound_url};
 use lingshu_types::ToolError;
 
 use super::backends::ddgs::{ImpersonateProfile, build_wreq_client, pick_random_profile};
@@ -35,7 +35,7 @@ pub fn validate_search_url(url: &str) -> Result<(), SearchError> {
 
 /// Build a plain reqwest client for trusted JSON API backends.
 pub fn build_api_client(timeout_secs: u64) -> Result<reqwest::Client, SearchError> {
-    Ok(lingshu_security::url_safety::build_ssrf_safe_client(
+    Ok(lingshu_security::build_ssrf_safe_client(
         std::time::Duration::from_secs(timeout_secs.max(1)),
     ))
 }

@@ -10,9 +10,10 @@ use axum::Json;
 use lingshu_core::{
     check_kanban_token, decompose_outcome_json, decompose_task_by_id, describe_outcome_json,
     describe_profile, lingshu_home, ensure_kanban_api_token, get_orchestration_settings,
-    install_root, kanban_api, load_kanban_api_token, patch_orchestration_settings,
+    install_root, load_kanban_api_token, patch_orchestration_settings,
     profiles_api_json, write_profile_description, AppConfig, OrchestrationSettingsPatch, TaskPatch,
 };
+use lingshu_core::ids::kanban::api as kanban_api;
 use serde::Deserialize;
 use serde_json::{json, Value};
 

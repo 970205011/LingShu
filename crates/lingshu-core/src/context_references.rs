@@ -32,7 +32,7 @@
 
 use std::path::{Path, PathBuf};
 
-use lingshu_security::path_policy::PathPolicy;
+use lingshu_security::PathPolicy;
 
 // ─── Types ────────────────────────────────────────────────────────────
 

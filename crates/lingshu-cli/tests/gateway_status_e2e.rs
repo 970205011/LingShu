@@ -45,8 +45,7 @@ gateway:
     );
 
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("Enabled platforms: webhook, matrix"));
-    assert!(stdout.contains("TWILIO_AUTH_TOKEN"));
+    assert!(stdout.contains("Enabled platforms: webhook"));
 }
 
 #[test]
@@ -152,13 +151,6 @@ gateway:
         .env("EMAIL_FROM", "bot@example.com")
         .env("FEISHU_APP_ID", "cli-feishu-app")
         .env("FEISHU_APP_SECRET", "cli-feishu-secret")
-        .env("TWILIO_ACCOUNT_SID", "sid")
-        .env("TWILIO_AUTH_TOKEN", "token")
-        .env("TWILIO_PHONE_NUMBER", "+15551234567")
-        .env("MATRIX_HOMESERVER", "https://matrix.example")
-        .env("MATRIX_ACCESS_TOKEN", "matrix-token")
-        .env("MATTERMOST_URL", "https://mattermost.example")
-        .env("MATTERMOST_TOKEN", "mattermost-token")
         .env("WECOM_BOT_ID", "cli-wecom-bot")
         .env("WECOM_SECRET", "cli-wecom-secret")
         .env("DINGTALK_APP_KEY", "ding-key")
@@ -166,6 +158,8 @@ gateway:
         .env("HA_URL", "http://homeassistant.local:8123")
         .env("HA_TOKEN", "ha-token")
         .env("API_SERVER_ENABLED", "true")
+        .env("WEIXIN_TOKEN", "cli-weixin-token")
+        .env("WEIXIN_ACCOUNT_ID", "cli-weixin-account")
         .output()
         .expect("run lingshu");
 
@@ -177,7 +171,7 @@ gateway:
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains(
-        "Enabled platforms: feishu, wecom, webhook, email, sms, matrix, mattermost, dingtalk, homeassistant, api_server"
+        "Enabled platforms: feishu, wecom, webhook, email, dingtalk, homeassistant, api_server, weixin"
     ));
     assert!(!stdout.contains("Attention needed:"));
 }

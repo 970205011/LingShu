@@ -91,7 +91,7 @@ pub fn is_safe_url(raw_url: &str) -> Result<bool, AgentError> {
 ///
 /// # Example
 /// ```rust,no_run
-/// use lingshu_security::url_safety::build_ssrf_safe_client;
+/// use lingshu_security::build_ssrf_safe_client;
 /// use std::time::Duration;
 ///
 /// let client = build_ssrf_safe_client(Duration::from_secs(30));

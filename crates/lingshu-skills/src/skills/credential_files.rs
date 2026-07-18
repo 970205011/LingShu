@@ -5,7 +5,7 @@
 
 use std::path::{Component, Path};
 
-use lingshu_security::path_jail::resolve_safe_path;
+use lingshu_security::resolve_safe_path;
 use serde::Deserialize;
 
 /// Declared in SKILL.md frontmatter (`required_credential_files`).

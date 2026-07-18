@@ -70,5 +70,4 @@ impl SdkModelCatalog {
     }
 }
 
-// Re-export the pricing type for convenience
-pub use lingshu_llm::PricingPair as ModelPricing;
+

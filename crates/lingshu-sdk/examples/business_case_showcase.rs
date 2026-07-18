@@ -1,5 +1,5 @@
 use lingshu_sdk::prelude::*;
-use lingshu_sdk::types::SdkModelCatalog;
+use lingshu_sdk::SdkModelCatalog;
 
 const MODEL: &str = "ollama/gemma4:latest";
 

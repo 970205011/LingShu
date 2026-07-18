@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use lingshu_security::path_policy::{PathPolicy, PathPolicyError};
+use lingshu_security::{PathPolicy, PathPolicyError};
 use lingshu_types::ToolError;
 
 fn map_path_policy_error(err: PathPolicyError) -> ToolError {

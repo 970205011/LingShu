@@ -133,7 +133,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     section("1. SdkModelCatalog");
     {
-        use lingshu_sdk::types::SdkModelCatalog;
+        use lingshu_sdk::SdkModelCatalog;
 
         let providers = SdkModelCatalog::provider_ids();
         assert!(!providers.is_empty(), "No providers in catalog");

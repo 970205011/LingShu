@@ -1768,7 +1768,7 @@ pub(crate) fn hub_client() -> Result<reqwest::Client, String> {
 }
 
 pub(crate) fn ensure_safe_url(url: &str) -> Result<(), String> {
-    lingshu_security::url_validation::validate_outbound_url(url).map_err(|e| e.to_string())
+    lingshu_security::validate_outbound_url(url).map_err(|e| e.to_string())
 }
 
 fn read_source_cache(source_id: &str) -> Option<SourceCache> {

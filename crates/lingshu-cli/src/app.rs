@@ -20700,7 +20700,7 @@ description = "Demo plugin tool"
                     trust_level: "trusted".into(),
                 },
                 results: vec![
-                    lingshu_tools::SkillMeta {
+                    lingshu_tools::HubSkillMeta {
                         name: "native-mcp".into(),
                         description: "Native MCP skill".into(),
                         source: "lingshu".into(),
@@ -20712,7 +20712,7 @@ description = "Demo plugin tool"
                         url: None,
                         tags: vec!["mcp".into()],
                     },
-                    lingshu_tools::SkillMeta {
+                    lingshu_tools::HubSkillMeta {
                         name: "local-only".into(),
                         description: "Would replace a local skill".into(),
                         source: "lingshu".into(),
@@ -20724,7 +20724,7 @@ description = "Demo plugin tool"
                         url: None,
                         tags: vec!["tools".into()],
                     },
-                    lingshu_tools::SkillMeta {
+                    lingshu_tools::HubSkillMeta {
                         name: "fresh-remote".into(),
                         description: "Brand new remote skill".into(),
                         source: "lingshu".into(),

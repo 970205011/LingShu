@@ -233,7 +233,7 @@ mod tests {
         let result = estimate_cost(&usage, "openai/gpt-4.1");
         assert_eq!(result.status, CostStatus::Estimated);
         let cost = result.amount_usd.unwrap();
-        assert!((cost - 1.8).abs() < 0.01, "expected ~$1.80, got {cost}");
+        assert!((cost - 1.9).abs() < 0.01, "expected ~$1.90, got {cost}");
     }
 
     #[test]

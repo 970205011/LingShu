@@ -12,7 +12,7 @@ use crate::tools::backends::{
     BackendKind, DaytonaBackendConfig, DockerBackendConfig, ModalBackendConfig,
     SingularityBackendConfig, SshBackendConfig,
 };
-use lingshu_security::path_policy::PathPolicy;
+use lingshu_security::PathPolicy;
 
 /// Per-backend settings under `web_search.backends.<name>` in config.yaml.
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]

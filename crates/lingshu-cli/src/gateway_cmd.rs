@@ -197,7 +197,7 @@ async fn run_foreground(args: &CliArgs) -> anyhow::Result<()> {
     let cancel = CancellationToken::new();
     let mut gateway = lingshu_gateway::Gateway::new(gateway_cfg.clone(), cancel.clone());
     if gateway_cfg.webhook_enabled {
-        gateway.add_adapter(Arc::new(lingshu_gateway::webhook::WebhookAdapter::new()));
+        gateway.add_adapter(Arc::new(lingshu_gateway::ids::adapters::webhook::WebhookAdapter::new()));
     }
 
     for adapter in build_outbound_platform_adapters(&runtime.config)? {

@@ -2,7 +2,7 @@
 //!
 //! No API key needed — runs entirely against the built-in catalog.
 
-use lingshu_sdk::types::SdkModelCatalog;
+use lingshu_sdk::SdkModelCatalog;
 
 fn main() {
     println!("=== Lingshu Model Catalog ===\n");

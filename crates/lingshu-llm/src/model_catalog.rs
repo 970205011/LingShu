@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{OnceLock, RwLock};
-use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 
@@ -175,43 +174,23 @@ impl ModelCatalog {
 
     fn load_merged() -> CatalogData {
         // ============================================================
-        // 方案选择记录：方案 E — 同步初始化 + 后台异步刷新
+        // 方案 D — 仅加载内嵌目录 + 用户配置
         // ============================================================
         //
-        // 选择理由（2026-07-17）：
+        // 选择理由（2026-07-19）：
         //
-        // 1. 最小改动原则：不需要修改调用链，保持同步接口
-        //    - ModelCatalog::get() 被大量同步代码调用
-        //    - 改为 async 会影响多个 crate（lingshu-cli, lingshu-core, lingshu-tools 等）
+        // 1. 稳定性优先：关闭远程目录自动合并，避免上游数据格式变化导致异常
+        //    - 远程目录（如 OpenRouter）返回的 provider 名包含 ~ 前缀
+        //    - 导致模型显示格式异常（如 ~x-ai/~x-ai/grok-latest）
         //
-        // 2. 性能最优：首次加载只读取本地文件，极快（<1ms）
-        //    - 避免网络延迟阻塞程序启动
-        //    - 避免创建额外线程的开销
+        // 2. 可控性：维护本地干净的 catalog.yaml，确保命名规范一致
+        //    - provider 名统一使用小写短横线格式（xai, not ~x-ai）
+        //    - model 名清晰无重复
         //
-        // 3. 非阻塞设计：网络请求在后台异步执行
-        //    - 解决 "Cannot drop a runtime" panic 问题
-        //    - 不占用 Tokio worker 线程
-        //    - 用户交互时不会感知到网络延迟
+        // 3. 用户自主选择：如需使用聚合源（OpenRouter/SiliconFlow），用户可
+        //    通过 ~/.lingshu/models.yaml 显式添加，或使用 CLI 命令更新
         //
-        // 4. 渐进更新：后台更新后，后续调用自动获取最新数据
-        //    - 使用 RwLock 保证并发安全
-        //    - 缓存机制已存在（24小时过期）
-        //
-        // 5. 无需新依赖：使用标准库 std::thread 即可实现
-        //    - 避免引入 async_once_cell 等新库
-        //    - 保持依赖简洁
-        //
-        // 权衡取舍：
-        //   - 首次调用可能获取的是过期缓存（最多24小时）
-        //   - 但对于模型目录来说，24小时过期完全可以接受
-        //   - 后台刷新会自动更新缓存，后续调用获取最新数据
-        //
-        // 替代方案对比：
-        //   - 方案 A (spawn_blocking): 需要修改调用链为 async
-        //   - 方案 B (async reqwest): 影响范围大，需要修改 Cargo.toml
-        //   - 方案 C (启动时预加载): 不能完全解决问题
-        //   - 方案 D (async_once_cell): 需要引入新依赖
-        //   - 方案 E (当前): 最优平衡，最小改动 + 最佳性能
+        // 4. 简化逻辑：移除 reqwest 依赖和异步刷新复杂度
         // ============================================================
 
         let mut catalog: CatalogData =
@@ -220,17 +199,6 @@ impl ModelCatalog {
                 CatalogData::default()
             });
 
-        // 第一步：读取本地缓存（同步操作，极快）
-        // 缓存机制：最多24小时过期，过期后重新下载
-        let cache_path = user_catalog_cache_path();
-        if let Ok(content) = std::fs::read_to_string(&cache_path)
-            && let Ok(cached_data) = serde_yml::from_str(&content)
-        {
-            merge_catalogs(&mut catalog, &cached_data);
-            tracing::debug!(path = %cache_path.display(), "loaded cached remote model catalog");
-        }
-
-        // 第二步：加载用户配置
         let user_path = user_catalog_path();
         if user_path.exists() {
             match std::fs::read_to_string(&user_path) {
@@ -253,156 +221,10 @@ impl ModelCatalog {
             }
         }
 
-        // 第三步：后台异步刷新远程目录（不阻塞）
-        // 检查缓存是否需要刷新（超过24小时或不存在）
-        let should_fetch = if let Ok(meta) = std::fs::metadata(&cache_path) {
-            if let Ok(mtime) = meta.modified() {
-                if let Ok(age) = SystemTime::now().duration_since(mtime) {
-                    age > Duration::from_hours(24)
-                } else {
-                    true
-                }
-            } else {
-                true
-            }
-        } else {
-            true
-        };
-
-        if should_fetch {
-            std::thread::spawn(|| {
-                match Self::fetch_remote_catalog() {
-                    Ok(remote_data) => {
-                        tracing::debug!("fetched remote model catalog, updating cache");
-                        // 更新全局缓存
-                        if let Some(lock) = CATALOG.get()
-                            && let Ok(mut guard) = lock.write()
-                        {
-                            let mut data = (*guard).clone();
-                            merge_catalogs(&mut data, &remote_data);
-                            *guard = data;
-                        }
-                    }
-                    Err(e) => {
-                        tracing::warn!(error = %e, "failed to fetch remote model catalog, keeping cached data");
-                    }
-                }
-            });
-        }
-
         catalog
     }
 
-    fn fetch_remote_catalog() -> anyhow::Result<CatalogData> {
-        let cache_path = user_catalog_cache_path();
-        let should_fetch = if let Ok(_cached) = std::fs::read_to_string(&cache_path) {
-            if let Ok(meta) = std::fs::metadata(&cache_path) {
-                if let Ok(mtime) = meta.modified() {
-                    let age = SystemTime::now().duration_since(mtime)?;
-                    age > Duration::from_hours(24)
-                } else {
-                    true
-                }
-            } else {
-                true
-            }
-        } else {
-            true
-        };
 
-        if !should_fetch
-            && let Ok(content) = std::fs::read_to_string(&cache_path)
-            && let Ok(data) = serde_yml::from_str(&content)
-        {
-            return Ok(data);
-        }
-
-        let client = reqwest::blocking::Client::builder()
-            .timeout(Duration::from_secs(5))
-            .build()?;
-
-        let response = client
-            .get("https://openrouter.ai/api/v1/models")
-            .send()?
-            .error_for_status()?;
-
-        let data: serde_json::Value = response.json()?;
-        let catalog = Self::parse_openrouter_response(&data);
-
-        if let Some(parent) = cache_path.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        let yaml_content = serde_yml::to_string(&catalog)?;
-        let _ = std::fs::write(&cache_path, yaml_content);
-
-        Ok(catalog)
-    }
-
-    fn parse_openrouter_response(data: &serde_json::Value) -> CatalogData {
-        let mut providers: BTreeMap<String, ProviderEntry> = BTreeMap::new();
-
-        if let Some(models) = data.get("data").and_then(serde_json::Value::as_array) {
-            for model in models {
-                let Some(id) = model.get("id").and_then(serde_json::Value::as_str) else {
-                    continue;
-                };
-                let Some((provider_name, model_name)) = id.split_once('/') else {
-                    continue;
-                };
-
-                let context_length = model
-                    .get("context_length")
-                    .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(128_000);
-
-                let pricing = model.get("pricing").and_then(|p| {
-                    let input = p.get("prompt").and_then(serde_json::Value::as_str)?;
-                let output = p.get("completion").and_then(serde_json::Value::as_str)?;
-                let input_val = input.parse::<f64>().ok()?;
-                let output_val = output.parse::<f64>().ok()?;
-                    Some(PricingPair {
-                        input: input_val * 1_000_000.0,
-                        output: output_val * 1_000_000.0,
-                        cache_read: 0.0,
-                        cache_write: 0.0,
-                    })
-                });
-
-                let tier = if context_length >= 1_000_000 {
-                    ModelTier::Reasoning
-                } else if context_length >= 200_000 {
-                    ModelTier::Standard
-                } else {
-                    ModelTier::Fast
-                };
-
-                let provider_entry = providers.entry(provider_name.to_string()).or_insert_with(|| {
-                    ProviderEntry {
-                        label: provider_name.to_string(),
-                        default_model: None,
-                        api_key_env: None,
-                        base_url: None,
-                        auth: AuthConfig::default(),
-                        local: false,
-                        models: Vec::new(),
-                    }
-                });
-
-                if provider_entry.default_model.is_none() {
-                    provider_entry.default_model = Some(model_name.to_string());
-                }
-
-                provider_entry.models.push(ModelEntry {
-                    model: model_name.to_string(),
-                    context: context_length,
-                    tier,
-                    pricing,
-                });
-            }
-        }
-
-        CatalogData { providers }
-    }
 
     fn parse_model_spec(spec: &str) -> Option<ParsedModelSpec> {
         let trimmed = spec.trim();
@@ -687,12 +509,6 @@ fn user_catalog_path() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(".lingshu/models.yaml"))
 }
 
-fn user_catalog_cache_path() -> PathBuf {
-    dirs::home_dir()
-        .map(|h| h.join(".lingshu").join("cache").join("remote_catalog.yaml"))
-        .unwrap_or_else(|| PathBuf::from(".lingshu/cache/remote_catalog.yaml"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -742,9 +558,9 @@ mod tests {
 
     #[test]
     fn resolve_spec_lenient_accepts_nested_openrouter_model_id() {
-        let resolved = ModelCatalog::resolve_spec_lenient("openrouter/openai/gpt-5.4")
+        let resolved = ModelCatalog::resolve_spec_lenient("openrouter/openai/gpt-4o")
             .expect("nested model id");
-        assert_eq!(resolved.model_name, "openai/gpt-5.4");
+        assert_eq!(resolved.model_name, "openai/gpt-4o");
         assert_eq!(resolved.catalog_provider, "openrouter");
     }
 

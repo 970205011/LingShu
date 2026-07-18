@@ -98,5 +98,4 @@ impl From<ToolRegistry> for SdkToolRegistry {
     }
 }
 
-// Re-export the ToolHandler trait so SDK users can implement it
-pub use lingshu_tools::{ToolContext as SdkToolContext, ToolHandler as SdkToolHandler};
+pub use lingshu_tools::ToolHandler as SdkToolHandler;

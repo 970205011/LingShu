@@ -6,26 +6,47 @@
 //! ## Organization
 //!
 //! IDS modules are organized by **business domain**, not by implementation technology.
-//! - `agent.rs` - Agent runner interface
-//! - `conversation.rs` - Conversation management interface
-//! - `config.rs` - Configuration interface
-//! - `model_router.rs` - Model routing interface
-//! - `prompt_builder.rs` - Prompt building interface
-//! - `context_engine.rs` - Context engine interface
-//! - `goal_judge.rs` - Goal judgment interface
 
 pub use self::agent::*;
-pub use self::conversation::*;
+pub use self::completion_assessor::*;
+pub use self::compression::*;
 pub use self::config::*;
-pub use self::model_router::*;
-pub use self::prompt_builder::*;
 pub use self::context_engine::*;
+pub use self::context_references::*;
+pub use self::conversation::*;
+pub use self::gateway_home::*;
 pub use self::goal_judge::*;
+pub use self::goals::*;
+pub use self::kanban::*;
+pub use self::llm::*;
+pub use self::local_provider_policy::*;
+pub use self::model_discovery::*;
+pub use self::model_router::*;
+pub use self::model_transfer::*;
+pub use self::prompt_builder::*;
+pub use self::session_handoff::*;
+pub use self::state_snapshot::*;
+pub use self::steering::*;
+pub use self::subagent::*;
 
 pub mod agent;
-pub mod conversation;
+pub mod completion_assessor;
+pub mod compression;
 pub mod config;
-pub mod model_router;
-pub mod prompt_builder;
 pub mod context_engine;
+pub mod context_references;
+pub mod conversation;
+pub mod gateway_home;
 pub mod goal_judge;
+pub mod goals;
+pub mod kanban;
+pub mod llm;
+pub mod local_provider_policy;
+pub mod model_discovery;
+pub mod model_router;
+pub mod model_transfer;
+pub mod prompt_builder;
+pub mod session_handoff;
+pub mod state_snapshot;
+pub mod steering;
+pub mod subagent;
