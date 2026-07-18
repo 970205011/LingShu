@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf};
 
 use chrono::Utc;
 
-use super::shared::{find_skill_dir_public, hub_installed_skill_names, is_bundled_skill};
+use super::hub::hub_installed_skill_names;
+use super::shared::{find_skill_dir_public, is_bundled_skill};
 
 use super::protected::is_protected_builtin;
 use super::slug::slugify;

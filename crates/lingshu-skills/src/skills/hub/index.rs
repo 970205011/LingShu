@@ -51,7 +51,7 @@ pub(crate) struct IndexEntry {
 }
 
 fn index_path() -> PathBuf {
-    crate::config_ref::resolve_lingshu_home()
+    lingshu_types::lingshu_home()
         .join("skills")
         .join(".hub")
         .join("unified-index.json")
@@ -384,7 +384,7 @@ pub fn format_index_status() -> String {
 
 /// Seed unified index from curated GitHub tree caches (zero network).
 pub fn bootstrap_index_from_local_caches() -> usize {
-    let cache_dir = crate::config_ref::resolve_lingshu_home()
+    let cache_dir = lingshu_types::lingshu_home()
         .join("skills")
         .join(".hub")
         .join("index-cache");
@@ -536,7 +536,7 @@ pub fn bootstrap_index_from_local_caches() -> usize {
 }
 
 fn seed_index_from_repo_trees(merged: &mut std::collections::HashMap<String, IndexEntry>) {
-    if let Some(bundled) = crate::tools::skills_sync::bundled_skills_dir() {
+    if let Some(bundled) = crate::skills::sync::bundled_skills_dir() {
         walk_skills_tree(
             &bundled,
             "lingshu",
@@ -546,7 +546,7 @@ fn seed_index_from_repo_trees(merged: &mut std::collections::HashMap<String, Ind
             merged,
         );
     }
-    if let Some(optional) = crate::tools::skills_sync::optional_skills_dir() {
+    if let Some(optional) = crate::skills::sync::optional_skills_dir() {
         walk_skills_tree(
             &optional,
             "lingshu",
@@ -611,11 +611,11 @@ fn walk_skills_tree(
 fn seed_index_from_embedded_catalog(merged: &mut std::collections::HashMap<String, IndexEntry>) {
     for (skills, tree_prefix) in [
         (
-            crate::tools::skills_sync::embedded_bundled_skills(),
+            crate::skills::sync::embedded_bundled_skills(),
             "skills",
         ),
         (
-            crate::tools::skills_sync::embedded_optional_skills(),
+            crate::skills::sync::embedded_optional_skills(),
             "optional-skills",
         ),
     ] {

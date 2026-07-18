@@ -5,6 +5,7 @@
 //! and `skill_manage`.
 
 mod archive;
+mod ast_audit;
 mod backup;
 mod bundles;
 mod config_settings;
@@ -13,6 +14,8 @@ mod credential_files;
 mod curator;
 mod discovery;
 mod filters;
+mod guard;
+mod hub;
 mod invocation;
 mod invocation_extras;
 mod preprocess;
@@ -21,6 +24,7 @@ mod render;
 mod scheduler;
 mod shared;
 mod slug;
+mod sync;
 mod usage;
 mod write_approval;
 mod memory_write_approval;
@@ -30,6 +34,7 @@ pub use archive::{
     ArchiveEligibility, archive_skill, check_archive_eligibility, format_archived_list,
     list_archived, restore_skill,
 };
+pub use ast_audit::{ast_scan_path, AstFinding, format_ast_report};
 pub use backup::{
     SnapshotManifest, format_backup_list, list_snapshots, maybe_snapshot_before_mutate,
     rollback_snapshot, snapshot_skills,
@@ -59,6 +64,23 @@ pub use discovery::{
 pub use filters::{
     SkillOfferMeta, parse_offer_meta, skill_matches_environment, skill_matches_platform,
 };
+pub use guard::{
+    Finding, InstallPolicyContext, ScanResult, Severity, ThreatCategory, Verdict,
+    format_scan_report, scan_skill, should_allow_install, should_allow_install_with, TRUSTED_REPOS,
+};
+pub use hub::{
+    append_audit_log, audit_installed_hub_skills, curated_source_summaries,
+    format_audit_log_tail, format_guard_approvals_list, format_installed_lock,
+    format_preview_text_report, format_taps_list, handle_skills_hub_slash,
+    hub_installed_skill_names, hub_slash_mutates_skills, inspect_identifier_scan,
+    install_identifier, install_skill, is_remote_skill_identifier, parse_inspect_operand,
+    preview_install_scan, preview_installed_skill, preview_skill_scan, read_lock, read_taps,
+    record_guard_approval, render_search_report, render_sources_catalog,
+    render_update_outcomes, revoke_guard_approval, search_hub, search_optional_skills,
+    update_all_installed_skills, update_installed_skill,
+    BundleFilePreview, HubSourceInfo, InstallGate, InstallOutcome, InstallScanPreview,
+    LockEntry, SearchGroup, SearchReport, SkillBundle, SkillMeta, Tap,
+};
 pub use invocation::{
     SlashInvocation, SlashInvocationKind, build_skill_invocation_message,
     enrich_message_for_skill_slash, resolve_slash_invocation, resolve_slash_line,
@@ -75,6 +97,10 @@ pub use scheduler::{
     set_curator_paused,
 };
 pub use slug::slugify;
+pub use sync::{
+    SyncReport, SyncSource, bundled_skills_dir, is_bundled_skills_opt_out, optional_skills_dir,
+    read_bundled_manifest, sync_on_startup,
+};
 pub use usage::{
     activity_count, bump_patch, bump_use, bump_view, format_usage_summary, is_pinned, set_pinned,
 };
@@ -90,9 +116,9 @@ pub use write_approval::{
     maybe_gate_skill_manage, skills_write_approval_enabled,
 };
 pub use shared::{
-    ConditionalActivation, EnvVarSpec, SkillMeta, check_missing_env_vars,
+    ConditionalActivation, EnvVarSpec, check_missing_env_vars,
     find_skill_dir, find_skill_dir_in_roots, find_skill_dir_public,
-    hub_installed_skill_names, is_bundled_skill, parse_skill_frontmatter,
+    is_bundled_skill, parse_skill_frontmatter,
     resolve_skill_directories, skill_missing_env_specs, skill_missing_credential_files,
 };
 pub use render::load_skill_prompt_bundle;

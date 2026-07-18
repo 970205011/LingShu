@@ -15,7 +15,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use crate::config_ref::resolve_lingshu_home;
+use lingshu_types::lingshu_home;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct EmbeddedSkillFile {
@@ -152,7 +152,7 @@ pub fn bundled_skills_opt_out_marker(home: &Path) -> PathBuf {
 
 /// True when bundled skill sync is disabled for the active profile.
 pub fn is_bundled_skills_opt_out() -> bool {
-    bundled_skills_opt_out_marker(&resolve_lingshu_home()).is_file()
+    bundled_skills_opt_out_marker(&lingshu_home()).is_file()
 }
 
 #[derive(Debug, Clone)]
@@ -164,7 +164,7 @@ pub struct BundledOptOutResult {
 
 /// Toggle the `.no-bundled-skills` marker (Hermes `set_bundled_skills_opt_out` parity).
 pub fn set_bundled_skills_opt_out(enabled: bool) -> BundledOptOutResult {
-    let home = resolve_lingshu_home();
+    let home = lingshu_home();
     let marker = bundled_skills_opt_out_marker(&home);
     let existed = marker.is_file();
 
@@ -299,7 +299,7 @@ pub fn remove_pristine_bundled_skills(dry_run: bool) -> RemovePristineResult {
 
 /// Get the user's skills directory.
 fn skills_dir() -> PathBuf {
-    resolve_lingshu_home().join("skills")
+    lingshu_home().join("skills")
 }
 
 /// Get the manifest file path.
@@ -337,7 +337,7 @@ pub fn is_bundled_skill(home: &Path, name: &str) -> bool {
 
 /// Read the manifest as `{skill_name: origin_hash}`.
 fn read_manifest() -> HashMap<String, String> {
-    read_bundled_manifest(&resolve_lingshu_home())
+    read_bundled_manifest(&lingshu_home())
 }
 
 /// Write the manifest file.

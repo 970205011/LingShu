@@ -10,7 +10,7 @@ use super::{
     InstallGate, SkillBundle, bundle_content_hash, fetch_bundle_for_identifier,
     normalize_source_identifier, read_lock, scan_quarantined_dir, stage_bundle_in_quarantine,
 };
-use crate::tools::skills_guard::{self, InstallPolicyContext, ScanResult, Verdict};
+use crate::skills::guard::{self, InstallPolicyContext, ScanResult, Verdict};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct BundleFilePreview {
@@ -198,7 +198,7 @@ pub fn preview_installed_skill(
     };
 
     let bundle = load_bundle_from_disk(&skill_path, skill_name, &identifier, &source, trust_level)?;
-    let scan = skills_guard::scan_skill(&skill_path, &source, trust_level);
+    let scan = guard::scan_skill(&skill_path, &source, trust_level);
     Ok(build_install_scan_preview(bundle, scan))
 }
 
@@ -222,7 +222,7 @@ fn build_install_scan_preview(bundle: SkillBundle, scan: ScanResult) -> InstallS
         force: false,
         trusted_dangerous: already_trusted,
     };
-    let (allowed, policy_reason) = skills_guard::should_allow_install_with(&scan, ctx);
+    let (allowed, policy_reason) = guard::should_allow_install_with(&scan, ctx);
 
     let needs_trust = scan.verdict == Verdict::Dangerous && !already_trusted;
     let needs_force = scan.verdict == Verdict::Caution;
@@ -235,10 +235,10 @@ fn build_install_scan_preview(bundle: SkillBundle, scan: ScanResult) -> InstallS
 
     for f in &scan.findings {
         match f.severity {
-            skills_guard::Severity::Critical => critical_count += 1,
-            skills_guard::Severity::High => high_count += 1,
-            skills_guard::Severity::Medium => medium_count += 1,
-            skills_guard::Severity::Low => low_count += 1,
+            guard::Severity::Critical => critical_count += 1,
+            guard::Severity::High => high_count += 1,
+            guard::Severity::Medium => medium_count += 1,
+            guard::Severity::Low => low_count += 1,
         }
         findings.push(ScanFindingPreview {
             severity: f.severity.to_string(),

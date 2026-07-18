@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 
-use crate::config_ref::resolve_lingshu_home;
+use lingshu_types::lingshu_home;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GuardApproval {
@@ -22,7 +22,7 @@ pub struct GuardApproval {
 }
 
 fn approvals_path() -> PathBuf {
-    resolve_lingshu_home()
+    lingshu_home()
         .join("skills")
         .join(".hub")
         .join("guard_approvals.json")

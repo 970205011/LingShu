@@ -38,11 +38,11 @@ pub use crate::tools::web::{
     web_command_overlay, web_command_usage, web_menu_status_hint, web_provider_picker_rows,
     web_search_is_available, web_search_result_note, web_status_one_liner,
 };
-pub use crate::tools::skills_sync::{
+pub use lingshu_skills::ids::{
     SyncReport, SyncSource, bundled_skills_dir, is_bundled_skills_opt_out, optional_skills_dir,
     read_bundled_manifest, sync_on_startup,
 };
-pub use crate::tools::skills_hub::{
+pub use lingshu_skills::ids::{
     BundleFilePreview, HubSourceInfo, InstallGate, InstallOutcome, InstallScanPreview,
     LockEntry, SearchGroup, SearchReport, SkillBundle, SkillMeta, Tap,
     append_audit_log, audit_installed_hub_skills, curated_source_summaries,
@@ -82,7 +82,7 @@ pub use crate::tools::browser::{
     launch_chrome_for_debugging, list_cdp_tabs, probe_cdp_port, set_cdp_override,
     set_recording_override, wait_for_cdp_ready,
 };
-pub use crate::tools::skills::load_skill_prompt_bundle;
+pub use lingshu_skills::ids::load_skill_prompt_bundle;
 pub use crate::approval_runtime::{
     approve_computer_use_action_for_session, computer_use_action_approved,
     set_yolo_for_session, yolo_enabled_for_session,

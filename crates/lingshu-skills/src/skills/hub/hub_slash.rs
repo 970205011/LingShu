@@ -157,7 +157,7 @@ fn handle_reset(operand: &str) -> String {
                 Example: /skills reset google-workspace --restore"
             .into();
     }
-    let result = crate::tools::skills_sync::reset_bundled_skill(&name, restore);
+    let result = crate::skills::sync::reset_bundled_skill(&name, restore);
     let mut out = result.message.clone();
     if let Some(summary) = result.sync_summary {
         out.push_str(&format!("\nSync: {summary}"));
@@ -169,14 +169,14 @@ fn handle_opt_out(operand: &str) -> String {
     let remove = operand.split_whitespace().any(|t| t == "--remove");
     let dry_run = operand.split_whitespace().any(|t| t == "--dry-run");
 
-    let res = crate::tools::skills_sync::set_bundled_skills_opt_out(true);
+    let res = crate::skills::sync::set_bundled_skills_opt_out(true);
     if !res.ok {
         return res.message;
     }
 
     let mut out = res.message;
     if remove {
-        let preview = crate::tools::skills_sync::remove_pristine_bundled_skills(dry_run);
+        let preview = crate::skills::sync::remove_pristine_bundled_skills(dry_run);
         if !preview.removed.is_empty() {
             out.push_str(&format!(
                 "\n\n{}: {}",
@@ -202,15 +202,15 @@ fn handle_opt_out(operand: &str) -> String {
 
 async fn handle_opt_in(operand: &str) -> String {
     let sync = operand.split_whitespace().any(|t| t == "--sync");
-    let res = crate::tools::skills_sync::set_bundled_skills_opt_out(false);
+    let res = crate::skills::sync::set_bundled_skills_opt_out(false);
     if !res.ok {
         return res.message;
     }
     let mut out = res.message;
     if sync {
-        if let Some(report) = crate::tools::skills_sync::sync_on_startup() {
+        if let Some(report) = crate::skills::sync::sync_on_startup() {
             out.push_str(&format!("\nRe-seeded bundled skills: {}", report.summary()));
-        } else if crate::tools::skills_sync::is_bundled_skills_opt_out() {
+        } else if crate::skills::sync::is_bundled_skills_opt_out() {
             out.push_str("\nSync skipped — still opted out.");
         } else {
             out.push_str("\nNo bundled skills source found to sync.");
@@ -250,7 +250,7 @@ async fn handle_snapshot(operand: &str, skills_dir: &Path) -> String {
             if path.is_empty() {
                 return "Usage: /skills snapshot import <file> [--force]".into();
             }
-            let optional_dir = crate::tools::skills_sync::optional_skills_dir();
+            let optional_dir = crate::skills::sync::optional_skills_dir();
             match super::import_hub_snapshot(&path, force, skills_dir, optional_dir.as_deref())
                 .await
             {
@@ -298,7 +298,7 @@ async fn handle_inspect(operand: &str, skills_dir: &Path) -> Option<String> {
         );
     }
     if scan {
-        let optional_dir = crate::tools::skills_sync::optional_skills_dir();
+        let optional_dir = crate::skills::sync::optional_skills_dir();
         return Some(
             match super::inspect_identifier_scan(identifier, skills_dir, optional_dir.as_deref())
                 .await
@@ -324,7 +324,7 @@ async fn handle_review(operand: &str, skills_dir: &Path) -> Option<String> {
                 .into(),
         );
     }
-    let optional_dir = crate::tools::skills_sync::optional_skills_dir();
+    let optional_dir = crate::skills::sync::optional_skills_dir();
     Some(
         match super::inspect_identifier_scan(identifier, skills_dir, optional_dir.as_deref()).await
         {
@@ -363,7 +363,7 @@ async fn handle_search(query: &str, configured_hub_url: Option<&str>) -> String 
 }
 
 async fn handle_check(operand: &str) -> String {
-    let optional_dir = crate::tools::skills_sync::optional_skills_dir();
+    let optional_dir = crate::skills::sync::optional_skills_dir();
     let name = operand.trim();
     let filter = if name.is_empty() { None } else { Some(name) };
     let results = super::check_for_skill_updates(optional_dir.as_deref(), filter).await;
@@ -392,7 +392,7 @@ async fn handle_install(operand: &str, skills_dir: &Path) -> Option<String> {
         return None;
     }
 
-    let optional_dir = crate::tools::skills_sync::optional_skills_dir();
+    let optional_dir = crate::skills::sync::optional_skills_dir();
     match install_identifier(&identifier, skills_dir, optional_dir.as_deref(), gate).await {
         Ok(outcome) => Some(format!(
             "{}\nActivate with: /skills view {}",
@@ -410,7 +410,7 @@ async fn handle_trust(operand: &str, _skills_dir: &Path) -> String {
                 Then: /skills install <identifier>"
             .into();
     }
-    let optional_dir = crate::tools::skills_sync::optional_skills_dir();
+    let optional_dir = crate::skills::sync::optional_skills_dir();
     match super::trust_identifier(identifier, optional_dir.as_deref()).await {
         Ok(msg) => msg,
         Err(e) => format!("Trust failed: {e}"),
@@ -430,7 +430,7 @@ fn handle_untrust(operand: &str) -> String {
 }
 
 async fn handle_update(operand: &str, skills_dir: &Path) -> Option<String> {
-    let optional_dir = crate::tools::skills_sync::optional_skills_dir();
+    let optional_dir = crate::skills::sync::optional_skills_dir();
     let gate = parse_install_gate_flags(operand);
     let name = operand
         .split_whitespace()

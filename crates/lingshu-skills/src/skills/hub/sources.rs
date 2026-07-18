@@ -317,7 +317,7 @@ struct RegistryCache<T> {
 }
 
 fn registry_cache_path(name: &str) -> std::path::PathBuf {
-    crate::config_ref::resolve_lingshu_home()
+    lingshu_types::lingshu_home()
         .join("skills")
         .join(".hub")
         .join("index-cache")

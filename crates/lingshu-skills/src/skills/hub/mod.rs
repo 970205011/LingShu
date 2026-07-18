@@ -13,9 +13,9 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use uuid::Uuid;
 
-use super::skills_guard;
-use super::skills_sync;
-use crate::config_ref::resolve_lingshu_home;
+use super::guard;
+use super::sync;
+use lingshu_types::lingshu_home;
 
 mod guard_approvals;
 mod hub_slash;
@@ -32,7 +32,7 @@ pub use hub_slash::{
     parse_inspect_operand,
 };
 pub use install_preview::{
-    BundleFilePreview, InstallScanPreview, ScanFindingPreview, format_preview_text_report,
+    BundleFilePreview, InstallScanPreview, format_preview_text_report,
     inspect_identifier_scan, preview_install_scan, preview_installed_skill, preview_skill_scan,
 };
 pub use snapshot::{export_hub_snapshot, import_hub_snapshot};
@@ -110,7 +110,7 @@ const CURATED_SOURCES: &[SourceDefinition] = &[
 // ─── Paths ─────────────────────────────────────────────────────
 
 fn hub_dir() -> PathBuf {
-    let skills = resolve_lingshu_home().join("skills");
+    let skills = lingshu_home().join("skills");
     skills.join(".hub")
 }
 
@@ -337,10 +337,10 @@ pub fn audit_installed_hub_skills(
             continue;
         }
         let trust = infer_trust_level(&entry.source);
-        let scan = skills_guard::scan_skill(&skill_path, &entry.source, trust);
-        let (allowed, reason) = skills_guard::should_allow_install(&scan);
+        let scan = guard::scan_skill(&skill_path, &entry.source, trust);
+        let (allowed, reason) = guard::should_allow_install(&scan);
         out.push_str(&format!("── {name} ──\nSource: {}\n", entry.identifier));
-        out.push_str(&skills_guard::format_scan_report(&scan));
+        out.push_str(&guard::format_scan_report(&scan));
         if allowed {
             out.push_str("✅ Passes install gate\n");
         } else {
@@ -348,8 +348,8 @@ pub fn audit_installed_hub_skills(
             out.push_str(&format!("❌ Would block fresh install: {reason}\n"));
         }
         if deep {
-            let ast_findings = crate::tools::skills_ast_audit::ast_scan_path(&skill_path);
-            out.push_str(&crate::tools::skills_ast_audit::format_ast_report(
+            let ast_findings = crate::skills::ast_audit::ast_scan_path(&skill_path);
+            out.push_str(&crate::skills::ast_audit::format_ast_report(
                 &ast_findings,
                 name,
             ));
@@ -1033,7 +1033,7 @@ pub fn search_optional_skills(optional_dir: &Path, query: &str) -> Vec<SkillMeta
     let query_lower = query.to_lowercase();
 
     if !optional_dir.is_dir() {
-        for skill in skills_sync::embedded_optional_skills() {
+        for skill in sync::embedded_optional_skills() {
             let description = skill
                 .files
                 .iter()
@@ -1147,7 +1147,7 @@ pub fn load_official_skill_bundle(
         }
     }
 
-    if let Some(skill) = skills_sync::embedded_optional_skills()
+    if let Some(skill) = sync::embedded_optional_skills()
         .iter()
         .find(|skill| skill.name == rel_path)
     {
@@ -1249,8 +1249,8 @@ pub(crate) fn stage_bundle_in_quarantine(bundle: &SkillBundle) -> Result<PathBuf
 pub(crate) fn scan_quarantined_dir(
     bundle: &SkillBundle,
     q_skill_dir: &Path,
-) -> skills_guard::ScanResult {
-    skills_guard::scan_skill(q_skill_dir, &bundle.source, &bundle.trust_level)
+) -> guard::ScanResult {
+    guard::scan_skill(q_skill_dir, &bundle.source, &bundle.trust_level)
 }
 
 pub fn install_skill(
@@ -1264,19 +1264,19 @@ pub fn install_skill(
     let pre_approved = guard_approvals::is_dangerous_approved(&bundle.identifier, &hash);
     let trusted_dangerous = gate.trust || pre_approved;
 
-    let ctx = skills_guard::InstallPolicyContext {
+    let ctx = guard::InstallPolicyContext {
         force: gate.force,
         trusted_dangerous,
     };
-    let (allowed, reason) = skills_guard::should_allow_install_with(&scan_result, ctx);
+    let (allowed, reason) = guard::should_allow_install_with(&scan_result, ctx);
 
     if !allowed {
         let _ = std::fs::remove_dir_all(&q_skill_dir);
-        let report = skills_guard::format_scan_report(&scan_result);
+        let report = guard::format_scan_report(&scan_result);
         return Err(format!("{reason}\n\n{report}"));
     }
 
-    if scan_result.verdict == skills_guard::Verdict::Dangerous && gate.trust {
+    if scan_result.verdict == guard::Verdict::Dangerous && gate.trust {
         guard_approvals::record_guard_approval(
             &bundle.identifier,
             &bundle.name,
@@ -1316,8 +1316,8 @@ pub fn install_skill(
     );
     write_lock(&lock);
 
-    let forced = gate.force && scan_result.verdict == skills_guard::Verdict::Caution;
-    let trusted = trusted_dangerous && scan_result.verdict == skills_guard::Verdict::Dangerous;
+    let forced = gate.force && scan_result.verdict == guard::Verdict::Caution;
+    let trusted = trusted_dangerous && scan_result.verdict == guard::Verdict::Dangerous;
     append_audit_log(
         if trusted {
             "install_trusted"
@@ -1595,7 +1595,7 @@ async fn fetch_bundle_for_identifier(
 
     let optional_root = optional_dir
         .map(Path::to_path_buf)
-        .unwrap_or_else(|| resolve_lingshu_home().join("optional-skills"));
+        .unwrap_or_else(|| lingshu_home().join("optional-skills"));
     let candidates = search_optional_skills(&optional_root, &normalized_identifier);
     if let Some(candidate) = candidates.first() {
         return load_official_skill_bundle(&candidate.identifier, optional_dir);
@@ -1723,7 +1723,7 @@ impl std::fmt::Display for TrustLevel {
 
 fn determine_github_trust_level(repo: &str) -> TrustLevel {
     let repo_lower = repo.to_lowercase();
-    if skills_guard::TRUSTED_REPOS
+    if guard::TRUSTED_REPOS
         .iter()
         .any(|trusted| *trusted == repo_lower)
     {

@@ -188,17 +188,6 @@ fn read_bundled_manifest(home: &Path) -> HashMap<String, String> {
     }
 }
 
-pub fn hub_installed_skill_names(home: &Path) -> std::collections::HashSet<String> {
-    let path = home.join("skills").join(".hub").join("lock.json");
-    match std::fs::read_to_string(&path) {
-        Ok(content) => serde_json::from_str::<HashMap<String, serde_json::Value>>(&content)
-            .unwrap_or_default()
-            .into_keys()
-            .collect(),
-        Err(_) => std::collections::HashSet::new(),
-    }
-}
-
 pub fn skill_missing_env_specs(skill_dir: &Path) -> Vec<EnvVarSpec> {
     let skill_path = skill_dir.join("SKILL.md");
     let content = match std::fs::read_to_string(&skill_path) {
