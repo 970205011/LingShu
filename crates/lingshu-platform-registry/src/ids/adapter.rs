@@ -197,11 +197,18 @@ impl PlatformDescriptor {
 pub trait PlatformAdapter: Send + Sync + 'static {
     fn platform(&self) -> Platform;
 
-    fn descriptor(&self) -> &'static PlatformDescriptor;
+    fn descriptor(&self) -> &'static PlatformDescriptor {
+        PlatformRegistry::get_by_platform(self.platform())
+            .expect("platform descriptor must be registered")
+    }
 
-    fn env_prefix(&self) -> Option<&'static str>;
+    fn env_prefix(&self) -> Option<&'static str> {
+        platform_env_prefix(self.platform())
+    }
 
-    fn parse_target(&self, target: &str) -> Option<ResolvedTarget>;
+    fn parse_target(&self, target: &str) -> Option<ResolvedTarget> {
+        parse_numeric_thread_target(target)
+    }
 
     async fn start(&self, tx: mpsc::Sender<IncomingMessage>) -> anyhow::Result<()>;
 
@@ -320,5 +327,95 @@ pub fn platform_env_prefix(platform: Platform) -> Option<&'static str> {
         Platform::HomeAssistant => Some("HA"),
         Platform::Weixin => Some("WEIXIN"),
         Platform::Webhook | Platform::Api | Platform::Cli | Platform::Acp | Platform::Cron => None,
+    }
+}
+
+pub fn is_numeric_id(value: &str) -> bool {
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let mut chars = trimmed.chars();
+    if let Some(first) = chars.next()
+        && (first == '-' || first == '+')
+    {
+        return chars.next().is_some() && chars.all(|c| c.is_ascii_digit());
+    }
+    trimmed.chars().all(|c| c.is_ascii_digit())
+}
+
+pub fn parse_numeric_thread_target(target: &str) -> Option<ResolvedTarget> {
+    if let Some((chat_id, thread_id)) = target.split_once(':')
+        && is_numeric_id(chat_id)
+        && thread_id.chars().all(|c| c.is_ascii_digit())
+    {
+        return Some(ResolvedTarget {
+            channel_id: chat_id.to_string(),
+            thread_id: Some(thread_id.to_string()),
+        });
+    }
+    if is_numeric_id(target) {
+        return Some(ResolvedTarget {
+            channel_id: target.to_string(),
+            thread_id: None,
+        });
+    }
+    None
+}
+
+use std::sync::{OnceLock, RwLock};
+
+pub struct PlatformRegistry;
+
+static PLATFORM_REGISTRY: OnceLock<RwLock<BTreeMap<&'static str, &'static PlatformDescriptor>>> =
+    OnceLock::new();
+
+impl PlatformRegistry {
+    fn registry() -> &'static RwLock<BTreeMap<&'static str, &'static PlatformDescriptor>> {
+        PLATFORM_REGISTRY.get_or_init(|| RwLock::new(BTreeMap::new()))
+    }
+
+    pub fn register(descriptor: &'static PlatformDescriptor) {
+        let registry = Self::registry();
+        let mut map = registry.write().expect("platform registry lock poisoned");
+        map.insert(descriptor.id, descriptor);
+    }
+
+    pub fn get(id: &str) -> Option<&'static PlatformDescriptor> {
+        let registry = Self::registry();
+        let map = registry.read().expect("platform registry lock poisoned");
+        map.get(id).copied()
+    }
+
+    pub fn get_by_platform(platform: Platform) -> Option<&'static PlatformDescriptor> {
+        let registry = Self::registry();
+        let map = registry.read().expect("platform registry lock poisoned");
+        map.values().find(|d| d.platform == platform).copied()
+    }
+
+    pub fn emoji(id: &str) -> &'static str {
+        Self::get(id).map(|d| d.emoji).unwrap_or("✉")
+    }
+
+    pub fn supports_allowlist(id: &str) -> bool {
+        Self::get(id).map(|d| d.supports_allowlist).unwrap_or(false)
+    }
+
+    pub fn supports_home_channel(id: &str) -> bool {
+        Self::get(id).map(|d| d.supports_home_channel).unwrap_or(false)
+    }
+
+    pub fn all() -> Vec<&'static PlatformDescriptor> {
+        let registry = Self::registry();
+        let map = registry.read().expect("platform registry lock poisoned");
+        map.values().copied().collect()
+    }
+
+    pub fn delivery_line(id: &str) -> String {
+        if let Some(d) = Self::get(id) {
+            d.delivery_line()
+        } else {
+            "final-message delivery | text only | platform-native routes | 4000 chars max".to_string()
+        }
     }
 }

@@ -44,7 +44,7 @@ use crate::event_processor::GatewayEventProcessor;
 use crate::hooks::{HookContext, HookRegistry};
 use crate::interactions::{InteractionBroker, PendingInteractionKind};
 use crate::pairing::PairingStore;
-use crate::platform::{IncomingMessage, MessageAttachment, MessageAttachmentKind, MessageMetadata, PlatformAdapter, WebhookDelivery};
+use crate::platform::{IncomingMessage, PlatformAdapter, WebhookDelivery};
 use crate::sender::{parse_platform, resolve_target};
 use crate::session::{SessionKey, SessionManager};
 use lingshu_platform_registry::WebhookPayload;
@@ -4096,46 +4096,7 @@ async fn webhook_incoming(
     Json(payload): Json<WebhookPayload>,
 ) -> Json<serde_json::Value> {
     let msg = lingshu_platform_registry::WebhookAdapter::parse_incoming(&payload);
-    let converted = IncomingMessage {
-        platform: msg.platform,
-        user_id: msg.user_id,
-        channel_id: msg.channel_id,
-        chat_type: match msg.chat_type {
-            lingshu_platform_registry::ids::adapter::ChatType::Dm => crate::platform::ChatType::Dm,
-            lingshu_platform_registry::ids::adapter::ChatType::Group => crate::platform::ChatType::Group,
-            lingshu_platform_registry::ids::adapter::ChatType::Channel => crate::platform::ChatType::Channel,
-        },
-        text: msg.text,
-        thread_id: msg.thread_id,
-        metadata: MessageMetadata {
-            message_id: msg.metadata.message_id,
-            channel_id: msg.metadata.channel_id,
-            thread_id: msg.metadata.thread_id,
-            user_display_name: msg.metadata.user_display_name,
-            attachments: msg.metadata.attachments.into_iter().map(|a| MessageAttachment {
-                kind: match a.kind {
-                    lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image => MessageAttachmentKind::Image,
-                    lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video => MessageAttachmentKind::Video,
-                    lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio => MessageAttachmentKind::Audio,
-                    lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice => MessageAttachmentKind::Voice,
-                    lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document => MessageAttachmentKind::Document,
-                    lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker => MessageAttachmentKind::Sticker,
-                    lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other => MessageAttachmentKind::Other,
-                },
-                file_name: a.file_name,
-                mime_type: a.mime_type,
-                url: a.url,
-                local_path: a.local_path,
-                size_bytes: a.size_bytes,
-            }).collect(),
-            webhook_delivery: msg.metadata.webhook_delivery.map(|wd| crate::platform::WebhookDelivery {
-                deliver: wd.deliver,
-                deliver_extra: wd.deliver_extra,
-            }),
-            preloaded_skills: msg.metadata.preloaded_skills,
-        },
-    };
-    match state.message_tx.send(converted).await {
+    match state.message_tx.send(msg).await {
         Ok(()) => Json(serde_json::json!({"status": "queued"})),
         Err(_) => Json(serde_json::json!({"status": "error", "message": "gateway channel full"})),
     }

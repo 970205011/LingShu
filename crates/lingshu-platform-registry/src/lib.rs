@@ -11,3 +11,4 @@ pub use app::wecom::{WeComAdapter, WECOM_DESCRIPTOR};
 pub use app::weixin::{WeixinAdapter, WEIXIN_DESCRIPTOR};
 pub use app::homeassistant::{HomeAssistantAdapter, HOME_ASSISTANT_DESCRIPTOR};
 pub use app::api_server::{ApiServerAdapter, API_SERVER_DESCRIPTOR};
+pub use app::weixin_crypto;
