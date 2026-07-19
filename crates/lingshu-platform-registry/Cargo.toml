@@ -14,6 +14,26 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 serde_yml = { workspace = true }
 tokio = { workspace = true }
+lingshu-types = { workspace = true }
+larksuite-oapi-sdk-rs = { version = "0.2", features = ["ws"] }
+tracing = { workspace = true }
+dirs = { workspace = true }
+tokio-tungstenite = { workspace = true }
+base64 = { workspace = true }
+md5 = "0.7"
+lettre = { version = "0.11", default-features = false, features = ["smtp-transport", "tokio1-rustls", "builder", "rustls-native-certs", "ring"] }
+tokio-util = { workspace = true }
+urlencoding = { workspace = true }
+rand = { workspace = true }
+futures = { workspace = true }
+uuid = { workspace = true }
+aes = { workspace = true }
+cbc = { workspace = true }
+ecb = { workspace = true }
+axum = { workspace = true, features = ["ws"] }
+dashmap = { workspace = true }
+subtle = "2"
+async-stream = "0.3"
 
 [dev-dependencies]
 tokio = { workspace = true }

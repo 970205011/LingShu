@@ -15,6 +15,7 @@ lingshu-state = { workspace = true }
 lingshu-tools = { workspace = true }
 lingshu-mcp = { workspace = true }
 lingshu-llm = { workspace = true }
+lingshu-platform-registry = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true }
 axum = { workspace = true }

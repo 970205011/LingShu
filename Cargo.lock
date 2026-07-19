@@ -4384,10 +4384,12 @@ version = "0.11.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0da65617f6cb926332d039cb578aad56178da86e128db6a1b09f4c94fa5b3349"
 dependencies = [
+ "async-trait",
  "base64",
  "email-encoding",
  "email_address",
  "fastrand",
+ "futures-io",
  "futures-util",
  "hostname",
  "httpdate",
@@ -4397,8 +4399,10 @@ dependencies = [
  "percent-encoding",
  "quoted_printable",
  "rustls 0.23.41",
+ "rustls-native-certs",
  "socket2 0.6.4",
  "tokio",
+ "tokio-rustls 0.26.4",
  "url",
  "webpki-roots 1.0.8",
 ]
@@ -4646,6 +4650,7 @@ dependencies = [
  "lingshu-core",
  "lingshu-llm",
  "lingshu-mcp",
+ "lingshu-platform-registry",
  "lingshu-security",
  "lingshu-state",
  "lingshu-tools",
@@ -4764,14 +4769,34 @@ dependencies = [
 name = "lingshu-platform-registry"
 version = "0.10.0"
 dependencies = [
+ "aes 0.8.4",
  "anyhow",
+ "async-stream",
  "async-trait",
+ "axum 0.7.9",
+ "base64",
+ "cbc 0.1.2",
+ "dashmap 6.2.1",
+ "dirs 5.0.1",
+ "ecb",
+ "futures",
+ "larksuite-oapi-sdk-rs",
+ "lettre",
+ "lingshu-types",
+ "md5",
+ "rand 0.9.4",
  "reqwest",
  "serde",
  "serde_json",
  "serde_norway",
  "serial_test",
+ "subtle",
  "tokio",
+ "tokio-tungstenite 0.24.0",
+ "tokio-util",
+ "tracing",
+ "urlencoding",
+ "uuid",
 ]
 
 [[package]]

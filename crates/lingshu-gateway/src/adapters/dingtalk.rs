@@ -1,316 +1,350 @@
-//! # DingTalk adapter — REST API + Stream Mode
-//!
-//! Connects to DingTalk (钉钉) via its Open Platform REST API with
-//! Stream Mode (Server-Sent Events over HTTP) for real-time events.
-//!
-//! ## Environment variables
-//!
-//! | Variable                | Required | Description                          |
-//! |-------------------------|----------|--------------------------------------|
-//! | `DINGTALK_APP_KEY`      | Yes      | DingTalk App Key (client_id)         |
-//! | `DINGTALK_APP_SECRET`   | Yes      | DingTalk App Secret (client_secret)  |
-//! | `DINGTALK_ROBOT_CODE`   | No       | Robot code for filtering messages    |
-//!
-//! ## Limits
-//!
-//! - Max message length: **6000** characters
-
-use std::env;
-use std::time::Duration;
-
 use async_trait::async_trait;
+use lingshu_platform_registry::PlatformAdapter as RegistryPlatformAdapter;
 use lingshu_types::Platform;
-use serde::{Deserialize, Serialize};
-use tokio::sync::{RwLock, mpsc};
-use tracing::{debug, error, info, warn};
+use tokio::sync::mpsc;
 
-use crate::platform::{IncomingMessage, MessageMetadata, OutgoingMessage, PlatformAdapter};
-
-const MAX_MESSAGE_LENGTH: usize = 6000;
-
-const API_BASE: &str = "https://api.dingtalk.com";
+use crate::platform::{
+    IncomingMessage, MessageAttachment, MessageAttachmentKind, MessageMetadata, OutgoingMessage,
+    PlatformAdapter, PlatformDescriptor, ResolvedTarget,
+};
+use crate::adapters::descriptors::DINGTALK_DESCRIPTOR;
 
 pub struct DingTalkAdapter {
-    app_key: String,
-    app_secret: String,
-    robot_code: Option<String>,
-    access_token: RwLock<String>,
+    inner: lingshu_platform_registry::DingTalkAdapter,
 }
 
 impl DingTalkAdapter {
     pub fn from_env() -> Option<Self> {
-        let app_key = env::var("DINGTALK_APP_KEY").ok()?;
-        let app_secret = env::var("DINGTALK_APP_SECRET").ok()?;
-        let robot_code = env::var("DINGTALK_ROBOT_CODE").ok();
-
-        Some(Self {
-            app_key,
-            app_secret,
-            robot_code,
-            access_token: RwLock::new(String::new()),
-        })
+        lingshu_platform_registry::DingTalkAdapter::from_env().map(|inner| Self { inner })
     }
 
     pub fn is_available() -> bool {
-        env::var("DINGTALK_APP_KEY").is_ok() && env::var("DINGTALK_APP_SECRET").is_ok()
+        lingshu_platform_registry::DingTalkAdapter::is_available()
     }
-
-    async fn refresh_token(&self) -> anyhow::Result<String> {
-        let client = reqwest::Client::new();
-        let body = serde_json::json!({
-            "appKey": self.app_key,
-            "appSecret": self.app_secret,
-        });
-
-        let resp = client
-            .post(format!("{API_BASE}/v1.0/oauth2/accessToken"))
-            .header("Content-Type", "application/json")
-            .json(&body)
-            .timeout(Duration::from_secs(15))
-            .send()
-            .await?;
-
-        let json: serde_json::Value = resp.json().await?;
-        let token = json["accessToken"]
-            .as_str()
-            .ok_or_else(|| anyhow::anyhow!("No accessToken in response"))?
-            .to_string();
-
-        {
-            let mut t = self.access_token.write().await;
-            *t = token.clone();
-        }
-
-        debug!("DingTalk access token refreshed");
-        Ok(token)
-    }
-
-    async fn get_token(&self) -> String {
-        self.access_token.read().await.clone()
-    }
-
-    #[allow(dead_code)]
-    async fn register_callback_url(&self, callback_url: &str) -> anyhow::Result<()> {
-        let token = self.get_token().await;
-        let client = reqwest::Client::new();
-
-        let body = serde_json::json!({
-            "url": callback_url,
-        });
-
-        let resp = client
-            .post(format!("{API_BASE}/v1.0/robot/messageCallbacks/register"))
-            .header("x-acs-dingtalk-access-token", &token)
-            .header("Content-Type", "application/json")
-            .json(&body)
-            .timeout(Duration::from_secs(15))
-            .send()
-            .await?;
-
-        if resp.status().is_success() {
-            info!("DingTalk callback registered at {}", callback_url);
-        } else {
-            let status = resp.status();
-            let text = resp.text().await.unwrap_or_default();
-            warn!("DingTalk callback register failed {}: {}", status, text);
-        }
-
-        Ok(())
-    }
-
-    /// Start a webhook receiver (axum) for DingTalk callbacks
-    async fn start_webhook(
-        &self,
-        tx: mpsc::Sender<IncomingMessage>,
-        port: u16,
-    ) -> anyhow::Result<()> {
-        use axum::Router;
-        use axum::extract::Json;
-        use axum::routing::post;
-
-        let tx = std::sync::Arc::new(tx);
-        let app = Router::new().route(
-            "/dingtalk/callback",
-            post({
-                let tx = tx.clone();
-                move |Json(body): Json<DingTalkCallback>| {
-                    let tx = tx.clone();
-                    async move {
-                        let incoming = IncomingMessage {
-                            platform: Platform::DingTalk,
-                            user_id: body.sender_staff_id.clone().unwrap_or_default(),
-                            channel_id: body.conversation_id.clone(),
-                            chat_type: crate::platform::ChatType::Dm,
-                            text: body.text.content.clone().unwrap_or_default(),
-                            thread_id: None,
-                            metadata: MessageMetadata {
-                                message_id: body.msg_id.clone(),
-                                channel_id: body.conversation_id.clone(),
-                                thread_id: None,
-                                user_display_name: body.sender_nick.clone(),
-                                attachments: Vec::new(),
-                                ..Default::default()
-                            },
-                        };
-
-                        let _ = tx.send(incoming).await;
-                        axum::Json(serde_json::json!({"msgtype": "empty"}))
-                    }
-                }
-            }),
-        );
-
-        let addr = format!("0.0.0.0:{port}");
-        let listener = tokio::net::TcpListener::bind(&addr).await?;
-        info!("DingTalk webhook listening on {}", addr);
-        axum::serve(listener, app).await?;
-        Ok(())
-    }
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct DingTalkCallback {
-    msg_id: Option<String>,
-    conversation_id: Option<String>,
-    sender_staff_id: Option<String>,
-    sender_nick: Option<String>,
-    text: DingTalkText,
-    #[allow(dead_code)]
-    conversation_type: Option<String>,
-}
-
-#[derive(Debug, Deserialize)]
-struct DingTalkText {
-    content: Option<String>,
-}
-
-#[derive(Debug, Serialize)]
-struct DingTalkReply {
-    msgtype: String,
-    text: DingTalkReplyText,
-}
-
-#[derive(Debug, Serialize)]
-struct DingTalkReplyText {
-    content: String,
 }
 
 #[async_trait]
 impl PlatformAdapter for DingTalkAdapter {
     fn platform(&self) -> Platform {
-        Platform::DingTalk
+        self.inner.platform()
+    }
+
+    fn descriptor(&self) -> &'static PlatformDescriptor {
+        &DINGTALK_DESCRIPTOR
+    }
+
+    fn env_prefix(&self) -> Option<&'static str> {
+        self.inner.env_prefix()
+    }
+
+    fn parse_target(&self, target: &str) -> Option<ResolvedTarget> {
+        self.inner.parse_target(target).map(|rt| ResolvedTarget {
+            channel_id: rt.channel_id,
+            thread_id: rt.thread_id,
+        })
     }
 
     async fn start(&self, tx: mpsc::Sender<IncomingMessage>) -> anyhow::Result<()> {
-        info!("DingTalk adapter starting");
-
-        // Refresh token first
-        self.refresh_token().await?;
-
-        // Spawn token refresh loop
-        let app_key = self.app_key.clone();
-        let app_secret = self.app_secret.clone();
-        let access_token = self.access_token.read().await.clone();
-        let _ = (app_key, app_secret, access_token);
-
-        // Spawn token refresh task
-        let self_token = &self.access_token;
-        let _ = self_token;
-
-        // Start webhook server on port from env or default
-        let port: u16 = env::var("DINGTALK_WEBHOOK_PORT")
-            .ok()
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(8092);
-
-        self.start_webhook(tx, port).await
+        let tx_inner = tx.clone();
+        let (sender, mut receiver): (mpsc::Sender<lingshu_platform_registry::ids::adapter::IncomingMessage>, _) = mpsc::channel(100);
+        tokio::spawn(async move {
+            while let Some(msg) = receiver.recv().await {
+                let converted = IncomingMessage {
+                    platform: msg.platform,
+                    user_id: msg.user_id,
+                    channel_id: msg.channel_id,
+                    chat_type: match msg.chat_type {
+                        lingshu_platform_registry::ids::adapter::ChatType::Dm => crate::platform::ChatType::Dm,
+                        lingshu_platform_registry::ids::adapter::ChatType::Group => crate::platform::ChatType::Group,
+                        lingshu_platform_registry::ids::adapter::ChatType::Channel => crate::platform::ChatType::Channel,
+                    },
+                    text: msg.text,
+                    thread_id: msg.thread_id,
+                    metadata: MessageMetadata {
+                        message_id: msg.metadata.message_id,
+                        channel_id: msg.metadata.channel_id,
+                        thread_id: msg.metadata.thread_id,
+                        user_display_name: msg.metadata.user_display_name,
+                        attachments: msg.metadata.attachments.into_iter().map(|a| MessageAttachment {
+                            kind: match a.kind {
+                                lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image => MessageAttachmentKind::Image,
+                                lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video => MessageAttachmentKind::Video,
+                                lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio => MessageAttachmentKind::Audio,
+                                lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice => MessageAttachmentKind::Voice,
+                                lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document => MessageAttachmentKind::Document,
+                                lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker => MessageAttachmentKind::Sticker,
+                                lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other => MessageAttachmentKind::Other,
+                            },
+                            file_name: a.file_name,
+                            mime_type: a.mime_type,
+                            url: a.url,
+                            local_path: a.local_path,
+                            size_bytes: a.size_bytes,
+                        }).collect(),
+                        webhook_delivery: msg.metadata.webhook_delivery.map(|wd| crate::platform::WebhookDelivery {
+                            deliver: wd.deliver,
+                            deliver_extra: wd.deliver_extra,
+                        }),
+                        preloaded_skills: msg.metadata.preloaded_skills,
+                    },
+                };
+                let _ = tx_inner.send(converted).await;
+            }
+        });
+        self.inner.start(sender).await
     }
 
     async fn send(&self, msg: OutgoingMessage) -> anyhow::Result<()> {
-        let token = self.get_token().await;
-        if token.is_empty() {
-            anyhow::bail!("DingTalk: no access token available");
-        }
-
-        // DingTalk bot reply via webhook or conversation API
-        if let Some(ref webhook_url) = msg.metadata.channel_id {
-            // If the channel_id is a webhook URL, post directly
-            if webhook_url.starts_with("https://") {
-                let client = reqwest::Client::new();
-                let body = DingTalkReply {
-                    msgtype: "text".into(),
-                    text: DingTalkReplyText {
-                        content: msg.text.clone(),
+        let inner_msg = lingshu_platform_registry::ids::adapter::OutgoingMessage {
+            text: msg.text,
+            metadata: lingshu_platform_registry::ids::adapter::MessageMetadata {
+                message_id: msg.metadata.message_id,
+                channel_id: msg.metadata.channel_id,
+                thread_id: msg.metadata.thread_id,
+                user_display_name: msg.metadata.user_display_name,
+                attachments: msg.metadata.attachments.into_iter().map(|a| lingshu_platform_registry::ids::adapter::MessageAttachment {
+                    kind: match a.kind {
+                        MessageAttachmentKind::Image => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image,
+                        MessageAttachmentKind::Video => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video,
+                        MessageAttachmentKind::Audio => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio,
+                        MessageAttachmentKind::Voice => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice,
+                        MessageAttachmentKind::Document => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document,
+                        MessageAttachmentKind::Sticker => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker,
+                        MessageAttachmentKind::Other => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other,
                     },
-                };
-                client
-                    .post(webhook_url)
-                    .json(&body)
-                    .timeout(Duration::from_secs(15))
-                    .send()
-                    .await?;
-                return Ok(());
-            }
-        }
-
-        // Send via conversation API
-        let client = reqwest::Client::new();
-        let body = serde_json::json!({
-            "msgKey": "sampleText",
-            "msgParam": serde_json::json!({"content": msg.text}).to_string(),
-            "robotCode": self.robot_code,
-            "userIds": [msg.metadata.channel_id.as_deref().unwrap_or("")],
-        });
-
-        let resp = client
-            .post(format!("{API_BASE}/v1.0/robot/oToMessages/batchSend"))
-            .header("x-acs-dingtalk-access-token", &token)
-            .header("Content-Type", "application/json")
-            .json(&body)
-            .timeout(Duration::from_secs(15))
-            .send()
-            .await?;
-
-        if !resp.status().is_success() {
-            let status = resp.status();
-            let text = resp.text().await.unwrap_or_default();
-            error!("DingTalk send error {}: {}", status, text);
-            anyhow::bail!("DingTalk send error {status}");
-        }
-
-        debug!("DingTalk message sent");
-        Ok(())
+                    file_name: a.file_name,
+                    mime_type: a.mime_type,
+                    url: a.url,
+                    local_path: a.local_path,
+                    size_bytes: a.size_bytes,
+                }).collect(),
+                webhook_delivery: msg.metadata.webhook_delivery.map(|wd| lingshu_platform_registry::ids::adapter::WebhookDelivery {
+                    deliver: wd.deliver,
+                    deliver_extra: wd.deliver_extra,
+                }),
+                preloaded_skills: msg.metadata.preloaded_skills,
+            },
+        };
+        self.inner.send(inner_msg).await
     }
 
-    fn format_response(&self, text: &str, _metadata: &MessageMetadata) -> String {
-        // DingTalk supports limited Markdown
-        text.to_string()
+    async fn send_and_get_id(&self, msg: OutgoingMessage) -> anyhow::Result<Option<String>> {
+        let inner_msg = lingshu_platform_registry::ids::adapter::OutgoingMessage {
+            text: msg.text,
+            metadata: lingshu_platform_registry::ids::adapter::MessageMetadata {
+                message_id: msg.metadata.message_id,
+                channel_id: msg.metadata.channel_id,
+                thread_id: msg.metadata.thread_id,
+                user_display_name: msg.metadata.user_display_name,
+                attachments: msg.metadata.attachments.into_iter().map(|a| lingshu_platform_registry::ids::adapter::MessageAttachment {
+                    kind: match a.kind {
+                        MessageAttachmentKind::Image => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image,
+                        MessageAttachmentKind::Video => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video,
+                        MessageAttachmentKind::Audio => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio,
+                        MessageAttachmentKind::Voice => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice,
+                        MessageAttachmentKind::Document => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document,
+                        MessageAttachmentKind::Sticker => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker,
+                        MessageAttachmentKind::Other => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other,
+                    },
+                    file_name: a.file_name,
+                    mime_type: a.mime_type,
+                    url: a.url,
+                    local_path: a.local_path,
+                    size_bytes: a.size_bytes,
+                }).collect(),
+                webhook_delivery: msg.metadata.webhook_delivery.map(|wd| lingshu_platform_registry::ids::adapter::WebhookDelivery {
+                    deliver: wd.deliver,
+                    deliver_extra: wd.deliver_extra,
+                }),
+                preloaded_skills: msg.metadata.preloaded_skills,
+            },
+        };
+        self.inner.send_and_get_id(inner_msg).await
+    }
+
+    fn format_response(&self, text: &str, metadata: &MessageMetadata) -> String {
+        let inner_metadata = lingshu_platform_registry::ids::adapter::MessageMetadata {
+            message_id: metadata.message_id.clone(),
+            channel_id: metadata.channel_id.clone(),
+            thread_id: metadata.thread_id.clone(),
+            user_display_name: metadata.user_display_name.clone(),
+            attachments: metadata.attachments.iter().map(|a| lingshu_platform_registry::ids::adapter::MessageAttachment {
+                kind: match a.kind {
+                    MessageAttachmentKind::Image => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image,
+                    MessageAttachmentKind::Video => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video,
+                    MessageAttachmentKind::Audio => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio,
+                    MessageAttachmentKind::Voice => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice,
+                    MessageAttachmentKind::Document => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document,
+                    MessageAttachmentKind::Sticker => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker,
+                    MessageAttachmentKind::Other => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other,
+                },
+                file_name: a.file_name.clone(),
+                mime_type: a.mime_type.clone(),
+                url: a.url.clone(),
+                local_path: a.local_path.clone(),
+                size_bytes: a.size_bytes,
+            }).collect(),
+            webhook_delivery: metadata.webhook_delivery.clone().map(|wd| lingshu_platform_registry::ids::adapter::WebhookDelivery {
+                deliver: wd.deliver,
+                deliver_extra: wd.deliver_extra,
+            }),
+            preloaded_skills: metadata.preloaded_skills.clone(),
+        };
+        self.inner.format_response(text, &inner_metadata)
     }
 
     fn max_message_length(&self) -> usize {
-        MAX_MESSAGE_LENGTH
+        self.inner.max_message_length()
     }
 
     fn supports_markdown(&self) -> bool {
-        true
+        self.inner.supports_markdown()
     }
 
     fn supports_images(&self) -> bool {
-        true
+        self.inner.supports_images()
     }
 
     fn supports_files(&self) -> bool {
-        false
+        self.inner.supports_files()
     }
-}
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+    async fn send_typing(&self, metadata: &MessageMetadata) -> anyhow::Result<()> {
+        let inner_metadata = lingshu_platform_registry::ids::adapter::MessageMetadata {
+            message_id: metadata.message_id.clone(),
+            channel_id: metadata.channel_id.clone(),
+            thread_id: metadata.thread_id.clone(),
+            user_display_name: metadata.user_display_name.clone(),
+            attachments: metadata.attachments.iter().map(|a| lingshu_platform_registry::ids::adapter::MessageAttachment {
+                kind: match a.kind {
+                    MessageAttachmentKind::Image => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image,
+                    MessageAttachmentKind::Video => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video,
+                    MessageAttachmentKind::Audio => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio,
+                    MessageAttachmentKind::Voice => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice,
+                    MessageAttachmentKind::Document => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document,
+                    MessageAttachmentKind::Sticker => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker,
+                    MessageAttachmentKind::Other => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other,
+                },
+                file_name: a.file_name.clone(),
+                mime_type: a.mime_type.clone(),
+                url: a.url.clone(),
+                local_path: a.local_path.clone(),
+                size_bytes: a.size_bytes,
+            }).collect(),
+            webhook_delivery: metadata.webhook_delivery.clone().map(|wd| lingshu_platform_registry::ids::adapter::WebhookDelivery {
+                deliver: wd.deliver,
+                deliver_extra: wd.deliver_extra,
+            }),
+            preloaded_skills: metadata.preloaded_skills.clone(),
+        };
+        self.inner.send_typing(&inner_metadata).await
+    }
 
-    #[test]
-    fn dingtalk_max_length() {
-        assert_eq!(MAX_MESSAGE_LENGTH, 6000);
+    async fn send_photo(
+        &self,
+        path: &str,
+        caption: Option<&str>,
+        metadata: &MessageMetadata,
+    ) -> anyhow::Result<()> {
+        let inner_metadata = lingshu_platform_registry::ids::adapter::MessageMetadata {
+            message_id: metadata.message_id.clone(),
+            channel_id: metadata.channel_id.clone(),
+            thread_id: metadata.thread_id.clone(),
+            user_display_name: metadata.user_display_name.clone(),
+            attachments: metadata.attachments.iter().map(|a| lingshu_platform_registry::ids::adapter::MessageAttachment {
+                kind: match a.kind {
+                    MessageAttachmentKind::Image => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image,
+                    MessageAttachmentKind::Video => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video,
+                    MessageAttachmentKind::Audio => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio,
+                    MessageAttachmentKind::Voice => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice,
+                    MessageAttachmentKind::Document => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document,
+                    MessageAttachmentKind::Sticker => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker,
+                    MessageAttachmentKind::Other => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other,
+                },
+                file_name: a.file_name.clone(),
+                mime_type: a.mime_type.clone(),
+                url: a.url.clone(),
+                local_path: a.local_path.clone(),
+                size_bytes: a.size_bytes,
+            }).collect(),
+            webhook_delivery: metadata.webhook_delivery.clone().map(|wd| lingshu_platform_registry::ids::adapter::WebhookDelivery {
+                deliver: wd.deliver,
+                deliver_extra: wd.deliver_extra,
+            }),
+            preloaded_skills: metadata.preloaded_skills.clone(),
+        };
+        self.inner.send_photo(path, caption, &inner_metadata).await
+    }
+
+    async fn send_document(
+        &self,
+        path: &str,
+        caption: Option<&str>,
+        metadata: &MessageMetadata,
+    ) -> anyhow::Result<()> {
+        let inner_metadata = lingshu_platform_registry::ids::adapter::MessageMetadata {
+            message_id: metadata.message_id.clone(),
+            channel_id: metadata.channel_id.clone(),
+            thread_id: metadata.thread_id.clone(),
+            user_display_name: metadata.user_display_name.clone(),
+            attachments: metadata.attachments.iter().map(|a| lingshu_platform_registry::ids::adapter::MessageAttachment {
+                kind: match a.kind {
+                    MessageAttachmentKind::Image => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image,
+                    MessageAttachmentKind::Video => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video,
+                    MessageAttachmentKind::Audio => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio,
+                    MessageAttachmentKind::Voice => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice,
+                    MessageAttachmentKind::Document => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document,
+                    MessageAttachmentKind::Sticker => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker,
+                    MessageAttachmentKind::Other => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other,
+                },
+                file_name: a.file_name.clone(),
+                mime_type: a.mime_type.clone(),
+                url: a.url.clone(),
+                local_path: a.local_path.clone(),
+                size_bytes: a.size_bytes,
+            }).collect(),
+            webhook_delivery: metadata.webhook_delivery.clone().map(|wd| lingshu_platform_registry::ids::adapter::WebhookDelivery {
+                deliver: wd.deliver,
+                deliver_extra: wd.deliver_extra,
+            }),
+            preloaded_skills: metadata.preloaded_skills.clone(),
+        };
+        self.inner.send_document(path, caption, &inner_metadata).await
+    }
+
+    async fn send_voice(
+        &self,
+        path: &str,
+        caption: Option<&str>,
+        metadata: &MessageMetadata,
+    ) -> anyhow::Result<()> {
+        let inner_metadata = lingshu_platform_registry::ids::adapter::MessageMetadata {
+            message_id: metadata.message_id.clone(),
+            channel_id: metadata.channel_id.clone(),
+            thread_id: metadata.thread_id.clone(),
+            user_display_name: metadata.user_display_name.clone(),
+            attachments: metadata.attachments.iter().map(|a| lingshu_platform_registry::ids::adapter::MessageAttachment {
+                kind: match a.kind {
+                    MessageAttachmentKind::Image => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Image,
+                    MessageAttachmentKind::Video => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Video,
+                    MessageAttachmentKind::Audio => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Audio,
+                    MessageAttachmentKind::Voice => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Voice,
+                    MessageAttachmentKind::Document => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Document,
+                    MessageAttachmentKind::Sticker => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Sticker,
+                    MessageAttachmentKind::Other => lingshu_platform_registry::ids::adapter::MessageAttachmentKind::Other,
+                },
+                file_name: a.file_name.clone(),
+                mime_type: a.mime_type.clone(),
+                url: a.url.clone(),
+                local_path: a.local_path.clone(),
+                size_bytes: a.size_bytes,
+            }).collect(),
+            webhook_delivery: metadata.webhook_delivery.clone().map(|wd| lingshu_platform_registry::ids::adapter::WebhookDelivery {
+                deliver: wd.deliver,
+                deliver_extra: wd.deliver_extra,
+            }),
+            preloaded_skills: metadata.preloaded_skills.clone(),
+        };
+        self.inner.send_voice(path, caption, &inner_metadata).await
     }
 }

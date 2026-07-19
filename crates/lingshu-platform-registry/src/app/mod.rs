@@ -9,4 +9,5 @@ pub mod telegram;
 pub mod webhook;
 pub mod wecom;
 pub mod weixin;
+pub mod weixin_crypto;
 pub mod whatsapp;
