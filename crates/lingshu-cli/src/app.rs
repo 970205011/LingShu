@@ -457,7 +457,10 @@ fn terminal_runtime_capabilities(display_config: &lingshu_core::DisplayConfig) -
         !matches!(ui_profile, TerminalUiProfile::BasicCompat) && !remote_session;
     let show_ghost_hint = !matches!(ui_profile, TerminalUiProfile::BasicCompat);
     let min_draw_interval = match ui_profile {
-        TerminalUiProfile::Standard => Duration::ZERO,
+        // 60ms cap keeps the TUI responsive without burning CPU on fast local
+        // terminals. Reduced-motion and compat modes use longer intervals for
+        // slow PTYs and remote sessions.
+        TerminalUiProfile::Standard => Duration::from_millis(60),
         TerminalUiProfile::ReducedMotion => Duration::from_millis(40),
         TerminalUiProfile::BasicCompat => Duration::from_millis(90),
     };
@@ -5739,6 +5742,43 @@ impl App {
     /// isolated in their own `Span` so ratatui measures each segment
     /// independently.
     pub fn push_colorful_banner(&mut self, model: &str) {
+        if self.display_config.banner.trim().eq_ignore_ascii_case("ascii") {
+            // Box-drawing ASCII art banner. Kept as a stylistic alternative for
+            // users who prefer a heavier visual identity on wide terminals.
+            self.push_output("", OutputRole::System);
+            for line in crate::banner::BANNER.lines() {
+                self.push_output(line, OutputRole::System);
+            }
+            self.push_output("", OutputRole::System);
+        } else {
+            self.push_minimal_banner(model);
+        }
+
+        // ── Async update check ──────────────────────────────────────────────────
+        let runtime_config = self.load_runtime_config();
+        let update_state = crate::update::cached_startup_state(&runtime_config);
+        if let Some(notice) = update_state.cached_notice {
+            self.push_output(notice, OutputRole::System);
+        }
+        if update_state.should_refresh {
+            let tx = self.response_tx.clone();
+            let config = runtime_config.clone();
+            let previous_latest_version = update_state.known_latest_version;
+            self.rt_handle.spawn(async move {
+                if let Ok(outcome) = crate::update::refresh_update_status(
+                    &config,
+                    previous_latest_version.as_deref(),
+                )
+                .await
+                    && let Some(notice) = outcome.startup_notice
+                {
+                    let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(notice)));
+                }
+            });
+        }
+    }
+
+    fn push_minimal_banner(&mut self, model: &str) {
         let agent_name = self.theme.agent_name.clone();
         let welcome_msg = self.theme.welcome_msg.clone();
 
@@ -5840,29 +5880,6 @@ impl App {
 
         // ── Row 6: blank breathing room ────────────────────────────────────────
         self.push_output_spans(vec![Span::raw("")], OutputRole::System);
-
-        // ── Async update check ──────────────────────────────────────────────────
-        let runtime_config = self.load_runtime_config();
-        let update_state = crate::update::cached_startup_state(&runtime_config);
-        if let Some(notice) = update_state.cached_notice {
-            self.push_output(notice, OutputRole::System);
-        }
-        if update_state.should_refresh {
-            let tx = self.response_tx.clone();
-            let config = runtime_config.clone();
-            let previous_latest_version = update_state.known_latest_version;
-            self.rt_handle.spawn(async move {
-                if let Ok(outcome) = crate::update::refresh_update_status(
-                    &config,
-                    previous_latest_version.as_deref(),
-                )
-                .await
-                    && let Some(notice) = outcome.startup_notice
-                {
-                    let _ = tx.send(AgentResponse::BgOp(BackgroundOpResult::SystemMsg(notice)));
-                }
-            });
-        }
     }
 
     /// Push the goodbye message from the current skin into the output.
@@ -6043,6 +6060,7 @@ impl App {
         ]
     }
 
+    #[allow(dead_code)]
     fn paging_keyboard_note(&self) -> &'static str {
         if self.direct_paging_keys_supported {
             lingshu_i18n::translate_or(
@@ -18963,10 +18981,6 @@ pub fn run_tui(app: &mut App) -> io::Result<()> {
     let terminal_caps = terminal_runtime_capabilities(&app.display_config);
     let terminal_profile = terminal_caps.ui_profile;
     let compatibility_mode = matches!(terminal_profile, TerminalUiProfile::BasicCompat);
-    let reduced_motion_mode = matches!(
-        terminal_profile,
-        TerminalUiProfile::ReducedMotion | TerminalUiProfile::BasicCompat
-    );
     let keyboard_enhancement_supported = if compatibility_mode {
         false
     } else {
@@ -19032,56 +19046,7 @@ pub fn run_tui(app: &mut App) -> io::Result<()> {
             // Disable TUI live display only — do NOT push streaming=false to
             // the agent, which would force the unreliable non-streaming API path.
             app.live_token_display_enabled = false;
-            app.push_output(
-                lingshu_i18n::translate_or(
-                    "tui.terminal_compatibility_live_disabled",
-                    "Terminal compatibility mode active. Lingshu switched to a low-bandwidth transcript, compact status bar, and buffered live output to avoid PTY stalls. Mouse capture is off, and Ctrl+B / Ctrl+F provide paging. The agent still uses streaming APIs for reliability.",
-                )
-                .to_string(),
-                OutputRole::System,
-            );
-        } else {
-            app.push_output(
-                lingshu_i18n::translate_or(
-                    "tui.terminal_compatibility_buffered",
-                    "Terminal compatibility mode active. Lingshu is using a low-bandwidth transcript, compact status bar, and mouse-safe scrolling defaults. Use Ctrl+B / Ctrl+F for paging when the terminal does not deliver dedicated page keys.",
-                )
-                .to_string(),
-                OutputRole::System,
-            );
         }
-    } else if reduced_motion_mode {
-        app.push_output(
-            lingshu_i18n::translate_or(
-                "tui.terminal_reduced_motion",
-                "Terminal reduced-motion mode active. Redraws are rate-limited and the status bar is compact to keep the TUI responsive, while keyboard support, mouse scrolling, and live output stay enabled.",
-            )
-            .to_string(),
-            OutputRole::System,
-        );
-    }
-    if app.remote_terminal_session {
-        app.push_output(
-            lingshu_i18n::translate_or(
-                "tui.remote_terminal_session",
-                "Remote terminal session detected. Lingshu is using a calmer draw strategy and simpler glyphs to reduce SSH paint latency and width glitches.",
-            )
-            .to_string(),
-            OutputRole::System,
-        );
-    }
-    if !keyboard_enhancement_enabled {
-        app.push_output(
-            format!(
-                "{} {}",
-                lingshu_i18n::translate_or(
-                    "tui.keyboard_note",
-                    "Keyboard note: this terminal does not expose Shift+Enter separately. Press Enter to send. Use Ctrl+O to open compose mode and insert a newline, then Ctrl+S to send from compose mode. Ctrl+J still works when the terminal reports it distinctly.",
-                ),
-                app.paging_keyboard_note()
-            ),
-            OutputRole::System,
-        );
     }
 
     // Honour the initial mouse_capture_enabled flag (default: true = SCROLL mode).

@@ -1721,6 +1721,8 @@ pub struct DisplayConfig {
     /// Env vars `LINGSHU_TUI_FAST`/`LINGSHU_TUI_REDUCED_MOTION`/`LINGSHU_TUI_COMPAT`
     /// always take precedence over this field.
     pub ui_profile: String,
+    /// Startup banner style: `minimal` (default emoji/text) or `ascii` (box-drawing art).
+    pub banner: String,
 }
 
 /// Persisted shelf section disclosure (`display.shelf_details` in config.yaml).
@@ -1764,6 +1766,7 @@ impl Default for DisplayConfig {
             status_indicator: "kaomoji".into(),
             language: "en-US".into(),
             ui_profile: "auto".into(),
+            banner: "minimal".into(),
         }
     }
 }
