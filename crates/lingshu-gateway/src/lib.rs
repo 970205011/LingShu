@@ -4,9 +4,10 @@
 pub mod ids;
 pub use ids::*;
 
-pub(crate) mod adapters;
 pub(crate) mod attachment_cache;
 pub(crate) mod auth;
+pub(crate) mod commands;
+pub(crate) mod media;
 pub(crate) mod channel_directory;
 pub(crate) mod clarify_wiring;
 pub(crate) mod config;

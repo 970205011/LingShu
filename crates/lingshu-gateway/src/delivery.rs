@@ -122,6 +122,11 @@ impl DeliveryRouter {
     pub fn list_platforms(&self) -> Vec<Platform> {
         self.adapters.keys().cloned().collect()
     }
+
+    /// Get the adapter for a specific platform.
+    pub fn get_adapter(&self, platform: Platform) -> Option<Arc<dyn PlatformAdapter>> {
+        self.adapters.get(&platform).cloned()
+    }
 }
 
 impl Default for DeliveryRouter {
