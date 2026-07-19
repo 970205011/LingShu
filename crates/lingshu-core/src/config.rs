@@ -1764,7 +1764,7 @@ impl Default for DisplayConfig {
             activity_shelf: true,
             shelf_details: ShelfDetailsConfig::default(),
             status_indicator: "kaomoji".into(),
-            language: "en-US".into(),
+            language: "zh-CN".into(),
             ui_profile: "auto".into(),
             banner: "minimal".into(),
         }

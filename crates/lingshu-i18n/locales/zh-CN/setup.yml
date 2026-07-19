@@ -676,6 +676,7 @@ help:
   desc_config: "打开配置中心或查看配置"
   desc_prompt: "显示组装后的系统提示词"
   desc_verbose: "切换工具进度显示"
+  desc_details: "活动面板展开 — 打开交互式面板或设置区域可见性"
   desc_personality: "显示或切换当前人格"
   desc_statusbar: "显示或设置状态栏可见性"
   desc_log: "浏览和实时跟踪本地日志，或设置保存的日志级别"

@@ -5,13 +5,10 @@
 //! Uses pure box-drawing + block characters — no emoji (avoids
 //! terminal-width alignment issues in raw stdout mode).
 
-use ratatui::style::{Color, Style};
-
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Full ASCII art banner shown at startup.
 /// Pure box-drawing characters — safe across all terminal emulators.
-#[allow(dead_code)]
 pub const BANNER: &str = concat!(
     "\
 ╔══════════════════════════════════════════════════════════════╗\n\
@@ -23,31 +20,13 @@ pub const BANNER: &str = concat!(
 ║╰─●─╯ ███████╗██║██║ ╚████║╚██████╔╝███████║██║  ██║╚██████╔╝ ║\n\
 ║╭─┼─╮ ╚══════╝╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝ ╚═════╝  ║\n\
 ║●─●─●                                                         ║\n\
-║         灵枢    v",env!("CARGO_PKG_VERSION"),"                      ║\n\
-║                /help  帮助     /model  模型                    ║\n\
+║         灵枢(LingShu)          v",env!("CARGO_PKG_VERSION"),"                       ║\n\
+║                /help  帮助     /model  模型                  ║\n\
 ║                                                              ║\n\
 ╚══════════════════════════════════════════════════════════════╝"
 );
 
-/// Short one-line banner for minimal/pipe mode.
-#[allow(dead_code)]
-pub const BANNER_SHORT: &str = concat!(
-    "Lingshu v",
-    env!("CARGO_PKG_VERSION"),
-    " | AI-native terminal agent"
-);
 
-/// Style for the banner border.
-#[allow(dead_code)]
-pub fn banner_style() -> Style {
-    Style::default().fg(Color::Rgb(205, 127, 50)) // bronze
-}
-
-/// Style for the banner title text.
-#[allow(dead_code)]
-pub fn title_style() -> Style {
-    Style::default().fg(Color::Rgb(255, 215, 0)) // gold
-}
 
 #[cfg(test)]
 mod tests {
@@ -57,11 +36,6 @@ mod tests {
     fn banner_is_not_empty() {
         assert!(!BANNER.is_empty());
         assert!(BANNER.contains("灵枢"));
-    }
-
-    #[test]
-    fn short_banner_has_version() {
-        assert!(BANNER_SHORT.contains(VERSION));
     }
 
     #[test]

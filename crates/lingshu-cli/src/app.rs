@@ -340,8 +340,6 @@ fn detect_terminal_ui_profile(
     display_config: &lingshu_core::DisplayConfig,
     remote_session: bool,
 ) -> TerminalUiProfile {
-    // config.yaml is the single source of truth when the user sets an explicit
-    // profile. This prevents "I changed yaml but it had no effect" confusion.
     let config_profile = display_config.ui_profile.trim().to_ascii_lowercase();
     match config_profile.as_str() {
         "standard" | "fast" => return TerminalUiProfile::Standard,
@@ -350,18 +348,6 @@ fn detect_terminal_ui_profile(
             return TerminalUiProfile::ReducedMotion
         }
         _ => {}
-    }
-
-    // auto mode: env variables can still be used as a quick temporary override,
-    // otherwise fall back to terminal capability auto-detection.
-    if env_flag_truthy("LINGSHU_TUI_FAST") {
-        return TerminalUiProfile::Standard;
-    }
-    if env_flag_truthy("LINGSHU_TUI_COMPAT") {
-        return TerminalUiProfile::BasicCompat;
-    }
-    if env_flag_truthy("LINGSHU_TUI_REDUCED_MOTION") {
-        return TerminalUiProfile::ReducedMotion;
     }
 
     detect_terminal_ui_profile_auto(remote_session)
@@ -457,11 +443,11 @@ fn terminal_runtime_capabilities(display_config: &lingshu_core::DisplayConfig) -
         !matches!(ui_profile, TerminalUiProfile::BasicCompat) && !remote_session;
     let show_ghost_hint = !matches!(ui_profile, TerminalUiProfile::BasicCompat);
     let min_draw_interval = match ui_profile {
-        // 60ms cap keeps the TUI responsive without burning CPU on fast local
-        // terminals. Reduced-motion and compat modes use longer intervals for
-        // slow PTYs and remote sessions.
-        TerminalUiProfile::Standard => Duration::from_millis(60),
-        TerminalUiProfile::ReducedMotion => Duration::from_millis(40),
+        // Standard mode uses the shortest interval for smooth animations.
+        // Reduced-motion and compat modes use longer intervals to reduce
+        // CPU usage and bandwidth for slow PTYs and remote sessions.
+        TerminalUiProfile::Standard => Duration::from_millis(30),
+        TerminalUiProfile::ReducedMotion => Duration::from_millis(60),
         TerminalUiProfile::BasicCompat => Duration::from_millis(90),
     };
     let animate_status_indicators = matches!(ui_profile, TerminalUiProfile::Standard);

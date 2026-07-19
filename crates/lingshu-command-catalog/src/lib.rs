@@ -366,6 +366,15 @@ pub const BUILTIN_SLASH_COMMANDS: &[SlashCommandSpec] = &[
         gateway: false,
     },
     SlashCommandSpec {
+        name: "details",
+        aliases: &["detail", "shelf"],
+        description: "Activity shelf disclosure — open interactive panel or set section visibility",
+        category: "Config",
+        args_hint: "",
+        cli: true,
+        gateway: false,
+    },
+    SlashCommandSpec {
         name: "personality",
         aliases: &["persona"],
         description: "Show or switch the active personality",
