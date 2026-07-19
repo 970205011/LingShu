@@ -230,7 +230,7 @@ platforms:
   dingtalk: "钉钉"
   homeassistant: "Home Assistant"
   api_server: "API 服务器"
-  wechat: "微信"
+  wechat: "WeChat"
   weixin: "微信"
   whatsapp: "WhatsApp"
   telegram: "Telegram"
@@ -299,6 +299,133 @@ env_field:
   prompt_without_current: "{} (回车保持当前值, '-' 清除)"
   saved: "✓ {} 已保存"
   cleared: "✓ {} 已清除"
+  # 飞书字段
+  feishu_app_id:
+    prompt: "飞书 App ID"
+    help: "在飞书或 Lark 中创建自建应用，复制应用凭证中的 App ID。"
+  feishu_app_secret:
+    prompt: "飞书 App Secret"
+    help: "使用机器人应用中的应用密钥。"
+  feishu_verification_token:
+    prompt: "验证令牌"
+    help: "可选的 webhook 验证令牌，用于回调验签。"
+  feishu_encrypt_key:
+    prompt: "加密密钥"
+    help: "可选的飞书 webhook 加密密钥，用于签名验证。"
+  feishu_webhook_port:
+    prompt: "飞书 webhook 端口"
+    help: "飞书事件回调的本地 HTTP 端口。"
+  feishu_allowed_users:
+    prompt: "允许的飞书用户 ID"
+    help: "以逗号分隔的发送者 ID。留空表示开放访问。"
+  feishu_group_policy:
+    prompt: "飞书群聊策略"
+    help: "可使用 mentioned、open 或 disabled 控制群聊入口。"
+  feishu_allowed_group_users:
+    prompt: "允许的群聊用户 ID"
+    help: "可选的以逗号分隔的发送者 ID，仅这些用户可在群聊中触发。"
+  feishu_bot_open_id:
+    prompt: "飞书机器人 open_id"
+    help: "可选的机器人 open_id，用于群聊中精确 @mention 控制。"
+  feishu_bot_user_id:
+    prompt: "飞书机器人 user_id"
+    help: "可选的机器人 user_id，用于群聊中精确 @mention 控制。"
+  feishu_bot_name:
+    prompt: "飞书机器人名称"
+    help: "可选的机器人显示名称，作为 @mention 的最终回退。"
+  # 企业微信字段
+  wecom_bot_id:
+    prompt: "企业微信机器人 ID"
+    help: "使用企业微信 AI 机器人平台分配的机器人 ID。"
+  wecom_secret:
+    prompt: "企业微信机器人密钥"
+    help: "使用 websocket 订阅时所需的机器人密钥。"
+  wecom_websocket_url:
+    prompt: "企业微信 websocket URL"
+    help: "可选的企业微信 AI 机器人网关 websocket 端点覆盖。"
+  wecom_allowed_users:
+    prompt: "允许的企业微信用户 ID"
+    help: "以逗号分隔的发送者 ID。留空表示开放访问。"
+  # 钉钉字段
+  dingtalk_app_key:
+    prompt: "钉钉 App Key"
+    help: "钉钉开放平台应用凭证中的客户端标识。"
+  dingtalk_app_secret:
+    prompt: "钉钉 App Secret"
+    help: "使用钉钉机器人应用的应用密钥。"
+  dingtalk_robot_code:
+    prompt: "钉钉机器人代码"
+    help: "可选的机器人代码，用于消息过滤。"
+  # Home Assistant 字段
+  ha_url:
+    prompt: "Home Assistant URL"
+    help: "示例：http://homeassistant.local:8123"
+  ha_token:
+    prompt: "Home Assistant 长期令牌"
+    help: "在 Home Assistant 个人资料安全页面创建。"
+  ha_allowed_users:
+    prompt: "允许的 Home Assistant 用户 ID"
+    help: "以逗号分隔的用户 ID。留空表示开放访问。"
+  # Email 字段
+  email_provider:
+    prompt: "邮件提供商"
+    help: "可使用 sendgrid、mailgun 或 generic_smtp。"
+  email_api_key:
+    prompt: "邮件提供商 API 密钥"
+    help: "用于外发邮件的提供商凭证。"
+  email_from:
+    prompt: "发件地址"
+    help: "示例：lingshu@example.com"
+  email_domain:
+    prompt: "Mailgun 域名"
+    help: "仅在 EMAIL_PROVIDER=mailgun 时需要。"
+  email_smtp_host:
+    prompt: "SMTP 主机"
+    help: "仅在 EMAIL_PROVIDER=generic_smtp 时需要。"
+  email_smtp_port:
+    prompt: "SMTP 端口"
+    help: "仅在 EMAIL_PROVIDER=generic_smtp 时需要。默认 587。"
+  email_smtp_username:
+    prompt: "SMTP 用户名"
+    help: "可选。未填写时默认使用 EMAIL_FROM。"
+  email_smtp_password:
+    prompt: "SMTP 密码"
+    help: "可选。未填写时默认使用 EMAIL_API_KEY。"
+  email_webhook_port:
+    prompt: "邮件 webhook 端口"
+    help: "入站邮件 webhook 端口。"
+  email_allowed:
+    prompt: "允许的发件人邮箱"
+    help: "以逗号分隔的邮箱地址。留空表示开放访问。"
+  # API Server 字段
+  api_server_enabled:
+    prompt: "启用 API 服务器"
+    help: "设置为 true/1 以暴露 OpenAI 兼容 API。"
+  api_server_host:
+    prompt: "API 服务器主机"
+    help: "OpenAI 兼容 API 服务器的绑定地址。"
+  api_server_port:
+    prompt: "API 服务器端口"
+    help: "OpenAI 兼容 API 服务器的 TCP 端口。"
+  api_server_key:
+    prompt: "API 服务器 Bearer 密钥"
+    help: "可选的 API 访问 Bearer 令牌。"
+  api_server_cors_origins:
+    prompt: "允许的 CORS 来源"
+    help: "以逗号分隔的来源。留空表示无。"
+  # 微信字段
+  weixin_token:
+    prompt: "微信（iLink）API 令牌"
+    help: "iLink Bot API 的 Bearer 令牌。"
+  weixin_account_id:
+    prompt: "微信账号 ID"
+    help: "您在 iLink 平台上的机器人账号标识。"
+  weixin_base_url:
+    prompt: "iLink Bot API 基础 URL"
+    help: "覆盖默认的 iLink API 端点。"
+  weixin_allowed_users:
+    prompt: "允许的微信用户 ID"
+    help: "以逗号分隔的用户 ID。留空表示开放访问。"
 
 feishu:
   callback_url_hint: "💡 在飞书后台「事件订阅」中配置以下回调 URL："

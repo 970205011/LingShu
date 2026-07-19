@@ -511,6 +511,7 @@ Body.
     }
 
     #[test]
+    #[ignore = "requires network access to GitHub"]
     fn parses_real_github_issues_skill_without_mutating_it() {
         let skill_path = real_hermes_repo().join("skills/github/github-issues/SKILL.md");
         let before = std::fs::read_to_string(&skill_path).expect("read skill before parse");
@@ -530,6 +531,7 @@ Body.
     }
 
     #[test]
+    #[ignore = "requires network access to GitHub"]
     fn parses_real_1password_setup_block() {
         let skill_path = real_hermes_repo().join("optional-skills/security/1password/SKILL.md");
         let skill = parse_skill_manifest(&skill_path).expect("parse real 1password skill");

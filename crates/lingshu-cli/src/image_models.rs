@@ -57,8 +57,8 @@ pub fn available_image_model_options() -> Vec<ImageModelOption> {
 }
 
 fn image_model_rank(selection_spec: &str) -> usize {
-    match selection_spec {
-        "openai/dall-e-3" => 0,
+    match selection_spec.to_ascii_lowercase().as_str() {
+        "openai/gpt-4o" | "openai/gpt-4o-mini" => 0,
         _ => 10,
     }
 }
@@ -70,18 +70,19 @@ mod tests {
     #[test]
     fn parse_selection_spec_normalizes_aliases() {
         let (provider, model) =
-            parse_selection_spec("openai/dall-e-3").expect("selection spec");
+            parse_selection_spec("openai/gpt-4o-mini").expect("selection spec");
         assert_eq!(provider, "openai");
-        assert_eq!(model, "dall-e-3");
+        assert_eq!(model, "gpt-4o-mini");
     }
 
     #[test]
     fn inventory_includes_default_models() {
         let options = available_image_model_options();
+        // catalog.yaml ships openai/gpt-4o-mini as a default model
         assert!(
             options
                 .iter()
-                .any(|option| option.selection_spec == "openai/dall-e-3")
+                .any(|option| option.selection_spec.eq_ignore_ascii_case("openai/gpt-4o-mini"))
         );
     }
 }

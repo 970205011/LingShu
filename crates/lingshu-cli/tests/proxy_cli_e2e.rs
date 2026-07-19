@@ -1,4 +1,8 @@
 //! E2E: `lingshu proxy` CLI (grok / xAI presets, non-interactive).
+//!
+//! Proxy functionality has been removed per ADR-003. These tests are
+//! retained for historical reference but marked #[ignore] since the
+//! feature they exercise no longer exists.
 
 use std::fs;
 use std::process::Command;
@@ -20,6 +24,7 @@ proxy:
 }
 
 #[test]
+#[ignore = "proxy functionality removed per ADR-003"]
 fn proxy_overview_prints_grok_quick_start() {
     let home = tempdir().expect("home");
     let config_dir = home.path().join(".lingshu");
@@ -43,6 +48,7 @@ fn proxy_overview_prints_grok_quick_start() {
 }
 
 #[test]
+#[ignore = "proxy functionality removed per ADR-003"]
 fn proxy_enable_grok_writes_xai_upstream_and_alias() {
     let home = tempdir().expect("home");
     let config_dir = home.path().join(".lingshu");
@@ -76,6 +82,7 @@ fn proxy_enable_grok_writes_xai_upstream_and_alias() {
 }
 
 #[test]
+#[ignore = "proxy functionality removed per ADR-003"]
 fn proxy_setup_grok_yes_is_non_interactive() {
     let home = tempdir().expect("home");
     let config_dir = home.path().join(".lingshu");
@@ -105,6 +112,7 @@ fn proxy_setup_grok_yes_is_non_interactive() {
 }
 
 #[test]
+#[ignore = "proxy functionality removed per ADR-003"]
 fn proxy_doctor_and_client_after_enable_grok() {
     let home = tempdir().expect("home");
     let config_dir = home.path().join(".lingshu");

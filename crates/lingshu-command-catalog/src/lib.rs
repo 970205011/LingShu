@@ -824,15 +824,7 @@ pub const BUILTIN_SLASH_COMMANDS: &[SlashCommandSpec] = &[
         cli: true,
         gateway: false,
     },
-    SlashCommandSpec {
-        name: "copilot-auth",
-        aliases: &["copilot-login", "gh-auth"],
-        description: "Run GitHub Copilot authentication",
-        category: "Diagnostics",
-        args_hint: "",
-        cli: true,
-        gateway: false,
-    },
+    // copilot-auth removed per ADR-003 (GitHub Copilot authentication decommissioned)
     SlashCommandSpec {
         name: "auth",
         aliases: &[],

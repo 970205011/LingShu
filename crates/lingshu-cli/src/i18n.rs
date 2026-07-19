@@ -2,6 +2,7 @@ use std::borrow::Cow;
 use std::collections::HashMap;
 
 use serde::Deserialize;
+use serde_yml::Value;
 
 #[derive(Debug, Deserialize)]
 struct TranslationFile {
@@ -22,7 +23,11 @@ struct TranslationFile {
     platform_detail: Option<HashMap<String, String>>,
     web: Option<HashMap<String, String>>,
     secret: Option<HashMap<String, String>>,
-    env_field: Option<HashMap<String, String>>,
+    /// env_field 支持两种格式：
+    /// - 简单字符串：`prompt_with_current: "..."`
+    /// - 嵌套对象：`feishu_app_id: { prompt: "...", help: "..." }`
+    /// 使用 serde_yml::Value 兼容两种格式，再通过 flatten_section 展平。
+    env_field: Option<HashMap<String, Value>>,
     feishu: Option<HashMap<String, String>>,
 }
 
@@ -53,7 +58,7 @@ impl I18n {
             Self::merge_section(&mut translations, "platform_detail", &file.platform_detail);
             Self::merge_section(&mut translations, "web", &file.web);
             Self::merge_section(&mut translations, "secret", &file.secret);
-            Self::merge_section(&mut translations, "env_field", &file.env_field);
+            Self::merge_env_field(&mut translations, &file.env_field);
             Self::merge_section(&mut translations, "feishu", &file.feishu);
         }
 
@@ -75,6 +80,34 @@ impl I18n {
                 for (index, step) in steps.iter().enumerate() {
                     let full_key = format!("platform_instructions.{}.{}", platform_id, index);
                     translations.insert(full_key, step.clone());
+                }
+            }
+        }
+    }
+
+    /// 展平 env_field 节，支持两种格式：
+    /// - 简单字符串：`prompt_with_current: "..."` → `env_field.prompt_with_current`
+    /// - 嵌套对象：`feishu_app_id: { prompt: "...", help: "..." }` →
+    ///   `env_field.feishu_app_id.prompt` 和 `env_field.feishu_app_id.help`
+    fn merge_env_field(translations: &mut HashMap<String, String>, section: &Option<HashMap<String, Value>>) {
+        if let Some(section) = section {
+            for (key, value) in section {
+                match value {
+                    Value::String(s) => {
+                        let full_key = format!("env_field.{}", key);
+                        translations.insert(full_key, s.clone());
+                    }
+                    Value::Mapping(map) => {
+                        for (sub_key, sub_value) in map {
+                            if let Value::String(sub_str) = sub_value {
+                                if let Value::String(sub_key_str) = sub_key {
+                                    let full_key = format!("env_field.{}.{}", key, sub_key_str);
+                                    translations.insert(full_key, sub_str.clone());
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
@@ -114,6 +147,14 @@ impl I18n {
 
     pub fn get<'a>(&'a self, key: &'a str) -> &'a str {
         self.translations.get(key).map(|s| s.as_str()).unwrap_or(key)
+    }
+
+    /// Lookup a translation key, falling back to `fallback` if not found.
+    /// Used for env_field prompts/help where the key is dynamically constructed
+    /// (e.g. `env_field.feishu_app_id.prompt`) and we want to fall back to the
+    /// static English value in `EnvField` rather than returning the raw key.
+    pub fn get_or<'a>(&'a self, key: &str, fallback: &'a str) -> &'a str {
+        self.translations.get(key).map(|s| s.as_str()).unwrap_or(fallback)
     }
 
     pub fn get_toolset<'a>(&'a self, toolset: &'a str) -> Cow<'a, str> {

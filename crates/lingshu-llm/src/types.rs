@@ -446,8 +446,14 @@ pub struct CachePromptConfig {
 ///
 /// 标准 OpenAI 兼容节点不支持 Anthropic 风格的 cache_control 扩展，
 /// 因此此实现为空操作。支持缓存的 provider 应自行实现。
-pub fn apply_cache_control(messages: &mut [ChatMessage], _config: Option<&CachePromptConfig>) {
-    let _ = messages;
+pub fn apply_cache_control(messages: &mut [ChatMessage], config: Option<&CachePromptConfig>) {
+    if let Some(cfg) = config {
+        for msg in messages.iter_mut() {
+            if msg.role == MessageRole::System && cfg.cache_system_prompt {
+                msg.cache_control = Some(CacheControl::ephemeral());
+            }
+        }
+    }
 }
 
 /// 将内部 ToolDefinition 转换为 async-openai 的工具定义。

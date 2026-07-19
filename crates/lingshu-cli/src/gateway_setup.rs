@@ -439,9 +439,10 @@ async fn configure_feishu_with_mode(def: &GatewayPlatformDef, i18n: &I18n) -> an
 
 fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, i18n: &I18n) -> anyhow::Result<()> {
     println!();
-    println!("  {}", field.help);
+    println!("  {}", env_field_help(field, i18n));
 
     let current = std::env::var(field.key).ok();
+    let prompt_label = env_field_prompt(field, i18n);
     let input = match field.kind {
         FieldKind::Secret => {
             let prompt_key = if current.is_some() {
@@ -449,15 +450,15 @@ fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, i18n: &I
             } else {
                 "env_field.prompt_without_current"
             };
-            let prompt = format!("  {}", i18n.get(prompt_key).replace("{}", field.prompt));
+            let prompt = format!("  {}", i18n.get(prompt_key).replace("{}", prompt_label));
             prompt_secret(&prompt, i18n)?
         }
         FieldKind::Port => {
-            let prompt = format!("  {}", i18n.get("env_field.prompt_without_current").replace("{}", field.prompt));
+            let prompt = format!("  {}", i18n.get("env_field.prompt_without_current").replace("{}", prompt_label));
             prompt_optional_port(&prompt, current.as_deref().or(field.default_value))?
         }
         FieldKind::Text => {
-            let prompt = format!("  {}", i18n.get("env_field.prompt_without_current").replace("{}", field.prompt));
+            let prompt = format!("  {}", i18n.get("env_field.prompt_without_current").replace("{}", prompt_label));
             prompt_optional_text(&prompt, current.as_deref().or(field.default_value))?
         }
     };
@@ -475,6 +476,20 @@ fn prompt_and_store_env_field(field: &crate::gateway_catalog::EnvField, i18n: &I
     save_env_key(field.key, trimmed)?;
     println!("  {}", i18n.get("env_field.saved").replace("{}", field.key));
     Ok(())
+}
+
+/// 获取 EnvField 的 help 文本，优先从 i18n 查找，找不到则回退到字段默认值。
+/// i18n key 格式：`env_field.<field.key.to_lowercase()>.help`
+fn env_field_help<'a>(field: &'a crate::gateway_catalog::EnvField, i18n: &'a I18n) -> &'a str {
+    let key = format!("env_field.{}.help", field.key.to_ascii_lowercase());
+    i18n.get_or(&key, field.help)
+}
+
+/// 获取 EnvField 的 prompt 文本，优先从 i18n 查找，找不到则回退到字段默认值。
+/// i18n key 格式：`env_field.<field.key.to_lowercase()>.prompt`
+fn env_field_prompt<'a>(field: &'a crate::gateway_catalog::EnvField, i18n: &'a I18n) -> &'a str {
+    let key = format!("env_field.{}.prompt", field.key.to_ascii_lowercase());
+    i18n.get_or(&key, field.prompt)
 }
 
 fn prompt_optional_text(prompt: &str, default: Option<&str>) -> io::Result<String> {

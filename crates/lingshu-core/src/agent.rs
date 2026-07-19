@@ -3472,6 +3472,7 @@ def register(ctx):
             handoff_platform: None,
             handoff_error: None,
         };
+        db.delete_session("restore-me").await.ok();
         db.save_session(&session).await.expect("save session");
         db.save_message("restore-me", &Message::user("hello"))
             .await
@@ -3566,7 +3567,7 @@ def register(ctx):
         );
     }
 
-    #[tokio::test]
+    #[tokio::test(flavor = "multi_thread")]
     async fn goal_set_before_first_chat_avoids_foreign_key_error() {
         let db = Arc::new(lingshu_state::SessionDb::open_default().await.expect("open db"));
         let provider: Arc<dyn LLMProvider> = Arc::new(lingshu_llm::MockProvider::new());
@@ -3685,7 +3686,7 @@ def register(ctx):
         );
     }
 
-    #[tokio::test]
+    #[tokio::test(flavor = "multi_thread")]
     async fn perform_model_transfer_persists_audit_trail() {
         use crate::model_transfer::{
             ModelTransferContext, ModelTransferOrchestrator, resolve_model_transfer_target,

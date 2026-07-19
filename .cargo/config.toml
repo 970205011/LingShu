@@ -5,6 +5,7 @@
 incremental = true
 rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 rustc-wrapper = "sccache"
+target-dir = "/opt/lingshu-target/target"
 
 [term]
 progress.when = "auto"

@@ -393,11 +393,11 @@ mod tests {
     #[test]
     fn archive_and_restore_roundtrip() {
         let dir = TempDir::new().expect("tmpdir");
-        write_user_skill(dir.path(), "my-skill", "My Skill");
+        write_user_skill(dir.path(), "My Skill", "My Skill");
         let msg = archive_skill(dir.path(), "My Skill", false).expect("archive");
         assert!(msg.contains("Archived"));
         assert!(find_skill_dir_public(&dir.path().join("skills"), "My Skill").is_none());
-        assert_eq!(list_archived(dir.path()), vec!["my-skill"]);
+        assert_eq!(list_archived(dir.path()), vec!["My Skill"]);
         restore_skill(dir.path(), "My Skill").expect("restore");
         assert!(find_skill_dir_public(&dir.path().join("skills"), "My Skill").is_some());
     }
@@ -407,8 +407,8 @@ mod tests {
         let dir = TempDir::new().expect("tmpdir");
         write_user_skill(dir.path(), "bundled-one", "Bundled One");
         std::fs::write(
-            dir.path().join("skills/.bundled_manifest"),
-            "Bundled One:abc123\n",
+            dir.path().join("skills/bundled.json"),
+            r#"{"Bundled One": "abc123"}"#,
         )
         .expect("manifest");
         assert_eq!(
@@ -420,10 +420,10 @@ mod tests {
     #[test]
     fn dry_run_prune_lists_without_moving() {
         let dir = TempDir::new().expect("tmpdir");
-        write_user_skill(dir.path(), "old", "Old Skill");
+        write_user_skill(dir.path(), "Old Skill", "Old Skill");
         let candidates = vec![PruneCandidate {
             name: "Old Skill".into(),
-            slug: "old".into(),
+            slug: "Old Skill".into(),
             idle_days: 100,
         }];
         let report = prune_idle_skills(dir.path(), &candidates, true, false);

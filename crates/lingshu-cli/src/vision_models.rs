@@ -123,7 +123,8 @@ mod tests {
 
     #[test]
     fn provider_aliases_round_trip() {
-        assert_eq!(canonical_provider("google"), "vertexai");
+        // google alias was removed from vertexai to avoid conflicts with gemini
+        assert_eq!(canonical_provider("vertex"), "vertexai");
         assert_eq!(canonical_provider("claude"), "anthropic");
     }
 
@@ -139,15 +140,16 @@ mod tests {
     fn vision_options_include_auto_candidates() {
         let options = available_vision_model_options();
         assert!(!options.is_empty());
+        // selection_spec uses display_provider_name (label), e.g. "OpenAI/gpt-4o"
         assert!(
             options
                 .iter()
-                .any(|option| option.selection_spec == "openai/gpt-4o")
+                .any(|option| option.selection_spec.eq_ignore_ascii_case("openai/gpt-4o"))
         );
         assert!(
             options
                 .iter()
-                .any(|option| option.selection_spec == "openai/gpt-3.5-turbo")
+                .any(|option| option.selection_spec.eq_ignore_ascii_case("openai/gpt-3.5-turbo"))
         );
     }
 

@@ -147,7 +147,7 @@ mod tests {
         std::fs::create_dir_all(&skill_dir).expect("mkdir");
         std::fs::write(
             skill_dir.join("SKILL.md"),
-            "---\nname: needs-key\nrequired_environment_variables:\n  - name: API_TOKEN\n    prompt: Get a token\n---\n\nBody\n",
+            "---\nname: needs-key\nrequired_env_vars:\n  - name: API_TOKEN\n    prompt: Get a token\n---\n\nBody\n",
         )
         .expect("write");
         let note = format_slash_setup_note(&skill_dir, false).expect("note");

@@ -51,34 +51,39 @@ pub struct KanbanDb {
 }
 
 impl KanbanDb {
-    pub async fn connect(
+    pub fn connect(
         url: &str,
         namespace: &str,
         database: &str,
         username: &str,
         password: &str,
     ) -> Result<Arc<Self>, AgentError> {
-        let address = url
-            .strip_prefix("ws://")
-            .or_else(|| url.strip_prefix("wss://"))
-            .unwrap_or(url);
-
-        let db = Surreal::new::<surrealdb::engine::remote::ws::Ws>(address).await
-            .map_err(|e| AgentError::Database(format!("Failed to connect to SurrealDB: {}", e)))?;
-
-        db.signin(surrealdb::opt::auth::Root {
-            username: username.to_string(),
-            password: password.to_string(),
-        }).await
-            .map_err(|e| AgentError::Database(format!("Authentication failed: {}", e)))?;
-
-        db.use_ns(namespace).use_db(database).await
-            .map_err(|e| AgentError::Database(format!("Failed to select namespace/database: {}", e)))?;
-
-        Self::init_schema(&db).await?;
-
         let rt = tokio::runtime::Runtime::new()
             .map_err(|e| AgentError::Database(format!("Failed to create runtime: {}", e)))?;
+
+        let db = rt.block_on(async move {
+            let address = url
+                .strip_prefix("ws://")
+                .or_else(|| url.strip_prefix("wss://"))
+                .unwrap_or(url);
+
+            let db = Surreal::new::<surrealdb::engine::remote::ws::Ws>(address).await
+                .map_err(|e| AgentError::Database(format!("Failed to connect to SurrealDB: {}", e)))?;
+
+            db.signin(surrealdb::opt::auth::Root {
+                username: username.to_string(),
+                password: password.to_string(),
+            }).await
+                .map_err(|e| AgentError::Database(format!("Authentication failed: {}", e)))?;
+
+            db.use_ns(namespace).use_db(database).await
+                .map_err(|e| AgentError::Database(format!("Failed to select namespace/database: {}", e)))?;
+
+            Self::init_schema(&db).await
+                .map_err(|e| AgentError::Database(format!("Failed to init schema: {}", e)))?;
+
+            Ok::<_, AgentError>(db)
+        })?;
 
         Ok(Arc::new(Self {
             db: Arc::new(db),
@@ -86,18 +91,36 @@ impl KanbanDb {
         }))
     }
 
-    async fn init_schema(_db: &Surreal<Client>) -> Result<(), AgentError> {
-        Ok::<(), AgentError>(())
+    async fn init_schema(db: &Surreal<Client>) -> Result<(), AgentError> {
+        db.query("DEFINE TABLE IF NOT EXISTS kanban_task SCHEMALESS")
+            .await
+            .map_err(|e| AgentError::Database(format!("init schema: {}", e)))?;
+
+        db.query("DEFINE TABLE IF NOT EXISTS kanban_task_link SCHEMALESS")
+            .await
+            .map_err(|e| AgentError::Database(format!("init schema: {}", e)))?;
+
+        db.query("DEFINE TABLE IF NOT EXISTS kanban_task_event SCHEMALESS")
+            .await
+            .map_err(|e| AgentError::Database(format!("init schema: {}", e)))?;
+
+        db.query("DEFINE TABLE IF NOT EXISTS kanban_task_run SCHEMALESS")
+            .await
+            .map_err(|e| AgentError::Database(format!("init schema: {}", e)))?;
+
+        db.query("DEFINE TABLE IF NOT EXISTS kanban_task_comment SCHEMALESS")
+            .await
+            .map_err(|e| AgentError::Database(format!("init schema: {}", e)))?;
+
+        Ok(())
     }
 
-    pub async fn connect_local() -> Result<Arc<Self>, AgentError> {
-        Self::connect("ws://localhost:8000", "ec", "sessions", "root", "root").await
+    pub fn connect_local() -> Result<Arc<Self>, AgentError> {
+        Self::connect("ws://localhost:8000", "ec", "sessions", "root", "root")
     }
 
     pub fn open(_path: &std::path::Path) -> Result<Arc<Self>, AgentError> {
-        let rt = tokio::runtime::Runtime::new()
-            .map_err(|e| AgentError::Database(format!("Failed to create runtime: {}", e)))?;
-        rt.block_on(Self::connect_local())
+        Self::connect_local()
     }
 
     pub fn open_default(_home: Option<&std::path::Path>) -> Result<Arc<Self>, AgentError> {
@@ -730,24 +753,24 @@ impl KanbanDb {
             for p in &child.parents {
                 self.rt.block_on(async {
                     self.db
-                        .query("INSERT INTO kanban_task_link (parent_id, child_id) VALUES ($parent_id, $child_id) ON CONFLICT DO NOTHING")
-                        .bind(("parent_id", child_ids[*p].clone()))
-                        .bind(("child_id", child_ids[idx].clone()))
-                        .await
-                        .map_err(|e| AgentError::Database(format!("kanban decompose link: {}", e)))
-                })?;
+                        .query("INSERT INTO kanban_task_link (parent_id, child_id) VALUES ($parent_id, $child_id)")
+                    .bind(("parent_id", child_ids[*p].clone()))
+                    .bind(("child_id", child_ids[idx].clone()))
+                    .await
+                    .map_err(|e| AgentError::Database(format!("kanban decompose link: {}", e)))
+            })?;
             }
         }
 
         for cid in &child_ids {
             self.rt.block_on(async {
                 self.db
-                    .query("INSERT INTO kanban_task_link (parent_id, child_id) VALUES ($parent_id, $child_id) ON CONFLICT DO NOTHING")
-                    .bind(("parent_id", cid.clone()))
-                    .bind(("child_id", task_id.to_string()))
-                    .await
-                    .map_err(|e| AgentError::Database(format!("kanban decompose root link: {}", e)))
-            })?;
+                    .query("INSERT INTO kanban_task_link (parent_id, child_id) VALUES ($parent_id, $child_id)")
+            .bind(("parent_id", cid.clone()))
+            .bind(("child_id", task_id.to_string()))
+            .await
+            .map_err(|e| AgentError::Database(format!("kanban decompose root link: {}", e)))
+    })?;
         }
 
         let root_assignee = root_assignee.map(str::trim).filter(|s| !s.is_empty());
@@ -1068,29 +1091,21 @@ impl KanbanDb {
     }
 
     pub fn parents_blocking_todo(&self, task_id: &str) -> Result<Vec<ParentBlocker>, AgentError> {
-        self.rt.block_on(async {
-            let result: Vec<serde_json::Value> = self.db
-                .query("SELECT t.id, t.title, t.status FROM kanban_task t INNER JOIN kanban_task_link l ON l.parent_id = t.id WHERE l.child_id = $child_id AND t.status NOT IN ('done', 'archived') ORDER BY t.id")
-                .bind(("child_id", task_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban parent blockers: {}", e)))?
-                .take(0)
-                .map_err(|e| AgentError::Database(format!("kanban parent blockers parse: {}", e)))?;
-
-            let mut out = Vec::new();
-            for mut v in result {
-                if let Some(obj) = v.as_object_mut()
-                    && let Some(id_val) = obj.get("id")
-                {
-                    let id_str = id_val.as_str().unwrap_or("");
-                    obj.insert("id".to_string(), serde_json::json!(clean_record_id(id_str)));
-                }
-                if let Ok(blocker) = serde_json::from_value(v) {
-                    out.push(blocker);
+        let parent_ids = self.parent_ids(task_id)?;
+        let mut out = Vec::new();
+        for pid in parent_ids {
+            if let Some(task) = self.get_task(&pid)? {
+                if task.status != "done" && task.status != "archived" {
+                    out.push(ParentBlocker {
+                        id: task.id,
+                        title: task.title,
+                        status: task.status,
+                    });
                 }
             }
-            Ok(out)
-        })
+        }
+        out.sort_by(|a, b| a.id.cmp(&b.id));
+        Ok(out)
     }
 
     pub fn child_ids(&self, task_id: &str) -> Result<Vec<String>, AgentError> {
@@ -1143,11 +1158,11 @@ impl KanbanDb {
 
         self.rt.block_on(async {
             self.db
-                .query("INSERT INTO kanban_task_link (parent_id, child_id) VALUES ($parent_id, $child_id) ON CONFLICT DO NOTHING")
-                .bind(("parent_id", parent_id.to_string()))
-                .bind(("child_id", child_id.to_string()))
-                .await
-                .map_err(|e| AgentError::Database(format!("kanban link: {}", e)))?;
+                .query("INSERT INTO kanban_task_link (parent_id, child_id) VALUES ($parent_id, $child_id)")
+            .bind(("parent_id", parent_id.to_string()))
+            .bind(("child_id", child_id.to_string()))
+            .await
+            .map_err(|e| AgentError::Database(format!("kanban link: {}", e)))?;
             Ok::<(), AgentError>(())
         })
     }
@@ -1186,7 +1201,7 @@ impl KanbanDb {
     pub fn count_doing_tasks(&self) -> Result<usize, AgentError> {
         self.rt.block_on(async {
             let result: Vec<serde_json::Value> = self.db
-                .query("SELECT COUNT(*) as cnt FROM kanban_task WHERE status = 'doing'")
+                .query("SELECT COUNT() as cnt FROM kanban_task WHERE status = 'doing'")
                 .await
                 .map_err(|e| AgentError::Database(format!("kanban doing count: {}", e)))?
                 .take(0)
@@ -1203,7 +1218,7 @@ impl KanbanDb {
     pub fn count_doing_by_assignee(&self) -> Result<std::collections::HashMap<String, usize>, AgentError> {
         self.rt.block_on(async {
             let result: Vec<serde_json::Value> = self.db
-                .query("SELECT assignee, COUNT(*) as cnt FROM kanban_task WHERE status = 'doing' AND assignee IS NOT NULL GROUP BY assignee")
+                .query("SELECT assignee, COUNT() as cnt FROM kanban_task WHERE status = 'doing' AND assignee IS NOT NULL GROUP BY assignee")
                 .await
                 .map_err(|e| AgentError::Database(format!("kanban doing-by-assignee: {}", e)))?
                 .take(0)
@@ -1838,6 +1853,36 @@ impl KanbanDb {
         let payload = serde_json::json!({ "status": status }).to_string();
         self.append_event(task_id, "status_changed", Some(&payload))?;
         Ok(())
+    }
+
+    pub fn clear_all(&self) -> Result<(), AgentError> {
+        self.rt.block_on(async {
+            self.db
+                .query("DELETE kanban_notify_sub")
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban clear subs: {}", e)))?;
+            self.db
+                .query("DELETE kanban_task_run")
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban clear runs: {}", e)))?;
+            self.db
+                .query("DELETE kanban_task_event")
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban clear events: {}", e)))?;
+            self.db
+                .query("DELETE kanban_task_comment")
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban clear comments: {}", e)))?;
+            self.db
+                .query("DELETE kanban_task_link")
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban clear links: {}", e)))?;
+            self.db
+                .query("DELETE kanban_task")
+                .await
+                .map_err(|e| AgentError::Database(format!("kanban clear tasks: {}", e)))?;
+            Ok::<(), AgentError>(())
+        })
     }
 }
 

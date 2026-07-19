@@ -1719,6 +1719,7 @@ hooks:
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    #[ignore = "requires network access to GitHub"]
     async fn real_holographic_plugin_runs_end_to_end() {
         let home = TempDir::new().expect("tempdir");
         let plugin_dir = real_hermes_repo().join("plugins/memory/holographic");
@@ -1822,6 +1823,7 @@ hooks:
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    #[ignore = "requires network access to GitHub"]
     async fn real_honcho_plugin_loads_with_hermes_package_shims() {
         let home = TempDir::new().expect("tempdir");
         let plugin_dir = real_hermes_repo().join("plugins/memory/honcho");

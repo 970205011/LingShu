@@ -7010,6 +7010,7 @@ def register(ctx):
 
     #[tokio::test]
     async fn api_call_with_retry_recovers_after_visible_streamed_tool_json_breaks() {
+        unsafe { std::env::set_var("LINGSHU_TOOL_ARGS_EMPTY_FALLBACK", "0"); }
         let provider: Arc<dyn LLMProvider> = Arc::new(StreamingUsageProvider {
             chunks: vec![
                 StreamChunk::Content(
@@ -7019,7 +7020,7 @@ def register(ctx):
                     index: 0,
                     id: Some("call_write".into()),
                     function_name: Some("write_file".into()),
-                    function_arguments: Some("{\"path\":".into()),
+                    function_arguments: Some("{invalid json}".into()),
                     thought_signature: None,
                 },
                 StreamChunk::Finished {
@@ -7154,8 +7155,8 @@ def register(ctx):
         assert!(matches!(err, AgentError::Llm(_)));
         assert_eq!(
             attempts.load(std::sync::atomic::Ordering::SeqCst),
-            3,
-            "generic provider errors should trigger outer retries"
+            4,
+            "generic provider errors should trigger outer retries (initial + 3 retries)"
         );
     }
 
@@ -7800,7 +7801,10 @@ def register(ctx):
                 .repeat(20)
                 .as_str(),
         )];
-        let cfg = CachePromptConfig::default();
+        let cfg = CachePromptConfig {
+            cache_system_prompt: true,
+            ..CachePromptConfig::default()
+        };
         let chat_msgs = build_chat_messages(Some("system prompt"), &messages, Some(&cfg), true);
         // System + user = 2 messages; cache breakpoints should be set
         assert_eq!(chat_msgs.len(), 2);

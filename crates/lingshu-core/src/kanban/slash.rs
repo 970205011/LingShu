@@ -438,8 +438,11 @@ mod tests {
 
     #[test]
     fn slash_schedule_and_clear() {
+        lingshu_state::ensure_surreal_running().expect("surreal running");
         let dir = TempDir::new().expect("tmpdir");
         fs::create_dir_all(dir.path()).expect("mkdir");
+        let db = KanbanDb::open_default(Some(dir.path())).expect("open");
+        db.clear_all().expect("clear db");
         let created = handle_kanban_slash("create Schedule test", Some(dir.path()), None);
         let id = created
             .split_whitespace()

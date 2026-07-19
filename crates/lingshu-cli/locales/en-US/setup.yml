@@ -231,7 +231,7 @@ platforms:
   homeassistant: "Home Assistant"
   api_server: "API Server"
   wechat: "WeChat"
-  weixin: "WeChat"
+  weixin: "微信"
   whatsapp: "WhatsApp"
   telegram: "Telegram"
   discord: "Discord"
@@ -299,6 +299,133 @@ env_field:
   prompt_without_current: "{} (enter to keep, '-' to clear)"
   saved: "✓ {} saved"
   cleared: "✓ {} cleared"
+  # Feishu fields
+  feishu_app_id:
+    prompt: "Feishu App ID"
+    help: "Create a custom app in Feishu or Lark and copy the App ID."
+  feishu_app_secret:
+    prompt: "Feishu App Secret"
+    help: "Use the app secret from the bot application."
+  feishu_verification_token:
+    prompt: "Verification token"
+    help: "Optional webhook verification token for callback validation."
+  feishu_encrypt_key:
+    prompt: "Encrypt key"
+    help: "Optional Feishu webhook encrypt key for signature verification."
+  feishu_webhook_port:
+    prompt: "Feishu webhook port"
+    help: "Local HTTP port for Feishu event callbacks."
+  feishu_allowed_users:
+    prompt: "Allowed Feishu user IDs"
+    help: "Comma-separated sender IDs. Leave blank for open access."
+  feishu_group_policy:
+    prompt: "Feishu group policy"
+    help: "Use mentioned, open, or disabled for group-chat ingress."
+  feishu_allowed_group_users:
+    prompt: "Allowed group user IDs"
+    help: "Optional comma-separated sender IDs allowed in group chats."
+  feishu_bot_open_id:
+    prompt: "Feishu bot open_id"
+    help: "Optional bot open_id used for precise @mention gating in groups."
+  feishu_bot_user_id:
+    prompt: "Feishu bot user_id"
+    help: "Optional bot user_id used for precise @mention gating in groups."
+  feishu_bot_name:
+    prompt: "Feishu bot name"
+    help: "Optional bot display name used as a final @mention fallback."
+  # WeCom fields
+  wecom_bot_id:
+    prompt: "WeCom bot ID"
+    help: "Use the bot ID assigned by the WeCom AI bot platform."
+  wecom_secret:
+    prompt: "WeCom bot secret"
+    help: "Use the bot secret used during websocket subscription."
+  wecom_websocket_url:
+    prompt: "WeCom websocket URL"
+    help: "Optional override for the WeCom AI Bot gateway websocket endpoint."
+  wecom_allowed_users:
+    prompt: "Allowed WeCom user IDs"
+    help: "Comma-separated sender IDs. Leave blank for open access."
+  # DingTalk fields
+  dingtalk_app_key:
+    prompt: "DingTalk App Key"
+    help: "This is the client identifier from the DingTalk Open Platform."
+  dingtalk_app_secret:
+    prompt: "DingTalk App Secret"
+    help: "Use the application secret from your DingTalk bot app."
+  dingtalk_robot_code:
+    prompt: "DingTalk robot code"
+    help: "Optional robot code used for message filtering."
+  # Home Assistant fields
+  ha_url:
+    prompt: "Home Assistant URL"
+    help: "Example: http://homeassistant.local:8123"
+  ha_token:
+    prompt: "Home Assistant long-lived token"
+    help: "Create this in your Home Assistant profile security page."
+  ha_allowed_users:
+    prompt: "Allowed Home Assistant user IDs"
+    help: "Comma-separated user IDs. Leave blank for open access."
+  # Email fields
+  email_provider:
+    prompt: "Email provider"
+    help: "Use sendgrid, mailgun, or generic_smtp."
+  email_api_key:
+    prompt: "Email provider API key"
+    help: "Provider credential used for outbound email."
+  email_from:
+    prompt: "From address"
+    help: "Example: lingshu@example.com"
+  email_domain:
+    prompt: "Mailgun domain"
+    help: "Only needed when EMAIL_PROVIDER=mailgun."
+  email_smtp_host:
+    prompt: "SMTP host"
+    help: "Only needed when EMAIL_PROVIDER=generic_smtp."
+  email_smtp_port:
+    prompt: "SMTP port"
+    help: "Only needed when EMAIL_PROVIDER=generic_smtp. Defaults to 587."
+  email_smtp_username:
+    prompt: "SMTP username"
+    help: "Optional. Defaults to EMAIL_FROM when omitted."
+  email_smtp_password:
+    prompt: "SMTP password"
+    help: "Optional. Defaults to EMAIL_API_KEY when omitted."
+  email_webhook_port:
+    prompt: "Email webhook port"
+    help: "Inbound email webhook port."
+  email_allowed:
+    prompt: "Allowed sender emails"
+    help: "Comma-separated email addresses. Leave blank for open access."
+  # API Server fields
+  api_server_enabled:
+    prompt: "Enable API server"
+    help: "Set to true/1 to expose the OpenAI-compatible API."
+  api_server_host:
+    prompt: "API server host"
+    help: "Bind address for the OpenAI-compatible API server."
+  api_server_port:
+    prompt: "API server port"
+    help: "TCP port for the OpenAI-compatible API server."
+  api_server_key:
+    prompt: "API server bearer key"
+    help: "Optional bearer token for API access."
+  api_server_cors_origins:
+    prompt: "Allowed CORS origins"
+    help: "Comma-separated origins. Leave blank for none."
+  # Weixin fields
+  weixin_token:
+    prompt: "Weixin (iLink) API token"
+    help: "Bearer token for the iLink Bot API."
+  weixin_account_id:
+    prompt: "Weixin account ID"
+    help: "Your bot account identifier on the iLink platform."
+  weixin_base_url:
+    prompt: "iLink Bot API base URL"
+    help: "Override the default iLink API endpoint."
+  weixin_allowed_users:
+    prompt: "Allowed Weixin user IDs"
+    help: "Comma-separated user IDs. Leave blank for open access."
 
 feishu:
   callback_url_hint: "💡 Configure the following callback URL in Feishu admin 'Event Subscription':"

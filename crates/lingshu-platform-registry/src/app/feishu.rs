@@ -5,33 +5,31 @@ use std::time::Duration;
 
 use crate::ids::{common::*, registrar::PlatformRegistrar};
 
+/// 飞书 OAuth 2.0 Device Authorization Grant 响应（begin 阶段）。
+/// 端点：POST https://accounts.feishu.cn/oauth/v1/app/registration
+///
+/// 参考飞书 CLI 实现：larksuite/cli/internal/auth/app_registration.go
 #[derive(Debug, Deserialize)]
-struct DeviceCodeResponse {
-    code: i32,
-    msg: String,
-    data: Option<DeviceCodeData>,
-}
-
-#[derive(Debug, Deserialize)]
-struct DeviceCodeData {
+struct BeginResponse {
     device_code: String,
     user_code: String,
-    verification_uri: String,
     expires_in: i32,
     interval: i32,
 }
 
+/// 飞书 OAuth 2.0 Device Authorization Grant 响应（poll 阶段）。
+/// 成功时返回 client_id 与 client_secret。
 #[derive(Debug, Deserialize)]
-struct TokenResponse {
-    code: i32,
-    msg: String,
-    data: Option<TokenData>,
-}
-
-#[derive(Debug, Deserialize)]
-struct TokenData {
-    client_id: String,
-    client_secret: String,
+struct PollResponse {
+    #[serde(default)]
+    error: Option<String>,
+    #[serde(default)]
+    error_description: Option<String>,
+    #[serde(default)]
+    client_id: Option<String>,
+    #[serde(default)]
+    client_secret: Option<String>,
+    #[serde(default)]
     user_info: Option<FeishuUserInfo>,
 }
 
@@ -43,15 +41,72 @@ struct FeishuUserInfo {
 
 pub struct FeishuRegistrar {
     client: reqwest::Client,
-    domain: String,
+    /// 账号域名（飞书：accounts.feishu.cn；Lark：accounts.larksuite.com）
+    accounts_domain: String,
+    /// 开放平台域名（飞书：open.feishu.cn；Lark：open.larksuite.com）
+    open_domain: String,
 }
 
 impl FeishuRegistrar {
     pub fn new() -> Self {
         Self {
-            client: reqwest::Client::new(),
-            domain: "https://accounts.feishu.cn".to_string(),
+            client: reqwest::Client::builder()
+                .timeout(Duration::from_secs(30))
+                .build()
+                .unwrap_or_else(|_| reqwest::Client::new()),
+            accounts_domain: "https://accounts.feishu.cn".to_string(),
+            open_domain: "https://open.feishu.cn".to_string(),
         }
+    }
+
+    /// 请求开始注册流程，获取 device_code 与用户确认链接。
+    async fn begin_registration(&self) -> Result<BeginResponse> {
+        let url = format!("{}/oauth/v1/app/registration", self.accounts_domain);
+        let response = self
+            .client
+            .post(&url)
+            .form(&[
+                ("action", "begin"),
+                ("archetype", "PersonalAgent"),
+                ("auth_method", "client_secret"),
+                ("request_user_info", "open_id tenant_brand"),
+            ])
+            .send()
+            .await?;
+
+        if !response.status().is_success() {
+            let status = response.status();
+            let body = response.text().await.unwrap_or_default();
+            anyhow::bail!("begin registration HTTP {status}: {body}");
+        }
+
+        let begin: BeginResponse = response.json().await?;
+        if begin.device_code.is_empty() {
+            anyhow::bail!("begin registration returned empty device_code");
+        }
+        Ok(begin)
+    }
+
+    /// 轮询注册结果，等待用户扫码确认。
+    async fn poll_registration(&self, device_code: &str) -> Result<PollResponse> {
+        let url = format!("{}/oauth/v1/app/registration", self.accounts_domain);
+        let response = self
+            .client
+            .post(&url)
+            .form(&[("action", "poll"), ("device_code", device_code)])
+            .send()
+            .await?;
+
+        // 即使非 2xx 也尝试解析 JSON，因为飞书在 pending 状态会返回 400 + error 字段
+        let status = response.status();
+        let text = response.text().await.unwrap_or_default();
+        let poll: PollResponse = match serde_json::from_str(&text) {
+            Ok(p) => p,
+            Err(e) => {
+                anyhow::bail!("poll registration HTTP {status} parse error: {e}; body: {text}")
+            }
+        };
+        Ok(poll)
     }
 }
 
@@ -76,86 +131,78 @@ impl PlatformRegistrar for FeishuRegistrar {
     }
 
     async fn register(&self) -> Result<RegistrationResult> {
-        let device_code = self.get_device_code().await?;
+        let begin = self.begin_registration().await?;
+
+        // 拼接 verification URL，参考飞书 CLI 的 BuildVerificationURL
         let qr_url = format!(
-            "{}?user_code={}&from=sdk&source=rust-sdk&tp=sdk",
-            device_code.verification_uri, device_code.user_code
+            "{}/page/cli?user_code={}&from=sdk&source=rust-sdk&tp=sdk",
+            self.open_domain, begin.user_code
         );
 
         println!();
         println!("  📱 请使用飞书扫描以下二维码：");
         println!("  {}", qr_url);
-        println!("  ⏱️ 二维码有效期 {} 秒", device_code.expires_in);
+        println!("  ⏱️ 二维码有效期 {} 秒", begin.expires_in);
         println!();
         println!("  等待扫码确认中...（按 Ctrl+C 取消）");
 
-        let interval = std::cmp::max(device_code.interval, 3);
-        let max_wait = device_code.expires_in;
-        let mut elapsed = 0;
+        let interval = std::cmp::max(begin.interval, 3) as u64;
+        let max_wait = begin.expires_in as u64;
+        let mut elapsed = 0u64;
 
         loop {
-            tokio::time::sleep(Duration::from_secs(interval as u64)).await;
+            tokio::time::sleep(Duration::from_secs(interval)).await;
             elapsed += interval;
 
             if elapsed >= max_wait {
                 anyhow::bail!("QR code expired");
             }
 
-            match self.get_token(&device_code.device_code).await {
-                Ok(token) => {
-                    return Ok(RegistrationResult {
-                        app_id: token.client_id,
-                        app_secret: token.client_secret,
-                        extra_config: None,
-                        user_info: token.user_info.map(|u| UserInfo {
-                            open_id: u.open_id,
-                            tenant_brand: u.tenant_brand,
-                        }),
-                    });
+            match self.poll_registration(&begin.device_code).await {
+                Ok(poll) => {
+                    // 成功条件：error 为空且 client_id 存在
+                    if poll.error.is_none() {
+                        if let Some(client_id) = poll.client_id {
+                            if !client_id.is_empty() {
+                                let client_secret = poll.client_secret.unwrap_or_default();
+                                let user_info = poll.user_info.map(|u| UserInfo {
+                                    open_id: u.open_id,
+                                    tenant_brand: u.tenant_brand,
+                                });
+                                return Ok(RegistrationResult {
+                                    app_id: client_id,
+                                    app_secret: client_secret,
+                                    extra_config: None,
+                                    user_info,
+                                });
+                            }
+                        }
+                    }
+
+                    let err = poll.error.unwrap_or_default();
+                    match err.as_str() {
+                        "authorization_pending" => continue,
+                        "slow_down" => {
+                            tokio::time::sleep(Duration::from_secs(2)).await;
+                            continue;
+                        }
+                        "access_denied" => anyhow::bail!("用户拒绝授权"),
+                        "expired_token" | "invalid_grant" => {
+                            anyhow::bail!("device code 已过期，请重试")
+                        }
+                        other => anyhow::bail!(
+                            "注册失败: {} ({})",
+                            poll.error_description.unwrap_or_default(),
+                            other
+                        ),
+                    }
                 }
                 Err(e) => {
-                    if e.to_string().contains("authorization_pending") {
-                        continue;
-                    }
-                    if e.to_string().contains("slow_down") {
-                        continue;
-                    }
-                    return Err(e);
+                    // 网络错误等临时性问题，继续轮询
+                    eprintln!("  ⚠️ 轮询失败，重试中: {e}");
+                    continue;
                 }
             }
-        }
-    }
-}
-
-impl FeishuRegistrar {
-    async fn get_device_code(&self) -> Result<DeviceCodeData> {
-        let url = format!("{}/open-apis/authen/v1/device/code", self.domain);
-        let response = self.client.post(&url).send().await?;
-        let body: DeviceCodeResponse = response.json().await?;
-
-        if body.code != 0 {
-            anyhow::bail!("Failed to get device code: {}", body.msg);
-        }
-
-        body.data.ok_or_else(|| anyhow::anyhow!("No device code data"))
-    }
-
-    async fn get_token(&self, device_code: &str) -> Result<TokenData> {
-        let url = format!("{}/open-apis/authen/v1/device/token", self.domain);
-        let response = self.client
-            .post(&url)
-            .form(&[("device_code", device_code)])
-            .send()
-            .await?;
-        let body: TokenResponse = response.json().await?;
-
-        match body.code {
-            0 => body.data.ok_or_else(|| anyhow::anyhow!("No token data")),
-            90012 => anyhow::bail!("authorization_pending"),
-            90013 => anyhow::bail!("slow_down"),
-            90014 => anyhow::bail!("expired_token"),
-            90015 => anyhow::bail!("access_denied"),
-            _ => anyhow::bail!("Failed to get token: {}", body.msg),
         }
     }
 }

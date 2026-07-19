@@ -246,32 +246,41 @@ pub fn delete_task(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lingshu_state::KanbanDb;
+    use lingshu_state::{ensure_surreal_running, KanbanDb};
     use tempfile::TempDir;
 
-    #[test]
-    fn board_snapshot_groups_by_status() {
+    fn ensure_db() {
+        ensure_surreal_running().expect("surreal running");
+    }
+
+    fn setup_test_db() -> (TempDir, Arc<KanbanDb>) {
+        ensure_db();
         let dir = TempDir::new().expect("tmpdir");
         let home = dir.path();
         let db = KanbanDb::open_default(Some(home)).expect("open");
+        db.clear_all().expect("clear db");
+        (dir, db)
+    }
+
+    #[test]
+    fn board_snapshot_groups_by_status() {
+        let (dir, db) = setup_test_db();
         let t = db.create_task("Test card", None, 0).expect("create");
         db.claim_task(&t.id, "w1", 900).expect("claim");
 
-        let snap = board_snapshot(Some(home), None).expect("snap");
+        let snap = board_snapshot(Some(dir.path()), None).expect("snap");
         assert_eq!(snap["board"], "default");
         assert_eq!(snap["columns"]["doing"].as_array().unwrap().len(), 1);
     }
 
     #[test]
     fn events_since_returns_cursor_and_payload() {
-        let dir = TempDir::new().expect("tmpdir");
-        let home = dir.path();
-        let db = KanbanDb::open_default(Some(home)).expect("open");
+        let (dir, db) = setup_test_db();
         let t = db.create_task("Evt", None, 0).expect("create");
         db.claim_task(&t.id, "w1", 900).expect("claim");
         db.complete_task(&t.id, Some("w1"), Some("ok")).expect("done");
 
-        let body = events_since(Some(home), None, 0, 100).expect("events");
+        let body = events_since(Some(dir.path()), None, 0, 100).expect("events");
         assert_eq!(body["board"], "default");
         assert!(body["cursor"].as_i64().unwrap_or(0) > 0);
         let events = body["events"].as_array().expect("arr");

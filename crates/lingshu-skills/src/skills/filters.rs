@@ -224,8 +224,16 @@ mod tests {
 
     #[test]
     fn macos_platform_matches_darwin_host() {
-        assert!(skill_matches_platform(&["macos".into()]));
-        assert!(skill_matches_platform(&["darwin".into()]));
+        #[cfg(target_os = "macos")]
+        {
+            assert!(skill_matches_platform(&["macos".into()]));
+            assert!(skill_matches_platform(&["darwin".into()]));
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert!(!skill_matches_platform(&["macos".into()]));
+            assert!(!skill_matches_platform(&["darwin".into()]));
+        }
     }
 
     #[test]

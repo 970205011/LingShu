@@ -1221,13 +1221,13 @@ mod tests {
             protect_last_n: 12,
             summary_model: None,
         };
-        let params = CompressionParams::from_model_config("anthropic/claude-opus-4.6", &cfg);
+        let params = CompressionParams::from_model_config("anthropic/claude-opus-4-8", &cfg);
         assert_eq!(params.threshold, 0.75);
         assert_eq!(params.target_ratio, 0.33);
         assert_eq!(params.protect_last_n, 12);
         assert_eq!(
             params.context_window,
-            ModelCatalog::context_window("anthropic", "claude-opus-4.6").expect("catalog context")
+            ModelCatalog::context_window("anthropic", "claude-opus-4-8").expect("catalog context")
                 as usize
         );
     }

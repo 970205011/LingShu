@@ -89,6 +89,7 @@ fn make_repo_with_remote() -> tempfile::TempDir {
 }
 
 #[test]
+#[ignore = "requires SurrealDB install + network access to OpenAI API"]
 fn worktree_flag_runs_in_isolated_repo_and_cleans_up() {
     let temp = make_repo_with_remote();
     let repo = temp.path().join("repo");
@@ -178,6 +179,7 @@ fn worktree_flag_refuses_to_run_outside_git_repo() {
 }
 
 #[test]
+#[ignore = "requires SurrealDB install + network access to OpenAI API"]
 fn config_worktree_mode_runs_without_explicit_flag() {
     let temp = make_repo_with_remote();
     let repo = temp.path().join("repo");

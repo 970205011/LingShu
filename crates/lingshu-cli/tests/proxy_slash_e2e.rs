@@ -1,4 +1,7 @@
 //! E2E: `/proxy` slash registration (non-TTY).
+//!
+//! Proxy functionality has been removed per ADR-003. Test retained for
+//! historical reference but marked #[ignore].
 
 use std::fs;
 use std::process::Command;
@@ -6,6 +9,7 @@ use std::process::Command;
 use tempfile::tempdir;
 
 #[test]
+#[ignore = "proxy functionality removed per ADR-003"]
 fn slash_proxy_enable_grok_writes_config() {
     let home = tempdir().expect("home");
     let config_dir = home.path().join(".lingshu");

@@ -21728,7 +21728,7 @@ kind = "skill"
         app.set_agent(agent.clone());
 
         app.handle_save_moa_reference_selection(vec![
-            "anthropic/claude-opus-4.6".into(),
+            "anthropic/claude-opus-4-8".into(),
             "openai/gpt-4.1".into(),
         ]);
 

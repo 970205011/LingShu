@@ -1,0 +1,4 @@
+#V2
+USE DATABASE ec;
+USE NAMESPACE sessions;
+SELECT * FROM kanban_task LIMIT 1;

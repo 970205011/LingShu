@@ -87,6 +87,10 @@ pub(crate) fn safe_truncate(s: &str, max_bytes: usize) -> &str {
 
 pub use ids::*;
 
+#[cfg(test)]
+#[path = "tests/mod.rs"]
+mod tests;
+
 
 
 #[cfg(test)]

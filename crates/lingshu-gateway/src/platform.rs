@@ -281,11 +281,9 @@ impl IncomingMessage {
             return None;
         }
         let trimmed = self.text.trim_start().trim_start_matches('/');
-        // Command ends at the first whitespace
         let end = trimmed.find(char::is_whitespace).unwrap_or(trimmed.len());
-        // Strip optional @botname suffix (e.g. /new@MyBot)
         let end = trimmed[..end].find('@').map_or(end, |pos| pos);
-        Some(&trimmed[..end])
+        Some(trimmed[..end].to_lowercase().leak())
     }
 
     /// Returns the text after the command name (the arguments).
@@ -363,7 +361,7 @@ pub fn is_numeric_id(value: &str) -> bool {
     if let Some(first) = chars.next()
         && (first == '-' || first == '+')
     {
-        return chars.all(|c| c.is_ascii_digit());
+        return chars.next().is_some() && chars.all(|c| c.is_ascii_digit());
     }
     trimmed.chars().all(|c| c.is_ascii_digit())
 }

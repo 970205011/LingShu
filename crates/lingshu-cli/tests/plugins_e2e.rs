@@ -793,6 +793,7 @@ async fn repo_example_json_toolbox_plugin_installs_runs_and_exposes_cli() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[ignore = "requires network access to GitHub"]
 async fn real_hermes_holographic_plugin_installs_and_runs_end_to_end() {
     let home = tempdir().expect("temp home");
     let plugin_dir = real_hermes_repo().join("plugins/memory/holographic");
@@ -895,6 +896,7 @@ async fn real_hermes_holographic_plugin_installs_and_runs_end_to_end() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[ignore = "requires network access to GitHub"]
 async fn real_hermes_honcho_memory_cli_is_invocable_end_to_end() {
     let home = tempdir().expect("temp home");
     let lingshu_home = home.path().join(".lingshu");
@@ -923,6 +925,7 @@ async fn real_hermes_honcho_memory_cli_is_invocable_end_to_end() {
 }
 
 #[test]
+#[ignore = "requires network access to GitHub"]
 fn real_hermes_optional_skill_installs_from_local_repo_dir() {
     let home = tempdir().expect("temp home");
     let skill_dir = real_hermes_repo().join("optional-skills/security/1password");
@@ -943,6 +946,7 @@ fn real_hermes_optional_skill_installs_from_local_repo_dir() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[ignore = "requires network access to GitHub"]
 async fn real_evey_telemetry_plugin_installs_and_runs_end_to_end() {
     let home = tempdir().expect("temp home");
     let plugin_dir = real_evey_repo().join("evey-telemetry");
@@ -991,6 +995,7 @@ async fn real_evey_telemetry_plugin_installs_and_runs_end_to_end() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+#[ignore = "requires network access to GitHub"]
 async fn real_evey_status_plugin_installs_and_runs_end_to_end() {
     let home = tempdir().expect("temp home");
     let plugin_dir = real_evey_repo().join("evey-status");

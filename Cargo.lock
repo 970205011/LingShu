@@ -4578,6 +4578,7 @@ dependencies = [
  "async-trait",
  "reqwest",
  "serde",
+ "serde_json",
  "serde_norway",
  "serial_test",
  "tokio",

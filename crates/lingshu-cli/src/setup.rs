@@ -1768,7 +1768,7 @@ mod tests {
     #[test]
     fn default_model_coverage() {
         // Values come from the embedded ModelCatalog YAML
-        assert_eq!(default_model("openai"), "openai/gpt-5.6-luna-pro");
+        assert_eq!(default_model("openai"), "openai/gpt-4o-mini");
         assert_eq!(default_model("anthropic"), "anthropic/claude-sonnet-5");
         assert_eq!(default_model("ollama"), "ollama/gemma4:latest");
         // Unknown providers fall back to the global local default

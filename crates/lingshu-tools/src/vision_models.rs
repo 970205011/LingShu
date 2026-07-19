@@ -50,7 +50,7 @@ fn model_family_supports_vision(provider: &str, model: &str) -> bool {
         return true;
     }
 
-    if matches_any(&["gpt-4o", "gpt-4.1", "gpt-4-turbo", "gpt-5"]) {
+    if matches_any(&["gpt-4.1", "gpt-4-turbo", "gpt-5"]) || (lowered.contains("gpt-4o") && !lowered.contains("gpt-4o-mini")) {
         return true;
     }
 

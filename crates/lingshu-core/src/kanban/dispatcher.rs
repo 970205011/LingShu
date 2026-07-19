@@ -183,12 +183,14 @@ pub fn dispatch_once(
 mod tests {
     use super::*;
     use std::path::Path;
-    use lingshu_state::KanbanDb;
+    use lingshu_state::{ensure_surreal_running, KanbanDb};
     use tempfile::TempDir;
 
     fn test_db() -> (TempDir, std::sync::Arc<KanbanDb>) {
+        ensure_surreal_running().expect("surreal running");
         let dir = TempDir::new().expect("tmpdir");
         let db = KanbanDb::open_default(Some(dir.path())).expect("open");
+        db.clear_all().expect("clear db");
         (dir, db)
     }
 

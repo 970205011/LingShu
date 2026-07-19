@@ -91,7 +91,7 @@ pub fn check_respawn_guard(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lingshu_state::KanbanDb;
+    use lingshu_state::{ensure_surreal_running, KanbanDb};
     use tempfile::TempDir;
 
     fn cfg() -> KanbanRespawnGuardConfig {
@@ -102,8 +102,13 @@ mod tests {
         }
     }
 
+    fn ensure_db() {
+        ensure_surreal_running().expect("surreal running");
+    }
+
     #[test]
     fn blocker_auth_defers_spawn() {
+        ensure_db();
         let dir = TempDir::new().expect("tmpdir");
         let db = KanbanDb::open_default(Some(dir.path())).expect("open");
         let t = db.create_task("Auth fail", None, 0).expect("create");
@@ -115,6 +120,7 @@ mod tests {
 
     #[test]
     fn rate_limit_cooldown_after_requeue() {
+        ensure_db();
         let dir = TempDir::new().expect("tmpdir");
         let db = KanbanDb::open_default(Some(dir.path())).expect("open");
         let t = db.create_task("RL", None, 0).expect("create");

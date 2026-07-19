@@ -8,10 +8,11 @@ use lingshu_llm::{LLMProvider, LlmConfig, create_provider};
 /// ignored; callers should configure `base_url`, `api_key_env`, and `model`
 /// via environment variables or `LlmConfig`.
 pub fn create_provider_for_model(
-    _provider_name: &str,
+    provider_name: &str,
     model_name: &str,
 ) -> Result<Arc<dyn LLMProvider>, String> {
     let mut config = LlmConfig::from_env();
+    config.provider = provider_name.to_string();
     config.model = model_name.to_string();
     create_provider(config).map_err(|e| e.to_string())
 }

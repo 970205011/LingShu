@@ -137,14 +137,24 @@ pub fn find_skill_dir_in_roots(roots: &[PathBuf], name: &str) -> Option<PathBuf>
             return Some(flat_path);
         }
 
-        if let Ok(entries) = std::fs::read_dir(root) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if path.is_dir() {
-                    let nested_path = path.join(name);
+        let mut stack = vec![root.to_path_buf()];
+        while let Some(path) = stack.pop() {
+            if let Ok(entries) = std::fs::read_dir(&path) {
+                for entry in entries.flatten() {
+                    let entry_path = entry.path();
+                    if !entry_path.is_dir() {
+                        continue;
+                    }
+                    if let Some(filename) = entry_path.file_name().and_then(|n| n.to_str()) {
+                        if filename.starts_with('.') {
+                            continue;
+                        }
+                    }
+                    let nested_path = entry_path.join(name);
                     if nested_path.join("SKILL.md").exists() {
                         return Some(nested_path);
                     }
+                    stack.push(entry_path);
                 }
             }
         }
@@ -162,6 +172,11 @@ pub fn find_skill_dir(skills_base: &Path, name: &str) -> Option<PathBuf> {
         for entry in entries.flatten() {
             let path = entry.path();
             if path.is_dir() {
+                if let Some(filename) = path.file_name().and_then(|n| n.to_str()) {
+                    if filename.starts_with('.') {
+                        continue;
+                    }
+                }
                 let nested_path = path.join(name);
                 if nested_path.join("SKILL.md").exists() {
                     return Some(nested_path);
