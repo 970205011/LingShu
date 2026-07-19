@@ -27,7 +27,7 @@ use crate::vision_models::{
     available_vision_model_options, canonical_provider, current_model_supports_vision,
     parse_selection_spec,
 };
-use crate::i18n::I18n;
+use lingshu_i18n::I18n;
 
 /// Environment variable → provider name mappings.
 ///

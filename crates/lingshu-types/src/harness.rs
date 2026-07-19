@@ -1,3 +1,4 @@
+use lingshu_i18n::translate;
 use serde::{Deserialize, Serialize};
 
 /// Terminal completion state for a run.
@@ -44,42 +45,36 @@ impl CompletionDecision {
 
     pub fn headline(self) -> &'static str {
         match self {
-            Self::Completed => "Completed — request satisfied and verified.",
-            Self::NeedsUserInput => "Needs input — more information is still required.",
-            Self::Blocked => "Blocked — waiting on approval or another dependency.",
-            Self::BudgetExhausted => {
-                "Stopped before completion — the iteration budget was exhausted."
-            }
-            Self::Interrupted => "Stopped — the run was interrupted.",
-            Self::Failed => "Failed — the run ended unexpectedly.",
-            Self::Incomplete => "Incomplete — work is still pending.",
-            Self::NeedsVerification => "Needs verification — concrete evidence is still missing.",
+            Self::Completed => translate("types.completed"),
+            Self::NeedsUserInput => translate("types.needs_user_input"),
+            Self::Blocked => translate("types.blocked"),
+            Self::BudgetExhausted => translate("types.budget_exhausted"),
+            Self::Interrupted => translate("types.interrupted"),
+            Self::Failed => translate("types.failed"),
+            Self::Incomplete => translate("types.incomplete"),
+            Self::NeedsVerification => translate("types.needs_verification"),
         }
     }
 
     pub fn compact_label(self) -> &'static str {
         match self {
-            Self::Completed => "done",
-            Self::NeedsUserInput => "reply needed",
-            Self::Blocked => "blocked",
-            Self::BudgetExhausted => "budget hit",
-            Self::Interrupted => "interrupted",
-            Self::Failed => "failed",
-            Self::Incomplete => "incomplete",
-            Self::NeedsVerification => "verify",
+            Self::Completed => translate("types.compact_completed"),
+            Self::NeedsUserInput => translate("types.compact_needs_user_input"),
+            Self::Blocked => translate("types.compact_blocked"),
+            Self::BudgetExhausted => translate("types.compact_budget_exhausted"),
+            Self::Interrupted => translate("types.compact_interrupted"),
+            Self::Failed => translate("types.compact_failed"),
+            Self::Incomplete => translate("types.compact_incomplete"),
+            Self::NeedsVerification => translate("types.compact_needs_verification"),
         }
     }
 
     pub fn operator_hint(self) -> Option<&'static str> {
         match self {
-            Self::NeedsUserInput => Some("Reply below and Lingshu can continue immediately."),
-            Self::Blocked => Some("Resolve the dependency or approval to let the run advance."),
-            Self::Incomplete => {
-                Some("The harness kept the run honest because unfinished work remained.")
-            }
-            Self::NeedsVerification => {
-                Some("The finish line only counts once there is concrete evidence.")
-            }
+            Self::NeedsUserInput => Some(translate("types.hint_needs_user_input")),
+            Self::Blocked => Some(translate("types.hint_blocked")),
+            Self::Incomplete => Some(translate("types.hint_incomplete")),
+            Self::NeedsVerification => Some(translate("types.hint_needs_verification")),
             _ => None,
         }
     }

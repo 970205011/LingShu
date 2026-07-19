@@ -295,84 +295,79 @@ secret:
   captured: "✓ Secret captured ({} chars)"
 
 env_field:
-  prompt_with_current: "{} [configured] (enter to keep, '-' to clear)"
-  prompt_without_current: "{} (enter to keep, '-' to clear)"
+  prompt_with_current: "{} [configured] (Enter to keep current, '-' to clear)"
+  prompt_without_current: "{} (Enter to keep current, '-' to clear)"
   saved: "✓ {} saved"
   cleared: "✓ {} cleared"
-  # Feishu fields
   feishu_app_id:
     prompt: "Feishu App ID"
-    help: "Create a custom app in Feishu or Lark and copy the App ID."
+    help: "Create a custom app in Feishu or Lark, copy the App ID from the app credentials."
   feishu_app_secret:
     prompt: "Feishu App Secret"
     help: "Use the app secret from the bot application."
   feishu_verification_token:
     prompt: "Verification token"
-    help: "Optional webhook verification token for callback validation."
+    help: "Optional webhook verification token for callback signature validation."
   feishu_encrypt_key:
-    prompt: "Encrypt key"
-    help: "Optional Feishu webhook encrypt key for signature verification."
+    prompt: "Encryption key"
+    help: "Optional Feishu webhook encryption key for signature verification."
   feishu_webhook_port:
     prompt: "Feishu webhook port"
     help: "Local HTTP port for Feishu event callbacks."
   feishu_allowed_users:
     prompt: "Allowed Feishu user IDs"
-    help: "Comma-separated sender IDs. Leave blank for open access."
+    help: "Comma-separated sender IDs. Leave empty for open access."
   feishu_group_policy:
     prompt: "Feishu group policy"
-    help: "Use mentioned, open, or disabled for group-chat ingress."
+    help: "Use mentioned, open, or disabled to control group chat entry."
   feishu_allowed_group_users:
     prompt: "Allowed group user IDs"
-    help: "Optional comma-separated sender IDs allowed in group chats."
+    help: "Optional comma-separated sender IDs, only these users can trigger in groups."
   feishu_bot_open_id:
     prompt: "Feishu bot open_id"
-    help: "Optional bot open_id used for precise @mention gating in groups."
+    help: "Optional bot open_id for precise @mention control in group chats."
   feishu_bot_user_id:
     prompt: "Feishu bot user_id"
-    help: "Optional bot user_id used for precise @mention gating in groups."
+    help: "Optional bot user_id for precise @mention control in group chats."
   feishu_bot_name:
     prompt: "Feishu bot name"
-    help: "Optional bot display name used as a final @mention fallback."
-  # WeCom fields
+    help: "Optional bot display name as final fallback for @mention."
   wecom_bot_id:
     prompt: "WeCom bot ID"
-    help: "Use the bot ID assigned by the WeCom AI bot platform."
+    help: "Use the bot ID assigned by the WeCom AI Bot platform."
   wecom_secret:
     prompt: "WeCom bot secret"
-    help: "Use the bot secret used during websocket subscription."
+    help: "Bot secret required for websocket subscription."
   wecom_websocket_url:
     prompt: "WeCom websocket URL"
-    help: "Optional override for the WeCom AI Bot gateway websocket endpoint."
+    help: "Optional override for WeCom AI Bot gateway websocket endpoint."
   wecom_allowed_users:
     prompt: "Allowed WeCom user IDs"
-    help: "Comma-separated sender IDs. Leave blank for open access."
-  # DingTalk fields
+    help: "Comma-separated sender IDs. Leave empty for open access."
   dingtalk_app_key:
     prompt: "DingTalk App Key"
-    help: "This is the client identifier from the DingTalk Open Platform."
+    help: "Client identifier from DingTalk Open Platform app credentials."
   dingtalk_app_secret:
     prompt: "DingTalk App Secret"
-    help: "Use the application secret from your DingTalk bot app."
+    help: "Use the app secret from the DingTalk bot application."
   dingtalk_robot_code:
     prompt: "DingTalk robot code"
-    help: "Optional robot code used for message filtering."
-  # Home Assistant fields
+    help: "Optional robot code for message filtering."
   ha_url:
     prompt: "Home Assistant URL"
     help: "Example: http://homeassistant.local:8123"
   ha_token:
     prompt: "Home Assistant long-lived token"
-    help: "Create this in your Home Assistant profile security page."
+    help: "Created in Home Assistant profile security page."
   ha_allowed_users:
     prompt: "Allowed Home Assistant user IDs"
-    help: "Comma-separated user IDs. Leave blank for open access."
-  # Email fields
+    help: "Comma-separated user IDs. Leave empty for open access."
   email_provider:
     prompt: "Email provider"
     help: "Use sendgrid, mailgun, or generic_smtp."
   email_api_key:
     prompt: "Email provider API key"
-    help: "Provider credential used for outbound email."
+    help: "Provider credentials for outbound email."
   email_from:
     prompt: "From address"
     help: "Example: lingshu@example.com"
@@ -384,23 +379,22 @@ env_field:
     help: "Only needed when EMAIL_PROVIDER=generic_smtp."
   email_smtp_port:
     prompt: "SMTP port"
-    help: "Only needed when EMAIL_PROVIDER=generic_smtp. Defaults to 587."
+    help: "Only needed when EMAIL_PROVIDER=generic_smtp. Default 587."
   email_smtp_username:
     prompt: "SMTP username"
-    help: "Optional. Defaults to EMAIL_FROM when omitted."
+    help: "Optional. Falls back to EMAIL_FROM if not set."
   email_smtp_password:
     prompt: "SMTP password"
-    help: "Optional. Defaults to EMAIL_API_KEY when omitted."
+    help: "Optional. Falls back to EMAIL_API_KEY if not set."
   email_webhook_port:
     prompt: "Email webhook port"
     help: "Inbound email webhook port."
   email_allowed:
     prompt: "Allowed sender emails"
-    help: "Comma-separated email addresses. Leave blank for open access."
-  # API Server fields
+    help: "Comma-separated email addresses. Leave empty for open access."
   api_server_enabled:
     prompt: "Enable API server"
-    help: "Set to true/1 to expose the OpenAI-compatible API."
+    help: "Set to true/1 to expose OpenAI-compatible API."
   api_server_host:
     prompt: "API server host"
     help: "Bind address for the OpenAI-compatible API server."
@@ -408,39 +402,23 @@ env_field:
     prompt: "API server port"
     help: "TCP port for the OpenAI-compatible API server."
   api_server_key:
-    prompt: "API server bearer key"
-    help: "Optional bearer token for API access."
+    prompt: "API server Bearer key"
+    help: "Optional Bearer token for API access."
   api_server_cors_origins:
     prompt: "Allowed CORS origins"
-    help: "Comma-separated origins. Leave blank for none."
-  # Weixin fields
+    help: "Comma-separated origins. Leave empty for none."
   weixin_token:
-    prompt: "Weixin (iLink) API token"
+    prompt: "WeChat (iLink) API token"
     help: "Bearer token for the iLink Bot API."
   weixin_account_id:
-    prompt: "Weixin account ID"
+    prompt: "WeChat account ID"
     help: "Your bot account identifier on the iLink platform."
   weixin_base_url:
     prompt: "iLink Bot API base URL"
-    help: "Override the default iLink API endpoint."
+    help: "Override default iLink API endpoint."
   weixin_allowed_users:
-    prompt: "Allowed Weixin user IDs"
-    help: "Comma-separated user IDs. Leave blank for open access."
-
-feishu:
-  callback_url_hint: "💡 Configure the following callback URL in Feishu admin 'Event Subscription':"
-  callback_url_format: "  http://<your-server-ip>:{port}/feishu/webhook"
-  enable_events_hint: "  Enable these events: im.message.receive_v1, im.message.reaction.created_v1, im.message.reaction.deleted_v1"
-  auto_registration: "🚀 Auto-create Feishu App"
-  scan_qr_hint: "Will automatically fetch QR code, scan with Feishu to complete configuration"
-  qr_code_title: "📱 Please scan the following QR code with Feishu:"
-  qr_expire_hint: "⏱️ QR code expires in {seconds} seconds"
-  waiting_scan: "Waiting for scan confirmation... (Ctrl+C to cancel)"
-  registration_success: "✅ Feishu app created successfully!"
-  app_id_saved: "✓ App ID saved: {id}"
-  user_info: "✓ User info: open_id={open_id}, brand={brand}"
-  registration_failed: "❌ Registration failed: {error}"
-  fallback_manual: "Falling back to manual configuration..."
+    prompt: "Allowed WeChat user IDs"
+    help: "Comma-separated user IDs. Leave empty for open access."
 
 web:
   banner_title: "Lingshu — Web Search & Extract Setup"
@@ -565,3 +543,87 @@ toolsets:
   moa: "MOA tools"
   coding: "Coding toolset"
   research: "Research toolset"
+
+types:
+  completed: "Completed — request satisfied and verified."
+  needs_user_input: "Needs input — more information is still required."
+  blocked: "Blocked — waiting on approval or another dependency."
+  budget_exhausted: "Stopped before completion — the iteration budget was exhausted."
+  interrupted: "Stopped — the run was interrupted."
+  failed: "Failed — the run ended unexpectedly."
+  incomplete: "Incomplete — work is still pending."
+  needs_verification: "Needs verification — concrete evidence is still missing."
+  compact_completed: "done"
+  compact_needs_user_input: "reply needed"
+  compact_blocked: "blocked"
+  compact_budget_exhausted: "budget hit"
+  compact_interrupted: "interrupted"
+  compact_failed: "failed"
+  compact_incomplete: "incomplete"
+  compact_needs_verification: "verify"
+  hint_needs_user_input: "Reply below and Lingshu can continue immediately."
+  hint_blocked: "Resolve the dependency or approval to let the run advance."
+  hint_incomplete: "The harness kept the run honest because unfinished work remained."
+  hint_needs_verification: "The finish line only counts once there is concrete evidence."
+
+core:
+  completed: "Completed — request satisfied and verified."
+  needs_input: "Needs input — clarification is still required."
+  blocked: "Blocked — waiting for approval or an unresolved dependency."
+  budget_exhausted: "Stopped — the iteration budget was exhausted before the task was complete."
+  interrupted: "Stopped — the run was interrupted."
+  incomplete_pending: "Incomplete — progress was reported but work still remains."
+  incomplete_deferred: "Incomplete — the assistant described a next step instead of executing it."
+  incomplete_tool_failure: "Incomplete — a required tool failed; the task was not fully satisfied."
+  failed_empty: "Failed — the run ended without a usable final response."
+  needs_verification: "Needs verification — work was attempted but concrete evidence is still missing."
+
+tools_progress:
+  composing_tool_call: "next tool call"
+  composing_response: "response"
+  composing: "composing"
+  still_composing: "still composing"
+  lmstudio_start: "non-streaming — watch LM Studio GEN/tok for live progress"
+  lmstudio_heartbeat: "non-streaming — LM Studio may show GEN/tok climbing"
+  ollama_start: "non-streaming — Ollama generates server-side until complete"
+  ollama_heartbeat: "non-streaming — Ollama may still be generating"
+  copilot_start: "non-streaming — waiting on Copilot API until complete"
+  copilot_heartbeat: "non-streaming — still waiting on Copilot API"
+  bedrock_start: "Bedrock Converse — tool JSON arrives when complete (no tool stream yet)"
+  bedrock_heartbeat: "Bedrock Converse — still generating tool call"
+  buffered_api_start: "buffered API — response arrives when complete"
+  buffered_api_heartbeat: "buffered API — provider may still be working"
+  timeout_lmstudio: "LMSTUDIO_TIMEOUT_SECONDS"
+  timeout_ollama: "OLLAMA_TIMEOUT_SECONDS"
+  timeout_default: "HTTP timeout settings"
+
+feishu:
+  callback_url_hint: "💡 Configure the following callback URL in Feishu admin 'Event Subscription':"
+  callback_url_format: "  http://<your-server-ip>:{port}/feishu/webhook"
+  enable_events_hint: "  Enable these events: im.message.receive_v1, im.message.reaction.created_v1, im.message.reaction.deleted_v1"
+  auto_registration: "🚀 Auto-create Feishu App"
+  scan_qr_hint: "Will automatically fetch QR code, scan with Feishu to complete configuration"
+  qr_code_title: "📱 Please scan the following QR code with Feishu:"
+  qr_expire_hint: "⏱️ QR code expires in {seconds} seconds"
+  waiting_scan: "Waiting for scan confirmation... (Ctrl+C to cancel)"
+  registration_success: "✅ Feishu app created successfully!"
+  app_id_saved: "✓ App ID saved: {id}"
+  user_info: "✓ User info: open_id={open_id}, brand={brand}"
+  registration_failed: "❌ Registration failed: {error}"
+  fallback_manual: "Falling back to manual configuration..."
+
+tui:
+  terminal_compatibility_live_disabled: "Terminal compatibility mode active. Lingshu switched to a low-bandwidth transcript, compact status bar, and buffered live output to avoid PTY stalls. Mouse capture is off, and Ctrl+B / Ctrl+F provide paging. The agent still uses streaming APIs for reliability."
+  terminal_compatibility_buffered: "Terminal compatibility mode active. Lingshu is using a low-bandwidth transcript, compact status bar, and mouse-safe scrolling defaults. Use Ctrl+B / Ctrl+F for paging when the terminal does not deliver dedicated page keys."
+  terminal_reduced_motion: "Terminal reduced-motion mode active. Redraws are rate-limited and the status bar is compact to keep the TUI responsive, while keyboard support, mouse scrolling, and live output stay enabled."
+  remote_terminal_session: "Remote terminal session detected. Lingshu is using a calmer draw strategy and simpler glyphs to reduce SSH paint latency and width glitches."
+  keyboard_note: "Keyboard note: this terminal does not expose Shift+Enter separately. Press Enter to send. Use Ctrl+O to open compose mode and insert a newline, then Ctrl+S to send from compose mode. Ctrl+J still works when the terminal reports it distinctly."
+  keyboard_paging_direct: "If PageUp / PageDown do not reach Lingshu, use Ctrl+B / Ctrl+F."
+  keyboard_paging_fallback: "Use Ctrl+B / Ctrl+F to page through history and detail panes."
+  inline_compose_shift_enter: "Shift+Enter=compose"
+  inline_compose_ctrl_o: "Ctrl+O=compose"
+  paging_key_direct: "PgUp/Dn"
+  paging_key_fallback: "^B/^F"
+  mouse_capture_on: "[SCROLL] Mouse capture on — wheel scrolls output. Press F6 or /mouse off to switch to SELECT mode (native drag-to-copy)."
+  native_selection_active: "[SELECT] Native selection active — drag to copy. Press F6 or /mouse on to switch to SCROLL mode (wheel scrolling)."
+  ttfb_label: "ttfb"

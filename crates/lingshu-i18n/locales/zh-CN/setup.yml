@@ -299,7 +299,6 @@ env_field:
   prompt_without_current: "{} (回车保持当前值, '-' 清除)"
   saved: "✓ {} 已保存"
   cleared: "✓ {} 已清除"
-  # 飞书字段
   feishu_app_id:
     prompt: "飞书 App ID"
     help: "在飞书或 Lark 中创建自建应用，复制应用凭证中的 App ID。"
@@ -333,7 +332,6 @@ env_field:
   feishu_bot_name:
     prompt: "飞书机器人名称"
     help: "可选的机器人显示名称，作为 @mention 的最终回退。"
-  # 企业微信字段
   wecom_bot_id:
     prompt: "企业微信机器人 ID"
     help: "使用企业微信 AI 机器人平台分配的机器人 ID。"
@@ -346,7 +344,6 @@ env_field:
   wecom_allowed_users:
     prompt: "允许的企业微信用户 ID"
     help: "以逗号分隔的发送者 ID。留空表示开放访问。"
-  # 钉钉字段
   dingtalk_app_key:
     prompt: "钉钉 App Key"
     help: "钉钉开放平台应用凭证中的客户端标识。"
@@ -356,7 +353,6 @@ env_field:
   dingtalk_robot_code:
     prompt: "钉钉机器人代码"
     help: "可选的机器人代码，用于消息过滤。"
-  # Home Assistant 字段
   ha_url:
     prompt: "Home Assistant URL"
     help: "示例：http://homeassistant.local:8123"
@@ -366,7 +362,6 @@ env_field:
   ha_allowed_users:
     prompt: "允许的 Home Assistant 用户 ID"
     help: "以逗号分隔的用户 ID。留空表示开放访问。"
-  # Email 字段
   email_provider:
     prompt: "邮件提供商"
     help: "可使用 sendgrid、mailgun 或 generic_smtp。"
@@ -397,7 +392,6 @@ env_field:
   email_allowed:
     prompt: "允许的发件人邮箱"
     help: "以逗号分隔的邮箱地址。留空表示开放访问。"
-  # API Server 字段
   api_server_enabled:
     prompt: "启用 API 服务器"
     help: "设置为 true/1 以暴露 OpenAI 兼容 API。"
@@ -413,7 +407,6 @@ env_field:
   api_server_cors_origins:
     prompt: "允许的 CORS 来源"
     help: "以逗号分隔的来源。留空表示无。"
-  # 微信字段
   weixin_token:
     prompt: "微信（iLink）API 令牌"
     help: "iLink Bot API 的 Bearer 令牌。"
@@ -426,21 +419,6 @@ env_field:
   weixin_allowed_users:
     prompt: "允许的微信用户 ID"
     help: "以逗号分隔的用户 ID。留空表示开放访问。"
-
-feishu:
-  callback_url_hint: "💡 在飞书后台「事件订阅」中配置以下回调 URL："
-  callback_url_format: "  http://<你的服务器地址>:{port}/feishu/webhook"
-  enable_events_hint: "  请启用以下事件：im.message.receive_v1、im.message.reaction.created_v1、im.message.reaction.deleted_v1"
-  auto_registration: "🚀 自动创建飞书应用"
-  scan_qr_hint: "将自动获取二维码，使用飞书扫码即可完成配置"
-  qr_code_title: "📱 请使用飞书扫描以下二维码："
-  qr_expire_hint: "⏱️ 二维码有效期 {seconds} 秒"
-  waiting_scan: "等待扫码确认中...（按 Ctrl+C 取消）"
-  registration_success: "✅ 飞书应用创建成功！"
-  app_id_saved: "✓ App ID 已保存: {id}"
-  user_info: "✓ 用户信息: open_id={open_id}, 品牌={brand}"
-  registration_failed: "❌ 注册失败: {error}"
-  fallback_manual: "将使用手动方式配置..."
 
 web:
   banner_title: "灵枢 — 网络搜索与提取设置"
@@ -565,3 +543,87 @@ toolsets:
   moa: "MOA 工具"
   coding: "编程工具集"
   research: "研究工具集"
+
+types:
+  completed: "已完成 — 请求已满足并验证通过。"
+  needs_user_input: "需要输入 — 还需要更多信息。"
+  blocked: "已阻塞 — 正在等待审批或其他依赖。"
+  budget_exhausted: "已停止 — 迭代预算已耗尽。"
+  interrupted: "已停止 — 运行被中断。"
+  failed: "失败 — 运行意外终止。"
+  incomplete: "未完成 — 工作仍在进行中。"
+  needs_verification: "需要验证 — 仍缺少具体证据。"
+  compact_completed: "已完成"
+  compact_needs_user_input: "需要回复"
+  compact_blocked: "已阻塞"
+  compact_budget_exhausted: "预算耗尽"
+  compact_interrupted: "已中断"
+  compact_failed: "失败"
+  compact_incomplete: "未完成"
+  compact_needs_verification: "待验证"
+  hint_needs_user_input: "在下方回复，灵枢可以立即继续。"
+  hint_blocked: "解决依赖或审批问题以让运行继续。"
+  hint_incomplete: "由于仍有未完成的工作，运行被保留。"
+  hint_needs_verification: "只有在有具体证据后才算完成。"
+
+core:
+  completed: "已完成 — 请求已满足并验证通过。"
+  needs_input: "需要输入 — 还需要更多信息。"
+  blocked: "已阻塞 — 正在等待审批或其他依赖。"
+  budget_exhausted: "已停止 — 迭代预算已耗尽。"
+  interrupted: "已停止 — 运行被中断。"
+  incomplete_pending: "未完成 — 已报告进度但工作仍在进行中。"
+  incomplete_deferred: "未完成 — 助手描述了下一步但没有执行。"
+  incomplete_tool_failure: "未完成 — 必需工具失败；任务未完全满足。"
+  failed_empty: "失败 — 运行结束时没有可用的最终回复。"
+  needs_verification: "需要验证 — 已尝试工作但仍缺少具体证据。"
+
+tools_progress:
+  composing_tool_call: "正在生成工具调用"
+  composing_response: "正在生成回复"
+  composing: "正在生成"
+  still_composing: "仍在生成"
+  lmstudio_start: "非流式 — 观察 LM Studio GEN/tok 查看实时进度"
+  lmstudio_heartbeat: "非流式 — LM Studio 可能显示 GEN/tok 在增长"
+  ollama_start: "非流式 — Ollama 在服务器端生成直到完成"
+  ollama_heartbeat: "非流式 — Ollama 可能仍在生成"
+  copilot_start: "非流式 — 等待 Copilot API 完成"
+  copilot_heartbeat: "非流式 — 仍在等待 Copilot API"
+  bedrock_start: "Bedrock Converse — 工具 JSON 完成时到达（尚未支持工具流）"
+  bedrock_heartbeat: "Bedrock Converse — 仍在生成工具调用"
+  buffered_api_start: "缓冲 API — 响应完成后到达"
+  buffered_api_heartbeat: "缓冲 API — 提供者可能仍在处理"
+  timeout_lmstudio: "LMSTUDIO_TIMEOUT_SECONDS"
+  timeout_ollama: "OLLAMA_TIMEOUT_SECONDS"
+  timeout_default: "HTTP 超时设置"
+
+feishu:
+  callback_url_hint: "💡 在飞书后台「事件订阅」中配置以下回调 URL："
+  callback_url_format: "  http://<你的服务器地址>:{port}/feishu/webhook"
+  enable_events_hint: "  请启用以下事件：im.message.receive_v1、im.message.reaction.created_v1、im.message.reaction.deleted_v1"
+  auto_registration: "🚀 自动创建飞书应用"
+  scan_qr_hint: "将自动获取二维码，使用飞书扫码即可完成配置"
+  qr_code_title: "📱 请使用飞书扫描以下二维码："
+  qr_expire_hint: "⏱️ 二维码有效期 {seconds} 秒"
+  waiting_scan: "等待扫码确认中...（按 Ctrl+C 取消）"
+  registration_success: "✅ 飞书应用创建成功！"
+  app_id_saved: "✓ App ID 已保存: {id}"
+  user_info: "✓ 用户信息: open_id={open_id}, 品牌={brand}"
+  registration_failed: "❌ 注册失败: {error}"
+  fallback_manual: "将使用手动方式配置..."
+
+tui:
+  terminal_compatibility_live_disabled: "终端兼容模式已激活。灵枢已切换到低带宽文本、紧凑状态栏和缓冲实时输出，以避免 PTY 卡顿。鼠标捕获已关闭，使用 Ctrl+B / Ctrl+F 进行翻页。Agent 仍使用流式 API 以保证可靠性。"
+  terminal_compatibility_buffered: "终端兼容模式已激活。灵枢正在使用低带宽文本、紧凑状态栏和鼠标安全滚动默认值。当终端不提供专用翻页键时，使用 Ctrl+B / Ctrl+F 翻页。"
+  terminal_reduced_motion: "终端减少动效模式已激活。重绘速率受限，状态栏紧凑，以保持 TUI 响应，同时键盘支持、鼠标滚动和实时输出保持启用。"
+  remote_terminal_session: "检测到远程终端会话。灵枢使用更平缓的绘制策略和更简单的字形，以减少 SSH 绘制延迟和宽度异常。"
+  keyboard_note: "键盘提示：此终端未单独暴露 Shift+Enter。按 Enter 发送。使用 Ctrl+O 打开组合模式并插入换行，然后按 Ctrl+S 从组合模式发送。当终端明确报告 Ctrl+J 时，它仍然有效。"
+  keyboard_paging_direct: "如果 PageUp / PageDown 无法到达灵枢，请使用 Ctrl+B / Ctrl+F。"
+  keyboard_paging_fallback: "使用 Ctrl+B / Ctrl+F 在历史记录和详情窗格中翻页。"
+  inline_compose_shift_enter: "Shift+Enter=组合"
+  inline_compose_ctrl_o: "Ctrl+O=组合"
+  paging_key_direct: "PgUp/Dn"
+  paging_key_fallback: "^B/^F"
+  mouse_capture_on: "[滚动] 鼠标捕获已开启 — 滚轮滚动输出。按 F6 或输入 /mouse off 切换到选择模式（原生拖动复制）。"
+  native_selection_active: "[选择] 原生选择已激活 — 拖动以复制。按 F6 或输入 /mouse on 切换到滚动模式（滚轮滚动）。"
+  ttfb_label: "首 token 时间"

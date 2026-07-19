@@ -20,6 +20,7 @@ xai = []
 google_cse = []
 
 [dependencies]
+lingshu-i18n = { workspace = true }
 lingshu-types = { workspace = true }
 lingshu-security = { workspace = true }
 lingshu-state = { workspace = true }

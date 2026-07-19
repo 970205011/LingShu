@@ -231,17 +231,6 @@ fn terminal_glyph_profile_for(
     TerminalGlyphProfile::Unicode
 }
 
-fn adjust_ui_profile_for_remote(
-    ui_profile: TerminalUiProfile,
-    remote_session: bool,
-) -> TerminalUiProfile {
-    if remote_session && matches!(ui_profile, TerminalUiProfile::Standard) {
-        TerminalUiProfile::ReducedMotion
-    } else {
-        ui_profile
-    }
-}
-
 fn terminal_supports_direct_paging_keys(
     term_program: Option<&str>,
     term: Option<&str>,
@@ -347,20 +336,38 @@ fn terminal_ui_profile_for(
     }
 }
 
-fn detect_terminal_ui_profile() -> TerminalUiProfile {
-    let forced_basic = env_flag_truthy("LINGSHU_TUI_COMPAT");
-    let forced_reduced_motion = env_flag_truthy("LINGSHU_TUI_REDUCED_MOTION");
-    let forced_fast = env_flag_truthy("LINGSHU_TUI_FAST");
-    if forced_fast || forced_basic || forced_reduced_motion {
-        return terminal_ui_profile_for(
-            terminal_program().as_deref(),
-            std::env::var("TERM").ok().as_deref(),
-            forced_basic,
-            forced_reduced_motion,
-            forced_fast,
-        );
+fn detect_terminal_ui_profile(
+    display_config: &lingshu_core::DisplayConfig,
+    remote_session: bool,
+) -> TerminalUiProfile {
+    // config.yaml is the single source of truth when the user sets an explicit
+    // profile. This prevents "I changed yaml but it had no effect" confusion.
+    let config_profile = display_config.ui_profile.trim().to_ascii_lowercase();
+    match config_profile.as_str() {
+        "standard" | "fast" => return TerminalUiProfile::Standard,
+        "compat" | "basic" | "basiccompat" => return TerminalUiProfile::BasicCompat,
+        "reduced_motion" | "reduced" | "reducedmotion" => {
+            return TerminalUiProfile::ReducedMotion
+        }
+        _ => {}
     }
 
+    // auto mode: env variables can still be used as a quick temporary override,
+    // otherwise fall back to terminal capability auto-detection.
+    if env_flag_truthy("LINGSHU_TUI_FAST") {
+        return TerminalUiProfile::Standard;
+    }
+    if env_flag_truthy("LINGSHU_TUI_COMPAT") {
+        return TerminalUiProfile::BasicCompat;
+    }
+    if env_flag_truthy("LINGSHU_TUI_REDUCED_MOTION") {
+        return TerminalUiProfile::ReducedMotion;
+    }
+
+    detect_terminal_ui_profile_auto(remote_session)
+}
+
+fn detect_terminal_ui_profile_auto(remote_session: bool) -> TerminalUiProfile {
     // Termux on Android: compact mode (BasicCompat) for narrow screens.
     if *lingshu_types::IS_TERMUX {
         return TerminalUiProfile::BasicCompat;
@@ -395,13 +402,20 @@ fn detect_terminal_ui_profile() -> TerminalUiProfile {
         return TerminalUiProfile::ReducedMotion;
     }
 
-    terminal_ui_profile_for(
+    let mut profile = terminal_ui_profile_for(
         terminal_program().as_deref(),
         std::env::var("TERM").ok().as_deref(),
         false,
         false,
         false,
-    )
+    );
+
+    // SSH / mosh downgrades an auto-detected Standard profile to ReducedMotion
+    // to keep the PTY responsive. Explicit config/env choices are not downgraded.
+    if remote_session && matches!(profile, TerminalUiProfile::Standard) {
+        profile = TerminalUiProfile::ReducedMotion;
+    }
+    profile
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -420,11 +434,11 @@ struct TerminalRuntimeCapabilities {
     live_token_display_enabled: bool,
 }
 
-fn terminal_runtime_capabilities() -> TerminalRuntimeCapabilities {
+fn terminal_runtime_capabilities(display_config: &lingshu_core::DisplayConfig) -> TerminalRuntimeCapabilities {
     let remote_session = is_remote_terminal_session();
     let term = std::env::var("TERM").ok();
     let term_program = terminal_program();
-    let ui_profile = adjust_ui_profile_for_remote(detect_terminal_ui_profile(), remote_session);
+    let ui_profile = detect_terminal_ui_profile(display_config, remote_session);
 
     let glyph_profile = terminal_glyph_profile_for(ui_profile, remote_session, term.as_deref());
     let direct_paging_keys_supported = terminal_supports_direct_paging_keys(
@@ -4053,6 +4067,10 @@ pub struct App {
     /// is prepended (hidden from display) to the next agent prompt.
     active_skills: Vec<String>,
 
+    /// Cached display config so terminal-capability decisions can be re-evaluated
+    /// with the same settings when the TUI starts.
+    display_config: lingshu_core::DisplayConfig,
+
     // ── Scroll tracking (best-practice UX) ──────────────────────────
     /// Last known terminal width (updated each render frame). Used by event
     /// handlers to build width-adaptive tool display spans outside the render loop.
@@ -4943,7 +4961,7 @@ impl App {
         );
 
         let runtime_config = lingshu_core::AppConfig::load().unwrap_or_default();
-        let terminal_caps = terminal_runtime_capabilities();
+        let terminal_caps = terminal_runtime_capabilities(&runtime_config.display);
 
         let mut app = Self {
             textarea,
@@ -5067,6 +5085,7 @@ impl App {
             shadow_judge_intervention_confidence: None,
             skills_completion_names: Vec::new(),
             active_skills: Vec::new(),
+            display_config: runtime_config.display,
             last_terminal_width: 80,
             output_visual_rows: 0,
             output_area_height: 24,
@@ -5985,17 +6004,17 @@ impl App {
 
     fn inline_compose_hint(&self) -> &'static str {
         if self.keyboard_enhancement_enabled {
-            "Shift+Enter=compose"
+            lingshu_i18n::translate_or("tui.inline_compose_shift_enter", "Shift+Enter=compose")
         } else {
-            "Ctrl+O=compose"
+            lingshu_i18n::translate_or("tui.inline_compose_ctrl_o", "Ctrl+O=compose")
         }
     }
 
     fn paging_key_hint_label(&self) -> &'static str {
         if self.direct_paging_keys_supported {
-            "PgUp/Dn"
+            lingshu_i18n::translate_or("tui.paging_key_direct", "PgUp/Dn")
         } else {
-            "^B/^F"
+            lingshu_i18n::translate_or("tui.paging_key_fallback", "^B/^F")
         }
     }
 
@@ -6026,9 +6045,15 @@ impl App {
 
     fn paging_keyboard_note(&self) -> &'static str {
         if self.direct_paging_keys_supported {
-            "If PageUp / PageDown do not reach Lingshu, use Ctrl+B / Ctrl+F."
+            lingshu_i18n::translate_or(
+                "tui.keyboard_paging_direct",
+                "If PageUp / PageDown do not reach Lingshu, use Ctrl+B / Ctrl+F.",
+            )
         } else {
-            "Use Ctrl+B / Ctrl+F to page through history and detail panes."
+            lingshu_i18n::translate_or(
+                "tui.keyboard_paging_fallback",
+                "Use Ctrl+B / Ctrl+F to page through history and detail panes.",
+            )
         }
     }
 
@@ -9854,12 +9879,20 @@ impl App {
         self.needs_redraw = true;
         if enabled {
             self.push_output(
-                "[SCROLL] Mouse capture on — wheel scrolls output. Press F6 or /mouse off to switch to SELECT mode (native drag-to-copy).",
+                lingshu_i18n::translate_or(
+                    "tui.mouse_capture_on",
+                    "[SCROLL] Mouse capture on — wheel scrolls output. Press F6 or /mouse off to switch to SELECT mode (native drag-to-copy).",
+                )
+                .to_string(),
                 OutputRole::System,
             );
         } else {
             self.push_output(
-                "[SELECT] Native selection active — drag to copy. Press F6 or /mouse on to switch to SCROLL mode (wheel scrolling).",
+                lingshu_i18n::translate_or(
+                    "tui.native_selection_active",
+                    "[SELECT] Native selection active — drag to copy. Press F6 or /mouse on to switch to SCROLL mode (wheel scrolling).",
+                )
+                .to_string(),
                 OutputRole::System,
             );
         }
@@ -18927,7 +18960,7 @@ pub fn run_tui(app: &mut App) -> io::Result<()> {
     }));
 
     crossterm::terminal::enable_raw_mode()?;
-    let terminal_caps = terminal_runtime_capabilities();
+    let terminal_caps = terminal_runtime_capabilities(&app.display_config);
     let terminal_profile = terminal_caps.ui_profile;
     let compatibility_mode = matches!(terminal_profile, TerminalUiProfile::BasicCompat);
     let reduced_motion_mode = matches!(
@@ -19000,31 +19033,51 @@ pub fn run_tui(app: &mut App) -> io::Result<()> {
             // the agent, which would force the unreliable non-streaming API path.
             app.live_token_display_enabled = false;
             app.push_output(
-                "Terminal compatibility mode active. Lingshu switched to a low-bandwidth transcript, compact status bar, and buffered live output to avoid PTY stalls. Mouse capture is off, and Ctrl+B / Ctrl+F provide paging. The agent still uses streaming APIs for reliability.",
+                lingshu_i18n::translate_or(
+                    "tui.terminal_compatibility_live_disabled",
+                    "Terminal compatibility mode active. Lingshu switched to a low-bandwidth transcript, compact status bar, and buffered live output to avoid PTY stalls. Mouse capture is off, and Ctrl+B / Ctrl+F provide paging. The agent still uses streaming APIs for reliability.",
+                )
+                .to_string(),
                 OutputRole::System,
             );
         } else {
             app.push_output(
-                "Terminal compatibility mode active. Lingshu is using a low-bandwidth transcript, compact status bar, and mouse-safe scrolling defaults. Use Ctrl+B / Ctrl+F for paging when the terminal does not deliver dedicated page keys.",
+                lingshu_i18n::translate_or(
+                    "tui.terminal_compatibility_buffered",
+                    "Terminal compatibility mode active. Lingshu is using a low-bandwidth transcript, compact status bar, and mouse-safe scrolling defaults. Use Ctrl+B / Ctrl+F for paging when the terminal does not deliver dedicated page keys.",
+                )
+                .to_string(),
                 OutputRole::System,
             );
         }
     } else if reduced_motion_mode {
         app.push_output(
-            "Terminal reduced-motion mode active. Redraws are rate-limited and the status bar is compact to keep the TUI responsive, while keyboard support, mouse scrolling, and live output stay enabled.",
+            lingshu_i18n::translate_or(
+                "tui.terminal_reduced_motion",
+                "Terminal reduced-motion mode active. Redraws are rate-limited and the status bar is compact to keep the TUI responsive, while keyboard support, mouse scrolling, and live output stay enabled.",
+            )
+            .to_string(),
             OutputRole::System,
         );
     }
     if app.remote_terminal_session {
         app.push_output(
-            "Remote terminal session detected. Lingshu is using a calmer draw strategy and simpler glyphs to reduce SSH paint latency and width glitches.",
+            lingshu_i18n::translate_or(
+                "tui.remote_terminal_session",
+                "Remote terminal session detected. Lingshu is using a calmer draw strategy and simpler glyphs to reduce SSH paint latency and width glitches.",
+            )
+            .to_string(),
             OutputRole::System,
         );
     }
     if !keyboard_enhancement_enabled {
         app.push_output(
             format!(
-                "Keyboard note: this terminal does not expose Shift+Enter separately. Press Enter to send. Use Ctrl+O to open compose mode and insert a newline, then Ctrl+S to send from compose mode. Ctrl+J still works when the terminal reports it distinctly. {}",
+                "{} {}",
+                lingshu_i18n::translate_or(
+                    "tui.keyboard_note",
+                    "Keyboard note: this terminal does not expose Shift+Enter separately. Press Enter to send. Use Ctrl+O to open compose mode and insert a newline, then Ctrl+S to send from compose mode. Ctrl+J still works when the terminal reports it distinctly.",
+                ),
                 app.paging_keyboard_note()
             ),
             OutputRole::System,
@@ -19279,14 +19332,49 @@ mod tests {
     }
 
     #[test]
-    fn remote_sessions_step_standard_profile_down_to_reduced_motion() {
+    fn remote_sessions_step_auto_standard_profile_down_to_reduced_motion() {
+        let auto_config = lingshu_core::DisplayConfig {
+            ui_profile: "auto".into(),
+            ..Default::default()
+        };
+        // Auto-detected Standard is downgraded to ReducedMotion under SSH.
         assert_eq!(
-            adjust_ui_profile_for_remote(TerminalUiProfile::Standard, true),
+            detect_terminal_ui_profile(&auto_config, true),
             TerminalUiProfile::ReducedMotion
         );
+    }
+
+    #[test]
+    fn explicit_standard_profile_is_preserved_under_remote_sessions() {
+        let standard_config = lingshu_core::DisplayConfig {
+            ui_profile: "standard".into(),
+            ..Default::default()
+        };
+        // Explicit config choice is not downgraded.
         assert_eq!(
-            adjust_ui_profile_for_remote(TerminalUiProfile::BasicCompat, true),
+            detect_terminal_ui_profile(&standard_config, true),
+            TerminalUiProfile::Standard
+        );
+    }
+
+    #[test]
+    fn config_ui_profile_overrides_auto_detection() {
+        let compat_config = lingshu_core::DisplayConfig {
+            ui_profile: "compat".into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            detect_terminal_ui_profile(&compat_config, false),
             TerminalUiProfile::BasicCompat
+        );
+
+        let reduced_config = lingshu_core::DisplayConfig {
+            ui_profile: "reduced_motion".into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            detect_terminal_ui_profile(&reduced_config, false),
+            TerminalUiProfile::ReducedMotion
         );
     }
 

@@ -8,6 +8,7 @@ pub(crate) mod auxiliary_model;
 pub(crate) mod completion_assessor;
 pub(crate) mod compression;
 pub(crate) mod config;
+pub use config::DisplayConfig;
 pub(crate) mod context_engine;
 pub(crate) mod context_references;
 pub(crate) mod conversation;

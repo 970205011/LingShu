@@ -18,6 +18,7 @@ termux = []
 
 [dependencies]
 lingshu-command-catalog = { workspace = true }
+lingshu-i18n = { workspace = true }
 lingshu-core = { workspace = true }
 lingshu-platform-registry = { workspace = true }
 dotenvy = { workspace = true }

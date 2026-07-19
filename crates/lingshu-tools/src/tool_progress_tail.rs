@@ -3,6 +3,7 @@
 //! Single source of truth for output sanitization, tail formatting, and throttled
 //! `ToolProgressUpdate` emissions (≤5/sec, last N lines).
 
+use lingshu_i18n::translate;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -825,53 +826,33 @@ enum NonStreamingWaitPhase {
 fn nonstreaming_wait_liveness(provider: &str, phase: NonStreamingWaitPhase) -> &'static str {
     match provider {
         "lmstudio" => match phase {
-            NonStreamingWaitPhase::Start => {
-                "non-streaming — watch LM Studio GEN/tok for live progress"
-            }
-            NonStreamingWaitPhase::Heartbeat => {
-                "non-streaming — LM Studio may show GEN/tok climbing"
-            }
+            NonStreamingWaitPhase::Start => translate("tools_progress.lmstudio_start"),
+            NonStreamingWaitPhase::Heartbeat => translate("tools_progress.lmstudio_heartbeat"),
         },
         "ollama" => match phase {
-            NonStreamingWaitPhase::Start => {
-                "non-streaming — Ollama generates server-side until complete"
-            }
-            NonStreamingWaitPhase::Heartbeat => {
-                "non-streaming — Ollama may still be generating"
-            }
+            NonStreamingWaitPhase::Start => translate("tools_progress.ollama_start"),
+            NonStreamingWaitPhase::Heartbeat => translate("tools_progress.ollama_heartbeat"),
         },
         "vscode-copilot" => match phase {
-            NonStreamingWaitPhase::Start => {
-                "non-streaming — waiting on Copilot API until complete"
-            }
-            NonStreamingWaitPhase::Heartbeat => {
-                "non-streaming — still waiting on Copilot API"
-            }
+            NonStreamingWaitPhase::Start => translate("tools_progress.copilot_start"),
+            NonStreamingWaitPhase::Heartbeat => translate("tools_progress.copilot_heartbeat"),
         },
         "bedrock" => match phase {
-            NonStreamingWaitPhase::Start => {
-                "Bedrock Converse — tool JSON arrives when complete (no tool stream yet)"
-            }
-            NonStreamingWaitPhase::Heartbeat => {
-                "Bedrock Converse — still generating tool call"
-            }
+            NonStreamingWaitPhase::Start => translate("tools_progress.bedrock_start"),
+            NonStreamingWaitPhase::Heartbeat => translate("tools_progress.bedrock_heartbeat"),
         },
         _ => match phase {
-            NonStreamingWaitPhase::Start => {
-                "buffered API — response arrives when complete"
-            }
-            NonStreamingWaitPhase::Heartbeat => {
-                "buffered API — provider may still be working"
-            }
+            NonStreamingWaitPhase::Start => translate("tools_progress.buffered_api_start"),
+            NonStreamingWaitPhase::Heartbeat => translate("tools_progress.buffered_api_heartbeat"),
         },
     }
 }
 
 fn timeout_env_hint(provider: &str) -> &'static str {
     match provider {
-        "lmstudio" => "LMSTUDIO_TIMEOUT_SECONDS",
-        "ollama" => "OLLAMA_TIMEOUT_SECONDS",
-        _ => "HTTP timeout settings",
+        "lmstudio" => translate("tools_progress.timeout_lmstudio"),
+        "ollama" => translate("tools_progress.timeout_ollama"),
+        _ => translate("tools_progress.timeout_default"),
     }
 }
 
@@ -882,9 +863,9 @@ pub fn format_nonstreaming_llm_start(
     ctx: LlmWaitContext,
 ) -> String {
     let task = if has_tools {
-        "next tool call"
+        translate("tools_progress.composing_tool_call")
     } else {
-        "response"
+        translate("tools_progress.composing_response")
     };
     let liveness = nonstreaming_wait_liveness(provider, NonStreamingWaitPhase::Start);
     let mut hints: Vec<String> = Vec::new();
@@ -895,11 +876,14 @@ pub fn format_nonstreaming_llm_start(
         hints.push(ctx_hint);
     }
     if hints.is_empty() {
-        return format!("↳ {provider}: composing {task} — {liveness}");
+        return format!("↳ {provider}: {} {} — {}", translate("tools_progress.composing"), task, liveness);
     }
     format!(
-        "↳ {provider}: {} · composing {task} — {liveness}",
-        hints.join(" · ")
+        "↳ {provider}: {} · {} {} — {}",
+        hints.join(" · "),
+        translate("tools_progress.composing"),
+        task,
+        liveness
     )
 }
 
@@ -911,9 +895,9 @@ pub fn format_nonstreaming_llm_wait(
     ctx: LlmWaitContext,
 ) -> String {
     let task = if has_tools {
-        "tool call"
+        translate("tools_progress.composing_tool_call")
     } else {
-        "response"
+        translate("tools_progress.composing_response")
     };
     let liveness = nonstreaming_wait_liveness(provider, NonStreamingWaitPhase::Heartbeat);
     let mut hints: Vec<String> = Vec::new();
@@ -925,7 +909,9 @@ pub fn format_nonstreaming_llm_wait(
     }
     hints.push(format!("{elapsed_secs}s"));
     format!(
-        "↳ {provider}: still composing {task} · {} ({liveness})",
+        "↳ {provider}: {} {} · {} ({liveness})",
+        translate("tools_progress.still_composing"),
+        task,
         hints.join(" · ")
     )
 }

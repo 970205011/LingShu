@@ -33,7 +33,7 @@ use crate::gateway_catalog::{
     FieldKind, GatewayPlatformDef, PlatformState, SetupKind, all_platforms,
     collect_platform_diagnostics, find_platform,
 };
-use crate::i18n::I18n;
+use lingshu_i18n::I18n;
 use lingshu_platform_registry::build_registry;
 
 // ─── Public entry points ──────────────────────────────────────────────

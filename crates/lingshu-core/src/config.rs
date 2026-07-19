@@ -1716,6 +1716,11 @@ pub struct DisplayConfig {
     pub status_indicator: String,
     /// UI language tag (`en-US` or `zh-CN`).
     pub language: String,
+    /// TUI profile override: `auto`, `standard`, `reduced_motion`, or `compat`.
+    /// `auto` lets Lingshu pick based on terminal capabilities and SSH state.
+    /// Env vars `LINGSHU_TUI_FAST`/`LINGSHU_TUI_REDUCED_MOTION`/`LINGSHU_TUI_COMPAT`
+    /// always take precedence over this field.
+    pub ui_profile: String,
 }
 
 /// Persisted shelf section disclosure (`display.shelf_details` in config.yaml).
@@ -1758,6 +1763,7 @@ impl Default for DisplayConfig {
             shelf_details: ShelfDetailsConfig::default(),
             status_indicator: "kaomoji".into(),
             language: "en-US".into(),
+            ui_profile: "auto".into(),
         }
     }
 }

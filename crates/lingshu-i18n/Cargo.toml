@@ -1,0 +1,12 @@
+[package]
+name = "lingshu-i18n"
+description = "Internationalization support for Lingshu: shared translation keys for all crates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_yml = { workspace = true }
+once_cell = "1.19"

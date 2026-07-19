@@ -3,6 +3,7 @@ resolver = "2"
 default-members = ["crates/lingshu-cli"]
 members = [
     "crates/lingshu-command-catalog",
+    "crates/lingshu-i18n",
     "crates/lingshu-types",
     "crates/lingshu-security",
     "crates/lingshu-embedding",
@@ -36,6 +37,7 @@ authors = ["zhou&linger"]
 [workspace.dependencies]
 # Internal crates
 lingshu-command-catalog = { path = "crates/lingshu-command-catalog", version = "0.10.0" }
+lingshu-i18n = { path = "crates/lingshu-i18n", version = "0.10.0" }
 lingshu-types = { path = "crates/lingshu-types", version = "0.10.0" }
 lingshu-security = { path = "crates/lingshu-security", version = "0.10.0" }
 lingshu-embedding = { path = "crates/lingshu-embedding", version = "0.10.0" }

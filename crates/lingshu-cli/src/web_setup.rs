@@ -12,7 +12,7 @@ use dialoguer::{Confirm, Input, Password, Select, theme::ColorfulTheme};
 use serde_json::Value;
 
 use crate::gateway_setup::save_env_key;
-use crate::i18n::I18n;
+use lingshu_i18n::I18n;
 use crate::web_dashboard::render_web_dashboard;
 
 fn wizard_theme() -> ColorfulTheme {

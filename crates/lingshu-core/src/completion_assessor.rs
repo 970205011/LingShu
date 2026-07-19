@@ -1,3 +1,4 @@
+use lingshu_i18n::translate;
 use lingshu_types::{
     CompletionDecision, ExitReason, Message, ReportedTaskStatus, Role, RunOutcome, TaskStatusKind,
     VerificationSummary,
@@ -49,13 +50,13 @@ impl CompletionPolicy for DefaultCompletionPolicy {
             RunOutcome::new(
                 CompletionDecision::Interrupted,
                 ExitReason::Interrupted,
-                "Stopped — the run was interrupted.",
+                translate("core.interrupted"),
             )
         } else if pending_clarification {
             RunOutcome::new(
                 CompletionDecision::NeedsUserInput,
                 ExitReason::AwaitingClarification,
-                "Needs input — clarification is still required.",
+                translate("core.needs_input"),
             )
         } else if pending_approval || ctx.blocked_todos > 0 || reported_blocked {
             RunOutcome::new(
@@ -65,13 +66,13 @@ impl CompletionPolicy for DefaultCompletionPolicy {
                 } else {
                     ExitReason::PendingTasks
                 },
-                "Blocked — waiting for approval or an unresolved dependency.",
+                translate("core.blocked"),
             )
         } else if ctx.budget_exhausted {
             RunOutcome::new(
                 CompletionDecision::BudgetExhausted,
                 ExitReason::BudgetExhausted,
-                "Stopped — the iteration budget was exhausted before the task was complete.",
+                translate("core.budget_exhausted"),
             )
         } else if ctx.child_runs_in_flight > 0
             || ctx.active_todos > 0
@@ -81,37 +82,37 @@ impl CompletionPolicy for DefaultCompletionPolicy {
             RunOutcome::new(
                 CompletionDecision::Incomplete,
                 ExitReason::PendingTasks,
-                "Incomplete — progress was reported but work still remains.",
+                translate("core.incomplete_pending"),
             )
         } else if deferred_work {
             RunOutcome::new(
                 CompletionDecision::Incomplete,
                 ExitReason::PendingTasks,
-                "Incomplete — the assistant described a next step instead of executing it.",
+                translate("core.incomplete_deferred"),
             )
         } else if has_recent_critical_tool_failure(ctx.messages) {
             RunOutcome::new(
                 CompletionDecision::Incomplete,
                 ExitReason::NoMoreToolCalls,
-                "Incomplete — a required tool failed; the task was not fully satisfied.",
+                translate("core.incomplete_tool_failure"),
             )
         } else if ctx.final_response.trim().is_empty() {
             RunOutcome::new(
                 CompletionDecision::Failed,
                 ExitReason::NoMoreToolCalls,
-                "Failed — the run ended without a usable final response.",
+                translate("core.failed_empty"),
             )
         } else if verification.required && !verification.evidence_present {
             RunOutcome::new(
                 CompletionDecision::NeedsVerification,
                 ExitReason::VerificationPending,
-                "Needs verification — work was attempted but concrete evidence is still missing.",
+                translate("core.needs_verification"),
             )
         } else {
             RunOutcome::new(
                 CompletionDecision::Completed,
                 ExitReason::ModelReturnedFinalText,
-                "Completed — request satisfied and verified.",
+                translate("core.completed"),
             )
         };
 

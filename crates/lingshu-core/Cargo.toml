@@ -11,6 +11,7 @@ default = ["bedrock-model-discovery"]
 bedrock-model-discovery = ["dep:aws-config", "dep:aws-sdk-bedrock"]
 
 [dependencies]
+lingshu-i18n = { workspace = true }
 lingshu-types = { workspace = true }
 lingshu-plugins = { workspace = true }
 lingshu-lsp = { workspace = true }

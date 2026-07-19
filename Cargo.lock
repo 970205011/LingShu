@@ -4519,6 +4519,7 @@ dependencies = [
  "lingshu-core",
  "lingshu-cron",
  "lingshu-gateway",
+ "lingshu-i18n",
  "lingshu-llm",
  "lingshu-mcp",
  "lingshu-platform-registry",
@@ -4570,6 +4571,7 @@ dependencies = [
  "futures",
  "insta",
  "lingshu-embedding",
+ "lingshu-i18n",
  "lingshu-llm",
  "lingshu-lsp",
  "lingshu-mcp",
@@ -4675,6 +4677,15 @@ dependencies = [
  "urlencoding",
  "uuid",
  "which",
+]
+
+[[package]]
+name = "lingshu-i18n"
+version = "0.10.0"
+dependencies = [
+ "once_cell",
+ "serde",
+ "serde_norway",
 ]
 
 [[package]]
@@ -4983,6 +4994,7 @@ dependencies = [
  "libc",
  "lingshu-core",
  "lingshu-cron",
+ "lingshu-i18n",
  "lingshu-llm",
  "lingshu-security",
  "lingshu-skills",
@@ -5024,6 +5036,7 @@ dependencies = [
  "chrono",
  "dirs 5.0.1",
  "insta",
+ "lingshu-i18n",
  "proptest",
  "regex",
  "serde",

@@ -1,6 +1,6 @@
 use lingshu_tools::{collect_web_diagnostics, WebDiagnosticsReport, WebProviderStatus};
 
-use crate::i18n::I18n;
+use lingshu_i18n::I18n;
 
 const CAP_LEGEND: &str = "Capabilities: S=搜索  E=提取  C=爬取";
 

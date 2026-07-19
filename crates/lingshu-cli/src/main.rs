@@ -39,7 +39,7 @@ mod gateway_cmd;
 mod gateway_presentation;
 mod gateway_setup;
 mod grok_auth_tui;
-mod i18n;
+
 mod image_models;
 mod live_progress;
 mod logging;
@@ -307,6 +307,8 @@ async fn main() -> anyhow::Result<()> {
     if try_run_plugin_cli_command_from_argv().await? {
         return Ok(());
     }
+
+    lingshu_i18n::init_translations(&std::env::var("LINGSHU_LANG").unwrap_or_else(|_| "zh-CN".to_string()));
 
     let args = CliArgs::parse();
     let subcommand = args.command.clone();

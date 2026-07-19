@@ -855,8 +855,9 @@ impl App {
                     if let Some(ttfb) = self.last_ttfb_secs.take()
                         && ttfb >= 1.0
                     {
+                        let label = lingshu_i18n::translate_or("tui.ttfb_label", "ttfb");
                         self.push_output(
-                            format!("  \u{21b3} ttfb: {ttfb:.1}s"),
+                            format!("  \u{21b3} {label}: {ttfb:.1}s"),
                             OutputRole::System,
                         );
                     }
