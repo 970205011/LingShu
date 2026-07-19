@@ -627,3 +627,133 @@ tui:
   mouse_capture_on: "[SCROLL] Mouse capture on — wheel scrolls output. Press F6 or /mouse off to switch to SELECT mode (native drag-to-copy)."
   native_selection_active: "[SELECT] Native selection active — drag to copy. Press F6 or /mouse on to switch to SCROLL mode (wheel scrolling)."
   ttfb_label: "ttfb"
+
+help:
+  title: "Lingshu slash commands:"
+  keyboard_title: "Keyboard shortcuts:"
+  shift_enter_note: "Shift+Enter requires terminal keyboard enhancement support; on basic terminals Enter sends and Ctrl+O is the safe compose fallback."
+  category_navigation: "Navigation"
+  category_model: "Model"
+  category_session: "Session"
+  category_config: "Config"
+  category_tools: "Tools"
+  category_memory_skills: "Memory & Skills"
+  category_analysis: "Analysis"
+  category_appearance: "Appearance"
+  category_advanced: "Advanced"
+  category_gateway: "Gateway"
+  category_scheduling_media: "Scheduling & Media"
+  category_diagnostics: "Diagnostics"
+  desc_help: "Show available commands"
+  desc_quit: "Exit Lingshu"
+  desc_clear: "Clear the output area"
+  desc_version: "Show version and build info"
+  desc_status: "Show current session status"
+  desc_model: "Show or switch the active model"
+  desc_transfer-model: "Transfer session to another model with brief and window check"
+  desc_handoff: "Hand CLI session to a gateway platform home channel"
+  desc_cheap_model: "Open, show, or set the cheap routing model"
+  desc_vision_model: "Open, show, or set the vision model"
+  desc_image_model: "Open, show, or set the image generation model"
+  desc_moa: "Configure Mixture-of-Agents defaults"
+  desc_models: "List available models"
+  desc_provider: "Show provider availability"
+  desc_reasoning: "Set reasoning effort or display mode"
+  desc_stream: "Toggle live token streaming"
+  desc_new: "Start a fresh conversation"
+  desc_session: "Inspect or switch the live session"
+  desc_sessions: "Browse and manage saved sessions"
+  desc_retry: "Retry the last user message"
+  desc_undo: "Undo the last user and assistant turn"
+  desc_stop: "Stop the current agent response"
+  desc_btw: "Ask an ephemeral side question"
+  desc_history: "Show session history summary"
+  desc_save: "Save the conversation to JSON"
+  desc_export: "Export the conversation as Markdown"
+  desc_title: "Show or set the session title"
+  desc_resume: "Resume a persisted session"
+  desc_branch: "Fork the current session into a new branch"
+  desc_config: "Open config center or inspect config"
+  desc_prompt: "Show the assembled system prompt"
+  desc_verbose: "Cycle tool progress display"
+  desc_personality: "Show or switch the active personality"
+  desc_statusbar: "Show or set status bar visibility"
+  desc_log: "Browse and live-follow local logs or set the saved log level"
+  desc_worktree: "Inspect or configure the saved worktree launch policy"
+  desc_yolo: "Toggle dangerous-command approval bypass"
+  desc_tools: "Browse and configure tools"
+  desc_toolsets: "Browse and configure toolsets"
+  desc_mcp: "Search, install, test, or remove MCP servers"
+  desc_reload-mcp: "Reload MCP server connections"
+  desc_mcp-token: "Manage MCP bearer tokens"
+  desc_plugins: "Browse installed plugins"
+  desc_hooks: "Inspect or reload local lifecycle hooks"
+  desc_memory: "Memory store and write-approval governance"
+  desc_snapshot: "Quick config/state snapshots (create, list, restore)"
+  desc_approvals: "Dangerous-command approval mode (manual, smart, off)"
+  desc_profile: "Show or manage the active profile"
+  desc_profiles: "Browse and switch profiles"
+  desc_skills: "List and manage skills"
+  desc_bundles: "List skill bundles (multi-skill slash aliases)"
+  desc_reload-skills: "Rescan skills dir and refresh slash commands"
+  desc_kanban: "Multi-agent task board (list, create, claim, complete, boards)"
+  desc_curator: "Skill hygiene — stale detection from usage telemetry"
+  desc_cost: "Show token usage and estimated cost"
+  desc_usage: "Show usage and session stats"
+  desc_compress: "Manually compress the live context"
+  desc_insights: "Show session and historical analytics"
+  desc_queue: "Queue a prompt for later execution"
+  desc_goal: "Set, pause, resume, or clear the persistent Ralph-loop goal"
+  desc_subgoal: "Add, list, remove, or clear subgoals on the active goal"
+  desc_done: "Mark the most recent incomplete subgoal done"
+  desc_background: "Run a prompt in a background session"
+  desc_computer: "Computer use status, permissions, enable, and setup (macOS + cua-driver)"
+  desc_rollback: "List, diff, pin, or restore filesystem checkpoints"
+  desc_platforms: "Show gateway platform status"
+  desc_gateway: "Show gateway status or control the runtime"
+  desc_commands: "Browse gateway slash commands and skills"
+  desc_approve: "Approve the oldest pending action"
+  desc_deny: "Deny the oldest pending action"
+  desc_sethome: "Show or set gateway home channels"
+  desc_webhook: "Manage dynamic webhook subscriptions"
+  desc_update: "Check release status and update guidance"
+  desc_cron: "Manage scheduled tasks"
+  desc_voice: "Control voice mode and spoken replies"
+  desc_web: "Web search chain status and diagnostics"
+  desc_lsp: "Toggle LSP and post-write diagnostics on file mutations"
+  desc_browser: "Manage the browser CDP connection"
+  desc_skin: "Reload, browse, or switch skins"
+  desc_mouse: "Toggle mouse capture mode"
+  desc_paste: "Paste clipboard text or image"
+  desc_image: "Attach a local image file to the next prompt"
+  desc_doctor: "Run diagnostics"
+  desc_auth: "Inspect or mutate auth state"
+  desc_login: "Run one auth login/import flow"
+  desc_logout: "Clear one or all local auth caches"
+  desc_uninstall: "Preview or execute local uninstall actions"
+  keyboard_shortcuts: |
+    Keyboard shortcuts:
+          F2                   — Open model selector
+          F3                   — Open skill selector
+          F7                   — Open vision-model selector
+           PgUp / PgDn          — Scroll output up/down
+          Ctrl+B / Ctrl+F      — Fallback PageUp / PageDown (works when the terminal swallows page keys)
+           Shift+↑ / Shift+↓   — Scroll output 3 rows
+           Alt+↑ / Alt+↓       — Scroll output 5 rows
+                                 Ctrl+M               — Toggle mouse capture / selection mode
+           Ctrl+Home            — Jump to top of output
+           Ctrl+End / Ctrl+G    — Jump to bottom (live view)
+           Ctrl+C               — Clear input / cancel / exit
+           Ctrl+D               — Exit (on empty input)
+           Ctrl+L               — Clear screen
+           Ctrl+U               — Clear input
+           Ctrl+O               — Open compose editor + insert newline
+           Ctrl+J               — Open compose editor when the terminal distinguishes it from Enter
+           Ctrl+S               — Send from compose editor
+           Tab                  — Tab completion
+           ↑/↓                 — Command history
+           →                   — Accept ghost hint
+           Shift+Enter*         — Open compose editor + insert newline
+           Esc / hjkl / wbe    — Compose normal mode (basic Vim editing)
+         
+         * Shift+Enter requires terminal keyboard enhancement support; on basic terminals Enter sends and Ctrl+O is the safe compose fallback.

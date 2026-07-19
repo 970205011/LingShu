@@ -627,3 +627,133 @@ tui:
   mouse_capture_on: "[滚动] 鼠标捕获已开启 — 滚轮滚动输出。按 F6 或输入 /mouse off 切换到选择模式（原生拖动复制）。"
   native_selection_active: "[选择] 原生选择已激活 — 拖动以复制。按 F6 或输入 /mouse on 切换到滚动模式（滚轮滚动）。"
   ttfb_label: "首 token 时间"
+
+help:
+  title: "Lingshu 斜杠命令："
+  keyboard_title: "键盘快捷键："
+  shift_enter_note: "Shift+Enter 需要终端键盘增强支持；在基础终端上，按 Enter 发送，Ctrl+O 是安全的组合输入回退。"
+  category_navigation: "导航"
+  category_model: "模型"
+  category_session: "会话"
+  category_config: "配置"
+  category_tools: "工具"
+  category_memory_skills: "记忆与技能"
+  category_analysis: "分析"
+  category_appearance: "外观"
+  category_advanced: "高级"
+  category_gateway: "网关"
+  category_scheduling_media: "调度与媒体"
+  category_diagnostics: "诊断"
+  desc_help: "显示可用命令"
+  desc_quit: "退出灵枢"
+  desc_clear: "清空输出区域"
+  desc_version: "显示版本和构建信息"
+  desc_status: "显示当前会话状态"
+  desc_model: "显示或切换当前模型"
+  desc_transfer-model: "将会话转移到另一个模型，并做摘要和窗口检查"
+  desc_handoff: "将 CLI 会话转交给网关平台的 home 频道"
+  desc_cheap_model: "打开、显示或设置廉价路由模型"
+  desc_vision_model: "打开、显示或设置视觉模型"
+  desc_image_model: "打开、显示或设置图像生成模型"
+  desc_moa: "配置混合智能体（Mixture-of-Agents）默认值"
+  desc_models: "列出可用模型"
+  desc_provider: "显示提供者可用性"
+  desc_reasoning: "设置推理力度或显示模式"
+  desc_stream: "切换实时 token 流式输出"
+  desc_new: "开始新会话"
+  desc_session: "检查或切换当前会话"
+  desc_sessions: "浏览和管理已保存会话"
+  desc_retry: "重试上一条用户消息"
+  desc_undo: "撤销上一次用户和助手轮次"
+  desc_stop: "停止当前 Agent 响应"
+  desc_btw: "问一个临时附带的旁题"
+  desc_history: "显示会话历史摘要"
+  desc_save: "将对话保存为 JSON"
+  desc_export: "将对话导出为 Markdown"
+  desc_title: "显示或设置会话标题"
+  desc_resume: "恢复已持久化的会话"
+  desc_branch: "从当前会话分支出新会话"
+  desc_config: "打开配置中心或查看配置"
+  desc_prompt: "显示组装后的系统提示词"
+  desc_verbose: "切换工具进度显示"
+  desc_personality: "显示或切换当前人格"
+  desc_statusbar: "显示或设置状态栏可见性"
+  desc_log: "浏览和实时跟踪本地日志，或设置保存的日志级别"
+  desc_worktree: "检查或配置保存的 worktree 启动策略"
+  desc_yolo: "切换危险命令审批绕过"
+  desc_tools: "浏览和配置工具"
+  desc_toolsets: "浏览和配置工具集"
+  desc_mcp: "搜索、安装、测试或移除 MCP 服务器"
+  desc_reload-mcp: "重新加载 MCP 服务器连接"
+  desc_mcp-token: "管理 MCP  bearer 令牌"
+  desc_plugins: "浏览已安装插件"
+  desc_hooks: "检查或重新加载本地生命周期钩子"
+  desc_memory: "记忆存储和写入审批治理"
+  desc_snapshot: "快速配置/状态快照（创建、列出、恢复）"
+  desc_approvals: "危险命令审批模式（manual、smart、off）"
+  desc_profile: "显示或管理当前配置档案"
+  desc_profiles: "浏览和切换配置档案"
+  desc_skills: "列出和管理技能"
+  desc_bundles: "列出技能包（多技能斜杠别名）"
+  desc_reload-skills: "重新扫描技能目录并刷新斜杠命令"
+  desc_kanban: "多智能体任务板（列出、创建、认领、完成、面板）"
+  desc_curator: "技能卫生 — 基于使用遥测的过期检测"
+  desc_cost: "显示 token 用量和估算费用"
+  desc_usage: "显示用量和会话统计"
+  desc_compress: "手动压缩当前上下文"
+  desc_insights: "显示会话和历史分析"
+  desc_queue: "将提示加入稍后执行队列"
+  desc_goal: "设置、暂停、恢复或清除持久的 Ralph-loop 目标"
+  desc_subgoal: "添加、列出、移除或清除当前目标上的子目标"
+  desc_done: "标记最近未完成的子目标为已完成"
+  desc_background: "在后台会话中运行提示"
+  desc_computer: "计算机使用状态、权限、启用和设置（macOS + cua-driver）"
+  desc_rollback: "列出、对比、固定或恢复文件系统检查点"
+  desc_platforms: "显示网关平台状态"
+  desc_gateway: "显示网关状态或控制运行时"
+  desc_commands: "浏览网关斜杠命令和技能"
+  desc_approve: "批准最早的待处理操作"
+  desc_deny: "拒绝最早的待处理操作"
+  desc_sethome: "显示或设置网关 home 频道"
+  desc_webhook: "管理动态 webhook 订阅"
+  desc_update: "检查发布状态和更新指导"
+  desc_cron: "管理定时任务"
+  desc_voice: "控制语音模式和语音回复"
+  desc_web: "网络搜索链状态和诊断"
+  desc_lsp: "切换文件变更上的 LSP 和写入后诊断"
+  desc_browser: "管理浏览器 CDP 连接"
+  desc_skin: "重新加载、浏览或切换皮肤"
+  desc_mouse: "切换鼠标捕获模式"
+  desc_paste: "粘贴剪贴板文本或图片"
+  desc_image: "将本地图片文件附加到下一条提示"
+  desc_doctor: "运行诊断"
+  desc_auth: "检查或修改认证状态"
+  desc_login: "运行一次认证登录/导入流程"
+  desc_logout: "清除一个或所有本地认证缓存"
+  desc_uninstall: "预览或执行本地卸载操作"
+  keyboard_shortcuts: |
+    键盘快捷键：
+          F2                   — 打开模型选择器
+          F3                   — 打开技能选择器
+          F7                   — 打开视觉模型选择器
+           PgUp / PgDn          — 向上/向下滚动输出
+          Ctrl+B / Ctrl+F      — 备用 PageUp / PageDown（当终端吞掉翻页键时可用）
+           Shift+↑ / Shift+↓   — 滚动输出 3 行
+           Alt+↑ / Alt+↓       — 滚动输出 5 行
+                                 Ctrl+M               — 切换鼠标捕获 / 选择模式
+           Ctrl+Home            — 跳到输出顶部
+           Ctrl+End / Ctrl+G    — 跳到底部（实时视图）
+           Ctrl+C               — 清除输入 / 取消 / 退出
+           Ctrl+D               — 退出（空输入时）
+           Ctrl+L               — 清屏
+           Ctrl+U               — 清除输入
+           Ctrl+O               — 打开组合编辑器并插入换行
+           Ctrl+J               — 当终端能区分 Ctrl+J 和 Enter 时打开组合编辑器
+           Ctrl+S               — 从组合编辑器发送
+           Tab                  — 命令补全
+           ↑/↓                 — 命令历史
+           →                   — 接受 ghost 提示
+           Shift+Enter*         — 打开组合编辑器并插入换行
+           Esc / hjkl / wbe    — 组合普通模式（基础 Vim 编辑）
+         
+         * Shift+Enter 需要终端键盘增强支持；在基础终端上，按 Enter 发送，Ctrl+O 是安全的组合输入回退。

@@ -1629,6 +1629,14 @@ fn provider_help_text() -> String {
     lines.join("\n")
 }
 
+fn help_category_key(category: &str) -> String {
+    let normalized = category
+        .to_ascii_lowercase()
+        .replace(" & ", "_")
+        .replace(' ', "_");
+    format!("help.category_{normalized}")
+}
+
 fn format_help_section(commands: &[&SlashCommandSpec]) -> String {
     let width = commands
         .iter()
@@ -1640,15 +1648,20 @@ fn format_help_section(commands: &[&SlashCommandSpec]) -> String {
     let mut text = String::new();
     for command in commands {
         let label = command.label_with_aliases();
-        text.push_str(&format!("  {label:<width$} - {}\n", command.description));
+        let desc = lingshu_i18n::translate_or(
+            &format!("help.desc_{}", command.name),
+            command.description,
+        );
+        text.push_str(&format!("  {label:<width$} - {desc}\n"));
     }
     text
 }
 
 fn help_text() -> String {
-    let mut text = String::from("Lingshu slash commands:\n\n");
+    let mut text = String::from(lingshu_i18n::translate_or("help.title", "Lingshu slash commands:\n\n"));
     for (category, commands) in grouped_slash_commands_for_surface(SlashSurface::Cli) {
-        text.push_str(category);
+        let category_name = lingshu_i18n::translate_or(&help_category_key(category), category);
+        text.push_str(&category_name);
         text.push_str(":\n");
         text.push_str(&format_help_section(&commands));
         if category == "Diagnostics" && cfg!(target_os = "macos") {
@@ -1659,7 +1672,8 @@ fn help_text() -> String {
         text.push('\n');
     }
 
-    text.push_str(
+    text.push_str(lingshu_i18n::translate_or(
+        "help.keyboard_shortcuts",
         "Keyboard shortcuts:\n\
           F2                   — Open model selector\n\
           F3                   — Open skill selector\n\
@@ -1685,7 +1699,7 @@ fn help_text() -> String {
            Esc / hjkl / wbe    — Compose normal mode (basic Vim editing)\n\
          \n\
          * Shift+Enter requires terminal keyboard enhancement support; on basic terminals Enter sends and Ctrl+O is the safe compose fallback.",
-    );
+    ));
     text
 }
 
