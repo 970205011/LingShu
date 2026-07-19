@@ -1203,7 +1203,7 @@ async fn dynamic_webhook_incoming(
 
 async fn sethome_command_handler(
     State(state): State<GatewayState>,
-    Json(payload): Json<serde_json::Value>,
+    Json(_payload): Json<serde_json::Value>,
 ) -> Json<serde_json::Value> {
     let response = state.agent.as_ref().map(|_| state.agent.as_ref().unwrap().clone()).ok_or_else(|| "No agent configured.".to_string()).and_then(|_| {
         Ok(state.agent.as_ref().unwrap().clone())
@@ -1281,7 +1281,7 @@ async fn provider_endpoint(
 }
 
 async fn reasoning_endpoint(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
 ) -> Json<serde_json::Value> {
     let result = "Usage: POST with level parameter (low/medium/high)".to_string();
     Json(serde_json::json!({ "result": result }))
