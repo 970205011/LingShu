@@ -617,19 +617,25 @@ async fn check_provider_ping(context: &DoctorContext) -> Check {
         );
     };
 
-    if let Ok(config) = AppConfig::load_from(&context.config_path) {
+    let config = AppConfig::load_from(&context.config_path);
+    
+    if let Ok(c) = &config {
         apply_provider_config_env(
             &model,
-            config.model.base_url.as_deref(),
-            Some(&config.model.api_key_env),
+            c.model.base_url.as_deref(),
+            Some(&c.model.api_key_env),
         );
     }
 
     let start = Instant::now();
     let result: anyhow::Result<String> = async {
         let (_, model_name) = split_model_identifier(&model);
+        let provider = config.as_ref()
+            .ok()
+            .and_then(|c| c.model.provider.as_deref())
+            .unwrap_or("openai");
         let llm: std::sync::Arc<dyn lingshu_llm::LLMProvider> = create_provider(lingshu_llm::LlmConfig {
-                provider: "openai".to_string(),
+                provider: provider.to_string(),
                 model: model_name.unwrap_or_else(|| "gpt-4o".to_string()),
                 ..Default::default()
             })

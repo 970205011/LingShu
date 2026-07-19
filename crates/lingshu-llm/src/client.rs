@@ -18,6 +18,8 @@ pub fn create_provider(mut config: LlmConfig) -> crate::Result<Arc<dyn LLMProvid
             config.base_url = provider_config.base_url;
         }
         Ok(Arc::new(OpenAiProvider::new(config)?))
+    } else if provider_name == "openai-compatible" || config.base_url.is_some() {
+        Ok(Arc::new(OpenAiProvider::new(config)?))
     } else {
         Err(LlmError::ProviderError(format!("unknown provider: {provider_name}")))
     }
