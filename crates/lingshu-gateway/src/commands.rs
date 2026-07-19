@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use lingshu_command_catalog::{SlashSurface, slash_commands_for_surface};

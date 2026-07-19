@@ -15,26 +15,21 @@
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::collections::HashSet;
-use std::panic::AssertUnwindSafe;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use axum::body::Bytes;
 use axum::extract::{Path as AxumPath, State};
-use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 use lingshu_types::OriginChat;
-use futures::FutureExt;
-use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 
 use crate::auth;
 use crate::commands::{
-    enrich_text_for_skill_slash, format_gateway_insights, gateway_commands_page,
+    format_gateway_insights, gateway_commands_page,
     gateway_help_text, handle_computer_command, handle_insights_command, handle_lsp_command,
     handle_model_command, handle_personality_command, handle_provider_command,
     handle_reasoning_command, handle_resume_command, handle_title_command,
@@ -45,9 +40,9 @@ use crate::config::GatewayConfig;
 use crate::delivery::DeliveryRouter;
 use crate::event_processor::GatewayEventProcessor;
 use crate::hooks::{HookContext, HookRegistry};
-use crate::interactions::{InteractionBroker, PendingInteractionKind, PendingInteractionView};
+use crate::interactions::{InteractionBroker, PendingInteractionKind};
 use crate::media::{
-    build_effective_text, incoming_message_is_voice_origin, load_gateway_voice_modes_from,
+    build_effective_text, load_gateway_voice_modes_from,
     maybe_send_voice_reply, save_gateway_voice_modes_to, GatewayVoiceMode,
 };
 use crate::pairing::PairingStore;
@@ -56,9 +51,6 @@ use crate::sender::{parse_platform, resolve_target};
 use crate::session::{SessionKey, SessionManager};
 use lingshu_platform_registry::WebhookPayload;
 use crate::voice_delivery::voice_delivery_doctor;
-use crate::webhook_subscriptions::{
-    default_max_body_bytes, default_rate_limit_per_minute, load_subscriptions, verify_signature,
-};
 use lingshu_core::{Agent, IsolatedAgentOptions};
 use lingshu_types::Role;
 
@@ -918,18 +910,14 @@ impl Gateway {
             }
         };
 
-        let running = self.running_sessions.lock().await.insert(session_key.clone(), CancellationToken::new());
+        let _running = self.running_sessions.lock().await.insert(session_key.clone(), CancellationToken::new());
 
         let session_clone = session.clone();
         let delivery_clone = delivery.clone();
         let hook_registry = self.hook_registry.clone();
         let interaction_broker = self.interaction_broker.clone();
         let pending_messages = self.pending_messages.clone();
-        let pending_session_resets = self.pending_session_resets.clone();
-        let last_messages = self.last_messages.clone();
-        let steer_senders = self.steer_senders.clone();
         let voice_modes = self.voice_modes.clone();
-        let voice_mode_path = self.voice_mode_path.clone();
         let msg_clone = msg.clone();
         let running_sessions_clone = self.running_sessions.clone();
 
@@ -1180,7 +1168,7 @@ async fn gateway_help_endpoint() -> Json<serde_json::Value> {
 }
 
 async fn commands_endpoint(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
     AxumPath(page): AxumPath<Option<usize>>,
 ) -> Json<serde_json::Value> {
     let page = page.unwrap_or(1);
@@ -1217,12 +1205,6 @@ async fn sethome_command_handler(
     State(state): State<GatewayState>,
     Json(payload): Json<serde_json::Value>,
 ) -> Json<serde_json::Value> {
-    let user_id = payload.get("user_id").and_then(|v| v.as_str()).unwrap_or("");
-    let msg = IncomingMessage {
-        user_id: user_id.to_string(),
-        platform: lingshu_types::Platform::Webhook,
-        ..Default::default()
-    };
     let response = state.agent.as_ref().map(|_| state.agent.as_ref().unwrap().clone()).ok_or_else(|| "No agent configured.".to_string()).and_then(|_| {
         Ok(state.agent.as_ref().unwrap().clone())
     }).map(|_| {
@@ -1234,7 +1216,7 @@ async fn sethome_command_handler(
 }
 
 async fn voice_mode_handler(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
     AxumPath(_): AxumPath<Option<String>>,
 ) -> Json<serde_json::Value> {
     Json(serde_json::json!({ "status": "ok" }))
@@ -1242,9 +1224,8 @@ async fn voice_mode_handler(
 
 async fn pairing_endpoint(
     State(state): State<GatewayState>,
-    Json(payload): Json<serde_json::Value>,
+    Json(_payload): Json<serde_json::Value>,
 ) -> Json<serde_json::Value> {
-    let code = payload.get("code").and_then(|v| v.as_str()).unwrap_or("");
     let result = if state.agent.is_some() {
         Ok("Pairing not implemented in this context".to_string())
     } else {
@@ -1307,35 +1288,35 @@ async fn reasoning_endpoint(
 }
 
 async fn personality_endpoint(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
 ) -> Json<serde_json::Value> {
     let result = "Usage: POST with name parameter".to_string();
     Json(serde_json::json!({ "result": result }))
 }
 
 async fn resume_endpoint(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
 ) -> Json<serde_json::Value> {
     let result = "Usage: POST with session-id-or-title parameter".to_string();
     Json(serde_json::json!({ "result": result }))
 }
 
 async fn title_endpoint(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
 ) -> Json<serde_json::Value> {
     let result = "Usage: POST with title parameter".to_string();
     Json(serde_json::json!({ "result": result }))
 }
 
 async fn computer_endpoint(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
 ) -> Json<serde_json::Value> {
     let result = "Usage: POST with command parameter".to_string();
     Json(serde_json::json!({ "result": result }))
 }
 
 async fn transfer_model_endpoint(
-    State(state): State<GatewayState>,
+    State(_state): State<GatewayState>,
 ) -> Json<serde_json::Value> {
     let result = "Usage: POST with target parameter".to_string();
     Json(serde_json::json!({ "result": result }))

@@ -1,13 +1,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use axum::Json;
 use lingshu_core::Agent;
 use lingshu_tools::{AppConfigRef, TextToSpeechTool, ToolContext, ToolHandler, TranscribeAudioTool, VisionAnalyzeTool};
-use lingshu_types::Platform;
 use tokio_util::sync::CancellationToken;
 
-use crate::platform::{IncomingMessage, MediaRef, MessageAttachmentKind, MessageMetadata, PlatformAdapter, extract_media_from_response, response_text_after_media_extraction};
+use crate::platform::{IncomingMessage, MediaRef, MessageAttachmentKind, PlatformAdapter, extract_media_from_response, response_text_after_media_extraction};
 
 const GATEWAY_IMAGE_ANALYSIS_PROMPT: &str = "\
 Describe everything visible in this image in thorough detail. Include any text, \
