@@ -308,7 +308,19 @@ async fn main() -> anyhow::Result<()> {
         return Ok(());
     }
 
-    lingshu_i18n::init_translations(&std::env::var("LINGSHU_LANG").unwrap_or_else(|_| "zh-CN".to_string()));
+    // Initialize i18n before parsing args so that CLI help/errors can be
+    // localized. Resolution order: LINGSHU_LANG env > config.display.language >
+    // LANG env > zh-CN default.
+    let lang = std::env::var("LINGSHU_LANG")
+        .ok()
+        .or_else(|| {
+            lingshu_core::AppConfig::load()
+                .ok()
+                .map(|cfg| cfg.display.language)
+        })
+        .or_else(|| std::env::var("LANG").ok())
+        .unwrap_or_else(|| "zh-CN".to_string());
+    lingshu_i18n::init_translations(&lang);
 
     let args = CliArgs::parse();
     let subcommand = args.command.clone();
