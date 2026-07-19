@@ -12,6 +12,7 @@ pub struct TestIsolationConfig {
     pub skip_context_files: bool,
     pub use_in_memory_db: bool,
     pub temp_dir: Option<std::path::PathBuf>,
+    pub skills_dir: Option<std::path::PathBuf>,
 }
 
 impl TestIsolationConfig {
@@ -21,11 +22,17 @@ impl TestIsolationConfig {
             skip_context_files: true,
             use_in_memory_db: true,
             temp_dir: None,
+            skills_dir: None,
         }
     }
 
     pub fn with_temp_dir(mut self, path: std::path::PathBuf) -> Self {
         self.temp_dir = Some(path);
+        self
+    }
+
+    pub fn with_skills_dir(mut self, path: std::path::PathBuf) -> Self {
+        self.skills_dir = Some(path);
         self
     }
 }

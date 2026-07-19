@@ -4,7 +4,7 @@
 > 位置：specs/lingshu/006-core编排优化方案/
 > 读者：core / cli / gateway / skills 维护者
 > 定位声明：**这是基础设施投资，不是用户体验改善项目。** 它给未来的 Plan / Workflow / 大小脑提供挂载点；主战场 ReAct 循环本身的质量问题不在本方案范围内。
-> 阶段0测量结果：**12.09% 命中率**（11628条消息，96个skills），触发止损条件 → 阶段2降级为"只做manifest字段，不建路由器"
+> 阶段0测量结果：**12.25% 命中率**（11628条消息，171个skills），触发止损条件 → 阶段2降级为"只做manifest字段，不建路由器"
 
 ---
 
@@ -233,9 +233,10 @@ pub struct TaskResult {                 // 小脑 → 大脑
 
 ### 阶段 2：Skill manifest 字段（降级执行）
 
-> **阶段0测量结果：12.09% 命中率 < 15% 阈值 → 触发止损条件**
+> **阶段0测量结果：12.25% 命中率 < 15% 阈值 → 触发止损条件**
 > 降级为：只做 manifest 字段解析和结构化，不建路由器，不实现 SkillExecutor。
 > 保留 `Skill { slug }` ExecutionMode 作为预留，待未来命中率提升后启用。
+> 使用用户提供的 `.trae/skills` 目录（171个技能）进行分析。
 
 任务：
 - [ ] manifest 增加 `triggers / intents / file_patterns` 字段解析（frontmatter）
@@ -243,7 +244,7 @@ pub struct TaskResult {                 // 小脑 → 大脑
 - [ ] 收敛 `render_skill_bundle` 双实现到 lingshu-skills
 
 检查点：
-- 所有 96 个 skill 的 manifest 字段可正确解析
+- 所有 171 个 skill 的 manifest 字段可正确解析
 - `extract_skill_manifest()` 测试覆盖常见 frontmatter 格式
 
 止损：

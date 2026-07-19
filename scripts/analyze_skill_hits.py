@@ -5,7 +5,7 @@ from collections import defaultdict, Counter
 from pathlib import Path
 
 DB_PATH = ".trae/state.db"
-SKILLS_DIR = os.path.expanduser("~/.lingshu/skills")
+SKILLS_DIR = ".trae/skills"
 
 def load_user_messages(db_path):
     conn = sqlite3.connect(db_path)
