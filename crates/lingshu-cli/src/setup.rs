@@ -1522,7 +1522,7 @@ fn choose_provider_interactively(language: &str) -> anyhow::Result<ProviderSelec
             })
         }
         ProviderMenuItem::Custom => {
-            println!("  Selected: Custom OpenAI-compatible endpoint");
+            println!("  {}", i18n.get("model.selected").replace("{name}", &i18n.get("model.custom_endpoint")));
 
             let api_key_env = prompt_line("  API key env var [OPENAI_API_KEY]: ")?;
             let api_key_env = if api_key_env.trim().is_empty() {
