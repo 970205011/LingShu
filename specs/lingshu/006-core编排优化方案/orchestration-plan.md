@@ -1,9 +1,10 @@
 # Lingshu Core 编排架构最终方案
 
-> 状态：定稿 v2（融合大小脑设计，含检查点与止损条件）
+> 状态：定稿 v3（阶段0测量完成，阶段2降级执行）
 > 位置：specs/lingshu/006-core编排优化方案/
 > 读者：core / cli / gateway / skills 维护者
 > 定位声明：**这是基础设施投资，不是用户体验改善项目。** 它给未来的 Plan / Workflow / 大小脑提供挂载点；主战场 ReAct 循环本身的质量问题不在本方案范围内。
+> 阶段0测量结果：**12.09% 命中率**（11628条消息，96个skills），触发止损条件 → 阶段2降级为"只做manifest字段，不建路由器"
 
 ---
 
@@ -230,24 +231,23 @@ pub struct TaskResult {                 // 小脑 → 大脑
 止损：
 - replay 出现任何 diff → 不进入阶段 2，先修到 0
 
-### 阶段 2：Skill 大小脑模式
+### 阶段 2：Skill manifest 字段（降级执行）
+
+> **阶段0测量结果：12.09% 命中率 < 15% 阈值 → 触发止损条件**
+> 降级为：只做 manifest 字段解析和结构化，不建路由器，不实现 SkillExecutor。
+> 保留 `Skill { slug }` ExecutionMode 作为预留，待未来命中率提升后启用。
 
 任务：
-- [ ] manifest 增加 `triggers / intents / file_patterns` 并逐个补齐存量 skill
-- [ ] 实现确定性匹配器 + 阈值（配置化）
-- [ ] 实现 SkillExecutor：结构化计划 → schema 校验 → 小脑执行 → 汇总（LLM 预算 = 2）
-- [ ] Fallback 语义落地：摘要继承 + 模式级黑名单 + skill_view 黑名单
-- [ ] shadow 模式上线 → 观测 → 达标后接管
-- [ ] 收敛 `render_skill_bundle` 双实现
+- [ ] manifest 增加 `triggers / intents / file_patterns` 字段解析（frontmatter）
+- [ ] 实现 `extract_skill_manifest()` 函数，统一解析所有 manifest 字段
+- [ ] 收敛 `render_skill_bundle` 双实现到 lingshu-skills
 
 检查点：
-- shadow 期：抽 100 条路由记录人工评审，**误命中 ≤ 5%**
-- 接管后 golden replay：命中路径 token 消耗 < 同输入 ReAct 路径的 60%
-- fallback 触发后可正常完成，无模式死循环（评测集中注入 3 个必然失败的 skill 场景验证）
+- 所有 96 个 skill 的 manifest 字段可正确解析
+- `extract_skill_manifest()` 测试覆盖常见 frontmatter 格式
 
 止损：
-- 误命中 > 5% → 回调阈值或退回 shadow，不接管
-- fallback 率 > 30% → 说明 skill 质量不足，暂停接管，先修 skill
+- 解析失败率 > 10% → 简化字段定义，只保留 triggers
 
 ### 阶段 3：回合后决策统一（限本回合）
 

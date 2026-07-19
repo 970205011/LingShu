@@ -4,6 +4,32 @@ use std::sync::Arc;
 
 use crate::{ExecutionMode, ModeResolver, TurnContext};
 
+/// Test isolation configuration to ensure replay evaluations are deterministic
+/// and not affected by existing memory, context files, or database state.
+#[derive(Debug, Default, Clone)]
+pub struct TestIsolationConfig {
+    pub skip_memory: bool,
+    pub skip_context_files: bool,
+    pub use_in_memory_db: bool,
+    pub temp_dir: Option<std::path::PathBuf>,
+}
+
+impl TestIsolationConfig {
+    pub fn fully_isolated() -> Self {
+        TestIsolationConfig {
+            skip_memory: true,
+            skip_context_files: true,
+            use_in_memory_db: true,
+            temp_dir: None,
+        }
+    }
+
+    pub fn with_temp_dir(mut self, path: std::path::PathBuf) -> Self {
+        self.temp_dir = Some(path);
+        self
+    }
+}
+
 pub struct GoldenReplay {
     pub name: String,
     pub input: String,

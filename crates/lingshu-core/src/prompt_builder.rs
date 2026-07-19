@@ -2318,6 +2318,19 @@ pub struct SkillConditions {
     pub fallback_for_toolsets: Vec<String>,
 }
 
+/// Skill manifest fields for routing and intent matching.
+///
+/// These fields enable deterministic skill routing:
+/// - `triggers`: Keywords that trigger this skill (high confidence)
+/// - `intents`: Intent descriptions (medium confidence)
+/// - `file_patterns`: File patterns this skill handles
+#[derive(Debug, Default, Clone)]
+pub struct SkillManifest {
+    pub triggers: Vec<String>,
+    pub intents: Vec<String>,
+    pub file_patterns: Vec<String>,
+}
+
 /// Extract conditional activation fields from YAML frontmatter.
 fn extract_skill_conditions(content: &str) -> SkillConditions {
     let mut cond = SkillConditions::default();
@@ -2370,6 +2383,60 @@ fn extract_skill_conditions(content: &str) -> SkillConditions {
     cond.fallback_for_tools = parse_yaml_list(frontmatter, "fallback_for_tools:");
     cond.fallback_for_toolsets = parse_yaml_list(frontmatter, "fallback_for_toolsets:");
     cond
+}
+
+/// Extract manifest fields from YAML frontmatter.
+///
+/// Parses `triggers`, `intents`, and `file_patterns` fields from skill frontmatter.
+/// Supports both inline (`triggers: [a, b, c]`) and block list formats.
+pub fn extract_skill_manifest(content: &str) -> SkillManifest {
+    let mut manifest = SkillManifest::default();
+    let trimmed = content.trim_start();
+    if !trimmed.starts_with("---") {
+        return manifest;
+    }
+    let after_first = &trimmed[3..];
+    let end_pos = match after_first.find("\n---") {
+        Some(p) => p,
+        None => return manifest,
+    };
+    let frontmatter = &after_first[..end_pos];
+
+    fn parse_yaml_list(frontmatter: &str, key: &str) -> Vec<String> {
+        let mut result = Vec::new();
+        let mut in_block = false;
+        for line in frontmatter.lines() {
+            let tl = line.trim();
+            if let Some(rest) = tl.strip_prefix(key) {
+                in_block = true;
+                let rest = rest.trim().trim_start_matches('[').trim_end_matches(']');
+                if !rest.is_empty() {
+                    for item in rest.split(',') {
+                        let v = item.trim().trim_matches('"').trim_matches('\'').to_string();
+                        if !v.is_empty() {
+                            result.push(v);
+                        }
+                    }
+                    in_block = false;
+                }
+            } else if in_block {
+                if let Some(item) = tl.strip_prefix("- ") {
+                    let v = item.trim().trim_matches('"').trim_matches('\'').to_string();
+                    if !v.is_empty() {
+                        result.push(v);
+                    }
+                } else if !tl.is_empty() && !tl.starts_with('#') {
+                    in_block = false;
+                }
+            }
+        }
+        result
+    }
+
+    manifest.triggers = parse_yaml_list(frontmatter, "triggers:");
+    manifest.intents = parse_yaml_list(frontmatter, "intents:");
+    manifest.file_patterns = parse_yaml_list(frontmatter, "file_patterns:");
+    manifest
 }
 
 /// Determine whether a skill should be shown given its conditions and available tools.
