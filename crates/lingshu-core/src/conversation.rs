@@ -72,8 +72,8 @@ use crate::config::lingshu_home;
 use crate::context_references::expand_context_refs_with_policy;
 use crate::model_router::{RoutingThresholds, SmartRoutingConfig, resolve_turn_route};
 use crate::prompt_builder::{
-    PromptBlocks, PromptBuilder, load_global_soul, load_memory_sections, load_preloaded_skills,
-    load_skill_summary,
+    PromptBlocks, PromptBuilder, filter_skill_summary, load_global_soul, load_memory_sections,
+    load_preloaded_skills, load_skill_summary,
 };
 use crate::sub_agent_runner::CoreSubAgentRunner;
 
@@ -812,6 +812,23 @@ impl Agent {
         let tool_policy = resolve_tool_policy(&config);
         let expanded_enabled = tool_policy.expanded_enabled.clone();
         let expanded_disabled = tool_policy.expanded_disabled.clone();
+
+        // Mode resolution: determine execution mode for this turn
+        let turn_ctx = crate::TurnContext {
+            user_message,
+            session_id: &conversation_session_id,
+            cwd: &cwd,
+            enabled_toolsets: &expanded_enabled,
+            preloaded_skills: &config.skills_config.preloaded,
+            platform: &config.platform.to_string(),
+        };
+        let turn_plan = self.mode_resolver.resolve(&turn_ctx);
+        tracing::info!(
+            session_id = %conversation_session_id,
+            mode = ?turn_plan.mode,
+            route_reason = %turn_plan.route_reason,
+            "mode_resolution_completed"
+        );
         let mut app_config_ref = config.to_app_config_ref(gateway_running, &tool_policy);
         let lsp_gate = post_write_lsp_gate(&app_config_ref);
 
@@ -862,13 +879,18 @@ impl Agent {
                 );
 
                 // "all" sentinel / genuinely empty → pass None (no filtering).
-                let enabled_filter = if config.enabled_toolsets.is_empty()
-                    || lingshu_tools::contains_all_sentinel(&config.enabled_toolsets)
-                    || expanded_enabled.is_empty()
+                // TurnPlan.enabled_toolsets takes precedence over config.enabled_toolsets
+                let plan_enabled = if turn_plan.enabled_toolsets.is_empty() {
+                    expanded_enabled.as_slice()
+                } else {
+                    turn_plan.enabled_toolsets.as_slice()
+                };
+                let enabled_filter = if plan_enabled.is_empty()
+                    || lingshu_tools::contains_all_sentinel(plan_enabled)
                 {
                     None
                 } else {
-                    Some(expanded_enabled.as_slice())
+                    Some(plan_enabled)
                 };
                 let disabled_filter = if expanded_disabled.is_empty() {
                     None
@@ -942,6 +964,11 @@ impl Agent {
                     Some(&tool_names_for_prompt),
                     Some(&toolsets_for_prompt),
                 );
+                let skill_summary = if !turn_plan.skill_shortlist.is_empty() {
+                    filter_skill_summary(skill_summary, &turn_plan.skill_shortlist)
+                } else {
+                    skill_summary
+                };
                 // Load preloaded skills (from -s/--skill flag or config.skills.preloaded)
                 // and prepend their full content before the auto-discovered skill summary.
                 let preloaded_content = load_preloaded_skills(
@@ -2807,13 +2834,23 @@ impl Agent {
         self.publish_session_state(&session).await;
 
         let todo = snapshot_todo_state(&self.todo_store);
-        let run_outcome = assess_completion(&run_progress.completion_context(
+        let completion_ctx = run_progress.completion_context(
             &final_response,
             &session.messages,
             interrupted,
             budget_exhausted,
             todo,
-        ));
+        );
+        let run_outcome = assess_completion(&completion_ctx);
+
+        let post_turn_action = self.post_turn_policy.decide(&completion_ctx);
+        tracing::info!(
+            session_id = %conversation_session_id,
+            post_turn_action = ?post_turn_action,
+            outcome_state = ?run_outcome.state,
+            "post_turn_policy_decided"
+        );
+
         session.last_run_outcome = Some(run_outcome.clone());
         self.publish_session_state(&session).await;
         if let Some(tx) = event_tx {

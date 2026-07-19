@@ -1892,6 +1892,43 @@ pub fn load_skill_summary(
     )
 }
 
+/// Filters a skill summary to only include skills in the shortlist.
+/// Returns None if the summary is None or the shortlist is empty.
+pub fn filter_skill_summary(summary: Option<String>, shortlist: &[String]) -> Option<String> {
+    let Some(summary) = summary else {
+        return None;
+    };
+    if shortlist.is_empty() {
+        return Some(summary);
+    }
+    let shortlist_set: std::collections::HashSet<&str> = shortlist.iter().map(|s| s.as_str()).collect();
+
+    let available_skills_start = summary.find("<available_skills>")?;
+    let available_skills_end = summary.find("</available_skills>")?;
+
+    let header = &summary[..available_skills_start + "<available_skills>".len()];
+    let footer = &summary[available_skills_end..];
+
+    let content = &summary[available_skills_start + "<available_skills>".len()..available_skills_end];
+
+    let mut filtered_lines = Vec::new();
+    for line in content.lines() {
+        if line.starts_with("### ") {
+            filtered_lines.push(line.to_string());
+        } else if line.starts_with("- **") {
+            let end_name = line.find("**")? + 2;
+            let name = line[4..end_name].trim();
+            if shortlist_set.contains(name) {
+                filtered_lines.push(line.to_string());
+            }
+        } else {
+            filtered_lines.push(line.to_string());
+        }
+    }
+
+    Some(format!("{header}\n{}\n{}", filtered_lines.join("\n"), footer))
+}
+
 /// Like [`load_skill_summary`] but with an explicit platform key for the cache.
 pub fn load_skill_summary_with_platform(
     lingshu_home: &Path,
