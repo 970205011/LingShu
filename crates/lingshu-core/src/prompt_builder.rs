@@ -2022,8 +2022,8 @@ fn load_skill_summary_inner(
     let disabled_set: std::collections::HashSet<&str> =
         disabled_skills.iter().map(|s| s.as_str()).collect();
 
-    // Collect (category, name, description) tuples
-    let mut skills: Vec<(Option<String>, String, String)> = Vec::new();
+    // Collect (category, name, description, triggers, intents) tuples
+    let mut skills: Vec<(Option<String>, String, String, Vec<String>, Vec<String>)> = Vec::new();
 
     // Recursive helper: scan a directory for skill folders (dirs containing SKILL.md)
     fn scan_dir(
@@ -2033,7 +2033,7 @@ fn load_skill_summary_inner(
         disabled_set: &std::collections::HashSet<&str>,
         available_tools: Option<&[String]>,
         available_toolsets: Option<&[String]>,
-        skills: &mut Vec<(Option<String>, String, String)>,
+        skills: &mut Vec<(Option<String>, String, String, Vec<String>, Vec<String>)>,
     ) {
         let entries = match std::fs::read_dir(dir) {
             Ok(e) => e,
@@ -2103,7 +2103,8 @@ fn load_skill_summary_inner(
                     })
                     .unwrap_or_default();
 
-                skills.push((category.map(|s| s.to_string()), name, description));
+                let manifest = extract_skill_manifest(&content);
+                skills.push((category.map(|s| s.to_string()), name, description, manifest.triggers, manifest.intents));
             } else {
                 // Not a skill — might be a category directory; recurse deeper.
                 // Build nested category path (e.g. "mlops" → "mlops/training").
@@ -2152,7 +2153,7 @@ fn load_skill_summary_inner(
          <available_skills>\n",
     );
     let mut current_category: Option<&str> = None;
-    for (cat, name, desc) in &skills {
+    for (cat, name, desc, triggers, intents) in &skills {
         // Emit category header when it changes
         let cat_str = cat.as_deref();
         if cat_str != current_category {
@@ -2161,11 +2162,20 @@ fn load_skill_summary_inner(
             }
             current_category = cat_str;
         }
-        if desc.is_empty() {
-            output.push_str(&format!("- **{name}**\n"));
-        } else {
-            output.push_str(&format!("- **{name}**: {desc}\n"));
+        let mut entry = format!("- **{name}**");
+        if !desc.is_empty() {
+            entry.push_str(&format!(": {desc}"));
         }
+        if !triggers.is_empty() {
+            let triggers_str = triggers.join(", ");
+            entry.push_str(&format!(" | 触发词: {triggers_str}"));
+        }
+        if !intents.is_empty() {
+            let intents_str = intents.join(", ");
+            entry.push_str(&format!(" | 意图: {intents_str}"));
+        }
+        entry.push('\n');
+        output.push_str(&entry);
     }
     output.push_str(
         "</available_skills>\n\nIf none match, proceed normally without loading a skill.",
@@ -2436,7 +2446,96 @@ pub fn extract_skill_manifest(content: &str) -> SkillManifest {
     manifest.triggers = parse_yaml_list(frontmatter, "triggers:");
     manifest.intents = parse_yaml_list(frontmatter, "intents:");
     manifest.file_patterns = parse_yaml_list(frontmatter, "file_patterns:");
+
+    if manifest.triggers.is_empty() {
+        let description = extract_skill_description(content);
+        if let Some(desc) = description {
+            manifest.triggers = extract_keywords_from_description(&desc);
+        }
+    }
+
     manifest
+}
+
+fn extract_keywords_from_description(desc: &str) -> Vec<String> {
+    let mut keywords = Vec::new();
+
+    if let Some(start) = desc.find("关键词包括") {
+        let rest = &desc[start + 4..];
+        if let Some(end) = rest.find('。') {
+            let kw_part = &rest[..end];
+            for kw in kw_part.split('、') {
+                let kw = kw.trim().trim_matches('"').trim_matches('\'');
+                if !kw.is_empty() && kw.len() <= 15 {
+                    keywords.push(kw.to_string());
+                }
+            }
+        }
+        return keywords;
+    }
+
+    if let Some(start) = desc.find("当用户") {
+        let rest = &desc[start + 3..];
+        let mut end_pos = rest.len();
+        for marker in &['时', '，', '。', '、', '或', '、', '等'] {
+            if let Some(p) = rest.find(*marker) {
+                if p < end_pos {
+                    end_pos = p;
+                }
+            }
+        }
+        let trigger_part = &rest[..end_pos];
+
+        let sub_patterns = [
+            "提及", "询问", "请求", "需要", "使用", "编写", "生成", "分析", "查看",
+            "创建", "制作", "规划", "设计", "优化", "调试", "审查", "评估", "比较",
+            "计算", "检测", "预测", "建模", "测试", "部署", "监控", "查询", "研究",
+            "讨论", "解读", "评估", "诊断", "构建", "搭建", "配置", "安装", "更新",
+            "修复", "重构", "迁移", "集成", "实现", "开发", "编写", "生成", "报告",
+        ];
+
+        for pattern in sub_patterns {
+            if let Some(p) = trigger_part.find(pattern) {
+                let after_pattern = &trigger_part[p + pattern.len()..];
+                let mut kw_end = after_pattern.len();
+                for marker in &['、', '，', '。', '或', '等', '、', '的'] {
+                    if let Some(ep) = after_pattern.find(*marker) {
+                        if ep < kw_end {
+                            kw_end = ep;
+                        }
+                    }
+                }
+                let kw = &after_pattern[..kw_end];
+                let kw = kw.trim().trim_matches('"').trim_matches('\'');
+                if !kw.is_empty() && kw.len() <= 20 {
+                    keywords.push(kw.to_string());
+                }
+            }
+        }
+
+        for kw in trigger_part.split('、') {
+            let kw = kw.trim().trim_matches('"').trim_matches('\'');
+            if !kw.is_empty() && kw.len() <= 20 && !kw.starts_with('当') && !kw.starts_with('或') && !kw.starts_with('和') {
+                keywords.push(kw.to_string());
+            }
+        }
+    }
+
+    if let Some(start) = desc.find("适用于") {
+        let rest = &desc[start + 3..];
+        if let Some(end) = rest.find('。') {
+            let kw_part = &rest[..end];
+            for kw in kw_part.split('、') {
+                let kw = kw.trim().trim_matches('"').trim_matches('\'');
+                if !kw.is_empty() && kw.len() <= 20 {
+                    keywords.push(kw.to_string());
+                }
+            }
+        }
+    }
+
+    keywords.dedup();
+    keywords
 }
 
 /// Determine whether a skill should be shown given its conditions and available tools.
