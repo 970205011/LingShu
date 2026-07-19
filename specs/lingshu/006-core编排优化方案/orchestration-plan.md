@@ -250,7 +250,27 @@ pub struct TaskResult {                 // 小脑 → 大脑
 止损：
 - 解析失败率 > 10% → 简化字段定义，只保留 triggers
 
-### 阶段 3：回合后决策统一（限本回合）
+### 阶段 3：向量化 Skill 路由（语义匹配 + 偏好排序）
+
+> 依赖：lingshu-embedding crate（已存在）
+> 比触发词更精准：用用户输入的向量与技能描述向量做余弦相似度匹配
+
+任务：
+- [ ] 在 `ModeResolver` 中新增 `VectorModeResolver`，支持语义相似度匹配
+- [ ] 技能向量预计算与缓存（加载时计算一次，后续复用）
+- [ ] 使用频次/成功率排序（越成功的技能越靠前）
+- [ ] 触发词作为向量检索的元数据过滤条件（可选）
+- [ ] shadow 模式：只记录路由决策不接管
+
+检查点：
+- 语义匹配命中率 ≥ 触发词匹配命中率
+- shadow 模式不影响现有行为
+- 技能向量缓存有效（加载后不再重复计算）
+
+止损：
+- 语义匹配命中率 < 触发词 → 回滚，继续使用触发词方案
+
+### 阶段 4：回合后决策统一（限本回合）
 
 任务：
 - [ ] goals 续跑（`evaluate_goal_after_turn` → `next_continuation_prompt`）移入 PostTurnPolicy
@@ -263,7 +283,7 @@ pub struct TaskResult {                 // 小脑 → 大脑
 止损：
 - 回归失败 → 回滚本阶段，goals 维持上层手动调用
 
-### 阶段 4：kanban 归编排（只做接线）
+### 阶段 5：kanban 归编排（只做接线）
 
 任务：
 - [ ] `spawn_fn` 接线从 gateway 移入 Orchestrator；worker 注册为 `KanbanWorkerExecutor`
@@ -276,7 +296,7 @@ pub struct TaskResult {                 // 小脑 → 大脑
 止损：
 - 回归失败 → 回滚，kanban 维持现状（它本来就能工作）
 
-### 阶段 5：物理拆分（可选）
+### 阶段 6：物理拆分（可选）
 
 判据（三者同时满足）：稳定 ids trait + 独立测试 + 超过一个消费方。
 候选终点：`lingshu-orchestrator` / `lingshu-agent`（ReAct 运行时）/ `lingshu-work`（goals+kanban）/ core 退化为 contracts + facade。
