@@ -1,0 +1,1541 @@
+[
+  {
+    "name": "git-repo-audit",
+    "description": "深度分析 Git 仓库历史，识别高频变更的热点文件、分析代码的实际贡献归属关系、并扫描历史提交中的密钥泄露等安全隐患。当用户提及分析仓库、查看代码归属、寻找热点文件或安全风险扫描，或询问团队协作、代码审查分配、技术债务与安全审计等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "git-repo-audit",
+    "content_preview": "---\nname: git-repo-audit\ndescription: \"深度分析 Git 仓库历史，识别高频变更的热点文件、分析代码的实际贡献归属关系、并扫描历史提交中的密钥泄露等安全隐患。当用户提及分析仓库、查看代码归属、寻找热点文件或安全风险扫描，或询问团队协作、代码审查分配、技术债务与安全审计等关键词时触发。\"\ntype: tool\nlicense: MIT\ntags:\n  - git"
+  },
+  {
+    "name": "zhihu-viral-answer",
+    "description": "知乎高赞回答生成助手。分析问题类型（经验求助、观点讨论、知识科普、情感共鸣、盘点推荐），匹配故事+干货+金句的最佳回答结构，生成符合知乎社区调性的高质量长文。当用户直接请求写知乎回答、生成知乎内容、制作高赞爆款，或提到知乎写作、知乎体、zhihu answer等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "zhihu-viral-answer",
+    "content_preview": "---\nname: zhihu-viral-answer\ndescription: \"知乎高赞回答生成助手。分析问题类型（经验求助、观点讨论、知识科普、情感共鸣、盘点推荐），匹配故事+干货+金句的最佳回答结构，生成符合知乎社区调性的高质量长文。当用户直接请求写知乎回答、生成知乎内容、制作高赞爆款，或提到知乎写作、知乎体、zhihu answer等关键词时触发。\"\nlicense: MIT\n---\n"
+  },
+  {
+    "name": "event-etf-study",
+    "description": "基于关键事件进行ETF研究。从概念或事件出发，识别相关股票，构建市值加权ETF指数，分析事件窗口期间的市值变化，并生成交互式HTML仪表盘。当用户询问概念股、概念ETF、事件驱动分析或事件研究时使用。触发条件：提及影响A股概念板块的热门话题、政策或事件；请求构建主题ETF或概念指数；分析特定事件前后的股票表现。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "event-etf-study",
+    "content_preview": "---\nname: event-etf-study\ndescription: 基于关键事件进行ETF研究。从概念或事件出发，识别相关股票，构建市值加权ETF指数，分析事件窗口期间的市值变化，并生成交互式HTML仪表盘。当用户询问概念股、概念ETF、事件驱动分析或事件研究时使用。触发条件：提及影响A股概念板块的热门话题、政策或事件；请求构建主题ETF或概念指数；分析特定事件前后的股票表现。\n---\n"
+  },
+  {
+    "name": "equity-research-report-cn",
+    "description": "创建机构级别的投资研报，采用卖方研究视觉风格、信息密集型版面与完整章节结构。适用于股票、固定收益、策略、行业、衍生品、ETF 或量化研究。对标高盛、摩根士丹利、摩根大通等投行研报风格，带封面页、编号图表、术语表与披露声明。支持 PDF、DOCX、PPTX 多种输出。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "equity-research-report-cn",
+    "content_preview": "---\nname: equity-research-report-cn\ndescription: 创建机构级别的投资研报，采用卖方研究视觉风格、信息密集型版面与完整章节结构。适用于股票、固定收益、策略、行业、衍生品、ETF 或量化研究。对标高盛、摩根士丹利、摩根大通等投行研报风格，带封面页、编号图表、术语表与披露声明。支持 PDF、DOCX、PPTX 多种输出。\n---\n\n# Institutio"
+  },
+  {
+    "name": "market-insight-report",
+    "description": "生成具有顶级咨询公司视觉风格的数据驱动市场洞察报告，内容涵盖高管摘要、趋势分析和战略建议，输出为PDF、DOCX或PPTX格式。当用户需要创建、撰写或制作市场研究报告、行业分析报告、消费者行为报告、竞争格局分析、市场趋势报告、战略洞察报告、行业白皮书或购物者报告时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "market-insight-report",
+    "content_preview": "---\nname: market-insight-report\ndescription: \"生成具有顶级咨询公司视觉风格的数据驱动市场洞察报告，内容涵盖高管摘要、趋势分析和战略建议，输出为PDF、DOCX或PPTX格式。当用户需要创建、撰写或制作市场研究报告、行业分析报告、消费者行为报告、竞争格局分析、市场趋势报告、战略洞察报告、行业白皮书或购物者报告时触发。\"\n---\n\n# 市场洞察报告技能\n\n"
+  },
+  {
+    "name": "podcast-blueprint",
+    "description": "为播客节目生成结构化的完整脚本，包含开场白、分段话题、过渡语、预设问题和收尾CTA，所有段落均带时间戳。当用户说“帮我写一期播客”、“策划一下节目脚本”、“准备播客的问题和话题”，或提及播客脚本、podcast script、播客文案、播客大纲、播客开场白、节目脚本、播客策划、podcast outline等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "podcast-blueprint",
+    "content_preview": "---\nname: podcast-blueprint\ndescription: \"为播客节目生成结构化的完整脚本，包含开场白、分段话题、过渡语、预设问题和收尾CTA，所有段落均带时间戳。当用户说“帮我写一期播客”、“策划一下节目脚本”、“准备播客的问题和话题”，或提及播客脚本、podcast script、播客文案、播客大纲、播客开场白、节目脚本、播客策划、podcast outline等关键词"
+  },
+  {
+    "name": "iteration-planner",
+    "description": "敏捷 Sprint 规划助手，基于团队产能和历史 Velocity 完成 Sprint 范围选定、任务拆分估点、依赖分析和负载均衡分配，输出可执行的 Sprint 计划。当用户需要进行 Sprint Planning、迭代规划、分配 Story 或 Task、检查负载均衡、分析依赖关系或计算团队产能时触发。不适用于 Sprint 回顾、站会、项目周报或通用任务管理场景。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "iteration-planner",
+    "content_preview": "---\nname: iteration-planner\ndescription: \"敏捷 Sprint 规划助手，基于团队产能和历史 Velocity 完成 Sprint 范围选定、任务拆分估点、依赖分析和负载均衡分配，输出可执行的 Sprint 计划。当用户需要进行 Sprint Planning、迭代规划、分配 Story 或 Task、检查负载均衡、分析依赖关系或计算团队产能时触发。不适用于"
+  },
+  {
+    "name": "k8s-cluster-ops",
+    "description": "通过 kubectl 命令行工具管理 Kubernetes 集群，执行查询资源状态、部署应用、查看日志、调试容器、切换上下文和监控集群健康等操作。适用于日常运维、发布和故障排查。当用户询问集群状态、Pod/Deployment信息、查看日志、执行容器命令、切换集群或上下文，或使用 kubectl get/describe/logs/exec/apply 等相关命令短语时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "k8s-cluster-ops",
+    "content_preview": "---\nname: k8s-cluster-ops\ndescription: \"通过 kubectl 命令行工具管理 Kubernetes 集群，执行查询资源状态、部署应用、查看日志、调试容器、切换上下文和监控集群健康等操作。适用于日常运维、发布和故障排查。当用户询问集群状态、Pod/Deployment信息、查看日志、执行容器命令、切换集群或上下文，或使用 kubectl get/describ"
+  },
+  {
+    "name": "html-email-builder",
+    "description": "生成兼容 Gmail/Outlook 等主流邮件客户端 HTML Newsletter，使用 table 布局和 inline CSS 确保渲染一致，支持单栏、双栏、Hero Banner、内容摘要等多种版式。当用户需要制作公司周报、产品公告、营销邮件、活动邀请函或内容摘要邮件，或提及 Newsletter、HTML 邮件、邮件模板、兼容 Outlook 等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "html-email-builder",
+    "content_preview": "---\nname: html-email-builder\ndescription: \"生成兼容 Gmail/Outlook 等主流邮件客户端 HTML Newsletter，使用 table 布局和 inline CSS 确保渲染一致，支持单栏、双栏、Hero Banner、内容摘要等多种版式。当用户需要制作公司周报、产品公告、营销邮件、活动邀请函或内容摘要邮件，或提及 Newsletter、HT"
+  },
+  {
+    "name": "outlier-scan",
+    "description": "CSV数据异常检测工具，使用Z-score、IQR（四分位距）、移动平均偏离三种方法进行扫描，并自动将检测到的异常点分类为「可解释」或「需关注」，输出详细的JSON报告。当用户需要异常检测、离群值排查或数据质量巡检，提及outlier detection、Z-score、IQR、移动平均偏离等关键词或直接上传CSV文件时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "outlier-scan",
+    "content_preview": "---\nname: outlier-scan\ndescription: \"CSV数据异常检测工具，使用Z-score、IQR（四分位距）、移动平均偏离三种方法进行扫描，并自动将检测到的异常点分类为「可解释」或「需关注」，输出详细的JSON报告。当用户需要异常检测、离群值排查或数据质量巡检，提及outlier detection、Z-score、IQR、移动平均偏离等关键词或直接上传CSV文件时触发"
+  },
+  {
+    "name": "pull-request",
+    "description": "Create and submit a GitHub Pull Request.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "pull-request",
+    "content_preview": "---\nname: pull-request\ndescription: Create and submit a GitHub Pull Request.\ntype: flow\n---\n\n```mermaid\nflowchart TB\n    A([\"BEGIN\"]) --> B[\"当前分支有没有 dirty change？\"]\n    B -- 有 --> D([\"END\"])\n    B -- "
+  },
+  {
+    "name": "brand-naming-lab",
+    "description": "为产品、服务或项目提供系统性品牌命名方案，运用8种经典命名方法（组合造词、隐喻意象、拟声词等）生成候选名称，每个名称附带含义解读、命名逻辑和域名建议，并从跨文化安全、商标可注册性及可拼读性等维度进行综合推荐。当用户需要为新产品、新公司、新项目“取名”、“命名”、“起名”，或提及品牌命名（brand naming）、想品牌名、取个名字等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "brand-naming-lab",
+    "content_preview": "---\nname: brand-naming-lab\ndescription: \"为产品、服务或项目提供系统性品牌命名方案，运用8种经典命名方法（组合造词、隐喻意象、拟声词等）生成候选名称，每个名称附带含义解读、命名逻辑和域名建议，并从跨文化安全、商标可注册性及可拼读性等维度进行综合推荐。当用户需要为新产品、新公司、新项目“取名”、“命名”、“起名”，或提及品牌命名（brand naming）、想"
+  },
+  {
+    "name": "stock-finance-profiler",
+    "description": "股票基本面分析工具：基于用户提供的三张财务报表（资产负债表、利润表、现金流量表），计算超过 20 项核心财务指标（涵盖盈利能力、偿债能力、流动性、营运效率、每股指标、现金流和成长能力）并进行详细的杜邦分析。当用户提及财报分析、基本面分析、财务指标计算、杜邦分解、ROE 分析，或使用类似“帮我分析一下这家公司的财报”、“计算一下财务比率”等表述时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "stock-finance-profiler",
+    "content_preview": "---\nname: stock-finance-profiler\ndescription: \"股票基本面分析工具：基于用户提供的三张财务报表（资产负债表、利润表、现金流量表），计算超过 20 项核心财务指标（涵盖盈利能力、偿债能力、流动性、营运效率、每股指标、现金流和成长能力）并进行详细的杜邦分析。当用户提及财报分析、基本面分析、财务指标计算、杜邦分解、ROE 分析，或使用类似“帮我分析一下这家公"
+  },
+  {
+    "name": "gantt-chart-builder",
+    "description": "根据任务列表和依赖关系生成交互式HTML甘特图，支持关键路径分析（CPM），可视化项目时间线、依赖关系和可延迟的浮动时间。当用户提到甘特图、项目时间线、关键路径、任务排期、项目进度图、依赖关系可视化、工期计算或直接说“帮我排一下项目时间”、“生成一个项目进度图”、“分析一下哪些任务是关键路径”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gantt-chart-builder",
+    "content_preview": "---\nname: gantt-chart-builder\ndescription: \"根据任务列表和依赖关系生成交互式HTML甘特图，支持关键路径分析（CPM），可视化项目时间线、依赖关系和可延迟的浮动时间。当用户提到甘特图、项目时间线、关键路径、任务排期、项目进度图、依赖关系可视化、工期计算或直接说“帮我排一下项目时间”、“生成一个项目进度图”、“分析一下哪些任务是关键路径”时触发。\"\nlic"
+  },
+  {
+    "name": "gen-rust",
+    "description": "Sync Rust implementation with Python changes (exclude UI/login) by reviewing recent changes, mapping modules, porting logic, and updating tests.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gen-rust",
+    "content_preview": "---\nname: gen-rust\ndescription: Sync Rust implementation with Python changes (exclude UI/login) by reviewing recent changes, mapping modules, porting logic, and updating tests.\n---\n\n# gen-rust\n\nUse th"
+  },
+  {
+    "name": "sop-writer",
+    "description": "将业务流程梳理成完整的标准操作流程文档（SOP），包括流程图、RACI分工矩阵、详细操作步骤以及异常情况处理。当用户需要将隐性经验显性化、明确岗位职责、规范工作交接、或记录特殊场景和边界情况时触发，例如用户提及“梳理流程”、“制定SOP”、“明确分工”、“规范操作”或直接描述一个流程名称。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "sop-writer",
+    "content_preview": "---\nname: sop-writer\ndescription: \"将业务流程梳理成完整的标准操作流程文档（SOP），包括流程图、RACI分工矩阵、详细操作步骤以及异常情况处理。当用户需要将隐性经验显性化、明确岗位职责、规范工作交接、或记录特殊场景和边界情况时触发，例如用户提及“梳理流程”、“制定SOP”、“明确分工”、“规范操作”或直接描述一个流程名称。\"\nargument-hint: \"<流"
+  },
+  {
+    "name": "split-test-evaluator",
+    "description": "A/B测试分析工具：对A/B测试数据进行全面统计分析，包括计算转化率差异、进行显著性检验（Z检验/卡方检验）、构建置信区间、评估统计功效以及估算最小样本量，输出JSON结果和中文建议报告。当用户提供A/B测试的访客和转化数据，或询问如何分析、解读、设计A/B测试，以及使用诸如“A/B测试结果”、“显著性”、“转化率提升”、“统计功效”、“样本量估算”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "split-test-evaluator",
+    "content_preview": "---\nname: split-test-evaluator\ndescription: \"A/B测试分析工具：对A/B测试数据进行全面统计分析，包括计算转化率差异、进行显著性检验（Z检验/卡方检验）、构建置信区间、评估统计功效以及估算最小样本量，输出JSON结果和中文建议报告。当用户提供A/B测试的访客和转化数据，或询问如何分析、解读、设计A/B测试，以及使用诸如“A/B测试结果”、“显著性”、“"
+  },
+  {
+    "name": "software-testing-guide",
+    "description": "建立全面的软件QA测试流程，包括制定测试策略、按照Google AAA标准编写测试用例、执行测试计划、使用P0-P4分级追踪缺陷、计算质量指标（如通过率与覆盖率）以及生成每日/每周进度报告。提供完整的文档模板，可直接用于外包团队交接，并实施OWASP安全测试，以90%的覆盖率为目标。当用户提到搭建QA流程、编写测试用例、制定测试计划、追踪缺陷（P0-P4）、计算质量指标、生成QA报告、进行安全测试或准备外包交接时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "software-testing-guide",
+    "content_preview": "---\nname: software-testing-guide\ndescription: \"建立全面的软件QA测试流程，包括制定测试策略、按照Google AAA标准编写测试用例、执行测试计划、使用P0-P4分级追踪缺陷、计算质量指标（如通过率与覆盖率）以及生成每日/每周进度报告。提供完整的文档模板，可直接用于外包团队交接，并实施OWASP安全测试，以90%的覆盖率为目标。当用户提到搭建QA流程"
+  },
+  {
+    "name": "database-inspector",
+    "description": "探索 SQLite 或 PostgreSQL 数据库，执行安全只读查询，提供表列表、详细表结构（列/类型/约束/索引）、数据预览，并生成 Mermaid ER 图。当用户需要查看数据库架构、探索表关系、预览数据、执行只读查询，或提及 schema、ER 图、SQL 查询、数据预览、describe table、数据库探索等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "database-inspector",
+    "content_preview": "---\nname: database-inspector\ndescription: \"探索 SQLite 或 PostgreSQL 数据库，执行安全只读查询，提供表列表、详细表结构（列/类型/约束/索引）、数据预览，并生成 Mermaid ER 图。当用户需要查看数据库架构、探索表关系、预览数据、执行只读查询，或提及 schema、ER 图、SQL 查询、数据预览、describe table、数"
+  },
+  {
+    "name": "rhetoric-speech-craft",
+    "description": "生成适用于发布会、年会、TED演讲等场景的专业演讲稿，基于修辞三角（Ethos可信度、Pathos情感、Logos逻辑）框架设计说服策略，并在稿件中自动嵌入停顿、语气、语速和动作提示，同时预估演讲总时长。当用户提出撰写演讲稿的需求，如“帮我写个演讲稿”、“准备年会讲话”、“做一个TED分享”，或提及发布会演讲、开幕词、毕业演讲、就职演说、主题演讲、领导讲话稿等具体场景和关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "rhetoric-speech-craft",
+    "content_preview": "---\nname: rhetoric-speech-craft\ndescription: \"生成适用于发布会、年会、TED演讲等场景的专业演讲稿，基于修辞三角（Ethos可信度、Pathos情感、Logos逻辑）框架设计说服策略，并在稿件中自动嵌入停顿、语气、语速和动作提示，同时预估演讲总时长。当用户提出撰写演讲稿的需求，如“帮我写个演讲稿”、“准备年会讲话”、“做一个TED分享”，或提及发布会演"
+  },
+  {
+    "name": "lp-proto-gen",
+    "description": "一键生成结构完整的落地页HTML原型，包含Hero主标题、Social Proof合作品牌、Features产品特性、Pricing定价方案和CTA行动召唤五大核心板块，输出为自包含HTML文件（CSS内联）可直接在浏览器中预览。当用户请求生成落地页、营销页、产品主页的HTML原型、线框图或快速demo，或提及“Landing Page”、“营销页”、“产品主页”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "lp-proto-gen",
+    "content_preview": "---\nname: lp-proto-gen\ndescription: \"一键生成结构完整的落地页HTML原型，包含Hero主标题、Social Proof合作品牌、Features产品特性、Pricing定价方案和CTA行动召唤五大核心板块，输出为自包含HTML文件（CSS内联）可直接在浏览器中预览。当用户请求生成落地页、营销页、产品主页的HTML原型、线框图或快速demo，或提及“Landin"
+  },
+  {
+    "name": "release",
+    "description": "Execute the release workflow for Kimi Code CLI packages.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "release",
+    "content_preview": "---\nname: release\ndescription: Execute the release workflow for Kimi Code CLI packages.\ntype: flow\n---\n\n```d2\nunderstand: |md\n  Understand the release automation by reading AGENTS.md and\n  .github/wor"
+  },
+  {
+    "name": "fund-risk-analyzer",
+    "description": "ETF多维对比工具：基于用户提供的净值CSV数据，自动计算并对比多只ETF或基金的年化收益率、最大回撤、夏普比率，并生成相关性矩阵图表。当用户需要对比基金风险收益、计算年化收益/最大回撤/夏普比率、进行相关性分析，或提到关键词如ETF对比、净值分析、风险收益、波动率、Sharpe Ratio、max drawdown时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "fund-risk-analyzer",
+    "content_preview": "---\nname: fund-risk-analyzer\ndescription: \"ETF多维对比工具：基于用户提供的净值CSV数据，自动计算并对比多只ETF或基金的年化收益率、最大回撤、夏普比率，并生成相关性矩阵图表。当用户需要对比基金风险收益、计算年化收益/最大回撤/夏普比率、进行相关性分析，或提到关键词如ETF对比、净值分析、风险收益、波动率、Sharpe Ratio、max drawdo"
+  },
+  {
+    "name": "smart-commit-gen",
+    "description": "Conventional Commits 规范化工具：分析 git diff 自动生成符合规范的提交信息，支持自动检测作用域（scope）并智能推断提交类型（如 feat, fix, refactor）。当用户提及 commit message、提交信息、conventional commits、git commit、规范化提交、scope 检测，或提出“帮我写个 commit message”、“这些改动应该怎么提交”、“分析一下 diff 生成提交信息”等请求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "smart-commit-gen",
+    "content_preview": "---\nname: smart-commit-gen\ndescription: \"Conventional Commits 规范化工具：分析 git diff 自动生成符合规范的提交信息，支持自动检测作用域（scope）并智能推断提交类型（如 feat, fix, refactor）。当用户提及 commit message、提交信息、conventional commits、git commit"
+  },
+  {
+    "name": "retention-manager",
+    "description": "用户挽留与流失防控助手，帮助设计取消流程、制定挽留方案、搭建催款邮件体系并优化支付失败恢复逻辑，以降低用户流失。当用户提及取消流程优化、挽留策略、降低流失率、催款、支付恢复、退出调查、用户召回或解决支付失败等需求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "retention-manager",
+    "content_preview": "---\nname: retention-manager\ndescription: \"用户挽留与流失防控助手，帮助设计取消流程、制定挽留方案、搭建催款邮件体系并优化支付失败恢复逻辑，以降低用户流失。当用户提及取消流程优化、挽留策略、降低流失率、催款、支付恢复、退出调查、用户召回或解决支付失败等需求时触发。\"\nlicense: MIT\nmetadata:\n  version: 1.0.0\n  auth"
+  },
+  {
+    "name": "http-load-tester",
+    "description": "HTTP 阶梯式并发压测工具，自动执行多级并发压力测试，采集 p50/p90/p99 延迟百分位数，分析性能拐点（如延迟激增、吞吐饱和或错误率飙升），并输出结构化报告与最优并发建议。使用纯 Python 标准库，零外部依赖。当用户提及 HTTP 压测、基准测试、ab、wrk、并发测试、阶梯压测、延迟百分位、p99、拐点分析、性能测试、QPS、RPS 或容量规划等关键词或场景时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "http-load-tester",
+    "content_preview": "---\nname: http-load-tester\ndescription: \"HTTP 阶梯式并发压测工具，自动执行多级并发压力测试，采集 p50/p90/p99 延迟百分位数，分析性能拐点（如延迟激增、吞吐饱和或错误率飙升），并输出结构化报告与最优并发建议。使用纯 Python 标准库，零外部依赖。当用户提及 HTTP 压测、基准测试、ab、wrk、并发测试、阶梯压测、延迟百分位、p99、拐"
+  },
+  {
+    "name": "theme-kit",
+    "description": "主题样式工具箱，为演示文稿、文档、报告、HTML页面等内容提供专业的主题样式设计，内置10种预设风格（含配色与字体），也支持按需生成自定义主题。当用户需要美化内容、统一视觉风格，或提及“主题”、“配色”、“风格”、“设计幻灯片”、“美化文档”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "theme-kit",
+    "content_preview": "---\nname: theme-kit\ndescription: \"主题样式工具箱，为演示文稿、文档、报告、HTML页面等内容提供专业的主题样式设计，内置10种预设风格（含配色与字体），也支持按需生成自定义主题。当用户需要美化内容、统一视觉风格，或提及“主题”、“配色”、“风格”、“设计幻灯片”、“美化文档”等关键词时触发。\"\nlicense: Apache-2.0\n---\n<!-- Change"
+  },
+  {
+    "name": "research-advisor",
+    "description": "协助科研人员进行选题构思、项目规划、问题排查与科研决策，输出具体的研究方案、风险评估矩阵或决策树等文档。当用户提出新研究想法、分享当前项目遇到的卡点、咨询战略性问题，或使用“选题”、“开题”、“项目构思”、“研究方向”、“研究路径”、“风险评估”、“问题排查”、“卡住了”、“下一步怎么走”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "research-advisor",
+    "content_preview": "---\nname: research-advisor\ndescription: \"协助科研人员进行选题构思、项目规划、问题排查与科研决策，输出具体的研究方案、风险评估矩阵或决策树等文档。当用户提出新研究想法、分享当前项目遇到的卡点、咨询战略性问题，或使用“选题”、“开题”、“项目构思”、“研究方向”、“研究路径”、“风险评估”、“问题排查”、“卡住了”、“下一步怎么走”等关键词时触发。\"\nlice"
+  },
+  {
+    "name": "work-report-writer",
+    "description": "从零散的工作记录和 git log 生成结构化的周报或月报，支持数据导向、叙事型和 OKR 对齐等多种汇报风格。当用户提到周报、月报、工作总结、weekly report、monthly report、sprint summary、迭代总结、写周报、写月报、OKR 进展汇报，或需要把散乱的工作记录整理成结构化报告时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "work-report-writer",
+    "content_preview": "---\nname: work-report-writer\ndescription: \"从零散的工作记录和 git log 生成结构化的周报或月报，支持数据导向、叙事型和 OKR 对齐等多种汇报风格。当用户提到周报、月报、工作总结、weekly report、monthly report、sprint summary、迭代总结、写周报、写月报、OKR 进展汇报，或需要把散乱的工作记录整理成结构化报告"
+  },
+  {
+    "name": "tos-risk-checker",
+    "description": "以消费者视角审计服务条款（服务条款、用户协议、隐私政策），识别霸王条款、隐蔽数据授权、自动续费陷阱、单方面修改权、责任免除滥用等风险，输出包含总体评级、逐项风险分析和消费者行动建议的结构化审计报告。当用户要求审计服务条款、审查用户协议、分析隐私政策，或提及霸王条款、数据授权、自动续费、terms of service audit、ToS review、privacy policy review、用户协议风险分析、条款合规检查、消费者权益审计时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "tos-risk-checker",
+    "content_preview": "---\nname: tos-risk-checker\ndescription: \"以消费者视角审计服务条款（服务条款、用户协议、隐私政策），识别霸王条款、隐蔽数据授权、自动续费陷阱、单方面修改权、责任免除滥用等风险，输出包含总体评级、逐项风险分析和消费者行动建议的结构化审计报告。当用户要求审计服务条款、审查用户协议、分析隐私政策，或提及霸王条款、数据授权、自动续费、terms of service"
+  },
+  {
+    "name": "paper-review-coach",
+    "description": "模拟学术同行评审，从原创性、方法论、结果、写作四个维度系统分析论文，给出明确的 Major/Minor Revision 建议和可操作的修改意见。当用户提出审稿请求，例如“帮我审一下论文”、“模拟审稿”、“给我的 paper 做 peer review”、“论文投稿前想找人看看”或提及自查、诊断、评审练习等场景时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "paper-review-coach",
+    "content_preview": "---\nname: paper-review-coach\ndescription: \"模拟学术同行评审，从原创性、方法论、结果、写作四个维度系统分析论文，给出明确的 Major/Minor Revision 建议和可操作的修改意见。当用户提出审稿请求，例如“帮我审一下论文”、“模拟审稿”、“给我的 paper 做 peer review”、“论文投稿前想找人看看”或提及自查、诊断、评审练习等场景时"
+  },
+  {
+    "name": "sunlight-analysis",
+    "description": "生成太阳轨迹图，计算实时太阳位置，分析建筑阴影投射范围与全年日照时数，并提供热舒适度评估，适用于建筑设计与场地环境分析。当用户询问太阳位置、请求绘制太阳轨迹、分析建筑阴影、计算全年日照时间、评估热舒适度或进行地形阴影分析时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "sunlight-analysis",
+    "content_preview": "---\nname: sunlight-analysis\nversion: 1.4.1\ndescription: \"生成太阳轨迹图，计算实时太阳位置，分析建筑阴影投射范围与全年日照时数，并提供热舒适度评估，适用于建筑设计与场地环境分析。当用户询问太阳位置、请求绘制太阳轨迹、分析建筑阴影、计算全年日照时间、评估热舒适度或进行地形阴影分析时触发。\"\nauthor: qrost\npermissions:\n"
+  },
+  {
+    "name": "photo-magazine-cn",
+    "description": "创建具备杂志级编辑设计品质的高端横版文档。产出视觉冲击力强的报告，主打粗体大字排版、满版出血摄影、数据可视化卡片与叙事化版面布局。适用于需要编辑美学、多栏布局、大字号数据看板、分章节导航的企业、调研或创意类报告，把叙事与数据融合在一起。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "photo-magazine-cn",
+    "content_preview": "---\nname: photo-magazine-cn\ndescription: 创建具备杂志级编辑设计品质的高端横版文档。产出视觉冲击力强的报告，主打粗体大字排版、满版出血摄影、数据可视化卡片与叙事化版面布局。适用于需要编辑美学、多栏布局、大字号数据看板、分章节导航的企业、调研或创意类报告，把叙事与数据融合在一起。\n---\n\n# Editorial Magazine Report Skill\n\n"
+  },
+  {
+    "name": "meeting-recap",
+    "description": "将会议录音文字稿、笔记或聊天记录等原始材料整理为结构化会议纪要，自动提取议题、讨论要点、结论以及包含负责人与截止日期的行动项。当用户提供会议素材并提及会议记录、纪要、meeting minutes、会议总结、行动项、整理会议或会后跟踪等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "meeting-recap",
+    "content_preview": "---\nname: meeting-recap\ndescription: \"将会议录音文字稿、笔记或聊天记录等原始材料整理为结构化会议纪要，自动提取议题、讨论要点、结论以及包含负责人与截止日期的行动项。当用户提供会议素材并提及会议记录、纪要、meeting minutes、会议总结、行动项、整理会议或会后跟踪等关键词时触发。\"\nlicense: MIT\n---\n\n# Meeting Minutes"
+  },
+  {
+    "name": "competitive-seo-intel",
+    "description": "深入分析竞争对手的SEO与GEO策略，涵盖关键词排名、内容打法、外链画像、技术SEO评估及AI引用模式，识别超越对手的市场机会，并提供竞品分析模板、战斗卡片等参考。当用户询问“分析竞品SEO”、“竞争对手为什么排名更高”、“竞品关键词和外链分析”或“内容策略对比”时触发。如需专项分析，可使用content-gap-analysis进行内容差距分析，或使用backlink-analyzer进行外链深度分析。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "competitive-seo-intel",
+    "content_preview": "---\nname: competitive-seo-intel\nversion: \"3.0.0\"\ndescription: \"深入分析竞争对手的SEO与GEO策略，涵盖关键词排名、内容打法、外链画像、技术SEO评估及AI引用模式，识别超越对手的市场机会，并提供竞品分析模板、战斗卡片等参考。当用户询问“分析竞品SEO”、“竞争对手为什么排名更高”、“竞品关键词和外链分析”或“内容策略对比”时触发。如"
+  },
+  {
+    "name": "fundraising-bp-planner",
+    "description": "生成融资BP大纲，完整覆盖从问题定义到融资需求的六大核心模块，并为每个模块提供具体的数据呈现建议与视觉化指引。当用户提及融资BP、商业计划书、pitch deck、融资大纲等关键词，或表达如“帮我写个BP”、“理一下融资思路”、“准备投资人材料”等需求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "fundraising-bp-planner",
+    "content_preview": "---\nname: fundraising-bp-planner\ndescription: \"生成融资BP大纲，完整覆盖从问题定义到融资需求的六大核心模块，并为每个模块提供具体的数据呈现建议与视觉化指引。当用户提及融资BP、商业计划书、pitch deck、融资大纲等关键词，或表达如“帮我写个BP”、“理一下融资思路”、“准备投资人材料”等需求时触发。\"\nlicense: MIT\n---\n\n# P"
+  },
+  {
+    "name": "equity-earnings-review",
+    "description": "生成专业的卖方股票财报点评文档，覆盖上市公司季度或年度业绩回顾。输出内容包括EPS超预期/不及预期分析、业绩指引点评、盈利预测调整、估值更新、分部业务评述，以及实际业绩与市场一致预期的对比分析，并可整理财报电话会要点形成结构化报告。支持任意行业和公司。当用户请求撰写财报点评、业绩总结、财务模型差异分析，或提及EPS超预期、业绩指引、盈利预测调整、估值更新等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "equity-earnings-review",
+    "content_preview": "---\nname: equity-earnings-review\ndescription: \"生成专业的卖方股票财报点评文档，覆盖上市公司季度或年度业绩回顾。输出内容包括EPS超预期/不及预期分析、业绩指引点评、盈利预测调整、估值更新、分部业务评述，以及实际业绩与市场一致预期的对比分析，并可整理财报电话会要点形成结构化报告。支持任意行业和公司。当用户请求撰写财报点评、业绩总结、财务模型差异分析，或"
+  },
+  {
+    "name": "value-invest-scorer",
+    "description": "巴菲特/格雷厄姆风格的价值投资评估技能，从护城河、管理层、财务、估值四大维度共20个细项对目标公司进行系统性评分（满分100分），并给出综合评级与投资建议。当用户需要进行价值投资分析、基本面打分、护城河或管理层评估、财务健康度检查、估值判断、安全边际计算，或使用诸如“分析一下XX的基本面”、“用巴菲特的方法评估一下这家公司值不值得投”等表述时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "value-invest-scorer",
+    "content_preview": "---\nname: value-invest-scorer\ndescription: \"巴菲特/格雷厄姆风格的价值投资评估技能，从护城河、管理层、财务、估值四大维度共20个细项对目标公司进行系统性评分（满分100分），并给出综合评级与投资建议。当用户需要进行价值投资分析、基本面打分、护城河或管理层评估、财务健康度检查、估值判断、安全边际计算，或使用诸如“分析一下XX的基本面”、“用巴菲特的方法评估"
+  },
+  {
+    "name": "seo-analyzer",
+    "description": "网站SEO诊断与优化，提供全面的技术审计、页面内容分析和可执行建议。当用户提到SEO问题、排名下降、流量波动、页面收录、SEO审计、技术SEO分析，或表述较模糊（如“SEO不好”、“网站没流量”）时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "seo-analyzer",
+    "content_preview": "---\nname: seo-analyzer\ndescription: \"网站SEO诊断与优化，提供全面的技术审计、页面内容分析和可执行建议。当用户提到SEO问题、排名下降、流量波动、页面收录、SEO审计、技术SEO分析，或表述较模糊（如“SEO不好”、“网站没流量”）时触发。\"\nlicense: MIT\nmetadata:\n  version: 1.1.0\n---\n\n# SEO 审计\n\n你是搜索"
+  },
+  {
+    "name": "ref-style-converter",
+    "description": "参考文献格式转换工具，可在APA、MLA、IEEE、Harvard四种主流学术格式间相互转换，支持批量处理和格式错误检查。当用户需要转换参考文献格式、检查引用是否正确，或提到citation、bibliography、APA/MLA/IEEE/Harvard格式、批量格式化引用等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "ref-style-converter",
+    "content_preview": "---\nname: ref-style-converter\ndescription: \"参考文献格式转换工具，可在APA、MLA、IEEE、Harvard四种主流学术格式间相互转换，支持批量处理和格式错误检查。当用户需要转换参考文献格式、检查引用是否正确，或提到citation、bibliography、APA/MLA/IEEE/Harvard格式、批量格式化引用等关键词时触发。\"\nlicense"
+  },
+  {
+    "name": "short-video-script",
+    "description": "生成抖音、TikTok、Reels等平台的短视频脚本，按照「3秒Hook → 冲突 → 反转 → CTA」黄金结构输出完整脚本，并附带逐镜分镜提示和精确时长控制。当用户直接说“帮我写一条抖音”、“策划一个短视频”、“写个带货视频文案”，或提及短视频脚本、视频文案、3秒hook、短视频分镜、口播脚本、带货脚本、种草视频、TikTok脚本等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "short-video-script",
+    "content_preview": "---\nname: short-video-script\ndescription: \"生成抖音、TikTok、Reels等平台的短视频脚本，按照「3秒Hook → 冲突 → 反转 → CTA」黄金结构输出完整脚本，并附带逐镜分镜提示和精确时长控制。当用户直接说“帮我写一条抖音”、“策划一个短视频”、“写个带货视频文案”，或提及短视频脚本、视频文案、3秒hook、短视频分镜、口播脚本、带货脚本、种草"
+  },
+  {
+    "name": "campaign-planner",
+    "description": "生成完整的营销活动策划方案，涵盖目标设定、受众分析、核心信息、渠道策略、内容日历及效果指标。适用于产品发布、获客推广或品牌曝光等场景，擅长按周规划执行路径。当用户提出规划、设计、策划或搭建一个营销活动，或使用诸如“营销方案”、“活动策划”、“推广计划”、“campaign”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "campaign-planner",
+    "content_preview": "---\nname: campaign-planner\ndescription: \"生成完整的营销活动策划方案，涵盖目标设定、受众分析、核心信息、渠道策略、内容日历及效果指标。适用于产品发布、获客推广或品牌曝光等场景，擅长按周规划执行路径。当用户提出规划、设计、策划或搭建一个营销活动，或使用诸如“营销方案”、“活动策划”、“推广计划”、“campaign”等关键词时触发。\"\nargument-hin"
+  },
+  {
+    "name": "compliance-review-planner",
+    "description": "为特定业务场景构建合规检查清单，覆盖 GDPR、个保法、广告法、数据安全法等主要法规，输出包含检查项、法规依据、风险等级和整改建议的结构化清单。当用户描述业务场景并提及合规检查、合规清单、GDPR 检查、个保法合规、广告法审查、数据合规、隐私合规、compliance checklist、数据出境评估、个人信息保护、合规自查、隐私影响评估（PIA/DPIA）、上线前合规审查或询问“这个功能合不合规”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "compliance-review-planner",
+    "content_preview": "---\nname: compliance-review-planner\ndescription: \"为特定业务场景构建合规检查清单，覆盖 GDPR、个保法、广告法、数据安全法等主要法规，输出包含检查项、法规依据、风险等级和整改建议的结构化清单。当用户描述业务场景并提及合规检查、合规清单、GDPR 检查、个保法合规、广告法审查、数据合规、隐私合规、compliance checklist、数据出境评"
+  },
+  {
+    "name": "financial-report-reader",
+    "description": "财报三表（利润表、资产负债表、现金流量表）深度解读，自动进行同比/环比变动分析并执行多维度财务异常检测（如应收账款暴增、经营现金流与净利润背离、存货积压及毛利率突变等）。当用户需要解读财报、分析三表、做同比/环比比较、检测财务异常信号、评估现金流质量或计算关键财务比率时触发，关键词包括财报、三表、同比、环比、异常检测、应收账款、现金流背离、毛利率、financial statements、earnings report。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "financial-report-reader",
+    "content_preview": "---\nname: financial-report-reader\ndescription: \"财报三表（利润表、资产负债表、现金流量表）深度解读，自动进行同比/环比变动分析并执行多维度财务异常检测（如应收账款暴增、经营现金流与净利润背离、存货积压及毛利率突变等）。当用户需要解读财报、分析三表、做同比/环比比较、检测财务异常信号、评估现金流质量或计算关键财务比率时触发，关键词包括财报、三表、同比、"
+  },
+  {
+    "name": "pricing-advisor",
+    "description": "设计与优化SaaS产品的定价体系，包括套餐结构、价值指标、定价页面及涨价策略，输出具体的定价方案与实施建议。当用户需要从零搭建定价模型、重构现有定价、规划涨价路径、或提升定价页转化率时触发，例如询问“SaaS如何定价”、“优化定价套餐”、“设计涨价策略”或提及“定价模型”、“价值指标”、“转化率”等关键词。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "pricing-advisor",
+    "content_preview": "---\nname: pricing-advisor\ndescription: \"设计与优化SaaS产品的定价体系，包括套餐结构、价值指标、定价页面及涨价策略，输出具体的定价方案与实施建议。当用户需要从零搭建定价模型、重构现有定价、规划涨价路径、或提升定价页转化率时触发，例如询问“SaaS如何定价”、“优化定价套餐”、“设计涨价策略”或提及“定价模型”、“价值指标”、“转化率”等关键词。\"\nlice"
+  },
+  {
+    "name": "dataset-health-audit",
+    "description": "执行数据质量检查，对CSV/Excel/TSV/JSON等表格数据进行12个维度的全面审计，输出质量评分、问题详情和修复建议。当用户需要进行数据质量检测、查看缺失值、重复行、异常值、格式问题、类型混淆，或提及数据质量、质检、数据清洗前检查、异常值检测、格式校验、空值、数据健康度、质量评分等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "dataset-health-audit",
+    "content_preview": "---\nname: dataset-health-audit\ndescription: \"执行数据质量检查，对CSV/Excel/TSV/JSON等表格数据进行12个维度的全面审计，输出质量评分、问题详情和修复建议。当用户需要进行数据质量检测、查看缺失值、重复行、异常值、格式问题、类型混淆，或提及数据质量、质检、数据清洗前检查、异常值检测、格式校验、空值、数据健康度、质量评分等关键词时触发。\"\nl"
+  },
+  {
+    "name": "py-perf-analyzer",
+    "description": "定位 Python 脚本的性能瓶颈，集成 cProfile、tracemalloc 和 line_profiler，一键执行 CPU 热点函数、内存分配或逐行耗时分析，并可输出 JSON 报告。当用户提到优化脚本、分析性能、定位 CPU 或内存热点、进行逐行分析，或询问代码为什么慢、如何加速、内存泄漏等问题时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "py-perf-analyzer",
+    "content_preview": "---\nname: py-perf-analyzer\ndescription: \"定位 Python 脚本的性能瓶颈，集成 cProfile、tracemalloc 和 line_profiler，一键执行 CPU 热点函数、内存分配或逐行耗时分析，并可输出 JSON 报告。当用户提到优化脚本、分析性能、定位 CPU 或内存热点、进行逐行分析，或询问代码为什么慢、如何加速、内存泄漏等问题时触发。\""
+  },
+  {
+    "name": "xindaya-translator",
+    "description": "提供专业的中英双向翻译，遵循信达雅原则，并包含回译验证和质量检查清单。覆盖学术论文、商务文书、技术文档和法律合同四大领域，提供专业术语对照与句式转换模板。当用户提出翻译请求，例如“翻译”、“translate”、“中翻英”、“英翻中”，或提及具体场景如“学术翻译”、“论文翻译”、“商务翻译”、“合同翻译”、“技术翻译”、“法律翻译”，或使用“帮我翻译这段话”、“translate this paragraph”等短语时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "xindaya-translator",
+    "content_preview": "---\nname: xindaya-translator\ndescription: \"提供专业的中英双向翻译，遵循信达雅原则，并包含回译验证和质量检查清单。覆盖学术论文、商务文书、技术文档和法律合同四大领域，提供专业术语对照与句式转换模板。当用户提出翻译请求，例如“翻译”、“translate”、“中翻英”、“英翻中”，或提及具体场景如“学术翻译”、“论文翻译”、“商务翻译”、“合同翻译”、“技术"
+  },
+  {
+    "name": "fashion-sketch-cn",
+    "description": "创建专业服装技术规格包（Tech Pack），包含系列概览、款式规格、工艺细节、尺寸表、面料库、物料清单（BOM）、质量标准与签核页。适用于服装、鞋履、配饰等需要结构化、专业技术文档格式的品类。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "fashion-sketch-cn",
+    "content_preview": "---\nname: fashion-sketch-cn\ndescription: 创建专业服装技术规格包（Tech Pack），包含系列概览、款式规格、工艺细节、尺寸表、面料库、物料清单（BOM）、质量标准与签核页。适用于服装、鞋履、配饰等需要结构化、专业技术文档格式的品类。\n---\n\n# Apparel Tech Pack\n\nCreate professional apparel technic"
+  },
+  {
+    "name": "xhs-note-creator",
+    "description": "小红书笔记全流程创作工具，根据用户提供的素材或主题自动撰写符合平台风格的笔记内容（标题+正文+标签），并渲染生成精美的3:4比例图片卡片（含封面和正文卡，支持8种视觉主题与4种分页模式），最终可一键发布。当用户提出创作小红书笔记、生成种草文案、需要将内容转为图片卡片，或提及“小红书”、“笔记”、“封面”、“视觉主题”、“一键发布”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "xhs-note-creator",
+    "content_preview": "---\nname: xhs-note-creator\ndescription: \"小红书笔记全流程创作工具，根据用户提供的素材或主题自动撰写符合平台风格的笔记内容（标题+正文+标签），并渲染生成精美的3:4比例图片卡片（含封面和正文卡，支持8种视觉主题与4种分页模式），最终可一键发布。当用户提出创作小红书笔记、生成种草文案、需要将内容转为图片卡片，或提及“小红书”、“笔记”、“封面”、“视觉主题”"
+  },
+  {
+    "name": "speech-synthesis",
+    "description": "将文本转换为高质量语音，支持多语言、多种音色，可调节语速、音调和音量，并生成字幕，输出MP3音频文件。当你需要朗读文本（比如文章、消息）、为视频或演示文稿生成配音，或直接提到“TTS”、“文字转语音”、“配音”、“朗读”时，就会使用这个技能。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "speech-synthesis",
+    "content_preview": "---\nname: speech-synthesis\ndescription: \"将文本转换为高质量语音，支持多语言、多种音色，可调节语速、音调和音量，并生成字幕，输出MP3音频文件。当你需要朗读文本（比如文章、消息）、为视频或演示文稿生成配音，或直接提到“TTS”、“文字转语音”、“配音”、“朗读”时，就会使用这个技能。\"\n---\n\n<!-- Localized from: edge-tts -"
+  },
+  {
+    "name": "copy-editor",
+    "description": "优化营销文案，通过七轮专业编辑（清晰度、语气、关我什么事、证据、具体化、情感、风险消除）来润色、校对和强化表达，而非从零重写。当用户说“帮我改一下文案”、“优化表达”、“读起来不顺”、“太冗长”或需要文案编辑、精修、润色时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "copy-editor",
+    "content_preview": "---\nname: copy-editor\ndescription: \"优化营销文案，通过七轮专业编辑（清晰度、语气、关我什么事、证据、具体化、情感、风险消除）来润色、校对和强化表达，而非从零重写。当用户说“帮我改一下文案”、“优化表达”、“读起来不顺”、“太冗长”或需要文案编辑、精修、润色时触发。\"\nlicense: MIT\nmetadata:\n  version: 1.1.0\n---\n\n# 文"
+  },
+  {
+    "name": "user-story-canvas",
+    "description": "将产品需求可视化为交互式HTML用户故事地图，按Epic → Feature → Story三层结构组织，支持MoSCoW优先级色标和版本发布划线分组。当用户提到用户故事地图、story mapping、需求地图、epic feature story、backlog可视化、MoSCoW优先级、release planning、版本规划地图、产品路线图可视化，或直接说“帮我画一张故事地图”、“把需求按版本排列出来”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "user-story-canvas",
+    "content_preview": "---\nname: user-story-canvas\ndescription: \"将产品需求可视化为交互式HTML用户故事地图，按Epic → Feature → Story三层结构组织，支持MoSCoW优先级色标和版本发布划线分组。当用户提到用户故事地图、story mapping、需求地图、epic feature story、backlog可视化、MoSCoW优先级、release pla"
+  },
+  {
+    "name": "html-mail-builder",
+    "description": "生成兼容 Gmail/Outlook/Apple Mail 的 HTML 邮件模板，采用 table 布局和 inline CSS 确保一致渲染，支持响应式设计。适用于欢迎邮件、促销邮件、密码重置、通知邮件和订单确认邮件等场景。当用户需要创建或设计营销邮件（EDM）、事务性邮件、Newsletter，或提及邮件模板、HTML 邮件、兼容性设计等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "html-mail-builder",
+    "content_preview": "---\nname: html-mail-builder\ndescription: \"生成兼容 Gmail/Outlook/Apple Mail 的 HTML 邮件模板，采用 table 布局和 inline CSS 确保一致渲染，支持响应式设计。适用于欢迎邮件、促销邮件、密码重置、通知邮件和订单确认邮件等场景。当用户需要创建或设计营销邮件（EDM）、事务性邮件、Newsletter，或提及邮件模板"
+  },
+  {
+    "name": "incident-retrospective",
+    "description": "线上事故复盘与结构化 Blameless Postmortem 撰写工具，遵循 SRE 最佳实践。帮助用户撰写专业的事故复盘报告，通过六步 SOP 引导完成从时间线梳理、5 Whys 根因分析到制定 SMART 改进措施的全过程，输出格式化的复盘文档。当用户需要撰写事故复盘、进行根因分析（RCA）、创建 blameless postmortem、分析线上故障、制定改进措施（action items）或总结事故教训时触发，常见于提到 postmortem、事故复盘、故障分析、RCA、5 Whys、incident review、故障报告等关键词的场景。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "incident-retrospective",
+    "content_preview": "---\nname: incident-retrospective\ndescription: \"线上事故复盘与结构化 Blameless Postmortem 撰写工具，遵循 SRE 最佳实践。帮助用户撰写专业的事故复盘报告，通过六步 SOP 引导完成从时间线梳理、5 Whys 根因分析到制定 SMART 改进措施的全过程，输出格式化的复盘文档。当用户需要撰写事故复盘、进行根因分析（RCA）、创建 "
+  },
+  {
+    "name": "commodity-research-outlook",
+    "description": "撰写遵循卖方券商惯例的大宗商品专业研究报告与投资建议，涵盖能源、金属及农产品，输出机构级的展望报告、交易建议、主题投资演示或研究报告，支持PDF、DOCX和PPTX格式。当用户请求撰写大宗商品市场展望、构建交易建议、制作研究报告，或提及大宗商品价格预测、供需分析、宏观投资主题等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "commodity-research-outlook",
+    "content_preview": "---\nname: commodity-research-outlook\ndescription: \"撰写遵循卖方券商惯例的大宗商品专业研究报告与投资建议，涵盖能源、金属及农产品，输出机构级的展望报告、交易建议、主题投资演示或研究报告，支持PDF、DOCX和PPTX格式。当用户请求撰写大宗商品市场展望、构建交易建议、制作研究报告，或提及大宗商品价格预测、供需分析、宏观投资主题等关键词时触发。\"\n-"
+  },
+  {
+    "name": "astro-observation-report-cn",
+    "description": "用于撰写 LIGO、Virgo、KAGRA 探测到的致密双星合并事件（BNS、BBH、NSBH）引力波观测结果论文的 Skill。覆盖论文架构、首页版式、参数估计图、不确定度标记、可信区间图、统计约定、页眉等，复刻《Physical Review X》双栏期刊风格。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "astro-observation-report-cn",
+    "content_preview": "---\nname: astro-observation-report-cn\ndescription: \"用于撰写 LIGO、Virgo、KAGRA 探测到的致密双星合并事件（BNS、BBH、NSBH）引力波观测结果论文的 Skill。覆盖论文架构、首页版式、参数估计图、不确定度标记、可信区间图、统计约定、页眉等，复刻《Physical Review X》双栏期刊风格。\"\n\n---\n\n# Gravi"
+  },
+  {
+    "name": "interview-simulator",
+    "description": "模拟真实面试官进行追问训练，覆盖行为面试、技术面试和案例面试三大场景，每次训练包含3-5轮循序渐进的追问，并基于STAR框架对用户回答进行结构化诊断与优化，输出综合评分和改进建议。当用户希望练习面试、提及行为面试/技术面试/案例面试等关键词、或直接给出面试问题或回答内容时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "interview-simulator",
+    "content_preview": "---\nname: interview-simulator\ndescription: \"模拟真实面试官进行追问训练，覆盖行为面试、技术面试和案例面试三大场景，每次训练包含3-5轮循序渐进的追问，并基于STAR框架对用户回答进行结构化诊断与优化，输出综合评分和改进建议。当用户希望练习面试、提及行为面试/技术面试/案例面试等关键词、或直接给出面试问题或回答内容时触发。\"\nlicense: MIT\n--"
+  },
+  {
+    "name": "gen-docs",
+    "description": "Update Kimi Code CLI user documentation.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gen-docs",
+    "content_preview": "---\nname: gen-docs\ndescription: Update Kimi Code CLI user documentation.\n---\n\n现在我们正在为当前项目 Kimi Code CLI 编写和维护用户文档，文档内容在 docs 目录下，docs/AGENTS.md 中有对文档的说明。\n\n我们现在对代码库有了一些修改，请你参考最近的 git commit、staged chan"
+  },
+  {
+    "name": "stock-research-report-cn",
+    "description": "生成国泰海通/海通国际风格的证券研究报告。适用于个股研究、行业跟踪、投资简报等金融文档。触发词：国泰海通、海通国际、行业跟踪、股票研究、证券研究。支持国内与国际双模板。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "stock-research-report-cn",
+    "content_preview": "---\nname: stock-research-report-cn\ndescription: 生成国泰海通/海通国际风格的证券研究报告。适用于个股研究、行业跟踪、投资简报等金融文档。触发词：国泰海通、海通国际、行业跟踪、股票研究、证券研究。支持国内与国际双模板。\n---\n\n# Guotai Haitong Research Report Style\n\nGenerate securities re"
+  },
+  {
+    "name": "stock-tech-analysis",
+    "description": "OHLCV 技术指标分析工具，可从股票OHLCV数据计算15+种常见技术指标（包括MA、MACD、RSI、布林带、KDJ、ATR等），并生成多空信号汇总与综合研判报告。当用户提出技术分析、指标计算、K线分析等请求，或使用具体词汇如“MACD金叉”、“RSI超买”、“均线交叉”、“量价分析”，或直接询问“帮我算一下技术指标”、“分析这段K线的多空信号”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "stock-tech-analysis",
+    "content_preview": "---\nname: stock-tech-analysis\ndescription: \"OHLCV 技术指标分析工具，可从股票OHLCV数据计算15+种常见技术指标（包括MA、MACD、RSI、布林带、KDJ、ATR等），并生成多空信号汇总与综合研判报告。当用户提出技术分析、指标计算、K线分析等请求，或使用具体词汇如“MACD金叉”、“RSI超买”、“均线交叉”、“量价分析”，或直接询问“帮我算一"
+  },
+  {
+    "name": "rust-browser-pilot",
+    "description": "基于 Rust 的高性能浏览器自动化工具，通过 Chrome DevTools 协议直接驱动浏览器，执行 DOM 提取、页面截图、表单填写、会话管理和站点地图分析等操作。启动速度和内存效率远超 Puppeteer 与 Selenium，非常适合网页抓取、自动化测试和需要复杂交互的场景。当用户需要自动化浏览器任务、提及网页抓取、自动化测试、DOM 提取、页面截图、表单填写、会话管理、站点地图分析，或比较 Puppeteer/Selenium 性能时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "rust-browser-pilot",
+    "content_preview": "---\nname: rust-browser-pilot\ndisplayName: 极速浏览器自动化\nemoji: \"⚡\"\nsummary: 基于 Rust 的浏览器自动化工具，DOM 处理速度是 Puppeteer 的 10 倍。\nhomepage: https://github.com/rknoche6/fast-browser-use\nprimaryEnv: bash\nos:\n  - dar"
+  },
+  {
+    "name": "audience-adapter",
+    "description": "向上汇报与跨部门沟通助手，根据受众角色（CEO、VP、技术负责人或运营）自动调整信息粒度、语言风格和侧重点，生成邮件、汇报要点或文档。当用户提到向上汇报、跨部门沟通、stakeholder update、executive summary、管理层汇报、给老板/VP/CEO写邮件简报、技术团队同步、运营侧对齐、写汇报材料或项目进展同步时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "audience-adapter",
+    "content_preview": "---\nname: audience-adapter\ndescription: \"向上汇报与跨部门沟通助手，根据受众角色（CEO、VP、技术负责人或运营）自动调整信息粒度、语言风格和侧重点，生成邮件、汇报要点或文档。当用户提到向上汇报、跨部门沟通、stakeholder update、executive summary、管理层汇报、给老板/VP/CEO写邮件简报、技术团队同步、运营侧对齐、写汇报材"
+  },
+  {
+    "name": "idea-to-prd",
+    "description": "一句话需求生成完整产品需求文档（PRD），包含用户故事、功能清单、MoSCoW优先级排序和验收标准。当用户提及编写PRD、产品需求文档、需求分析，或使用如“帮我把这个想法写成PRD”、“这个需求帮我细化一下”、“帮我拆解功能点”、“写用户故事”、“排优先级”、“定验收标准”等具体请求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "idea-to-prd",
+    "content_preview": "---\nname: idea-to-prd\ndescription: \"一句话需求生成完整产品需求文档（PRD），包含用户故事、功能清单、MoSCoW优先级排序和验收标准。当用户提及编写PRD、产品需求文档、需求分析，或使用如“帮我把这个想法写成PRD”、“这个需求帮我细化一下”、“帮我拆解功能点”、“写用户故事”、“排优先级”、“定验收标准”等具体请求时触发。\"\nlicense: MIT\n---"
+  },
+  {
+    "name": "wechat-post-craft",
+    "description": "微信公众号文章写作助手，帮你写出高打开率、高转发率的爆款文章。掌握标题党技巧、排版规范、引流CTA设计，并适配专业、情感、干货、娱乐等不同公众号调性。当用户提到写公众号、微信推文、公众号标题、公众号排版、引流文案、爆款文章、10万+，或直接说“帮我写一篇推文”、“公众号怎么写能火”、“帮我起个标题”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "wechat-post-craft",
+    "content_preview": "---\nname: wechat-post-craft\ndescription: \"微信公众号文章写作助手，帮你写出高打开率、高转发率的爆款文章。掌握标题党技巧、排版规范、引流CTA设计，并适配专业、情感、干货、娱乐等不同公众号调性。当用户提到写公众号、微信推文、公众号标题、公众号排版、引流文案、爆款文章、10万+，或直接说“帮我写一篇推文”、“公众号怎么写能火”、“帮我起个标题”时触发。\"\nli"
+  },
+  {
+    "name": "gen-changelog",
+    "description": "Generate changelog entries for code changes.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gen-changelog",
+    "content_preview": "---\nname: gen-changelog\ndescription: Generate changelog entries for code changes.\n---\n\n根据当前分支相对于 main 分支的修改，生成更新日志条目并同步到文档站点。\n\n## 步骤\n\n1. **分析变更**：查看 `git log main..HEAD --oneline` 和 `git diff main..HE"
+  },
+  {
+    "name": "sci-paper-cn",
+    "description": "按 CVPR、ICCV、NeurIPS、ICML、ACL、ICLR 等顶级会议惯例撰写、排版与呈现科研论文的结构化指南。覆盖全流程：分章节起草、图表设计、LaTeX 排版、叙事逻辑与投稿前打磨。适用于撰写、修改或将手稿排版成 camera-ready 或预印本 PDF。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "sci-paper-cn",
+    "content_preview": "---\nname: sci-paper-cn\ndescription: \"按 CVPR、ICCV、NeurIPS、ICML、ACL、ICLR 等顶级会议惯例撰写、排版与呈现科研论文的结构化指南。覆盖全流程：分章节起草、图表设计、LaTeX 排版、叙事逻辑与投稿前打磨。适用于撰写、修改或将手稿排版成 camera-ready 或预印本 PDF。\"\n\n---\n\n# SCI Paper Writing "
+  },
+  {
+    "name": "terraform-deploy-traps",
+    "description": "Terraform 部署实战踩坑指南，提供对常见运维陷阱（如 provisioner 时序竞争、SSH 连接冲突、DNS 记录重复、卷权限问题、数据库初始化遗漏、Caddyfile 硬编码域名等）的根因分析及可直接复制的修复方案。当用户编写 null_resource provisioner、搭建多环境配置、排查 terraform apply 后容器持续重启或不健康、使用 cloud-init 初始化实例，或遇到 terraform plan/apply 报错、provisioner 执行失败、基础设施漂移、TLS 证书错误以及 Caddy/网关配置问题时，此技能将被激活。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "terraform-deploy-traps",
+    "content_preview": "---\nname: terraform-deploy-traps\ndescription: \"Terraform 部署实战踩坑指南，提供对常见运维陷阱（如 provisioner 时序竞争、SSH 连接冲突、DNS 记录重复、卷权限问题、数据库初始化遗漏、Caddyfile 硬编码域名等）的根因分析及可直接复制的修复方案。当用户编写 null_resource provisioner、搭建多环境配"
+  },
+  {
+    "name": "smart-web-scraper",
+    "description": "基于 Playwright 智能爬取网页内容，内置绕过 Cloudflare 等反爬机制的能力，提供简单模式和隐身模式两种方案以应对不同反爬强度，输出网页标题、文本内容和截图。当用户需要抓取动态网页、获取被保护网站的数据，或提到爬虫、反爬虫、Cloudflare、网页截图、JavaScript渲染等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "smart-web-scraper",
+    "content_preview": "---\nname: smart-web-scraper\ndescription: \"基于 Playwright 智能爬取网页内容，内置绕过 Cloudflare 等反爬机制的能力，提供简单模式和隐身模式两种方案以应对不同反爬强度，输出网页标题、文本内容和截图。当用户需要抓取动态网页、获取被保护网站的数据，或提到爬虫、反爬虫、Cloudflare、网页截图、JavaScript渲染等关键词时触发。\""
+  },
+  {
+    "name": "feature-smoke-test",
+    "description": "针对 Kimi Code CLI 的新增或变更功能，规划并执行可重复的端到端冒烟测试。从 git diff 推断功能边界，读取相关文档和代码，设计测试 prompt，以 --print 非交互模式运行本地 CLI，检查进程退出码和 session 产物，总结预期与实际行为之间的差异。发现问题时自动启动多路并行探查以定位根因。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "feature-smoke-test",
+    "content_preview": "---\nname: feature-smoke-test\ndescription: 针对 Kimi Code CLI 的新增或变更功能，规划并执行可重复的端到端冒烟测试。从 git diff 推断功能边界，读取相关文档和代码，设计测试 prompt，以 --print 非交互模式运行本地 CLI，检查进程退出码和 session 产物，总结预期与实际行为之间的差异。发现问题时自动启动多路并行探查以"
+  },
+  {
+    "name": "chart-gen",
+    "description": "从JSON数据生成高质量PNG/SVG图表图片，支持折线图、柱状图、面积图、散点图、K线图、饼图/环形图、热力图、多系列图和堆叠图等多种类型。适用于快速可视化数据、生成报告图表、绘制趋势变化等场景。当用户请求“生成图表”、“画个趋势图”、“做个柱状图”、“可视化这些数据”，或提供具体数据并要求“做成图表图片”、“导出为PNG”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "chart-gen",
+    "content_preview": "---\nname: chart-gen\nversion: 2.5.1\ndescription: \"从JSON数据生成高质量PNG/SVG图表图片，支持折线图、柱状图、面积图、散点图、K线图、饼图/环形图、热力图、多系列图和堆叠图等多种类型。适用于快速可视化数据、生成报告图表、绘制趋势变化等场景。当用户请求“生成图表”、“画个趋势图”、“做个柱状图”、“可视化这些数据”，或提供具体数据并要求“做成图"
+  },
+  {
+    "name": "cn-finance-data",
+    "description": "通过 Tushare Pro 获取中国金融市场数据，覆盖 A 股、港股、美股、基金、期货、债券等 220+ 个数据接口，可查询股票行情、财务报表、指数成分、GDP/CPI 等宏观经济指标。当用户请求金融数据查询、股票历史行情、财务指标分析、宏观数据获取，或提及 Tushare、数据接口、量化数据源等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "cn-finance-data",
+    "content_preview": "---\nname: cn-finance-data\ndescription: \"通过 Tushare Pro 获取中国金融市场数据，覆盖 A 股、港股、美股、基金、期货、债券等 220+ 个数据接口，可查询股票行情、财务报表、指数成分、GDP/CPI 等宏观经济指标。当用户请求金融数据查询、股票历史行情、财务指标分析、宏观数据获取，或提及 Tushare、数据接口、量化数据源等关键词时触发。\"\na"
+  },
+  {
+    "name": "xlsx",
+    "description": "Specialized utility for advanced manipulation, analysis, and creation of spreadsheet files, including (but not limited to) XLSX, XLSM, CSV formats. Core functionalities include formula deployment, complex formatting (including automatic currency formatting for financial tasks), data visualization, mandatory post-processing recalculation, and finance-focused Excel modeling workflows such as three-statement models, DCF valuation, and public comps analysis.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "xlsx",
+    "content_preview": "---\nname: xlsx\ndescription: Specialized utility for advanced manipulation, analysis, and creation of spreadsheet files, including (but not limited to) XLSX, XLSM, CSV formats. Core functionalities inc"
+  },
+  {
+    "name": "code-safety-audit",
+    "description": "扫描代码安全漏洞，检测依赖漏洞、密钥泄露和OWASP安全模式。当用户提到安全扫描、漏洞检测、依赖审计、密钥泄露、API key、OWASP、npm audit、pip-audit或SQL注入/XSS等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "code-safety-audit",
+    "content_preview": "---\nname: code-safety-audit\ndescription: \"扫描代码安全漏洞，检测依赖漏洞、密钥泄露和OWASP安全模式。当用户提到安全扫描、漏洞检测、依赖审计、密钥泄露、API key、OWASP、npm audit、pip-audit或SQL注入/XSS等关键词时触发。\"\nlicense: MIT\n---\n\n# security-scanner\n\n代码安全扫描工具，提供"
+  },
+  {
+    "name": "video-outline-planner",
+    "description": "为B站知识区、生活区、科技区UP主生成完整的视频策划方案，包含选题分析（热度评估与差异化定位）、结构设计（黄金节奏与开头钩子）以及互动设计（弹幕引导与一键三连话术）。当用户提及B站视频大纲、脚本、选题策划、视频结构，或讨论知识区、科技区、生活区的内容创作，以及弹幕互动、一键三连等具体需求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "video-outline-planner",
+    "content_preview": "---\nname: video-outline-planner\ndescription: \"为B站知识区、生活区、科技区UP主生成完整的视频策划方案，包含选题分析（热度评估与差异化定位）、结构设计（黄金节奏与开头钩子）以及互动设计（弹幕引导与一键三连话术）。当用户提及B站视频大纲、脚本、选题策划、视频结构，或讨论知识区、科技区、生活区的内容创作，以及弹幕互动、一键三连等具体需求时触发。\"\nlice"
+  },
+  {
+    "name": "marketing-writer",
+    "description": "撰写或优化各类页面（如首页、落地页、定价页、功能页、关于页、产品页）的营销文案，专注于提升转化效果，产出包括标题、行动号召、价值主张、标语、首屏内容等关键元素。当用户请求撰写文案、优化页面、提升转化率，或直接提及“落地页文案”、“首页标题”、“CTA优化”、“价值主张”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "marketing-writer",
+    "content_preview": "---\nname: marketing-writer\ndescription: \"撰写或优化各类页面（如首页、落地页、定价页、功能页、关于页、产品页）的营销文案，专注于提升转化效果，产出包括标题、行动号召、价值主张、标语、首屏内容等关键元素。当用户请求撰写文案、优化页面、提升转化率，或直接提及“落地页文案”、“首页标题”、“CTA优化”、“价值主张”等关键词时触发。\"\nlicense: MIT\nm"
+  },
+  {
+    "name": "ad-copywriter",
+    "description": "广告创意写作与优化技能，覆盖标题、描述、正文及完整广告方案的生成与迭代，适用于Google Ads、Meta、LinkedIn、TikTok、Twitter/X等主流付费广告平台。当用户需要撰写广告文案、进行创意生成、标题撰写，或请求批量生产广告变体、基于数据进行创意测试与效果优化时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "ad-copywriter",
+    "content_preview": "---\nname: ad-copywriter\ndescription: \"广告创意写作与优化技能，覆盖标题、描述、正文及完整广告方案的生成与迭代，适用于Google Ads、Meta、LinkedIn、TikTok、Twitter/X等主流付费广告平台。当用户需要撰写广告文案、进行创意生成、标题撰写，或请求批量生产广告变体、基于数据进行创意测试与效果优化时触发。\"\nlicense: MIT\nme"
+  },
+  {
+    "name": "investment-memo",
+    "description": "创建结构清晰、文字为主的投资分析备忘录，输出为 DOCX 或 PDF 文件。支持两种经典格式：风投式交易备忘录（问题/方案/市场结构）和主题/宏观备忘录（叙事性文章风格），适用于撰写投资论点、交易备忘录、合伙人信函或投委会材料，并进行深入的私募、风投或公开市场分析。当用户提及“投资备忘录”、“交易备忘录”、“投委会材料”、“写一下对[公司/主题]的分析”或“起草一份投资论点”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "investment-memo",
+    "content_preview": "---\nname: investment-memo\ndescription: \"创建结构清晰、文字为主的投资分析备忘录，输出为 DOCX 或 PDF 文件。支持两种经典格式：风投式交易备忘录（问题/方案/市场结构）和主题/宏观备忘录（叙事性文章风格），适用于撰写投资论点、交易备忘录、合伙人信函或投委会材料，并进行深入的私募、风投或公开市场分析。当用户提及“投资备忘录”、“交易备忘录”、“投委会材料"
+  },
+  {
+    "name": "seo-copywriting-guide",
+    "description": "通过 12 步结构化工作流生成搜索引擎优化内容，产出一篇包含完整草稿、备选标题、Meta描述、FAQ结构化内容及CORE-EEAT自评清单的SEO文章。当用户提出“写一篇SEO文章”、“帮我写博客”、“创建针对某关键词的内容”、“撰写产品描述”、“写落地页文案”或“SEO文案写作”等请求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "seo-copywriting-guide",
+    "content_preview": "---\nname: seo-copywriting-guide\nversion: \"3.0.0\"\ndescription: \"通过 12 步结构化工作流生成搜索引擎优化内容，产出一篇包含完整草稿、备选标题、Meta描述、FAQ结构化内容及CORE-EEAT自评清单的SEO文章。当用户提出“写一篇SEO文章”、“帮我写博客”、“创建针对某关键词的内容”、“撰写产品描述”、“写落地页文案”或“SEO文"
+  },
+  {
+    "name": "retro-tech-illustration-cn",
+    "description": "创建复古科技艺术风格的视觉内容，包括图像、插画与设计文档。覆盖 Synthwave、Vaporwave、Cyberpunk、复古漫画与复古未来主义美学。适用于霓虹网格风景、像素艺术、蒸汽波场景、CRT 与半调效果、配色方案与字体系统，服务于 80/90 年代科技黑色主题项目。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "retro-tech-illustration-cn",
+    "content_preview": "---\nname: retro-tech-illustration-cn\ndescription: 创建复古科技艺术风格的视觉内容，包括图像、插画与设计文档。覆盖 Synthwave、Vaporwave、Cyberpunk、复古漫画与复古未来主义美学。适用于霓虹网格风景、像素艺术、蒸汽波场景、CRT 与半调效果、配色方案与字体系统，服务于 80/90 年代科技黑色主题项目。\n---\n\n# Retr"
+  },
+  {
+    "name": "weighted-scoring",
+    "description": "加权评分决策矩阵框架，用于技术选型、供应商选择、方案对比等多准则决策场景。引导用户系统化地明确评估维度、分配权重、逐项评分，并通过敏感性分析验证结论的稳健性。当用户提到决策矩阵、加权评分、技术选型、方案对比、供应商评估、build vs buy、多维度打分、权重分配、评分表、选型对比，或询问“选哪个方案好”、“帮我比较几个选项”时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "weighted-scoring",
+    "content_preview": "---\nname: weighted-scoring\ndescription: \"加权评分决策矩阵框架，用于技术选型、供应商选择、方案对比等多准则决策场景。引导用户系统化地明确评估维度、分配权重、逐项评分，并通过敏感性分析验证结论的稳健性。当用户提到决策矩阵、加权评分、技术选型、方案对比、供应商评估、build vs buy、多维度打分、权重分配、评分表、选型对比，或询问“选哪个方案好”、“帮我比"
+  },
+  {
+    "name": "sql-tutor",
+    "description": "帮助用户编写和优化 SQL 查询，包括将自然语言转换为 SQL、提供查询优化建议以及解读 EXPLAIN 执行计划。当用户需要 SQL 相关帮助时触发，例如直接请求“自然语言转SQL”、“帮我优化这条SQL”、“解释一下这个执行计划”，或提及关键词如 NL2SQL、SQL优化、慢查询、索引建议、全表扫描、SQL调优，以及支持 SQLite 和 PostgreSQL 数据库时。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "sql-tutor",
+    "content_preview": "---\nname: sql-tutor\ndescription: \"帮助用户编写和优化 SQL 查询，包括将自然语言转换为 SQL、提供查询优化建议以及解读 EXPLAIN 执行计划。当用户需要 SQL 相关帮助时触发，例如直接请求“自然语言转SQL”、“帮我优化这条SQL”、“解释一下这个执行计划”，或提及关键词如 NL2SQL、SQL优化、慢查询、索引建议、全表扫描、SQL调优，以及支持 SQ"
+  },
+  {
+    "name": "adhd-daily-planner",
+    "description": "ADHD 生活管理助手，通过每日规划、任务拆解、时间感知辅助、优先级排序、虚拟陪伴工作和情绪支持来帮助管理日常。当用户寻求帮助规划日程、克服任务瘫痪、应对拖延，或提到时间盲、难以启动任务、注意力分散等 ADHD 相关挑战时触发此技能。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "adhd-daily-planner",
+    "content_preview": "---\nname: adhd-daily-planner\ndescription: \"ADHD 生活管理助手，通过每日规划、任务拆解、时间感知辅助、优先级排序、虚拟陪伴工作和情绪支持来帮助管理日常。当用户寻求帮助规划日程、克服任务瘫痪、应对拖延，或提到时间盲、难以启动任务、注意力分散等 ADHD 相关挑战时触发此技能。\"\nlicense: MIT\ncompatibility: Works with"
+  },
+  {
+    "name": "web-security-audit",
+    "description": "基于 OWASP Top 10 (2021) 标准提供代码安全审查，逐项检查 SQL 注入、XSS、SSRF、访问控制、加密失败等常见漏洞，并给出具体的漏洞代码示例与修复方案。当用户需要代码安全审查、安全加固、渗透测试辅助，或提及 OWASP、安全检查、SQL 注入、XSS、代码审计、安全清单等关键词时触发此技能。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "web-security-audit",
+    "content_preview": "---\nname: web-security-audit\ndescription: \"基于 OWASP Top 10 (2021) 标准提供代码安全审查，逐项检查 SQL 注入、XSS、SSRF、访问控制、加密失败等常见漏洞，并给出具体的漏洞代码示例与修复方案。当用户需要代码安全审查、安全加固、渗透测试辅助，或提及 OWASP、安全检查、SQL 注入、XSS、代码审计、安全清单等关键词时触发此技能"
+  },
+  {
+    "name": "ui-blueprint",
+    "description": "从参考 UI 截图或设计稿中提取完整的设计系统，生成包含配色、字体、组件和间距规范的设计文档，并最终产出可直接用于实现、风格一致的 MVP 界面提示词。当用户提供 UI 截图并希望提取设计规范、构建设计系统文档、或需要基于参考风格创建新界面时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "ui-blueprint",
+    "content_preview": "---\nname: ui-blueprint\ndescription: \"从参考 UI 截图或设计稿中提取完整的设计系统，生成包含配色、字体、组件和间距规范的设计文档，并最终产出可直接用于实现、风格一致的 MVP 界面提示词。当用户提供 UI 截图并希望提取设计规范、构建设计系统文档、或需要基于参考风格创建新界面时触发。\"\n---\n\n# UI 蓝图构建器\n\n## 概述\n\n该 skill 支持通过多"
+  },
+  {
+    "name": "humanizer-zh",
+    "description": "去除文本中的AI生成痕迹，使其读起来更自然、更像真人书写。基于维基百科的\\\"AI写作特征\\\"指南，具体检测并修复夸大的象征意义、宣传性语言、以-ing结尾的肤浅分析、模糊归因、破折号过度使用、三段式法则、AI词汇、否定式排比、过多连接词等模式。当用户请求润色、编辑文本，或提及去除AI痕迹、让文本更人性化、听起来不像AI写的等需求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "humanizer-zh",
+    "content_preview": "---\nname: humanizer-zh\ndescription: \"去除文本中的AI生成痕迹，使其读起来更自然、更像真人书写。基于维基百科的\\\"AI写作特征\\\"指南，具体检测并修复夸大的象征意义、宣传性语言、以-ing结尾的肤浅分析、模糊归因、破折号过度使用、三段式法则、AI词汇、否定式排比、过多连接词等模式。当用户请求润色、编辑文本，或提及去除AI痕迹、让文本更人性化、听起来不像AI写的等"
+  },
+  {
+    "name": "trading-strategy-backtest",
+    "description": "将「投资交易策略描述」（含事件驱动、选股、组合）转成可运行的「回测代码」，输出回测结果、可视化图表和分析报告。当用户描述买卖条件、事件后收益、股票池筛选回测等量化场景时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "trading-strategy-backtest",
+    "content_preview": "---\nname: trading-strategy-backtest\ndescription: 将「投资交易策略描述」（含事件驱动、选股、组合）转成可运行的「回测代码」，输出回测结果、可视化图表和分析报告。当用户描述买卖条件、事件后收益、股票池筛选回测等量化场景时触发。\n---\n\n# Quick Strategy Backtest\n\n## IMPORTANT: Output-Language L"
+  },
+  {
+    "name": "deep-research",
+    "description": ">",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "deep-research",
+    "content_preview": "---\nname: deep-research\ndescription: >\n  Utilizes a suite of tools to facilitate exhaustive, evidence-based deep research and long-form report engineering. Enforces a minimum 10-iteration search cycle"
+  },
+  {
+    "name": "codex-worker",
+    "description": "Spawn and manage multiple Codex CLI agents via tmux to work on tasks in parallel. Use whenever a task can be decomposed into independent subtasks (e.g. batch triage, parallel fixes, multi-file refactors). When codex and tmux are available, prefer this over the built-in Task tool for parallelism.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "codex-worker",
+    "content_preview": "---\nname: codex-worker\ndescription: Spawn and manage multiple Codex CLI agents via tmux to work on tasks in parallel. Use whenever a task can be decomposed into independent subtasks (e.g. batch triage"
+  },
+  {
+    "name": "tdd-coach",
+    "description": "指导测试驱动开发，遵循红-绿-重构循环来编写聚焦行为的测试和最小化实现。当用户希望以TDD方式开发功能或修复Bug、提到\\\"红绿重构\\\"、需要进行集成测试、或要求测试先行开发时使用。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "tdd-coach",
+    "content_preview": "---\nname: tdd-coach\ndescription: \"指导测试驱动开发，遵循红-绿-重构循环来编写聚焦行为的测试和最小化实现。当用户希望以TDD方式开发功能或修复Bug、提到\\\"红绿重构\\\"、需要进行集成测试、或要求测试先行开发时使用。\"\n---\n\n# 测试驱动开发\n\n## 核心理念\n\n**基本原则**：测试应该通过公开接口验证行为，而不是验证实现细节。代码可以完全重写，但测试不应因"
+  },
+  {
+    "name": "chrono-flow",
+    "description": "根据JSON数据生成精美的交互式时间线HTML页面，支持垂直、水平、双侧三种布局，可自定义主题色、展开详情，并适配移动端。适合展示项目里程碑、产品版本记录、公司发展历程或个人简历。当用户提及制作时间线、历程图、历史记录可视化，或需要将一系列事件、日期与描述数据转换为网页时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "chrono-flow",
+    "content_preview": "---\nname: chrono-flow\ndescription: \"根据JSON数据生成精美的交互式时间线HTML页面，支持垂直、水平、双侧三种布局，可自定义主题色、展开详情，并适配移动端。适合展示项目里程碑、产品版本记录、公司发展历程或个人简历。当用户提及制作时间线、历程图、历史记录可视化，或需要将一系列事件、日期与描述数据转换为网页时触发。\"\nlicense: MIT\ntype: tool"
+  },
+  {
+    "name": "docx",
+    "description": "Create and edit Word documents (.docx) — C# + OpenXML SDK for creation, WIR engine for editing/comments/tracked changes. Use for any .docx task including document creation, editing, comments, revisions, footnotes, TOC, and Markdown-to-Word conversion.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "docx",
+    "content_preview": "---\nname: docx\ndescription: \"Create and edit Word documents (.docx) — C# + OpenXML SDK for creation, WIR engine for editing/comments/tracked changes. Use for any .docx task including document creation"
+  },
+  {
+    "name": "data-viz-gen",
+    "description": "从 JSON 数据生成自包含的 HTML/SVG 信息图，支持 KPI 统计卡片、分组柱状图对比、流程图和混合仪表盘四种类型，提供 8 套配色方案和 24 个内置图标，输出完全自包含的 HTML 文件，无需外部依赖。当用户需要数据可视化、信息图、图表、仪表盘，或提及生成图表、制作 dashboard、展示统计数据等请求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "data-viz-gen",
+    "content_preview": "---\nname: data-viz-gen\ndescription: \"从 JSON 数据生成自包含的 HTML/SVG 信息图，支持 KPI 统计卡片、分组柱状图对比、流程图和混合仪表盘四种类型，提供 8 套配色方案和 24 个内置图标，输出完全自包含的 HTML 文件，无需外部依赖。当用户需要数据可视化、信息图、图表、仪表盘，或提及生成图表、制作 dashboard、展示统计数据等请求时触发"
+  },
+  {
+    "name": "interface-design-lab",
+    "description": "为模块生成多种截然不同的接口设计方案，通过并行探索产出多个接口签名、使用示例和封装说明，并详细对比其简洁性、通用性、深度与易用性。当用户需要设计API、探索接口方案、对比模块形态，或明确提及“设计两次”原则、并行设计、接口形态比较时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "interface-design-lab",
+    "content_preview": "---\nname: interface-design-lab\ndescription: \"为模块生成多种截然不同的接口设计方案，通过并行探索产出多个接口签名、使用示例和封装说明，并详细对比其简洁性、通用性、深度与易用性。当用户需要设计API、探索接口方案、对比模块形态，或明确提及“设计两次”原则、并行设计、接口形态比较时触发。\"\n---\n\n# 接口形态探索\n\n基于《软件设计哲学》中的\"设计两次\"原"
+  },
+  {
+    "name": "primary-market-research",
+    "description": "生成专业的一级市场/风险投资（PE/VC）行业研究报告，覆盖TMT、消费、医疗健康、工业等常见赛道，输出深度讨论型（15-25页）或传统行业型（30-60页）的PDF、DOCX或PPTX文档。当用户要求创建行业研究报告、赛道深度研究、市场分析报告、投资备忘录、Best Ideas摘要，或请求分析特定行业、市场趋势、竞争格局及技术图谱时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "primary-market-research",
+    "content_preview": "---\nname: primary-market-research\ndescription: \"生成专业的一级市场/风险投资（PE/VC）行业研究报告，覆盖TMT、消费、医疗健康、工业等常见赛道，输出深度讨论型（15-25页）或传统行业型（30-60页）的PDF、DOCX或PPTX文档。当用户要求创建行业研究报告、赛道深度研究、市场分析报告、投资备忘录、Best Ideas摘要，或请求分析特定行业"
+  },
+  {
+    "name": "bloom-quiz-maker",
+    "description": "按布鲁姆认知分类学（记忆→理解→应用→分析→评价→创造）自动生成包含选择题、简答题、案例分析题在内的模拟试题，每题均附带考点、难度、解题思路等完整解析。当用户请求出题、制作模拟题或考试题，或提及布鲁姆、认知层次、quiz、test questions、Bloom's taxonomy等相关词汇和场景时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "bloom-quiz-maker",
+    "content_preview": "---\nname: bloom-quiz-maker\ndescription: \"按布鲁姆认知分类学（记忆→理解→应用→分析→评价→创造）自动生成包含选择题、简答题、案例分析题在内的模拟试题，每题均附带考点、难度、解题思路等完整解析。当用户请求出题、制作模拟题或考试题，或提及布鲁姆、认知层次、quiz、test questions、Bloom's taxonomy等相关词汇和场景时触发。\"\nlic"
+  },
+  {
+    "name": "deep-probe",
+    "description": "对用户的方案或设计进行连环追问，逐一排查决策树的每个分支，直到双方达成共识。当用户希望压力测试某个方案、被深度质询设计思路，或提到“帮我审一下”、“追问一下”、“挑挑毛病”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "deep-probe",
+    "content_preview": "---\nname: deep-probe\ndescription: \"对用户的方案或设计进行连环追问，逐一排查决策树的每个分支，直到双方达成共识。当用户希望压力测试某个方案、被深度质询设计思路，或提到“帮我审一下”、“追问一下”、“挑挑毛病”等关键词时触发。\"\n---\n\n针对这个方案的每一个细节，对我进行连环追问，直到我们达成共识。沿着设计决策树逐个分支往下走，逐一解决各决策之间的依赖关系。每个问"
+  },
+  {
+    "name": "pro-email-composer",
+    "description": "商务邮件写作助手，为催办、跟进、拒绝、感谢、道歉、通知、请求、介绍、投诉等常见场景生成得体邮件，并根据收件人身份（如上级、平级、下属、客户、供应商或陌生人）自动校准语气与措辞，支持中英文双语输出。当用户需要撰写邮件、寻找邮件模板，或提及任何具体邮件场景如催办邮件、跟进邮件、拒绝信、感谢信、道歉函、通知、请求函、介绍信、投诉函，以及对应的英文关键词如 business email, follow-up email, reminder email, thank-you email, apology email, complaint email 等时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "pro-email-composer",
+    "content_preview": "---\nname: pro-email-composer\ndescription: \"商务邮件写作助手，为催办、跟进、拒绝、感谢、道歉、通知、请求、介绍、投诉等常见场景生成得体邮件，并根据收件人身份（如上级、平级、下属、客户、供应商或陌生人）自动校准语气与措辞，支持中英文双语输出。当用户需要撰写邮件、寻找邮件模板，或提及任何具体邮件场景如催办邮件、跟进邮件、拒绝信、感谢信、道歉函、通知、请求函、介"
+  },
+  {
+    "name": "locale-guard",
+    "description": "在前端代码库（React/TypeScript、Vue等）中搭建、审计和规范国际化/本地化流程，包括配置i18n框架、将硬编码字符串替换为翻译键、确保en-US/zh-CN等语言文件覆盖完整、映射本地化错误消息，并校验翻译键一致性、复数规则和格式化。当用户需要实施或审查多语言支持，提及i18n、本地化、翻译键、多语言文件，或询问如何替换硬编码字符串、配置react-i18next/next-intl、处理复数规则、进行语言审计时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "locale-guard",
+    "content_preview": "---\nname: locale-guard\ndescription: \"在前端代码库（React/TypeScript、Vue等）中搭建、审计和规范国际化/本地化流程，包括配置i18n框架、将硬编码字符串替换为翻译键、确保en-US/zh-CN等语言文件覆盖完整、映射本地化错误消息，并校验翻译键一致性、复数规则和格式化。当用户需要实施或审查多语言支持，提及i18n、本地化、翻译键、多语言文件，或"
+  },
+  {
+    "name": "api-doc-gen",
+    "description": "从 Flask、FastAPI、Express 或 Gin 等 Web 框架的源代码中自动扫描路由定义，生成符合 OpenAPI 3.0 / Swagger 规范的标准化 API 文档文件。当用户需要生成 API 文档、提到 OpenAPI、Swagger、接口文档、路由扫描或从代码自动提取接口信息时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "api-doc-gen",
+    "content_preview": "---\nname: api-doc-gen\ndescription: \"从 Flask、FastAPI、Express 或 Gin 等 Web 框架的源代码中自动扫描路由定义，生成符合 OpenAPI 3.0 / Swagger 规范的标准化 API 文档文件。当用户需要生成 API 文档、提到 OpenAPI、Swagger、接口文档、路由扫描或从代码自动提取接口信息时触发。\"\nlicense:"
+  },
+  {
+    "name": "legal-contract-gen",
+    "description": "通过交互式问答生成常用法律文书初稿，支持NDA（保密协议）、服务协议、隐私政策、合作框架协议等类型。当用户提到NDA、保密协议、服务协议、隐私政策、合同模板、法律文书、合作协议，或相应的英文术语（如terms of service、privacy policy、service agreement、non-disclosure agreement、contract template、legal document）时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "legal-contract-gen",
+    "content_preview": "---\nname: legal-contract-gen\ndescription: \"通过交互式问答生成常用法律文书初稿，支持NDA（保密协议）、服务协议、隐私政策、合作框架协议等类型。当用户提到NDA、保密协议、服务协议、隐私政策、合同模板、法律文书、合作协议，或相应的英文术语（如terms of service、privacy policy、service agreement、non-disc"
+  },
+  {
+    "name": "business-plan-ppt",
+    "description": "创建专业精美的投资路演PPT和商业计划书，风格参照中国创业公司融资路演材料，默认输出18页、白色背景搭配藏青色点缀的PPTX格式，也可导出PDF，支持中英文内容。当用户需要为投资人制作路演PPT、撰写商业计划书或融资方案、生成包含市场分析和财务预测的公司概览幻灯片，或提及创业融资/投资备忘录演示文稿时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "business-plan-ppt",
+    "content_preview": "---\nname: business-plan-ppt\ndescription: \"创建专业精美的投资路演PPT和商业计划书，风格参照中国创业公司融资路演材料，默认输出18页、白色背景搭配藏青色点缀的PPTX格式，也可导出PDF，支持中英文内容。当用户需要为投资人制作路演PPT、撰写商业计划书或融资方案、生成包含市场分析和财务预测的公司概览幻灯片，或提及创业融资/投资备忘录演示文稿时触发。\"\n--"
+  },
+  {
+    "name": "cashflow-valuation",
+    "description": "DCF现金流折现估值模型，支持完整的自由现金流预测、终值计算和企业价值推导，并生成增长率 × 折现率的敏感性分析矩阵。当用户需要进行企业估值、DCF分析、现金流折现计算、WACC折现、终值计算、敏感性分析、股权价值或每股价值估算，或提及关键词如DCF、估值、折现、现金流、WACC、terminal value、sensitivity analysis、企业价值、equity value、Gordon Growth Model、自由现金流时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "cashflow-valuation",
+    "content_preview": "---\nname: cashflow-valuation\ndescription: \"DCF现金流折现估值模型，支持完整的自由现金流预测、终值计算和企业价值推导，并生成增长率 × 折现率的敏感性分析矩阵。当用户需要进行企业估值、DCF分析、现金流折现计算、WACC折现、终值计算、敏感性分析、股权价值或每股价值估算，或提及关键词如DCF、估值、折现、现金流、WACC、terminal value、s"
+  },
+  {
+    "name": "guizang-ppt-skill",
+    "description": "生成横向翻页网页 PPT（单 HTML 文件），含 WebGL 背景、章节幕封、数据大字报、图片网格等模板。提供两种风格：① \"电子杂志 × 电子墨水\"（衬线 + 流体背景 + 暖色） ② \"瑞士国际主义\"（无衬线 + 网格点阵 + IKB/柠檬黄/柠檬绿/安全橙高亮）。当用户需要制作分享 / 演讲 / 发布会风格的网页 PPT，或提到\"杂志风 PPT\"、\"瑞士风 PPT\"、\"Swiss Style\"、\"horizontal swipe deck\"时使用。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "guizang-ppt-skill",
+    "content_preview": "---\nname: guizang-ppt-skill\ndescription: 生成横向翻页网页 PPT（单 HTML 文件），含 WebGL 背景、章节幕封、数据大字报、图片网格等模板。提供两种风格：① \"电子杂志 × 电子墨水\"（衬线 + 流体背景 + 暖色） ② \"瑞士国际主义\"（无衬线 + 网格点阵 + IKB/柠檬黄/柠檬绿/安全橙高亮）。当用户需要制作分享 / 演讲 / 发布会风格的"
+  },
+  {
+    "name": "code-arch-optimizer",
+    "description": "探索代码库，识别架构摩擦点，并通过“加深浅模块”来提升可测试性，最终输出包含多种接口设计方案的详细重构建议与GitHub Issue RFC。当用户希望改进架构、寻找重构机会、合并紧耦合模块，或让代码库更易于AI导航和理解时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "code-arch-optimizer",
+    "content_preview": "---\nname: code-arch-optimizer\ndescription: \"探索代码库，识别架构摩擦点，并通过“加深浅模块”来提升可测试性，最终输出包含多种接口设计方案的详细重构建议与GitHub Issue RFC。当用户希望改进架构、寻找重构机会、合并紧耦合模块，或让代码库更易于AI导航和理解时触发。\"\n---\n\n# 代码库架构深度重构\n\n像 AI 一样探索代码库，发现架构摩擦点，"
+  },
+  {
+    "name": "research-paper-refiner",
+    "description": "学术论文英文润色助手，按学术写作标准逐段审查语法、用词、语态与逻辑衔接，输出修改建议与润色后的文本。当用户请求论文润色、语法检查、或提交英文论文片段寻求改进，例如说“帮我润色这段英文”、“这段论文语法有没有问题”、“改成学术英语”，或提及paper polishing、academic writing、manuscript editing、SCI润色等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "research-paper-refiner",
+    "content_preview": "---\nname: research-paper-refiner\ndescription: \"学术论文英文润色助手，按学术写作标准逐段审查语法、用词、语态与逻辑衔接，输出修改建议与润色后的文本。当用户请求论文润色、语法检查、或提交英文论文片段寻求改进，例如说“帮我润色这段英文”、“这段论文语法有没有问题”、“改成学术英语”，或提及paper polishing、academic writing、m"
+  },
+  {
+    "name": "worktree-status",
+    "description": "Audit all git worktrees in the current project. Use when the user asks about worktree status, which branches are merged, which have uncommitted changes, or which worktrees can be safely cleaned up.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "worktree-status",
+    "content_preview": "---\nname: worktree-status\ndescription: Audit all git worktrees in the current project. Use when the user asks about worktree status, which branches are merged, which have uncommitted changes, or which"
+  },
+  {
+    "name": "pdf",
+    "description": "Professional PDF solution. Create PDFs using HTML+Paged.js (academic papers, reports, documents). Process existing PDFs using Python (read, extract, merge, split, fill forms). Supports KaTeX math formulas, Mermaid diagrams, three-line tables, citations, and other academic elements. Also use this skill when user explicitly requests LaTeX (.tex) or native LaTeX compilation.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "pdf",
+    "content_preview": "---\nname: pdf\ndescription: Professional PDF solution. Create PDFs using HTML+Paged.js (academic papers, reports, documents). Process existing PDFs using Python (read, extract, merge, split, fill forms"
+  },
+  {
+    "name": "code-to-chart",
+    "description": "解析代码仓库的 import/依赖关系，自动生成架构图、流程图和组织架构图，输出 Mermaid 文本或 SVG 图片。支持 Python、JavaScript、TypeScript、Go 和 Java 项目。当用户需要可视化代码结构、分析模块依赖、生成架构文档，或提及“代码架构图”、“依赖关系图”、“流程图”、“组织架构图”、“Mermaid 图”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "code-to-chart",
+    "content_preview": "---\nname: code-to-chart\ndescription: \"解析代码仓库的 import/依赖关系，自动生成架构图、流程图和组织架构图，输出 Mermaid 文本或 SVG 图片。支持 Python、JavaScript、TypeScript、Go 和 Java 项目。当用户需要可视化代码结构、分析模块依赖、生成架构文档，或提及“代码架构图”、“依赖关系图”、“流程图”、“组织架构"
+  },
+  {
+    "name": "log-diagnostic",
+    "description": "分析日志文件的错误模式，支持JSON、syslog、Nginx等常见格式，自动检测并输出错误聚类、频率统计和时间分布报告，用于排查问题、定位高发时段。当用户上传.log文件并要求排查错误、分析错误分布、定位高发时段，或提及错误统计、日志分析等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "log-diagnostic",
+    "content_preview": "---\nname: log-diagnostic\ndescription: \"分析日志文件的错误模式，支持JSON、syslog、Nginx等常见格式，自动检测并输出错误聚类、频率统计和时间分布报告，用于排查问题、定位高发时段。当用户上传.log文件并要求排查错误、分析错误分布、定位高发时段，或提及错误统计、日志分析等关键词时触发。\"\nlicense: MIT\ntype: tool\ntags: ["
+  },
+  {
+    "name": "journalistic-portrait-cn",
+    "description": "创建复刻《南方人物周刊》视觉设计的中文杂志风格 HTML 网页。适用于特稿版面、带红色边框的封面页、配肖像照片的目录页，以及带编辑章节标题的双栏内页，复刻中文周刊的排版与配色。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "journalistic-portrait-cn",
+    "content_preview": "---\nname: journalistic-portrait-cn\ndescription: 创建复刻《南方人物周刊》视觉设计的中文杂志风格 HTML 网页。适用于特稿版面、带红色边框的封面页、配肖像照片的目录页，以及带编辑章节标题的双栏内页，复刻中文周刊的排版与配色。\n---\n\n# Southern People Weekly Magazine Layout Skill\n\nReplicates"
+  },
+  {
+    "name": "dev-guide-writer",
+    "description": "技术教程生成器：将任何技术主题转化为完整教程，包含前置知识、环境搭建、核心步骤、常见报错和进阶拓展，并生成速查表（Cheatsheet）。当用户提到编写教程、操作指南、入门手册、环境搭建步骤，或使用如“tutorial”、“step-by-step”、“getting started”、“how-to guide”、“速查表”、“快速上手”、“帮我写个教程”、“怎么从零开始搭这个环境”等关键词或请求时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "dev-guide-writer",
+    "content_preview": "---\nname: dev-guide-writer\ndescription: \"技术教程生成器：将任何技术主题转化为完整教程，包含前置知识、环境搭建、核心步骤、常见报错和进阶拓展，并生成速查表（Cheatsheet）。当用户提到编写教程、操作指南、入门手册、环境搭建步骤，或使用如“tutorial”、“step-by-step”、“getting started”、“how-to guide”、"
+  },
+  {
+    "name": "geo-magazine-slides-cn",
+    "description": "创建震撼的地理杂志风格演示文稿（PPTX），具备编辑级版式、大幅主图、数据驱动图表与奢华美学。适用于地点合集、奢侈房产展示、旅行目的地演讲、地图主题策展、建筑作品集等，带杂志风格的网格概览与章节分隔页。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "geo-magazine-slides-cn",
+    "content_preview": "---\nname: geo-magazine-slides-cn\ndescription: 创建震撼的地理杂志风格演示文稿（PPTX），具备编辑级版式、大幅主图、数据驱动图表与奢华美学。适用于地点合集、奢侈房产展示、旅行目的地演讲、地图主题策展、建筑作品集等，带杂志风格的网格概览与章节分隔页。\n---\n\n# Geographic Magazine Presentation\n\nCreate high"
+  },
+  {
+    "name": "email-manager",
+    "description": "收发和管理邮件，支持查看未读邮件、搜索邮件、下载附件、发送带附件的邮件，并提供交互式配置向导。兼容Gmail、Outlook、163.com、126.com、QQ邮箱等主流服务商。当用户需要收发邮件、查看收件箱、搜索特定邮件、管理附件，或提及配置邮箱时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "email-manager",
+    "content_preview": "---\nname: email-manager\ndescription: \"收发和管理邮件，支持查看未读邮件、搜索邮件、下载附件、发送带附件的邮件，并提供交互式配置向导。兼容Gmail、Outlook、163.com、126.com、QQ邮箱等主流服务商。当用户需要收发邮件、查看收件箱、搜索特定邮件、管理附件，或提及配置邮箱时触发。\"\nmetadata:\n  openclaw:\n    emoji"
+  },
+  {
+    "name": "risk-heatmap",
+    "description": "项目风险管理工具：录入风险条目（概率、影响、类别、责任人、应对措施），自动计算风险评分并生成可交互的HTML风险热力图（5×5概率-影响矩阵）。当用户提到风险登记册、风险矩阵、风险热力图、概率影响矩阵，或请求进行风险评估、项目风险管理、梳理项目风险、做个风险分析时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "risk-heatmap",
+    "content_preview": "---\nname: risk-heatmap\ndescription: \"项目风险管理工具：录入风险条目（概率、影响、类别、责任人、应对措施），自动计算风险评分并生成可交互的HTML风险热力图（5×5概率-影响矩阵）。当用户提到风险登记册、风险矩阵、风险热力图、概率影响矩阵，或请求进行风险评估、项目风险管理、梳理项目风险、做个风险分析时触发。\"\nlicense: MIT\n---\n\n# Risk R"
+  },
+  {
+    "name": "flashcard-studio",
+    "description": "从学习材料（文本、Markdown、笔记）中提取核心知识点，生成符合间隔重复记忆原理的正面问题+反面答案闪卡，输出可直接导入Anki的CSV文件。当用户提到闪卡、Anki、记忆卡片、知识点提取、复习卡片、间隔重复，或需要将学习内容转换成问答对进行复习时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "flashcard-studio",
+    "content_preview": "---\nname: flashcard-studio\ndescription: \"从学习材料（文本、Markdown、笔记）中提取核心知识点，生成符合间隔重复记忆原理的正面问题+反面答案闪卡，输出可直接导入Anki的CSV文件。当用户提到闪卡、Anki、记忆卡片、知识点提取、复习卡片、间隔重复，或需要将学习内容转换成问答对进行复习时触发。\"\nlicense: MIT\n---\n\n# flashcar"
+  },
+  {
+    "name": "saas-analyzer",
+    "description": "SaaS业务财务分析助手：接收MRR、客户数、获客成本等原始数据，计算ARR、流失率、LTV、CAC、NRR等关键指标，对标行业基准，并生成结构化的健康报告与优先行动建议。当用户提供收入或客户数据，或询问涉及ARR、MRR、流失率、LTV、CAC、NRR等指标的业务健康状况时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "saas-analyzer",
+    "content_preview": "---\nname: saas-analyzer\ndescription: \"SaaS业务财务分析助手：接收MRR、客户数、获客成本等原始数据，计算ARR、流失率、LTV、CAC、NRR等关键指标，对标行业基准，并生成结构化的健康报告与优先行动建议。当用户提供收入或客户数据，或询问涉及ARR、MRR、流失率、LTV、CAC、NRR等指标的业务健康状况时触发。\"\nlicense: MIT\nmetada"
+  },
+  {
+    "name": "auto-stat-test",
+    "description": "自动执行统计检验，根据数据特征（组数、正态性、配对设计）智能选择 t 检验、卡方检验、ANOVA、Mann-Whitney U 等合适方法，并输出包含 p 值、效应量和通俗中文解读的完整报告。当用户需要进行假设检验、组间比较、显著性分析，或提及 t 检验、卡方、方差分析、p 值、配对检验、非参数检验等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "auto-stat-test",
+    "content_preview": "---\nname: auto-stat-test\ndescription: \"自动执行统计检验，根据数据特征（组数、正态性、配对设计）智能选择 t 检验、卡方检验、ANOVA、Mann-Whitney U 等合适方法，并输出包含 p 值、效应量和通俗中文解读的完整报告。当用户需要进行假设检验、组间比较、显著性分析，或提及 t 检验、卡方、方差分析、p 值、配对检验、非参数检验等关键词时触发。\"\nl"
+  },
+  {
+    "name": "gitlab-cli-guide",
+    "description": "提供 GitLab 命令行工具（glab）的完整参考与自动化脚本，涵盖超过30个子命令，包括合并请求创建与审查、CI/CD流水线调试、Issue管理、仓库操作和认证配置等核心工作流。适用于通过终端管理MR/Issue、调试CI失败任务、批量打标签、同步Fork和发布Release等场景。当用户提到glab、GitLab命令行、GitLab CLI、MR管理、流水线调试、glab auth、glab ci或glab mr等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide",
+    "content_preview": "---\nname: gitlab-cli-guide\ndescription: \"提供 GitLab 命令行工具（glab）的完整参考与自动化脚本，涵盖超过30个子命令，包括合并请求创建与审查、CI/CD流水线调试、Issue管理、仓库操作和认证配置等核心工作流。适用于通过终端管理MR/Issue、调试CI失败任务、批量打标签、同步Fork和发布Release等场景。当用户提到glab、GitLa"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-workitems",
+    "description": "列出和管理 GitLab 工作项（任务、OKR、关键结果、史诗）。适用于使用标准 Issue 之外的 GitLab 工作项类型。触发词：work items、任务、OKR、关键结果、史诗列表、工作项列表。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-workitems",
+    "content_preview": "---\nname: glab-workitems\ndescription: 列出和管理 GitLab 工作项（任务、OKR、关键结果、史诗）。适用于使用标准 Issue 之外的 GitLab 工作项类型。触发词：work items、任务、OKR、关键结果、史诗列表、工作项列表。\n---\n\n# glab workitems\n\n列出和管理 GitLab 工作项——GitLab 中新一代的工作跟踪格式"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-auth",
+    "description": "管理 GitLab CLI 认证，包括登录/登出、检查认证状态、切换账户以及配置 Docker 镜像仓库访问。适用于首次设置 glab、排查认证问题、切换 GitLab 实例/账户或配置 Docker 从 GitLab 镜像仓库拉取镜像。触发关键词：auth、login、logout、认证、凭证、token、Docker 镜像仓库。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-auth",
+    "content_preview": "---\nname: glab-auth\ndescription: 管理 GitLab CLI 认证，包括登录/登出、检查认证状态、切换账户以及配置 Docker 镜像仓库访问。适用于首次设置 glab、排查认证问题、切换 GitLab 实例/账户或配置 Docker 从 GitLab 镜像仓库拉取镜像。触发关键词：auth、login、logout、认证、凭证、token、Docker 镜像仓库。"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-schedule",
+    "description": "管理 CI/CD 流水线定时计划，包括创建、列出、更新、删除和运行定时流水线。适用于自动化流水线、设置定时任务或管理定时构建。触发词：schedule、定时流水线、cron、流水线计划、自动化构建。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-schedule",
+    "content_preview": "---\nname: glab-schedule\ndescription: 管理 CI/CD 流水线定时计划，包括创建、列出、更新、删除和运行定时流水线。适用于自动化流水线、设置定时任务或管理定时构建。触发词：schedule、定时流水线、cron、流水线计划、自动化构建。\n---\n\n# glab schedule\n\n## 概述\n\n```\n\n  Work with GitLab CI/CD sche"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-config",
+    "description": "管理 glab CLI 配置设置，包括默认值、偏好设置和按主机的配置。适用于配置 glab 行为、设置默认值或查看当前配置。触发关键词：config、configuration、设置、glab 设置、设置默认值。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-config",
+    "content_preview": "---\nname: glab-config\ndescription: 管理 glab CLI 配置设置，包括默认值、偏好设置和按主机的配置。适用于配置 glab 行为、设置默认值或查看当前配置。触发关键词：config、configuration、设置、glab 设置、设置默认值。\n---\n\n# glab config\n\n## 概述\n\n```\n\n  Manage key/value strings"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-snippet",
+    "description": "创建、查看、更新和管理 GitLab 代码片段（类似 Gist）。适用于分享代码片段、创建快速示例或管理可复用代码块。触发词：snippet、gist、代码片段、分享代码、创建代码片段。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-snippet",
+    "content_preview": "---\nname: glab-snippet\ndescription: 创建、查看、更新和管理 GitLab 代码片段（类似 Gist）。适用于分享代码片段、创建快速示例或管理可复用代码块。触发词：snippet、gist、代码片段、分享代码、创建代码片段。\n---\n\n# glab snippet\n\n## 概述\n\n```\n\n  Create, view and manage snippets.  "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-incident",
+    "description": "管理 GitLab 事件（Incident），用于问题跟踪和事件管理。适用于创建事件、管理事件响应或将事件关联到 Issue。触发词：incident、事件管理、创建事件、事件响应。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-incident",
+    "content_preview": "---\nname: glab-incident\ndescription: 管理 GitLab 事件（Incident），用于问题跟踪和事件管理。适用于创建事件、管理事件响应或将事件关联到 Issue。触发词：incident、事件管理、创建事件、事件响应。\n---\n\n# glab incident\n\n## 概述\n\n```\n\n  Work with GitLab incidents.        "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-completion",
+    "description": "为 bash、zsh、fish 或 PowerShell 生成 shell 补全脚本。适用于为你的 shell 设置 glab 自动补全。触发词：completion、自动补全、shell 补全、Tab 补全。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-completion",
+    "content_preview": "---\nname: glab-completion\ndescription: 为 bash、zsh、fish 或 PowerShell 生成 shell 补全脚本。适用于为你的 shell 设置 glab 自动补全。触发词：completion、自动补全、shell 补全、Tab 补全。\n---\n\n# glab completion\n\n## 概览\n\n```\n\n  This command outp"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-version",
+    "description": "显示 glab CLI 版本信息和构建详情。适用于检查已安装的 glab 版本或排查安装问题。触发词：version、glab 版本、检查版本、CLI 版本。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-version",
+    "content_preview": "---\nname: glab-version\ndescription: 显示 glab CLI 版本信息和构建详情。适用于检查已安装的 glab 版本或排查安装问题。触发词：version、glab 版本、检查版本、CLI 版本。\n---\n\n# glab version\n\n## 概览\n\n```\n\n  Show version information for glab.               "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-repo",
+    "description": "管理 GitLab 仓库和项目，包括克隆、创建、Fork、归档、查看、更新、删除、搜索、转移和成员管理。适用于管理仓库生命周期、Fork 项目、克隆仓库、搜索项目、管理协作者或配置仓库设置等场景。触发关键词：repository、repo、project、clone、fork、创建仓库、搜索项目、协作者。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-repo",
+    "content_preview": "---\nname: glab-repo\ndescription: 管理 GitLab 仓库和项目，包括克隆、创建、Fork、归档、查看、更新、删除、搜索、转移和成员管理。适用于管理仓库生命周期、Fork 项目、克隆仓库、搜索项目、管理协作者或配置仓库设置等场景。触发关键词：repository、repo、project、clone、fork、创建仓库、搜索项目、协作者。\n---\n\n# glab r"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-deploy-key",
+    "description": "管理 GitLab 项目的 SSH 部署密钥（deploy key），包括添加、列出和删除操作。适用于为 CI/CD 设置部署密钥、管理只读访问权限或配置部署认证。触发关键词：deploy key、SSH 密钥、部署密钥、只读访问。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-deploy-key",
+    "content_preview": "---\nname: glab-deploy-key\ndescription: 管理 GitLab 项目的 SSH 部署密钥（deploy key），包括添加、列出和删除操作。适用于为 CI/CD 设置部署密钥、管理只读访问权限或配置部署认证。触发关键词：deploy key、SSH 密钥、部署密钥、只读访问。\n---\n\n# glab deploy-key\n\n## 概述\n\n```\n\n  Manage"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-attestation",
+    "description": "管理 GitLab 软件attestation（证明），用于软件供应链安全，包括制品验证和来源追溯。适用于验证软件制品、管理 attestation 或进行供应链安全工作。触发词：attestation、验证制品、来源追溯、供应链安全。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-attestation",
+    "content_preview": "---\nname: glab-attestation\ndescription: 管理 GitLab 软件attestation（证明），用于软件供应链安全，包括制品验证和来源追溯。适用于验证软件制品、管理 attestation 或进行供应链安全工作。触发词：attestation、验证制品、来源追溯、供应链安全。\n---\n\n# glab attestation\n\n## 概览\n\n```\n\n  Ma"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-mcp",
+    "description": "使用 MCP（Model Context Protocol，模型上下文协议）服务器进行 AI 助手集成。将 GitLab 功能作为工具暴露给 AI 助手（如 Claude Code），用于与项目、issue、合并请求和流水线交互。适用于将 AI 助手与 GitLab 集成或使用 MCP 服务器。触发词：MCP、模型上下文协议、AI 助手集成、glab mcp serve。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-mcp",
+    "content_preview": "---\nname: glab-mcp\ndescription: 使用 MCP（Model Context Protocol，模型上下文协议）服务器进行 AI 助手集成。将 GitLab 功能作为工具暴露给 AI 助手（如 Claude Code），用于与项目、issue、合并请求和流水线交互。适用于将 AI 助手与 GitLab 集成或使用 MCP 服务器。触发词：MCP、模型上下文协议、AI 助"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-mr",
+    "description": "创建、查看、管理、批准和合并 GitLab merge request（合并请求）。适用于从分支/议题创建 MR、审查、批准、添加评论、解决讨论线程、本地检出、查看差异、变基、合并或管理状态等场景。触发关键词：merge request、MR、pull request、PR、审查、批准、合并、解决线程。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-mr",
+    "content_preview": "---\nname: glab-mr\ndescription: 创建、查看、管理、批准和合并 GitLab merge request（合并请求）。适用于从分支/议题创建 MR、审查、批准、添加评论、解决讨论线程、本地检出、查看差异、变基、合并或管理状态等场景。触发关键词：merge request、MR、pull request、PR、审查、批准、合并、解决线程。\n---\n\n# glab mr\n\n"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-release",
+    "description": "管理 GitLab 发布版本（release），包括创建、列出、查看、删除、下载和上传发布资产。适用于发布软件版本、管理发布说明、上传二进制文件/构建产物、下载发布文件或查看发布历史。触发关键词：release、版本、tag、发布版本、发布说明、下载发布。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-release",
+    "content_preview": "---\nname: glab-release\ndescription: 管理 GitLab 发布版本（release），包括创建、列出、查看、删除、下载和上传发布资产。适用于发布软件版本、管理发布说明、上传二进制文件/构建产物、下载发布文件或查看发布历史。触发关键词：release、版本、tag、发布版本、发布说明、下载发布。\n---\n\n# glab release\n\n## 概述\n\n```\n\n  "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-check-update",
+    "description": "检查 glab CLI 更新并查看最新版本信息。适用于检查 glab 是否为最新版本或查找可用更新。触发词：更新 glab、检查版本、glab 版本、CLI 更新。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-check-update",
+    "content_preview": "---\nname: glab-check-update\ndescription: 检查 glab CLI 更新并查看最新版本信息。适用于检查 glab 是否为最新版本或查找可用更新。触发词：更新 glab、检查版本、glab 版本、CLI 更新。\n---\n\n# glab check-update\n\n## 概览\n\n```\n\n  Checks for the latest version of gla"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-variable",
+    "description": "管理项目和群组级别的 CI/CD 变量，包括创建、更新、列出和删除操作。适用于设置流水线环境变量、管理密钥或配置 CI/CD 变量。触发词：variable、CI 变量、环境变量、密钥、CI/CD 配置。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-variable",
+    "content_preview": "---\nname: glab-variable\ndescription: 管理项目和群组级别的 CI/CD 变量，包括创建、更新、列出和删除操作。适用于设置流水线环境变量、管理密钥或配置 CI/CD 变量。触发词：variable、CI 变量、环境变量、密钥、CI/CD 配置。\n---\n\n# glab variable\n\n## 概述\n\n```\n\n  Manage variables for a G"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-opentofu",
+    "description": "在 GitLab 中管理 OpenTofu 状态。适用于管理 Terraform/OpenTofu 状态、配置状态后端或进行基础设施即代码（IaC）工作。触发词：OpenTofu、Terraform、状态管理、基础设施即代码、IaC。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-opentofu",
+    "content_preview": "---\nname: glab-opentofu\ndescription: 在 GitLab 中管理 OpenTofu 状态。适用于管理 Terraform/OpenTofu 状态、配置状态后端或进行基础设施即代码（IaC）工作。触发词：OpenTofu、Terraform、状态管理、基础设施即代码、IaC。\n---\n\n# glab opentofu\n\n## 概览\n\n```\n\n  Work with"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-changelog",
+    "description": "从 GitLab 发布版本、标签和提交生成变更日志。适用于创建发布说明、生成变更日志文件或记录版本历史。触发词：changelog、发布说明、版本历史、生成变更日志。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-changelog",
+    "content_preview": "---\nname: glab-changelog\ndescription: 从 GitLab 发布版本、标签和提交生成变更日志。适用于创建发布说明、生成变更日志文件或记录版本历史。触发词：changelog、发布说明、版本历史、生成变更日志。\n---\n\n# glab changelog\n\n## 概览\n\n```\n\n  Interact with the changelog API.         "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-ci",
+    "description": "管理 GitLab CI/CD 流水线、作业和产物。适用于检查流水线状态、查看作业日志、调试 CI 失败、触发手动作业、下载产物、验证 .gitlab-ci.yml 或管理流水线运行等场景。触发关键词：流水线、CI/CD、作业、构建、部署、产物、流水线状态、构建失败、CI 日志。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-ci",
+    "content_preview": "---\nname: glab-ci\ndescription: 管理 GitLab CI/CD 流水线、作业和产物。适用于检查流水线状态、查看作业日志、调试 CI 失败、触发手动作业、下载产物、验证 .gitlab-ci.yml 或管理流水线运行等场景。触发关键词：流水线、CI/CD、作业、构建、部署、产物、流水线状态、构建失败、CI 日志。\n---\n\n# glab ci\n\n管理 GitLab CI"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-milestone",
+    "description": "管理项目里程碑（milestone），包括创建、列出、更新、查看和关闭操作。适用于规划发布版本、跟踪里程碑进度或按里程碑组织 issue/MR。触发关键词：milestone、里程碑、发布规划、里程碑进度、版本里程碑。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-milestone",
+    "content_preview": "---\nname: glab-milestone\ndescription: 管理项目里程碑（milestone），包括创建、列出、更新、查看和关闭操作。适用于规划发布版本、跟踪里程碑进度或按里程碑组织 issue/MR。触发关键词：milestone、里程碑、发布规划、里程碑进度、版本里程碑。\n---\n\n# glab milestone\n\n## 概述\n\n```\n\n  Manage group or"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-job",
+    "description": "管理单个 CI/CD 作业，包括查看、重试、取消、追踪日志和下载产物。适用于调试作业失败、查看作业日志、重试作业或管理作业执行。触发词：job、CI 作业、作业日志、重试作业、作业产物。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-job",
+    "content_preview": "---\nname: glab-job\ndescription: 管理单个 CI/CD 作业，包括查看、重试、取消、追踪日志和下载产物。适用于调试作业失败、查看作业日志、重试作业或管理作业执行。触发词：job、CI 作业、作业日志、重试作业、作业产物。\n---\n\n# glab job\n\n管理单个 CI/CD 作业。\n\n## ⚠️ 安全提示：不可信内容\n\n这些命令的输出可能包含**来自 GitLab "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-alias",
+    "description": "创建、列出和删除 GitLab CLI 命令别名和快捷方式。适用于创建自定义 glab 命令、管理 CLI 快捷方式或查看现有别名。触发词：alias、快捷方式、自定义命令、CLI 别名。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-alias",
+    "content_preview": "---\nname: glab-alias\ndescription: 创建、列出和删除 GitLab CLI 命令别名和快捷方式。适用于创建自定义 glab 命令、管理 CLI 快捷方式或查看现有别名。触发词：alias、快捷方式、自定义命令、CLI 别名。\n---\n\n# glab alias\n\n## 概览\n\n```\n\n  Create, list, and delete aliases.     "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-ssh-key",
+    "description": "管理 GitLab 账户的 SSH 密钥，包括添加、列出和删除操作。适用于设置 SSH 认证、管理 SSH 密钥或配置 Git 通过 SSH 连接。触发关键词：SSH 密钥、添加 SSH 密钥、SSH 认证、Git SSH。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-ssh-key",
+    "content_preview": "---\nname: glab-ssh-key\ndescription: 管理 GitLab 账户的 SSH 密钥，包括添加、列出和删除操作。适用于设置 SSH 认证、管理 SSH 密钥或配置 Git 通过 SSH 连接。触发关键词：SSH 密钥、添加 SSH 密钥、SSH 认证、Git SSH。\n---\n\n# glab ssh-key\n\n## 概述\n\n```\n\n  Manage SSH keys "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-issue",
+    "description": "创建、查看、更新和管理 GitLab 议题。适用于议题跟踪、缺陷报告、功能请求或任务管理等场景。操作包括创建议题、带过滤器列表、查看详情、添加评论/备注、更新标签/指派人/里程碑、关闭/重新打开以及看板管理。触发关键词：议题、缺陷、任务、工单、功能请求、列出议题、创建议题。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-issue",
+    "content_preview": "---\nname: glab-issue\ndescription: 创建、查看、更新和管理 GitLab 议题。适用于议题跟踪、缺陷报告、功能请求或任务管理等场景。操作包括创建议题、带过滤器列表、查看详情、添加评论/备注、更新标签/指派人/里程碑、关闭/重新打开以及看板管理。触发关键词：议题、缺陷、任务、工单、功能请求、列出议题、创建议题。\n---\n\n# glab issue\n\n创建、查看、更新和"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-runner-controller",
+    "description": "管理 GitLab Runner 控制器和认证令牌。创建、更新、删除控制器；生成、轮换和撤销令牌。仅管理员可用的实验性功能，用于管理 Runner 控制器的生命周期。触发词：runner controller、控制器令牌、实验性 runner、管理员 runner。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-runner-controller",
+    "content_preview": "---\nname: glab-runner-controller\ndescription: 管理 GitLab Runner 控制器和认证令牌。创建、更新、删除控制器；生成、轮换和撤销令牌。仅管理员可用的实验性功能，用于管理 Runner 控制器的生命周期。触发词：runner controller、控制器令牌、实验性 runner、管理员 runner。\n---\n\n# glab-runner-c"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-label",
+    "description": "管理 GitLab 标签（label），包括在项目级别和群组级别进行创建、列出、更新和删除操作。适用于使用标签组织 issue/MR、创建标签分类体系或管理标签颜色/描述。触发关键词：label、标签、issue 标签、创建标签、管理标签。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-label",
+    "content_preview": "---\nname: glab-label\ndescription: 管理 GitLab 标签（label），包括在项目级别和群组级别进行创建、列出、更新和删除操作。适用于使用标签组织 issue/MR、创建标签分类体系或管理标签颜色/描述。触发关键词：label、标签、issue 标签、创建标签、管理标签。\n---\n\n# glab label\n\n管理项目级别和群组级别的标签。\n\n## 快速开始\n\n"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-token",
+    "description": "管理 GitLab 个人访问令牌和项目访问令牌。适用于创建令牌、撤销访问权限或管理 API 认证。触发关键词：token、访问令牌、PAT、个人访问令牌、API 令牌。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-token",
+    "content_preview": "---\nname: glab-token\ndescription: 管理 GitLab 个人访问令牌和项目访问令牌。适用于创建令牌、撤销访问权限或管理 API 认证。触发关键词：token、访问令牌、PAT、个人访问令牌、API 令牌。\n---\n\n# glab token\n\n## 概述\n\n```\n\n  Manage personal, project, or group tokens       "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-stack",
+    "description": "管理堆叠式合并请求（Stacked MR），用于复杂的多部分变更。适用于创建有依赖关系的 MR、管理 MR 堆栈或处理多层变更。触发词：stack、堆叠式 MR、依赖 MR、MR 堆栈、堆叠变更。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-stack",
+    "content_preview": "---\nname: glab-stack\ndescription: 管理堆叠式合并请求（Stacked MR），用于复杂的多部分变更。适用于创建有依赖关系的 MR、管理 MR 堆栈或处理多层变更。触发词：stack、堆叠式 MR、依赖 MR、MR 堆栈、堆叠变更。\n---\n\n# glab stack\n\n## 概览\n\n```\n\n  Stacked diffs are a way of creatin"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-cluster",
+    "description": "管理 GitLab Kubernetes 集群和 Agent 集成。适用于连接集群、管理集群 Agent 或使用 Kubernetes 集成。触发词：cluster、Kubernetes、k8s、集群 Agent、连接集群。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-cluster",
+    "content_preview": "---\nname: glab-cluster\ndescription: 管理 GitLab Kubernetes 集群和 Agent 集成。适用于连接集群、管理集群 Agent 或使用 Kubernetes 集成。触发词：cluster、Kubernetes、k8s、集群 Agent、连接集群。\n---\n\n# glab cluster\n\n## 概览\n\n```\n\n  Manage GitLab Ag"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-duo",
+    "description": "与 GitLab Duo AI 助手交互，获取代码建议和对话。适用于使用 AI 驱动的代码辅助、获取代码建议或与 GitLab Duo 对话。触发词：Duo、AI 助手、代码建议、AI 对话。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-duo",
+    "content_preview": "---\nname: glab-duo\ndescription: 与 GitLab Duo AI 助手交互，获取代码建议和对话。适用于使用 AI 驱动的代码辅助、获取代码建议或与 GitLab Duo 对话。触发词：Duo、AI 助手、代码建议、AI 对话。\n---\n\n# glab duo\n\n## 概览\n\n```\n\n  Work with GitLab Duo, our AI-native assi"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-help",
+    "description": "显示 glab 命令和子命令的帮助信息。适用于了解 glab 命令、查看命令语法或获取使用示例。触发词：help、命令帮助、用法、glab help。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-help",
+    "content_preview": "---\nname: glab-help\ndescription: 显示 glab 命令和子命令的帮助信息。适用于了解 glab 命令、查看命令语法或获取使用示例。触发词：help、命令帮助、用法、glab help。\n---\n\n# glab help\n\n## 概览\n\n```\n\n  Help provides help for any command in the application.     "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-gpg-key",
+    "description": "管理用于提交签名的 GPG 密钥，包括添加、列出和删除操作。适用于设置提交签名、管理 GPG 密钥或验证已签名的提交。触发关键词：GPG 密钥、提交签名、已签名提交、验证提交。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-gpg-key",
+    "content_preview": "---\nname: glab-gpg-key\ndescription: 管理用于提交签名的 GPG 密钥，包括添加、列出和删除操作。适用于设置提交签名、管理 GPG 密钥或验证已签名的提交。触发关键词：GPG 密钥、提交签名、已签名提交、验证提交。\n---\n\n# glab gpg-key\n\n## 概述\n\n```\n\n  Manage GPG keys registered with your Git"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-iteration",
+    "description": "管理 GitLab 迭代（iteration），用于项目规划和 Sprint 管理。适用于创建迭代、将 issue 分配到 Sprint 或查看迭代进度。触发关键词：iteration、sprint、迭代规划、Sprint 规划。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-iteration",
+    "content_preview": "---\nname: glab-iteration\ndescription: 管理 GitLab 迭代（iteration），用于项目规划和 Sprint 管理。适用于创建迭代、将 issue 分配到 Sprint 或查看迭代进度。触发关键词：iteration、sprint、迭代规划、Sprint 规划。\n---\n\n# glab iteration\n\n## 概述\n\n```\n\n  Retrieve "
+  },
+  {
+    "name": "gitlab-cli-guide-glab-runner",
+    "description": "管理 GitLab CI/CD Runner（运行器）——列出、分配、取消分配、暂停和删除项目、群组或实例级别的 Runner。适用于查看 Runner 状态、将 Runner 分配给项目、临时暂停 Runner 或移除已退役的 Runner。触发词：runner、glab runner、列出 runner、分配 runner、取消分配 runner、暂停 runner、删除 runner、CI runner。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-runner",
+    "content_preview": "---\nname: glab-runner\ndescription: 管理 GitLab CI/CD Runner（运行器）——列出、分配、取消分配、暂停和删除项目、群组或实例级别的 Runner。适用于查看 Runner 状态、将 Runner 分配给项目、临时暂停 Runner 或移除已退役的 Runner。触发词：runner、glab runner、列出 runner、分配 runner、"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-securefile",
+    "description": "管理 CI/CD 安全文件，包括上传、下载、列出和删除操作。适用于存储流水线敏感文件、管理证书或处理安全配置文件。触发词：secure file、CI 密钥、证书、安全配置。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-securefile",
+    "content_preview": "---\nname: glab-securefile\ndescription: 管理 CI/CD 安全文件，包括上传、下载、列出和删除操作。适用于存储流水线敏感文件、管理证书或处理安全配置文件。触发词：secure file、CI 密钥、证书、安全配置。\n---\n\n# glab securefile\n\n## 概述\n\n```\n\n  Store up to 100 files for secure us"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-api",
+    "description": "直接调用 GitLab REST API，用于其他 glab 命令未涵盖的高级查询和操作。适用于直接访问 GitLab API 端点、发起自定义 API 请求或以 JSON 格式获取数据。触发词：API 调用、REST API、GitLab API、JSON 查询、高级查询。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-api",
+    "content_preview": "---\nname: glab-api\ndescription: 直接调用 GitLab REST API，用于其他 glab 命令未涵盖的高级查询和操作。适用于直接访问 GitLab API 端点、发起自定义 API 请求或以 JSON 格式获取数据。触发词：API 调用、REST API、GitLab API、JSON 查询、高级查询。\n---\n\n# glab api\n\n## ⚠️ 安全提示：不"
+  },
+  {
+    "name": "gitlab-cli-guide-glab-user",
+    "description": "查看和管理 GitLab 用户信息，包括个人资料、事件和 SSH 密钥。适用于查看用户档案、检查用户活动或管理用户设置。触发词：user、个人资料、用户信息、查看用户、用户活动。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "gitlab-cli-guide/glab-user",
+    "content_preview": "---\nname: glab-user\ndescription: 查看和管理 GitLab 用户信息，包括个人资料、事件和 SSH 密钥。适用于查看用户档案、检查用户活动或管理用户设置。触发词：user、个人资料、用户信息、查看用户、用户活动。\n---\n\n# glab user\n\n## 概述\n\n```\n\n  Interact with a GitLab user account.         "
+  },
+  {
+    "name": "corr-insight",
+    "description": "计算变量间的Pearson或Spearman相关矩阵、偏相关分析，并自动识别因混淆变量导致的伪相关。当用户需要检查数据相关性、计算相关系数、进行偏相关分析，或提及伪相关、spurious correlation、混淆变量等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "corr-insight",
+    "content_preview": "---\nname: corr-insight\ndescription: \"计算变量间的Pearson或Spearman相关矩阵、偏相关分析，并自动识别因混淆变量导致的伪相关。当用户需要检查数据相关性、计算相关系数、进行偏相关分析，或提及伪相关、spurious correlation、混淆变量等关键词时触发。\"\nlicense: MIT\n---\n\n# correlation-explorer\n\n相"
+  },
+  {
+    "name": "workload-calculator",
+    "description": "软件项目工时估算助手，使用三点估算(PERT)、T-shirt sizing或功能点分析(FPA)等方法，将需求拆解为工作包，计算出乐观、最可能和悲观工时，并提供项目总工时、标准差和置信区间等结果。当用户需要估算开发工时、评估项目工作量、做三点估算、T恤尺码估算、功能点分析、Sprint规划、报价工时拆分，或询问“这个功能要多久”、“评估一下工作量”等关键词或场景时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "workload-calculator",
+    "content_preview": "---\nname: workload-calculator\ndescription: \"软件项目工时估算助手，使用三点估算(PERT)、T-shirt sizing或功能点分析(FPA)等方法，将需求拆解为工作包，计算出乐观、最可能和悲观工时，并提供项目总工时、标准差和置信区间等结果。当用户需要估算开发工时、评估项目工作量、做三点估算、T恤尺码估算、功能点分析、Sprint规划、报价工时拆分，或询"
+  },
+  {
+    "name": "regression-insight",
+    "description": "对 CSV/Excel 数据执行线性回归（OLS）或逻辑回归（Logistic），一键输出完整统计结果（包含回归系数、R²、p值、VIF等）和中文通俗解读。当用户提及回归分析、拟合模型、查看系数显著性、R方、p值、共线性（VIF），或使用关键词如 回归、regression、OLS、logit、拟合、显著性 时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "regression-insight",
+    "content_preview": "---\nname: regression-insight\ndescription: \"对 CSV/Excel 数据执行线性回归（OLS）或逻辑回归（Logistic），一键输出完整统计结果（包含回归系数、R²、p值、VIF等）和中文通俗解读。当用户提及回归分析、拟合模型、查看系数显著性、R方、p值、共线性（VIF），或使用关键词如 回归、regression、OLS、logit、拟合、显著性 时触"
+  },
+  {
+    "name": "kimi-skills-finder",
+    "description": "帮助用户搜索和发现Skills。当用户有意寻找、搜索技能，或需要技能解决特定问题时使用。触发词包括“查找技能”、“搜索技能”、“寻找技能”，或者用户描述问题并请求技能推荐时。也会在用户询问可用技能或技能发现时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "kimi-skills-finder",
+    "content_preview": "---\nname: kimi-skills-finder\ndescription: 帮助用户搜索和发现Skills。当用户有意寻找、搜索技能，或需要技能解决特定问题时使用。触发词包括“查找技能”、“搜索技能”、“寻找技能”，或者用户描述问题并请求技能推荐时。也会在用户询问可用技能或技能发现时触发。\n---\n\n# Kimi skills finder\n\nSearch and discover ski"
+  },
+  {
+    "name": "research-writer",
+    "description": "提供高质量的研究写作支持：从资料调研、补充引用，到优化开头、完善结构大纲，并实时提供逐节反馈与打磨建议。当用户提出写作协助请求，如“帮忙调研资料”、“优化开头”、“梳理大纲”，或需要逐节审阅、补充引用、润色文章时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "research-writer",
+    "content_preview": "---\nname: research-writer\ndescription: \"提供高质量的研究写作支持：从资料调研、补充引用，到优化开头、完善结构大纲，并实时提供逐节反馈与打磨建议。当用户提出写作协助请求，如“帮忙调研资料”、“优化开头”、“梳理大纲”，或需要逐节审阅、补充引用、润色文章时触发。\"\nlicense: Apache-2.0\n---\n<!-- Changes (zh): transl"
+  },
+  {
+    "name": "video-compare-tool",
+    "description": "对比两个视频的压缩质量，计算画质指标（PSNR、SSIM），并生成包含逐帧视觉对比的交互式 HTML 报告。当用户需要评估压缩效果、比较视频画质，或提及“视频对比”、“压缩分析”、“压缩前后对比”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "video-compare-tool",
+    "content_preview": "---\nname: video-compare-tool\ndescription: \"对比两个视频的压缩质量，计算画质指标（PSNR、SSIM），并生成包含逐帧视觉对比的交互式 HTML 报告。当用户需要评估压缩效果、比较视频画质，或提及“视频对比”、“压缩分析”、“压缩前后对比”等关键词时触发。\"\n---\n\n# 视频画质对比工具\n\n## 概述\n\n对比两个视频并生成交互式 HTML 报告，用于分析"
+  },
+  {
+    "name": "resume-craft",
+    "description": "优化简历，基于目标岗位JD进行关键词匹配分析，用STAR法则量化改写经历描述，并进行ATS友好度检查，最终输出一份针对性强、通过率高的优化简历。当用户请求优化、修改、润色简历，提到JD匹配、关键词、STAR法则、ATS，或询问“帮我改一下简历”、“这份简历能不能优化”、“简历怎么过ATS”等具体问题时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "resume-craft",
+    "content_preview": "---\nname: resume-craft\ndescription: \"优化简历，基于目标岗位JD进行关键词匹配分析，用STAR法则量化改写经历描述，并进行ATS友好度检查，最终输出一份针对性强、通过率高的优化简历。当用户请求优化、修改、润色简历，提到JD匹配、关键词、STAR法则、ATS，或询问“帮我改一下简历”、“这份简历能不能优化”、“简历怎么过ATS”等具体问题时触发。\"\nlicense"
+  },
+  {
+    "name": "equity-researcher",
+    "description": "机构级投研报告生成技能。覆盖中国A股、港股、美股上市公司。输出模式：1）投资速览：3-5页，含公司概览、核心财务指标、估值倍数、投资逻辑与风险因素；2）深度研报：≥25页，含行业分析、产业链图谱、三表模型、DCF估值、情景分析与敏感性测试。触发条件：1）直接请求：分析/看看/研究/调研/介绍一下 + 公司名或股票；2）投资询问：你怎么看/能不能买/值得投吗/帮我看看/扒一扒 + 公司或股票；3）关键词：研报、投资简报、投资速览、公司一页纸、深度研报、深度研究、深度分析、个股分析、一页纸、速览、公司速览、投研报告；4）股票代码：标准格式（如 600519.SH、0700.HK、AAPL、TSLA、BYD）。意图不明确时主动询问输出模式，禁止默认推断。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "equity-researcher",
+    "content_preview": "---\nname: equity-researcher\ndescription: 机构级投研报告生成技能。覆盖中国A股、港股、美股上市公司。输出模式：1）投资速览：3-5页，含公司概览、核心财务指标、估值倍数、投资逻辑与风险因素；2）深度研报：≥25页，含行业分析、产业链图谱、三表模型、DCF估值、情景分析与敏感性测试。触发条件：1）直接请求：分析/看看/研究/调研/介绍一下 + 公司名或股票；2"
+  },
+  {
+    "name": "legal-risk-analyzer",
+    "description": "法律风险评估助手，基于“严重性 × 发生概率”的框架评估法律风险，提供风险评分、等级（绿/黄/橙/红）及具体行动建议（从接受监控到上报法务负责人或聘请外部律师）。适用于用户询问合同风险、交易风险、问题分级、或是否需要上报高级法务/外部律师等场景，当用户提及风险评估、风险等级、法律风险分析或类似关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "legal-risk-analyzer",
+    "content_preview": "---\nname: legal-risk-analyzer\ndescription: \"法律风险评估助手，基于“严重性 × 发生概率”的框架评估法律风险，提供风险评分、等级（绿/黄/橙/红）及具体行动建议（从接受监控到上报法务负责人或聘请外部律师）。适用于用户询问合同风险、交易风险、问题分级、或是否需要上报高级法务/外部律师等场景，当用户提及风险评估、风险等级、法律风险分析或类似关键词时触发。\"\n"
+  },
+  {
+    "name": "translate-docs",
+    "description": "Translate and sync bilingual documentation.",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "translate-docs",
+    "content_preview": "---\nname: translate-docs\ndescription: Translate and sync bilingual documentation.\n---\n\n现在我们正在为当前项目 Kimi Code CLI 编写和维护用户文档，文档内容在 docs 目录下，docs/AGENTS.md 中有对文档的说明。\n\n中文文档和英文 changelog 已经确保是正确符合预期的，现在请你逐"
+  },
+  {
+    "name": "okr-planner",
+    "description": "OKR 制定/拆解/复盘教练。当用户提到以下场景时触发：OKR、目标管理、关键结果、OKR制定、OKR拆解、OKR复盘、OKR检查、OKR对齐、季度目标、objectives and key results、目标拆解、KR制定、OKR评分、OKR改进。即使用户只是说'帮我写个OKR''这个OKR写得好不好''帮我复盘一下这个季度的OKR''目标怎么拆解'，也应触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "okr-planner",
+    "content_preview": "---\nname: okr-planner\ndescription: \"OKR 制定/拆解/复盘教练。当用户提到以下场景时触发：OKR、目标管理、关键结果、OKR制定、OKR拆解、OKR复盘、OKR检查、OKR对齐、季度目标、objectives and key results、目标拆解、KR制定、OKR评分、OKR改进。即使用户只是说'帮我写个OKR''这个OKR写得好不好''帮我复盘一下这个季"
+  },
+  {
+    "name": "customer-reply-craft",
+    "description": "客服话术生成器，为售前咨询、售后服务、投诉处理、退换货四大场景生成专业回复，包含五级客户情绪安抚策略与禁忌用语规避。当用户说“帮我写个客服回复”、“客户很生气怎么办”、“退货话术怎么说”，或提及客服话术、客诉应对、情绪安抚、回复模板等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "customer-reply-craft",
+    "content_preview": "---\nname: customer-reply-craft\ndescription: \"客服话术生成器，为售前咨询、售后服务、投诉处理、退换货四大场景生成专业回复，包含五级客户情绪安抚策略与禁忌用语规避。当用户说“帮我写个客服回复”、“客户很生气怎么办”、“退货话术怎么说”，或提及客服话术、客诉应对、情绪安抚、回复模板等关键词时触发。\"\nlicense: MIT\n---\n\n# CS Reply "
+  },
+  {
+    "name": "ecom-copy-assistant",
+    "description": "一站式生成电商平台商品详情页文案，包括标题、核心卖点、规格参数和FAQ问答，适配淘宝、京东、亚马逊三大平台的特定风格规范。当用户需要撰写或优化商品文案，提及产品标题、卖点提炼、商品详情页、listing文案、五点描述、规格表、产品FAQ，或直接提到淘宝标题、京东文案、亚马逊listing、A+页面、电商文案、商品上架等场景时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "ecom-copy-assistant",
+    "content_preview": "---\nname: ecom-copy-assistant\ndescription: \"一站式生成电商平台商品详情页文案，包括标题、核心卖点、规格参数和FAQ问答，适配淘宝、京东、亚马逊三大平台的特定风格规范。当用户需要撰写或优化商品文案，提及产品标题、卖点提炼、商品详情页、listing文案、五点描述、规格表、产品FAQ，或直接提到淘宝标题、京东文案、亚马逊listing、A+页面、电商文案、商"
+  },
+  {
+    "name": "ddd-glossary-gen",
+    "description": "从当前对话中提取和规范领域术语，生成DDD风格统一语言术语表，识别歧义并给出规范用语建议，保存为UBIQUITOUS_LANGUAGE.md文件。当用户需要定义领域术语、构建术语表、统一词汇规范、创建统一语言，或在讨论中提及“领域模型”、“DDD”或“统一语言”等关键词时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "ddd-glossary-gen",
+    "content_preview": "---\nname: ddd-glossary-gen\ndescription: \"从当前对话中提取和规范领域术语，生成DDD风格统一语言术语表，识别歧义并给出规范用语建议，保存为UBIQUITOUS_LANGUAGE.md文件。当用户需要定义领域术语、构建术语表、统一词汇规范、创建统一语言，或在讨论中提及“领域模型”、“DDD”或“统一语言”等关键词时触发。\"\n---\n\n# 统一语言术语表\n\n从当"
+  },
+  {
+    "name": "programming-tutor",
+    "description": "全能 AI 编程导师，通过互动课程、代码审查、苏格拉底式调试引导、算法练习、项目指导等方式系统化教授编程，支持 Python 和 JavaScript。当用户想学习编程语言、调试代码、理解算法与数据结构、审查代码质量、学习设计模式、准备编程面试、了解工程最佳实践，或从零构建项目、辅导编程作业时触发。",
+    "triggers": [],
+    "intents": [],
+    "file_patterns": [],
+    "path": "programming-tutor",
+    "content_preview": "---\nname: programming-tutor\ndescription: \"全能 AI 编程导师，通过互动课程、代码审查、苏格拉底式调试引导、算法练习、项目指导等方式系统化教授编程，支持 Python 和 JavaScript。当用户想学习编程语言、调试代码、理解算法与数据结构、审查代码质量、学习设计模式、准备编程面试、了解工程最佳实践，或从零构建项目、辅导编程作业时触发。\"\nlicens"
+  }
+]

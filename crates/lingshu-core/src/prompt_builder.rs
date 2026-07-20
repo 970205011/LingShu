@@ -1892,6 +1892,43 @@ pub fn load_skill_summary(
     )
 }
 
+/// Filters a skill summary to only include skills in the shortlist.
+/// Returns None if the summary is None or the shortlist is empty.
+pub fn filter_skill_summary(summary: Option<String>, shortlist: &[String]) -> Option<String> {
+    let Some(summary) = summary else {
+        return None;
+    };
+    if shortlist.is_empty() {
+        return Some(summary);
+    }
+    let shortlist_set: std::collections::HashSet<&str> = shortlist.iter().map(|s| s.as_str()).collect();
+
+    let available_skills_start = summary.find("<available_skills>")?;
+    let available_skills_end = summary.find("</available_skills>")?;
+
+    let header = &summary[..available_skills_start + "<available_skills>".len()];
+    let footer = &summary[available_skills_end..];
+
+    let content = &summary[available_skills_start + "<available_skills>".len()..available_skills_end];
+
+    let mut filtered_lines = Vec::new();
+    for line in content.lines() {
+        if line.starts_with("### ") {
+            filtered_lines.push(line.to_string());
+        } else if line.starts_with("- **") {
+            let end_name = line.find("**")? + 2;
+            let name = line[4..end_name].trim();
+            if shortlist_set.contains(name) {
+                filtered_lines.push(line.to_string());
+            }
+        } else {
+            filtered_lines.push(line.to_string());
+        }
+    }
+
+    Some(format!("{header}\n{}\n{}", filtered_lines.join("\n"), footer))
+}
+
 /// Like [`load_skill_summary`] but with an explicit platform key for the cache.
 pub fn load_skill_summary_with_platform(
     lingshu_home: &Path,
@@ -1985,8 +2022,8 @@ fn load_skill_summary_inner(
     let disabled_set: std::collections::HashSet<&str> =
         disabled_skills.iter().map(|s| s.as_str()).collect();
 
-    // Collect (category, name, description) tuples
-    let mut skills: Vec<(Option<String>, String, String)> = Vec::new();
+    // Collect (category, name, description, triggers, intents) tuples
+    let mut skills: Vec<(Option<String>, String, String, Vec<String>, Vec<String>)> = Vec::new();
 
     // Recursive helper: scan a directory for skill folders (dirs containing SKILL.md)
     fn scan_dir(
@@ -1996,7 +2033,7 @@ fn load_skill_summary_inner(
         disabled_set: &std::collections::HashSet<&str>,
         available_tools: Option<&[String]>,
         available_toolsets: Option<&[String]>,
-        skills: &mut Vec<(Option<String>, String, String)>,
+        skills: &mut Vec<(Option<String>, String, String, Vec<String>, Vec<String>)>,
     ) {
         let entries = match std::fs::read_dir(dir) {
             Ok(e) => e,
@@ -2066,7 +2103,8 @@ fn load_skill_summary_inner(
                     })
                     .unwrap_or_default();
 
-                skills.push((category.map(|s| s.to_string()), name, description));
+                let manifest = extract_skill_manifest(&content);
+                skills.push((category.map(|s| s.to_string()), name, description, manifest.triggers, manifest.intents));
             } else {
                 // Not a skill — might be a category directory; recurse deeper.
                 // Build nested category path (e.g. "mlops" → "mlops/training").
@@ -2115,7 +2153,7 @@ fn load_skill_summary_inner(
          <available_skills>\n",
     );
     let mut current_category: Option<&str> = None;
-    for (cat, name, desc) in &skills {
+    for (cat, name, desc, triggers, intents) in &skills {
         // Emit category header when it changes
         let cat_str = cat.as_deref();
         if cat_str != current_category {
@@ -2124,11 +2162,20 @@ fn load_skill_summary_inner(
             }
             current_category = cat_str;
         }
-        if desc.is_empty() {
-            output.push_str(&format!("- **{name}**\n"));
-        } else {
-            output.push_str(&format!("- **{name}**: {desc}\n"));
+        let mut entry = format!("- **{name}**");
+        if !desc.is_empty() {
+            entry.push_str(&format!(": {desc}"));
         }
+        if !triggers.is_empty() {
+            let triggers_str = triggers.join(", ");
+            entry.push_str(&format!(" | 触发词: {triggers_str}"));
+        }
+        if !intents.is_empty() {
+            let intents_str = intents.join(", ");
+            entry.push_str(&format!(" | 意图: {intents_str}"));
+        }
+        entry.push('\n');
+        output.push_str(&entry);
     }
     output.push_str(
         "</available_skills>\n\nIf none match, proceed normally without loading a skill.",
@@ -2281,6 +2328,19 @@ pub struct SkillConditions {
     pub fallback_for_toolsets: Vec<String>,
 }
 
+/// Skill manifest fields for routing and intent matching.
+///
+/// These fields enable deterministic skill routing:
+/// - `triggers`: Keywords that trigger this skill (high confidence)
+/// - `intents`: Intent descriptions (medium confidence)
+/// - `file_patterns`: File patterns this skill handles
+#[derive(Debug, Default, Clone)]
+pub struct SkillManifest {
+    pub triggers: Vec<String>,
+    pub intents: Vec<String>,
+    pub file_patterns: Vec<String>,
+}
+
 /// Extract conditional activation fields from YAML frontmatter.
 fn extract_skill_conditions(content: &str) -> SkillConditions {
     let mut cond = SkillConditions::default();
@@ -2333,6 +2393,149 @@ fn extract_skill_conditions(content: &str) -> SkillConditions {
     cond.fallback_for_tools = parse_yaml_list(frontmatter, "fallback_for_tools:");
     cond.fallback_for_toolsets = parse_yaml_list(frontmatter, "fallback_for_toolsets:");
     cond
+}
+
+/// Extract manifest fields from YAML frontmatter.
+///
+/// Parses `triggers`, `intents`, and `file_patterns` fields from skill frontmatter.
+/// Supports both inline (`triggers: [a, b, c]`) and block list formats.
+pub fn extract_skill_manifest(content: &str) -> SkillManifest {
+    let mut manifest = SkillManifest::default();
+    let trimmed = content.trim_start();
+    if !trimmed.starts_with("---") {
+        return manifest;
+    }
+    let after_first = &trimmed[3..];
+    let end_pos = match after_first.find("\n---") {
+        Some(p) => p,
+        None => return manifest,
+    };
+    let frontmatter = &after_first[..end_pos];
+
+    fn parse_yaml_list(frontmatter: &str, key: &str) -> Vec<String> {
+        let mut result = Vec::new();
+        let mut in_block = false;
+        for line in frontmatter.lines() {
+            let tl = line.trim();
+            if let Some(rest) = tl.strip_prefix(key) {
+                in_block = true;
+                let rest = rest.trim().trim_start_matches('[').trim_end_matches(']');
+                if !rest.is_empty() {
+                    for item in rest.split(',') {
+                        let v = item.trim().trim_matches('"').trim_matches('\'').to_string();
+                        if !v.is_empty() {
+                            result.push(v);
+                        }
+                    }
+                    in_block = false;
+                }
+            } else if in_block {
+                if let Some(item) = tl.strip_prefix("- ") {
+                    let v = item.trim().trim_matches('"').trim_matches('\'').to_string();
+                    if !v.is_empty() {
+                        result.push(v);
+                    }
+                } else if !tl.is_empty() && !tl.starts_with('#') {
+                    in_block = false;
+                }
+            }
+        }
+        result
+    }
+
+    manifest.triggers = parse_yaml_list(frontmatter, "triggers:");
+    manifest.intents = parse_yaml_list(frontmatter, "intents:");
+    manifest.file_patterns = parse_yaml_list(frontmatter, "file_patterns:");
+
+    if manifest.triggers.is_empty() {
+        let description = extract_skill_description(content);
+        if let Some(desc) = description {
+            manifest.triggers = extract_keywords_from_description(&desc);
+        }
+    }
+
+    manifest
+}
+
+fn extract_keywords_from_description(desc: &str) -> Vec<String> {
+    let mut keywords = Vec::new();
+
+    if let Some(start) = desc.find("关键词包括") {
+        let rest = &desc[start + 4..];
+        if let Some(end) = rest.find('。') {
+            let kw_part = &rest[..end];
+            for kw in kw_part.split('、') {
+                let kw = kw.trim().trim_matches('"').trim_matches('\'');
+                if !kw.is_empty() && kw.len() <= 15 {
+                    keywords.push(kw.to_string());
+                }
+            }
+        }
+        return keywords;
+    }
+
+    if let Some(start) = desc.find("当用户") {
+        let rest = &desc[start + 3..];
+        let mut end_pos = rest.len();
+        for marker in &['时', '，', '。', '、', '或', '、', '等'] {
+            if let Some(p) = rest.find(*marker) {
+                if p < end_pos {
+                    end_pos = p;
+                }
+            }
+        }
+        let trigger_part = &rest[..end_pos];
+
+        let sub_patterns = [
+            "提及", "询问", "请求", "需要", "使用", "编写", "生成", "分析", "查看",
+            "创建", "制作", "规划", "设计", "优化", "调试", "审查", "评估", "比较",
+            "计算", "检测", "预测", "建模", "测试", "部署", "监控", "查询", "研究",
+            "讨论", "解读", "评估", "诊断", "构建", "搭建", "配置", "安装", "更新",
+            "修复", "重构", "迁移", "集成", "实现", "开发", "编写", "生成", "报告",
+        ];
+
+        for pattern in sub_patterns {
+            if let Some(p) = trigger_part.find(pattern) {
+                let after_pattern = &trigger_part[p + pattern.len()..];
+                let mut kw_end = after_pattern.len();
+                for marker in &['、', '，', '。', '或', '等', '、', '的'] {
+                    if let Some(ep) = after_pattern.find(*marker) {
+                        if ep < kw_end {
+                            kw_end = ep;
+                        }
+                    }
+                }
+                let kw = &after_pattern[..kw_end];
+                let kw = kw.trim().trim_matches('"').trim_matches('\'');
+                if !kw.is_empty() && kw.len() <= 20 {
+                    keywords.push(kw.to_string());
+                }
+            }
+        }
+
+        for kw in trigger_part.split('、') {
+            let kw = kw.trim().trim_matches('"').trim_matches('\'');
+            if !kw.is_empty() && kw.len() <= 20 && !kw.starts_with('当') && !kw.starts_with('或') && !kw.starts_with('和') {
+                keywords.push(kw.to_string());
+            }
+        }
+    }
+
+    if let Some(start) = desc.find("适用于") {
+        let rest = &desc[start + 3..];
+        if let Some(end) = rest.find('。') {
+            let kw_part = &rest[..end];
+            for kw in kw_part.split('、') {
+                let kw = kw.trim().trim_matches('"').trim_matches('\'');
+                if !kw.is_empty() && kw.len() <= 20 {
+                    keywords.push(kw.to_string());
+                }
+            }
+        }
+    }
+
+    keywords.dedup();
+    keywords
 }
 
 /// Determine whether a skill should be shown given its conditions and available tools.

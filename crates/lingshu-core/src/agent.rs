@@ -96,6 +96,10 @@ pub struct Agent {
     /// WHY Option: The default `BuiltinCompressorEngine` is used when None.
     /// External engines inject additional tool schemas at session start.
     pub(crate) context_engine: Option<Arc<dyn crate::context_engine::ContextEngine>>,
+    /// Mode resolver determines the execution mode for each turn.
+    pub(crate) mode_resolver: Arc<dyn crate::ModeResolver>,
+    /// Post-turn policy decides what to do after each turn completes.
+    pub(crate) post_turn_policy: Arc<dyn crate::PostTurnPolicy>,
 
     // ── Steering ──────────────────────────────────────────────────────────
     //
@@ -720,6 +724,8 @@ impl Agent {
             todo_store: Arc::new(TodoStore::new()),
             goal_store,
             context_engine,
+            mode_resolver: Arc::new(crate::DefaultModeResolver),
+            post_turn_policy: Arc::new(crate::DefaultPostTurnPolicy),
             steer_tx,
             steer_rx: std::sync::Mutex::new(Some(steer_rx)),
             steer_event_tx: std::sync::Mutex::new(None),
