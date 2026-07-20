@@ -80,10 +80,12 @@ enum ProviderMenuItem {
 /// Available setup sections and their labels.
 const SETUP_SECTIONS: &[(&str, &str)] = &[
     ("model", "Model & Provider"),
+    ("embedding", "Vector Embedding"),
     ("tools", "Toolsets"),
     ("web", "Web Search & Extract"),
     ("gateway", "Messaging Platforms"),
     ("agent", "Agent Settings"),
+    ("workspace", "Workspace"),
 ];
 
 /// Default model per provider — delegates to `ModelCatalog`.
@@ -326,15 +328,17 @@ async fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result
     let menu = [
         i18n.get("setup.reconfigure_language"),
         i18n.get("setup.reconfigure_model"),
+        i18n.get("setup.reconfigure_embedding"),
         i18n.get("setup.reconfigure_tools"),
         i18n.get("setup.reconfigure_web"),
         i18n.get("setup.reconfigure_gateway"),
         i18n.get("setup.reconfigure_agent"),
+        i18n.get("setup.reconfigure_workspace"),
         i18n.get("setup.full_setup"),
         i18n.get("setup.exit"),
     ];
 
-    let choice = prompt_select(i18n.get("setup.what_configure"), &menu, 7)
+    let choice = prompt_select(i18n.get("setup.what_configure"), &menu, 9)
         .map_err(anyhow::Error::from)?;
 
     match choice {
@@ -352,11 +356,13 @@ async fn run_reconfigure_menu(home: &Path, config_path: &Path) -> anyhow::Result
             }
         }
         1 => run_section("model", home, config_path).await?,
-        2 => run_section("tools", home, config_path).await?,
-        3 => run_section("web", home, config_path).await?,
-        4 => run_section("gateway", home, config_path).await?,
-        5 => run_section("agent", home, config_path).await?,
-        6 => {
+        2 => run_section("embedding", home, config_path).await?,
+        3 => run_section("tools", home, config_path).await?,
+        4 => run_section("web", home, config_path).await?,
+        5 => run_section("gateway", home, config_path).await?,
+        6 => run_section("agent", home, config_path).await?,
+        7 => run_section("workspace", home, config_path).await?,
+        8 => {
             println!();
             run_fresh_setup(home, config_path).await?;
         }
@@ -383,6 +389,7 @@ async fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::
 
     match section {
         "model" => setup_model_section(&mut current)?,
+        "embedding" => setup_embedding_section(&mut current)?,
         "tools" => {
             let run_web_wizard = setup_tools_section(&mut current)?;
             save_current_config(home, config_path, &current)?;
@@ -398,6 +405,7 @@ async fn run_section(section: &str, home: &Path, config_path: &Path) -> anyhow::
         }
         "gateway" => setup_gateway_section(&mut current, config_path).await?,
         "agent" => setup_agent_section(&mut current)?,
+        "workspace" => setup_workspace_section(&mut current)?,
         _ => anyhow::bail!("Unknown section: {section}"),
     }
 
@@ -811,6 +819,75 @@ fn setup_agent_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
 
     let context = prompt_yes_no(i18n.get("agent.load_context"), !config.skip_context)?;
     config.skip_context = !context;
+
+    Ok(())
+}
+
+/// Setup the vector embedding section.
+fn setup_embedding_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
+    let i18n = I18n::for_language(&config.language);
+
+    println!("  {}", i18n.get("embedding.current_status").replace("{status}", if config.embedding_enabled { i18n.get("common.enabled") } else { i18n.get("common.disabled") }));
+    if config.embedding_enabled {
+        if let Some(ref endpoint) = config.embedding_endpoint {
+            println!("  {}", i18n.get("embedding.current_endpoint").replace("{endpoint}", endpoint));
+        }
+        if let Some(ref model) = config.embedding_model {
+            println!("  {}", i18n.get("embedding.current_model").replace("{model}", model));
+        }
+        if let Some(dimension) = config.embedding_dimension {
+            println!("  {}", i18n.get("embedding.current_dimension").replace("{dimension}", &dimension.to_string()));
+        }
+    }
+    println!();
+
+    let enable = prompt_yes_no(i18n.get("embedding.enable"), config.embedding_enabled)?;
+
+    if enable {
+        if config.embedding_enabled {
+            if prompt_yes_no(i18n.get("embedding.reconfigure"), false)? {
+                configure_embedding(config)?;
+            }
+        } else {
+            configure_embedding(config)?;
+        }
+    } else {
+        config.embedding_enabled = false;
+        config.embedding_endpoint = None;
+        config.embedding_model = None;
+        config.embedding_api_key = None;
+        config.embedding_dimension = None;
+        println!("  {}", i18n.get("embedding.disabled"));
+    }
+
+    Ok(())
+}
+
+/// Setup the workspace section.
+fn setup_workspace_section(config: &mut CurrentConfig) -> anyhow::Result<()> {
+    let i18n = I18n::for_language(&config.language);
+
+    let current_home = std::env::var("LINGSHU_HOME").unwrap_or_else(|_| {
+        dirs::home_dir()
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join(".lingshu")
+            .to_string_lossy()
+            .to_string()
+    });
+
+    println!("  {}", i18n.get("workspace.current_home").replace("{path}", &current_home));
+    println!();
+
+    let change_home = prompt_yes_no(i18n.get("workspace.change_home"), false)?;
+    if change_home {
+        let new_home = prompt_line(&format!("  {}", i18n.get("workspace.home_prompt").replace("{default}", &current_home)))?;
+        let trimmed = new_home.trim();
+        if !trimmed.is_empty() {
+            std::env::set_var("LINGSHU_HOME", trimmed);
+            println!("  {}", i18n.get("workspace.home_changed").replace("{path}", trimmed));
+            println!("  {}", i18n.get("workspace.restart_required"));
+        }
+    }
 
     Ok(())
 }
